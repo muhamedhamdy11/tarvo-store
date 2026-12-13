@@ -29,9 +29,9 @@ export const ADMIN_COPY = {
     exportCsv: "Export CSV",
     signOut: "Sign out",
     storageNote:
-      "Orders are stored as a JSON file on this server (.data/orders.json). On a serverless host, attach a persistent volume or move to a database before taking real orders.",
+      "Orders and the catalog are stored in Supabase when SUPABASE_URL is set (otherwise a local JSON file). Make sure Supabase is configured in production.",
     serverlessWarning:
-      "This deployment is serverless: the local filesystem is read-only and orders will not persist. Attach a volume or database first.",
+      "Supabase is not configured on this serverless deployment: orders will not persist. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY first.",
     detailBack: "All orders",
     placed: "Placed",
     deliverTo: "Deliver to",
@@ -114,9 +114,9 @@ export const ADMIN_COPY = {
     exportCsv: "تصدير CSV",
     signOut: "خروج",
     storageNote:
-      "الطلبات متسجلة كملف JSON على السيرفر (.data/orders.json). على استضافة serverless اربط volume دائم أو انقل لقاعدة بيانات قبل استقبال طلبات حقيقية.",
+      "الطلبات والكتالوج محفوظة في Supabase عند ضبط SUPABASE_URL (وإلا فهي في ملف JSON محلي). تأكد من ضبط Supabase في الإنتاج.",
     serverlessWarning:
-      "النسخة دي serverless: الملفات مش دائمة والطلبات مش هتتحفظ. اربط volume أو قاعدة بيانات الأول.",
+      "Supabase مش مضبوط في النسخة دي: الطلبات مش هتتحفظ. اضبط SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY الأول.",
     detailBack: "كل الطلبات",
     placed: "التاريخ",
     deliverTo: "التوصيل إلى",
@@ -151,11 +151,11 @@ export const ADMIN_COPY = {
     search: "فلترة الطلبات",
     all: "الكل",
     statusLabels: {
-      new: "جديد",
-      packed: "اتجهز",
+      new: "تم استلام الطلب",
+      packed: "قيد التجهيز",
       shipped: "في الطريق",
-      delivered: "اتوصل",
-      cancelled: "اتلغى",
+      delivered: "تم التوصيل",
+      cancelled: "تم الإلغاء",
     },
     paymentLabels: {
       card: "بطاقة",

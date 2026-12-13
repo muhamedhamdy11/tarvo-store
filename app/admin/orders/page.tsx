@@ -109,7 +109,7 @@ export default async function AdminOrdersPage() {
 
         <div className="mt-5 flex flex-col gap-2 text-[10.5px] leading-relaxed text-bone/35 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl">{c.storageNote}</p>
-          {process.env.VERCEL === "1" && (
+          {process.env.VERCEL === "1" && !(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) && (
             <p className="max-w-md text-[#e0a08c]">{c.serverlessWarning}</p>
           )}
         </div>
