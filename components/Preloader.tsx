@@ -81,7 +81,7 @@ export function Preloader() {
             <span style={{ transform: `scaleX(${pct / 100})` }} />
           </div>
           <div className="mt-4 flex items-center justify-between text-[10px] tracking-[0.2em] text-bone/45 uppercase">
-            <span>Loading the drop</span>
+            <span>Drop 001</span>
             <span className="num tabular-nums text-bone/80">
               {String(pct).padStart(3, "0")}
             </span>

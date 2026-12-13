@@ -7,10 +7,10 @@ import { useLang } from "@/lib/i18n";
 
 const SLIDES = [
   {
-    src: "/media/p-coat.jpg",
-    en: "Camel long coat in warm studio light",
-    ar: "معطف صوف جملي طويل في ضوء استوديو دافئ",
-    position: "58% 22%",
+    src: "/media/p-tee.jpg",
+    en: "Everyday heavy tee in warm studio light",
+    ar: "التيشيرت اليومي الثقيل في ضوء استوديو دافئ",
+    position: "50% 58%",
   },
   {
     src: "/media/hero-editorial.jpg",

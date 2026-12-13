@@ -22,8 +22,8 @@ const FAQ = [
   {
     q: { en: "Can I return or exchange?", ar: "هل يمكنني الإرجاع أو الاستبدال؟" },
     a: {
-      en: "Yes — 14 days from delivery, unworn with the tags attached. Exchanges are free; refunds are processed within 5 working days of us receiving the piece.",
-      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. الاستبدال مجاني، ويتم ردّ المبلغ خلال ٥ أيام عمل من استلامنا القطعة.",
+      en: "Yes — 14 days from delivery, unworn with the tags attached. Exchanges are free; refunds are processed within 7–14 working days of us receiving the piece.",
+      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. الاستبدال مجاني، ويتم ردّ المبلغ خلال ٧–١٤ يوم عمل من استلامنا القطعة.",
     },
   },
   {
@@ -38,6 +38,27 @@ const FAQ = [
     a: {
       en: "Not yet. Drop 001 ships inside Egypt only. The GCC is next — join the list and you'll hear first.",
       ar: "ليس بعد. تشكيلة ٠٠١ تُشحن داخل مصر فقط. الخطوة التالية هي دول الخليج — انضم إلى القائمة لتكون أول من يعلم.",
+    },
+  },
+  {
+    q: { en: "Can I change the size?", ar: "هل يمكنني تغيير المقاس؟" },
+    a: {
+      en: "Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size free of charge.",
+      ar: "نعم — راسلنا على واتساب خلال ١٤ يومًا وسنستبدل القطع غير المستخدمة بمقاس آخر مجانًا.",
+    },
+  },
+  {
+    q: { en: "Can I change my address after ordering?", ar: "هل يمكنني تعديل العنوان بعد الطلب؟" },
+    a: {
+      en: "Yes — message us on WhatsApp as soon as possible after ordering and we will update the address before dispatch at no cost.",
+      ar: "نعم — راسلنا على واتساب فور إتمام الطلب وسنحدّث العنوان قبل الشحن دون أي رسوم.",
+    },
+  },
+  {
+    q: { en: "Are there extra fees for cash on delivery?", ar: "هل توجد رسوم إضافية للدفع عند الاستلام؟" },
+    a: {
+      en: "Cash on delivery adds a 25 EGP handling fee, shown clearly at checkout before you confirm.",
+      ar: "يضيف الدفع عند الاستلام رسوم تحصيل بقيمة ٢٥ ج.م، وتظهر بوضوح عند إتمام الشراء قبل التأكيد.",
     },
   },
 ];

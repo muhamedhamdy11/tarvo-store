@@ -37,12 +37,12 @@ export const POLICIES: Policy[] = [
     reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
     stats: [
       {
-        value: { en: "1–2", ar: "١–٢" },
-        label: { en: "days · Cairo & Giza", ar: "يوم · القاهرة والجيزة" },
+        value: { en: "2–4", ar: "٢–٤" },
+        label: { en: "working days · standard delivery", ar: "أيام عمل · التوصيل العادي" },
       },
       {
-        value: { en: "2–5", ar: "٢–٥" },
-        label: { en: "days · other governorates", ar: "أيام · باقي المحافظات" },
+        value: { en: "Next day", ar: "اليوم التالي" },
+        label: { en: "express · Cairo & Giza", ar: "توصيل سريع · القاهرة والجيزة" },
       },
       {
         value: { en: "2,500", ar: "٢٥٠٠" },
