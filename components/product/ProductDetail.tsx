@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PRODUCTS, type Product } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
 import { formatEGP, cx } from "@/lib/format";
+import { deliveryEstimate } from "@/lib/delivery";
 import { ProductVisual } from "../ProductVisual";
 import { ProductCard } from "../ProductCard";
 import { CompleteLook } from "./CompleteLook";
@@ -68,7 +70,8 @@ function ReturnIcon() {
 
 export function ProductDetail({ product }: { product: Product }) {
   const { t, bi, lang } = useLang();
-  const { add } = useCart();
+  const { add, setOpen } = useCart();
+  const router = useRouter();
   const { push } = useToast();
   const [colorIdx, setColorIdx] = useState(0);
   const [size, setSize] = useState("");
@@ -106,10 +109,20 @@ export function ProductDetail({ product }: { product: Product }) {
     push(t("toast.added"));
   };
 
-  const tabs = [
-    { key: "front", label: lang === "ar" ? "أمامي" : "Front", color: product.colors[colorIdx].hex, zoom: false },
-    { key: "detail", label: lang === "ar" ? "تفاصيل" : "Detail", color: product.colors[Math.min(1, product.colors.length - 1)].hex, zoom: true },
-  ];
+  const doBuyNow = () => {
+    if (!oneSize && !size) {
+      setErr(true);
+      document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
+    setOpen(false);
+    router.push("/checkout");
+  };
+
+  const variantSrc =
+    colorIdx === 0 ? product.image : `/media/colors/${product.id}-${colorIdx}.jpg`;
+  const estimate = deliveryEstimate("standard", "", lang).label;
 
   return (
     <>
@@ -128,10 +141,13 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <div className="group relative aspect-[4/5] overflow-hidden rounded-[3px]">
                 <ProductVisual
+                  key={variantSrc}
                   product={product}
-                  color={tabs[zoom ? 1 : 0].color}
+                  color={color.hex}
+                  src={variantSrc}
+                  alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
                   photoScale={zoom ? 1.5 : 1}
-                  className="h-full w-full transition-transform duration-[1.2s] group-hover:scale-[1.015]"
+                  className="color-swap h-full w-full transition-transform duration-[1.2s] group-hover:scale-[1.015]"
                   label={bi(color.name)}
                   sizes="(max-width: 768px) 100vw, 50vw"
                   priority
@@ -150,6 +166,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       setColorIdx(i);
                       setZoom(false);
                     }}
+                    aria-pressed={colorIdx === i && !zoom}
                     className={cx(
                       "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
                       colorIdx === i && !zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
@@ -168,7 +185,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     )}
                     aria-label={lang === "ar" ? "تفاصيل" : "Detail"}
                   >
-                    <ProductVisual product={product} color={color.hex} showMeta={false} photoScale={1.7} className="h-full w-full" />
+                    <ProductVisual product={product} color={color.hex} src={variantSrc} showMeta={false} photoScale={1.7} className="h-full w-full" />
                   </button>
                 )}
               </div>
@@ -312,7 +329,17 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span>{t("common.add")}</span>
                     <span className="num text-[11px] opacity-60">{formatEGP(product.price * qty, lang)}</span>
                   </button>
+                  <button onClick={doBuyNow} className="btn btn-outline flex-1">
+                    <span>{t("common.buyNow")}</span>
+                  </button>
                 </div>
+
+                <p className="flex items-center gap-2 text-[11px] text-bone/45">
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-sand" />
+                  <span>
+                    {lang === "ar" ? "شحن مجاني للطلبات فوق ٢٬٥٠٠ ج.م" : "Free shipping over 2,500 EGP"} · {estimate}
+                  </span>
+                </p>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 border-y border-bone/10 py-4">

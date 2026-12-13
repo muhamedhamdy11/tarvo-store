@@ -1145,3 +1145,16 @@ html[lang="ar"] .art-meta {
     clip-path: none !important;
   }
 }
+
+.color-swap {
+  animation: color-swap 0.5s var(--ease);
+}
+
+@keyframes color-swap {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -136,6 +136,7 @@ const FLATS: Record<ArtKey, () => React.JSX.Element> = {
 export function ProductVisual({
   product,
   color,
+  src,
   className,
   index,
   showMeta = true,
@@ -149,6 +150,7 @@ export function ProductVisual({
 }: {
   product: Product;
   color?: string;
+  src?: string;
   className?: string;
   index?: number;
   showMeta?: boolean;
@@ -179,7 +181,7 @@ export function ProductVisual({
       {photo ? (
         <>
           <Image
-            src={product.image}
+            src={src || product.image}
             alt={alt || product.imageAlt.en}
             fill
             priority={priority}
