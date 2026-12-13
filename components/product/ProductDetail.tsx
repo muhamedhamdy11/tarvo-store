@@ -183,7 +183,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     )}
                     aria-label={bi(c.name)}
                   >
-                    <ProductVisual product={product} color={c.hex} showMeta={false} view="flat" className="h-full w-full" />
+                    <ProductVisual product={product} color={c.hex} src={i === 0 ? product.image : `/media/colors/${product.id}-${i}.jpg`} showMeta={false} className="h-full w-full" />
                   </button>
                 ))}
                 {product.colors.length < 4 && (
