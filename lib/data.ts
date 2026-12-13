@@ -76,7 +76,7 @@ export const PRODUCTS: Product[] = [
     badge: { en: "The one", ar: "القطعة الأهم" },
     story: {
       en: "The piece the whole drop was built around. Cut from a dry, structured cotton twill that softens with every wear — thrown over a tee in the morning, buttoned up for the evening.",
-      ar: "القطعة اللي اتبنى حولها الدروب كله. من تويل قطني جاف ومتماسك بيلين مع كل لبسة — ترميه فوق تيشيرت الصبح، وتقفله بالليل.",
+      ar: "القطعة الأساسية في هذه التشكيلة. من تويل قطني جاف ومتماسك بيلين مع كل لبسة — ارتده فوق التيشيرت نهارًا، وأغلقه في المساء.",
     },
     fit: { en: "Relaxed, drop shoulder. Size down for a cleaner line.", ar: "قصة واسعة وكتف منزّل. اطلب مقاس أصغر لو عايز شكل أنضف." },
     modelFit: { en: "is 180 cm and wears M", ar: "طوله ١٨٠ سم ولابس M" },
@@ -108,9 +108,9 @@ export const PRODUCTS: Product[] = [
     badge: { en: "Everyday", ar: "كل يوم" },
     story: {
       en: "A tee with weight and presence. Dense compact jersey that holds its shape, a collar that doesn't roll, and a boxy body that falls exactly where it should.",
-      ar: "تيشيرت له وزن وحضور. جيرسي مضغوط كتيف بيحافظ على شكله، ياقة مش بتتلوي، وجسم بوكسي بيقع في مكانه بالظبط.",
+      ar: "تيشيرت له وزن وحضور. جيرسي مضغوط كتيف بيحافظ على شكله، وياقة لا تلتوي، وقصّة واسعة تناسب الجسم كما يجب.",
     },
-    fit: { en: "Boxy true-to-size fit. Take one up for oversized.", ar: "قصة بوكسي على المقاس. خد مقاس أكبر للشكل الأوفرسايز." },
+    fit: { en: "Boxy true-to-size fit. Take one up for oversized.", ar: "قصّة واسعة على المقاس. اطلب مقاسًا أكبر لمظهر أوسع." },
     modelFit: { en: "is 178 cm and wears M", ar: "طوله ١٧٨ سم ولابس M" },
     fabric: { en: "100% combed Egyptian cotton · 260 gsm", ar: "قطن مصري ممشط ١٠٠٪ · ٢٦٠ جرام" },
     care: { en: "Machine wash cold. Do not tumble dry.", ar: "غسيل آلي بارد. ممنوع النشّاف." },
@@ -139,7 +139,7 @@ export const PRODUCTS: Product[] = [
     badge: { en: "New", ar: "جديد" },
     story: {
       en: "A clean, single-pleat trouser with a fluid drape. High enough to sit right, wide enough to move — the quiet backbone of every look in this drop.",
-      ar: "بنطلون بكسر واحد وقصة سايلة. عالي بالمقدار الصح وواسع بالمقدار اللي يخليك تتحرك — العمود الفقري الهادي لكل لوك في الدروب.",
+      ar: "بنطلون بكسر واحد وقصة سايلة. خصر عالٍ ورجل واسعة تمنحك حرية الحركة — القطعة الأساسية الهادئة في كل إطلالة.",
     },
     fit: { en: "High rise, wide leg. Hemmed at 104 cm.", ar: "وسط عالي ورجل واسعة. الطول ١٠٤ سم." },
     modelFit: { en: "is 180 cm and wears 32", ar: "طوله ١٨٠ سم ولابس ٣٢" },
@@ -170,7 +170,7 @@ export const PRODUCTS: Product[] = [
     badge: { en: "Limited", ar: "محدود" },
     story: {
       en: "Cut long and straight, with a shoulder that means business. A coat you keep for a decade — and the reason winter becomes something to look forward to.",
-      ar: "مقصوص طويل ومستقيم، بكتف بيتكلم عن نفسه. كوت هتفضل تحبه لعشر سنين — والسبب إنك تستنى الشتا.",
+      ar: "مقصوص طويل ومستقيم، بكتف بيتكلم عن نفسه. معطف ستحبه لسنوات — وسبب يجعلك تنتظر الشتاء.",
     },
     fit: { en: "Straight, slightly oversized. Falls below the knee.", ar: "مستقيم وأوفرسايز شوية. بيوصل تحت الركبة." },
     modelFit: { en: "is 172 cm and wears S", ar: "طولها ١٧٢ سم ولابسة S" },
@@ -200,7 +200,7 @@ export const PRODUCTS: Product[] = [
     imageAlt: { en: "Cream ribbed merino knit", ar: "تريكو ميرينو مضلع كريمي" },
     story: {
       en: "Fine-gauge merino with a soft roll neck. Light enough to layer, warm enough to matter — and soft enough to sleep in, though we wouldn't recommend it.",
-      ar: "ميرينو رفيع برقبة ناعمة. خفيف ينفع تحت أي حاجة، دافي بالدرجة اللي تفرق — وناعم بالدرجة اللي تنام بيه، بس مش هننصحك.",
+      ar: "ميرينو رفيع برقبة ناعمة. خفيف يناسب الطبقات، ودافئ بما يكفي ليُحدث فرقًا — وناعم جدًا، لكننا لا ننصحك بالنوم فيه.",
     },
     fit: { en: "Slim, slightly cropped at the waist.", ar: "ضيقة وقصيرة شوية عند الوسط." },
     modelFit: { en: "is 170 cm and wears S", ar: "طولها ١٧٠ سم ولابسة S" },
@@ -227,7 +227,7 @@ export const PRODUCTS: Product[] = [
     imageAlt: { en: "Natural canvas tote with leather handles", ar: "شنطة كانفاس طبيعية بأيدي جلد" },
     story: {
       en: "A tote that carries a laptop, a change of clothes and the rest of your day without complaining. Heavy canvas, vegetable-tanned leather handles, zero logos.",
-      ar: "شنطة شايلة لابتوب وهدوم وتغيير اليوم كله من غير ما تتذمر. كانفاس تقيل، أيدي جلد مدبوغ نباتي، ومن غير أي لوجو.",
+      ar: "شنطة تتسع للابتوب وملابس إضافية وكل احتياجات يومك دون أن تتذمر. قماش متين، ومقابض من جلد مدبوغ نباتيًا، ودون أي شعارات.",
     },
     fit: { en: "38 × 42 cm · 12 cm gusset", ar: "٣٨ × ٤٢ سم · قاعدة ١٢ سم" },
     fabric: { en: "18 oz cotton canvas · vegetable-tanned leather", ar: "كانفاس قطن ١٨ أونصة · جلد مدبوغ نباتي" },

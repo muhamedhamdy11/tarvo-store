@@ -131,7 +131,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper/90 md:block">
+          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_14px_rgba(8,8,10,0.6)] md:block">
             {t("home.forHimHer")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>

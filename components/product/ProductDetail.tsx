@@ -85,6 +85,14 @@ export function ProductDetail({ product }: { product: Product }) {
   const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
   const guideKind: "tops" | "bottoms" =
     product.category === "bottoms" ? "bottoms" : "tops";
+  const [showBar, setShowBar] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowBar(window.scrollY > 720);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     track("view_item", {
@@ -231,10 +239,6 @@ export function ProductDetail({ product }: { product: Product }) {
                 )}
               </div>
 
-              <p className="mt-6 max-w-lg text-[13.5px] leading-relaxed text-bone/60">
-                {bi(product.story)}
-              </p>
-
               <div className="mt-8 space-y-7">
                 <div>
                   <div className="mb-3 flex items-center justify-between">
@@ -340,6 +344,10 @@ export function ProductDetail({ product }: { product: Product }) {
                     {lang === "ar" ? "شحن مجاني للطلبات فوق ٢٬٥٠٠ ج.م" : "Free shipping over 2,500 EGP"} · {estimate}
                   </span>
                 </p>
+
+                <p className="max-w-lg text-[13.5px] leading-relaxed text-bone/60">
+                  {bi(product.story)}
+                </p>
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 border-y border-bone/10 py-4">
@@ -415,6 +423,38 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
         </div>
       </section>
+
+      <div
+        aria-hidden={!showBar}
+        className={`fixed inset-x-0 bottom-0 z-[60] hidden border-t border-bone/12 bg-ink/92 backdrop-blur-xl transition-transform duration-500 md:block ${showBar ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
+      >
+        <div className="wrap flex items-center justify-between gap-6 py-3">
+          <div className="flex min-w-0 items-center gap-4">
+            <span
+              className="h-7 w-7 shrink-0 rounded-full ring-1 ring-bone/25"
+              style={{ background: color.hex }}
+              aria-hidden
+            />
+            <div className="min-w-0">
+              <p className="truncate text-[12px] text-bone/70">
+                {bi(product.name)}
+                {size ? ` · ${size}` : ""}
+              </p>
+              <p className="num text-[14px] tabular-nums">
+                {formatEGP(product.price * qty, lang)}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <button onClick={doAdd} className="btn btn-bone !px-6 !py-3">
+              <span>{oneSize || size ? t("common.add") : t("common.selectSize")}</span>
+            </button>
+            <button onClick={doBuyNow} className="btn btn-outline !px-6 !py-3">
+              <span>{t("common.buyNow")}</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
         <div className="flex items-center gap-3 px-4 py-3">

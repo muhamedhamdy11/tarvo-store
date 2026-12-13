@@ -18,9 +18,9 @@ export function HelpPill() {
       target="_blank"
       rel="noreferrer"
       aria-label={t("help.chat")}
-      className={`group fixed ${clearMobileCta ? "bottom-24 md:bottom-7" : "bottom-5 md:bottom-7"} end-4 z-[205] inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-paper/95 py-2 pe-2 ps-4 text-ink shadow-[0_18px_45px_-18px_rgba(8,8,10,0.55)] backdrop-blur-md transition hover:border-ink/25 hover:shadow-[0_22px_55px_-20px_rgba(8,8,10,0.65)] md:end-7 md:ps-5`}
+      className={`group fixed ${clearMobileCta ? "bottom-24 md:bottom-7" : "bottom-5 md:bottom-7"} end-4 z-[205] inline-flex items-center gap-2.5 rounded-full border border-ink/10 bg-paper/95 p-1.5 sm:py-2 sm:pe-2 sm:ps-4 text-ink shadow-[0_18px_45px_-18px_rgba(8,8,10,0.55)] backdrop-blur-md transition hover:border-ink/25 hover:shadow-[0_22px_55px_-20px_rgba(8,8,10,0.65)] md:end-7 md:ps-5`}
     >
-      <span className="text-[10.5px] font-semibold tracking-[0.02em]">
+      <span className="hidden text-[10.5px] font-semibold tracking-[0.02em] sm:inline">
         {t("help.need")}
       </span>
       <span className="grid h-9 w-9 place-items-center rounded-full bg-[#25D366] text-white transition group-hover:scale-[1.04]">
