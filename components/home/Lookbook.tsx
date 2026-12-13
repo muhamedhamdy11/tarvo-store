@@ -133,13 +133,13 @@ export function Lookbook() {
               {LOOKBOOK.map((item, i) => (
                 <div
                   key={item.id}
-                  className="h-[58vh] max-h-[760px] w-[64vw] max-w-[900px] shrink-0"
+                  className="h-[62vh] max-h-[720px] w-[30vw] min-w-[340px] max-w-[480px] shrink-0"
                 >
                   <Panel index={i} panelKey={`0${i + 1}`} />
                 </div>
               ))}
 
-              <div className="h-[58vh] max-h-[760px] w-[42vw] max-w-[560px] shrink-0">
+              <div className="h-[62vh] max-h-[720px] w-[30vw] min-w-[340px] max-w-[480px] shrink-0">
                 <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-[3px] bg-paper p-8 text-ink">
                   <div className="techgrid absolute inset-0 opacity-40" />
                   <div className="relative flex items-center justify-between">

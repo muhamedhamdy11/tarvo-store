@@ -551,12 +551,6 @@ html[lang="ar"] .link-line {
   animation: scroll-dot 2.8s var(--ease) infinite;
 }
 
-.cursor-ring.is-press {
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
-}
-
 .marquee-track {
   display: flex;
   width: max-content;
@@ -635,71 +629,6 @@ html[lang="ar"] .link-line {
   }
   100% {
     transform: translateX(100%);
-  }
-}
-
-/* ───────────────────────── Cursor ───────────────────────── */
-
-.cursor-dot,
-.cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 500;
-  pointer-events: none;
-  border-radius: 999px;
-  will-change: transform;
-}
-
-.cursor-dot {
-  width: 6px;
-  height: 6px;
-  margin: -3px 0 0 -3px;
-  background: var(--color-bone);
-  mix-blend-mode: difference;
-}
-
-.cursor-ring {
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
-  border: 1px solid color-mix(in oklab, var(--color-bone) 55%, transparent);
-  transition: width 0.35s var(--ease), height 0.35s var(--ease),
-    margin 0.35s var(--ease), background-color 0.35s var(--ease),
-    border-color 0.35s var(--ease), opacity 0.3s linear;
-  display: grid;
-  place-items: center;
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--color-ink);
-}
-
-.cursor-ring.is-hover {
-  width: 62px;
-  height: 62px;
-  margin: -31px 0 0 -31px;
-  background: var(--color-bone);
-  border-color: var(--color-bone);
-}
-
-.cursor-ring.is-label {
-  width: 78px;
-  height: 78px;
-  margin: -39px 0 0 -39px;
-  background: var(--color-bone);
-  border-color: transparent;
-}
-
-html[lang="ar"] .cursor-ring {
-  letter-spacing: 0;
-  font-size: 10px;
-}
-
-@media (hover: none), (pointer: coarse) {
-  .cursor-dot,
-  .cursor-ring {
-    display: none;
   }
 }
 
@@ -1098,13 +1027,6 @@ html[lang="ar"] .hero-word {
 }
 
 /* ───────────────────────── Preloader bits ───────────────────────── */
-html.has-cursor,
-html.has-cursor a,
-html.has-cursor button,
-html.has-cursor [role="button"] {
-  cursor: none;
-}
-
 .pl-out {
   transform: translateY(-100%);
   transition: transform 0.9s var(--ease-in-out-quint);

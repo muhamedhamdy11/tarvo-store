@@ -11,7 +11,6 @@ import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
-import { Cursor } from "@/components/Cursor";
 import { Grain } from "@/components/Grain";
 import { Preloader } from "@/components/Preloader";
 import { MotionInit } from "@/components/MotionInit";
@@ -141,7 +140,6 @@ export default async function RootLayout({
         <Providers initialLang={lang}>
           <Preloader />
           <ScrollToTop />
-          <Cursor />
           <Grain />
           <ScrollProgress />
           <MotionInit />

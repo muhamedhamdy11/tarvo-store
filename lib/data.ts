@@ -274,7 +274,7 @@ export const LOOKBOOK = [
   },
   {
     id: "lk-2",
-    image: img("look-02"),
+    image: img("p-overshirt"),
     kicker: { en: "Look 02 — Men", ar: "لوك ٠٢ — رجالي" },
     title: { en: "Modern style.\nTimeless attitude.", ar: "ستايل عصري.\nحضور دائم." },
     copy: {
@@ -285,7 +285,7 @@ export const LOOKBOOK = [
   },
   {
     id: "lk-3",
-    image: img("material"),
+    image: img("p-knit"),
     kicker: { en: "The making", ar: "التصنيع" },
     title: { en: "Materials\nthat age well.", ar: "خامات\nبتكبر معاك." },
     copy: {

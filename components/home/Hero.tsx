@@ -7,16 +7,16 @@ import { useLang } from "@/lib/i18n";
 
 const SLIDES = [
   {
-    src: "/media/look-01.jpg",
-    en: "Long coat in a sunlit Cairo courtyard",
-    ar: "كوت طويل في فناء قاهري مشمس",
-    position: "50% 32%",
-  },
-  {
     src: "/media/hero-editorial.jpg",
     en: "Overshirt silhouette in warm afternoon light",
     ar: "ظل أوفرشيرت في ضوء العصر",
-    position: "50% 32%",
+    position: "50% 26%",
+  },
+  {
+    src: "/media/p-coat.jpg",
+    en: "Camel long coat in warm studio light",
+    ar: "كوت كاميل طويل في ضوء استوديو دافئ",
+    position: "50% 38%",
   },
   {
     src: "/media/material.jpg",
