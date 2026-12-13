@@ -7,7 +7,8 @@ import { useLang } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx, itemCount } from "@/lib/format";
-import { productById, recommendedSize, WHATSAPP_URL } from "@/lib/data";
+import { availableSize, WHATSAPP_URL } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import {
   clearRecentOrders,
@@ -38,6 +39,8 @@ const STATUS_LABELS: Record<StatusKey, string> = {
 
 export function OrderLookup() {
   const { t, lang, bi } = useLang();
+  const products = useCatalog();
+  const byId = (id: string) => products.find((p) => p.id === id);
   const { add, setOpen } = useCart();
   const { push } = useToast();
   const router = useRouter();
@@ -102,7 +105,7 @@ export function OrderLookup() {
     if (!order) return;
     let added = 0;
     for (const item of order.items) {
-      const product = productById(item.id);
+      const product = byId(item.id);
       if (!product) continue;
       const color =
         product.colors.find((c) => c.hex === item.hex) ||
@@ -143,8 +146,8 @@ export function OrderLookup() {
     const first = order.items[0];
     if (!first) return;
     setExItemId(first.id);
-    const product = productById(first.id);
-    setExSize(product ? recommendedSize(product) : first.size);
+    const product = byId(first.id);
+    setExSize(product ? availableSize(product) : first.size);
   }, [order]);
 
   const submitExchange = async (event: React.FormEvent) => {
@@ -431,7 +434,7 @@ export function OrderLookup() {
 
             <ul className="border-t border-bone/10 px-5 md:px-6">
               {order.items.map((item, index) => {
-                const product = productById(item.id);
+                const product = byId(item.id);
                 return (
                   <li
                     key={`${item.id}-${item.size}-${index}`}
@@ -595,8 +598,8 @@ export function OrderLookup() {
                         value={exItemId}
                         onChange={(e) => {
                           setExItemId(e.target.value);
-                          const p = productById(e.target.value);
-                          if (p) setExSize(recommendedSize(p));
+                          const p = byId(e.target.value);
+                          if (p) setExSize(availableSize(p));
                         }}
                       >
                         {order.items.map((item, index) => (
@@ -617,7 +620,7 @@ export function OrderLookup() {
                           value={exSize}
                           onChange={(e) => setExSize(e.target.value)}
                         >
-                          {(productById(exItemId)?.sizes ?? []).map((s) => (
+                          {(byId(exItemId)?.sizes ?? []).map((s) => (
                             <option key={s} value={s}>
                               {s}
                             </option>

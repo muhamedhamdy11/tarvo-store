@@ -92,6 +92,12 @@ export default async function AdminOrdersPage() {
               {orders.length} {c.title.toLowerCase()} · {pieces} {c.items.toLowerCase()}
             </span>
             <a
+              href="/admin/catalog"
+              className="rounded-full border border-bone/20 px-4 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
+            >
+              {lang === "ar" ? "الكتالوج" : "Catalog"}
+            </a>
+            <a
               href="/api/admin/orders/export"
               className="rounded-full border border-bone/20 px-4 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
             >

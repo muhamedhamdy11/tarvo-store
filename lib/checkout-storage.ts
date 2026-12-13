@@ -7,6 +7,7 @@ export type CheckoutDetails = {
   city: string;
   governorate: string;
   postal: string;
+  landmark: string;
 };
 
 export type RecentOrder = {
@@ -57,6 +58,7 @@ export function loadDetails(): CheckoutDetails | null {
     city: str(value.city, 80),
     governorate: str(value.governorate, 80),
     postal: str(value.postal, 20),
+    landmark: str(value.landmark, 200),
   };
   return Object.values(details).some(Boolean) ? details : null;
 }

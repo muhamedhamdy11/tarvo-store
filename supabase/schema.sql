@@ -29,3 +29,15 @@ alter table public.orders_audit enable row level security;
 grant select, insert, update, delete on public.orders to service_role;
 grant select, insert, update, delete on public.orders_audit to service_role;
 grant usage, select on all sequences in schema public to service_role;
+
+-- Catalog (admin-dashboard editable products). One row (id = 'main')
+-- holding { products: [...] } as JSON; prices/discounts/colours/sizes/stock.
+create table if not exists public.catalog (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.catalog enable row level security;
+
+grant select, insert, update, delete on public.catalog to service_role;

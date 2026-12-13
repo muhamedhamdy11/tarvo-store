@@ -6,7 +6,8 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx } from "@/lib/format";
-import { BRAND, PRODUCTS, WHATSAPP_URL } from "@/lib/data";
+import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import { Mark } from "./Logo";
 import { ProductVisual } from "./ProductVisual";
@@ -70,7 +71,8 @@ export function CartDrawer() {
     };
   }, [open, setOpen]);
 
-  const suggestions = PRODUCTS.filter(
+  const products = useCatalog();
+  const suggestions = products.filter(
     (product) => !items.some((item) => item.product.id === product.id)
   ).slice(0, 2);
   const estimate = deliveryEstimate("standard", "", lang).label;

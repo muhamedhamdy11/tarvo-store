@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { PRODUCTS } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { ProductCard } from "../ProductCard";
 
 export function EditSection() {
   const { t } = useLang();
+  const products = useCatalog();
 
   return (
     <section id="edit" className="section">
@@ -30,7 +31,7 @@ export function EditSection() {
         </div>
 
         <div className="mt-12 -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 no-scrollbar md:mx-0 md:mt-16 md:grid md:grid-cols-3 md:gap-x-6 md:gap-y-14 md:overflow-visible md:px-0 md:pb-0">
-          {PRODUCTS.map((product, i) => (
+          {products.map((product, i) => (
             <div key={product.id} className="min-w-[76%] snap-start sm:min-w-[48%] md:min-w-0">
               <ProductCard product={product} index={i} />
             </div>

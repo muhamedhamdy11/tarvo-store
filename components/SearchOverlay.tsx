@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PRODUCTS } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { formatEGP } from "@/lib/format";
 import { ProductVisual } from "./ProductVisual";
@@ -24,6 +24,7 @@ export function SearchOverlay({
   onClose: () => void;
 }) {
   const { t, bi, lang } = useLang();
+  const products = useCatalog();
   const [q, setQ] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -43,7 +44,7 @@ export function SearchOverlay({
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
     if (!query) return [];
-    return PRODUCTS.filter((p) => {
+    return products.filter((p) => {
       const hay = [
         p.name.en,
         p.name.ar,

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { BRAND, productById } from "@/lib/data";
+import { BRAND } from "@/lib/data";
+import { getCatalogProducts } from "@/lib/catalog/store";
 import { createOrder, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { sendOrderEmails } from "@/lib/orders/email";
 import type { Order, OrderItem } from "@/lib/orders/types";
@@ -115,8 +116,10 @@ export async function POST(request: Request) {
   const lines: Array<{ id: string; size: string; color: string; qty: number; price: number }> = [];
   const items: OrderItem[] = [];
 
+  const catalog = await getCatalogProducts();
+
   for (const raw of body.items) {
-    const product = productById(clean(raw.id, 40));
+    const product = catalog.find((p) => p.id === clean(raw.id, 40) && !p.hidden);
     const qty = Math.floor(Number(raw.qty));
     if (!product) {
       return fail("A piece in your bag is unavailable.", "في قطعة في سلتك مش متاحة دلوقتي.");
@@ -128,6 +131,9 @@ export async function POST(request: Request) {
     const color = clean(raw.color, 40);
     if (!product.sizes.includes(size)) {
       return fail("Invalid size.", "المقاس غير صحيح.");
+    }
+    if (product.soldOutSizes?.includes(size)) {
+      return fail("This size is sold out.", "المقاس ده خلص.");
     }
     const colorOption = product.colors.find((c) => c.name.en === color);
     if (!colorOption) {

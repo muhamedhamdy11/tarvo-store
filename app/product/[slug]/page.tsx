@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PRODUCTS, getProduct } from "@/lib/data";
+import { getCatalogProducts } from "@/lib/catalog/store";
 import { ProductDetail } from "@/components/product/ProductDetail";
 
-export function generateStaticParams() {
-  return PRODUCTS.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  const products = (await getCatalogProducts()).filter((p) => !p.hidden);
+  return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -13,7 +14,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
   if (!product) return { title: "Not found" };
   return {
     title: product.name.en,
@@ -32,7 +33,7 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
   if (!product) notFound();
 
   const siteUrl =

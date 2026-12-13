@@ -19,6 +19,8 @@ export type Product = {
   story: Bi;
   fit: Bi;
   modelFit?: Bi;
+  hidden?: boolean;
+  soldOutSizes?: string[];
   fabric: Bi;
   care: Bi;
   details: Bi[];
@@ -336,5 +338,12 @@ export function completeLookFor(product: Product): Product[] {
 export function recommendedSize(product: Product): string {
   return (
     product.sizes[Math.floor((product.sizes.length - 1) / 2)] ?? product.sizes[0]
+  );
+}
+
+/** First size that is not sold out (falls back to the first size). */
+export function availableSize(product: Product): string {
+  return (
+    product.sizes.find((s) => !product.soldOutSizes?.includes(s)) ?? product.sizes[0]
   );
 }

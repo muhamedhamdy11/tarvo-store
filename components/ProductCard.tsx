@@ -82,8 +82,9 @@ export function ProductCard({
               {product.sizes.map((size) => (
                 <button
                   key={size}
+                  disabled={product.soldOutSizes?.includes(size)}
                   onClick={() => handleAdd(size)}
-                  className="min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone"
+                  className={`min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone ${product.soldOutSizes?.includes(size) ? "cursor-not-allowed opacity-35 line-through hover:bg-transparent hover:text-ink" : ""}`}
                 >
                   {size}
                 </button>

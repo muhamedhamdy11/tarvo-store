@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { PRODUCTS } from "@/lib/data";
+import { availableSize } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -12,18 +13,19 @@ export function SetBuilder() {
   const { t, bi, lang } = useLang();
   const { addMany } = useCart();
   const { push } = useToast();
+  const products = useCatalog();
   const [picked, setPicked] = useState<string[]>([]);
   const [sizes, setSizes] = useState<Record<string, string>>({});
 
   const selected = useMemo(
-    () => picked.map((id) => PRODUCTS.find((p) => p.id === id)!).filter(Boolean),
-    [picked]
+    () => picked.map((id) => products.find((p) => p.id === id)!).filter(Boolean),
+    [picked, products]
   );
 
   const defaultSize = (id: string) => {
-    const p = PRODUCTS.find((x) => x.id === id);
+    const p = products.find((x) => x.id === id);
     if (!p) return "M";
-    return p.sizes.includes("M") ? "M" : p.sizes[0];
+    return availableSize(p);
   };
 
   const toggle = (id: string) => {
@@ -89,7 +91,7 @@ export function SetBuilder() {
 
         <div className="mt-12 grid gap-8 md:grid-cols-[1.15fr_0.85fr] md:gap-10 lg:gap-12">
           <div className="border-t border-bone/10" data-reveal>
-            {PRODUCTS.map((p) => {
+            {products.map((p) => {
               const active = picked.includes(p.id);
               const disabled = !active && picked.length >= 3;
               return (
@@ -136,8 +138,8 @@ export function SetBuilder() {
             })}
             <p className="mt-4 text-[10.5px] leading-relaxed text-bone/30">
               {lang === "ar"
-                ? "المقاسات الافتراضية: M — يمكنك تعديلها في السلة قبل الدفع."
-                : "Sizes default to M — you can adjust them in the bag before checkout."}
+                ? "اختر مقاس كل قطعة من القائمة بجوارها."
+                : "Pick a size for each piece from its list."}
             </p>
           </div>
 
@@ -182,8 +184,14 @@ export function SetBuilder() {
                               aria-label={t("common.size")}
                             >
                               {p.sizes.map((s) => (
-                                <option key={s} value={s} className="bg-ink text-bone">
+                                <option
+                                  key={s}
+                                  value={s}
+                                  disabled={p.soldOutSizes?.includes(s)}
+                                  className="bg-ink text-bone"
+                                >
                                   {t("common.size")}: {s}
+                                  {p.soldOutSizes?.includes(s) ? ` — ${lang === "ar" ? "نفدت" : "Sold out"}` : ""}
                                 </option>
                               ))}
                             </select>

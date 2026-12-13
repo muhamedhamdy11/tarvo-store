@@ -9,7 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BRAND, PRODUCTS, productById, type Product } from "./data";
+import { BRAND, PRODUCTS, type Product } from "./data";
+import { CatalogContext } from "@/lib/catalog/context";
 import { track } from "./analytics";
 
 export type CartLine = {
@@ -65,6 +66,7 @@ const PROMOS: Record<string, { type: "percent"; value: number; minItems?: number
 };
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const catalog = useContext(CatalogContext);
   const [lines, setLines] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
   const [promo, setPromo] = useState("");
@@ -78,7 +80,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (rawCart) {
         const parsed = JSON.parse(rawCart) as CartLine[];
         if (Array.isArray(parsed)) {
-          setLines(parsed.filter((l) => productById(l.id)));
+          setLines(parsed.filter((l) => catalog.some((p) => p.id === l.id)));
         }
       }
       const rawPromo = localStorage.getItem(PROMO_KEY);
@@ -118,7 +120,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [open]);
 
   const add = useCallback((id: string, size: string, color: string, qty = 1) => {
-    const product = productById(id);
+    const product = catalog.find((p) => p.id === id);
     if (!product) return;
     const key = `${id}::${size}::${color}`;
     setLines((prev) => {
@@ -165,7 +167,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         return next;
       });
       const tracked = incoming
-        .map((item) => productById(item.id))
+        .map((item) => catalog.find((p) => p.id === item.id))
         .filter((product): product is Product => Boolean(product))
         .map((product) => ({
           id: product.id,
@@ -199,9 +201,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const items = useMemo(
     () =>
       lines
-        .map((line) => ({ line, product: productById(line.id)! }))
+        .map((line) => ({ line, product: catalog.find((p) => p.id === line.id)! }))
         .filter((i) => Boolean(i.product)),
-    [lines]
+    [lines, catalog]
   );
 
   const count = useMemo(() => lines.reduce((n, l) => n + l.qty, 0), [lines]);

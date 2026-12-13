@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { PRODUCTS } from "@/lib/data";
+import { getCatalogProducts } from "@/lib/catalog/store";
 import { POLICY_SLUGS } from "@/lib/policies";
 
 const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const products = PRODUCTS.map((p) => ({
+  const products = (await getCatalogProducts()).filter((p) => !p.hidden).map((p) => ({
     url: `${base}/product/${p.slug}`,
     lastModified: now,
     changeFrequency: "weekly" as const,

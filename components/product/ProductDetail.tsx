@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PRODUCTS, type Product } from "@/lib/data";
+import { type Product } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -82,7 +83,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
   const color = product.colors[colorIdx];
   const oneSize = product.sizes.length === 1;
-  const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+  const catalog = useCatalog();
+  const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const guideKind: "tops" | "bottoms" =
     product.category === "bottoms" ? "bottoms" : "tops";
   const [showBar, setShowBar] = useState(false);
@@ -290,6 +292,8 @@ export function ProductDetail({ product }: { product: Product }) {
                     {product.sizes.map((s) => (
                       <button
                         key={s}
+                        disabled={product.soldOutSizes?.includes(s)}
+                        title={product.soldOutSizes?.includes(s) ? (lang === "ar" ? "نفدت" : "Sold out") : undefined}
                         onClick={() => {
                           setSize(s);
                           setErr(false);
@@ -299,7 +303,8 @@ export function ProductDetail({ product }: { product: Product }) {
                           size === s
                             ? "border-bone bg-bone text-ink"
                             : "border-bone/20 text-bone/65 hover:border-bone/60 hover:text-bone",
-                          err && "border-[#b4543e]/70"
+                          err && "border-[#b4543e]/70",
+                          product.soldOutSizes?.includes(s) && "cursor-not-allowed opacity-35 line-through"
                         )}
                       >
                         {s}

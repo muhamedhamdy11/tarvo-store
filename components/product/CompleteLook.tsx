@@ -1,6 +1,7 @@
 "use client";
 
-import { completeLookFor, recommendedSize, type Product } from "@/lib/data";
+import { COMPLETE_LOOKS, availableSize, type Product } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -13,19 +14,28 @@ export function CompleteLook({ product }: { product: Product }) {
   const { add } = useCart();
   const { push } = useToast();
 
-  const pieces = completeLookFor(product);
+  const catalog = useCatalog();
+  const lookIds =
+    COMPLETE_LOOKS[product.id] ??
+    catalog
+      .filter((p) => p.id !== product.id && p.category !== product.category)
+      .slice(0, 3)
+      .map((p) => p.id);
+  const pieces = lookIds
+    .map((id) => catalog.find((p) => p.id === id))
+    .filter((p): p is Product => Boolean(p));
   if (pieces.length === 0) return null;
 
   const lookTotal = product.price + pieces.reduce((n, p) => n + p.price, 0);
 
   const addPiece = (piece: Product) => {
-    add(piece.id, recommendedSize(piece), piece.colors[0].name.en, 1);
+    add(piece.id, availableSize(piece), piece.colors[0].name.en, 1);
     push(t("toast.added"));
   };
 
   const addAll = () => {
     for (const piece of pieces) {
-      add(piece.id, recommendedSize(piece), piece.colors[0].name.en, 1);
+      add(piece.id, availableSize(piece), piece.colors[0].name.en, 1);
     }
     track("add_to_cart", {
       items: pieces.map((p) => ({
@@ -49,7 +59,7 @@ export function CompleteLook({ product }: { product: Product }) {
 
       <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
         {pieces.map((piece) => {
-          const size = recommendedSize(piece);
+          const size = availableSize(piece);
           return (
             <div key={piece.id}>
               <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[#ece5d9]">

@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { CATEGORIES } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { ProductCard } from "../ProductCard";
 
@@ -17,6 +18,7 @@ export function ShopClient({
   initialCategory?: string;
 }) {
   const { t, bi } = useLang();
+  const products = useCatalog();
   const [gender, setGender] = useState<Gender>(
     initialGender === "men" || initialGender === "women" || initialGender === "unisex"
       ? initialGender
@@ -28,13 +30,13 @@ export function ShopClient({
   const [sort, setSort] = useState<Sort>("featured");
 
   const filtered = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...products];
     if (gender !== "all") list = list.filter((p) => p.gender === gender || p.gender === "unisex");
     if (category !== "all") list = list.filter((p) => p.category === category);
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
     return list;
-  }, [gender, category, sort]);
+  }, [gender, category, sort, products]);
 
   const genderOptions: Array<{ key: Gender; label: string }> = [
     { key: "all", label: bi({ en: "All", ar: "الكل" }) },

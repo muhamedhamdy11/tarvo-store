@@ -11,7 +11,8 @@ import { track } from "@/lib/analytics";
 import { addRecentOrder } from "@/lib/checkout-storage";
 import { Mark } from "../Logo";
 import { ProductVisual } from "../ProductVisual";
-import { productById, WHATSAPP_URL, type Bi } from "@/lib/data";
+import { WHATSAPP_URL, type Bi } from "@/lib/data";
+import { useCatalog } from "@/lib/catalog/context";
 
 type SnapItem = {
   id?: string;
@@ -43,6 +44,8 @@ const KEY = "tarvo_last_order";
 
 export function SuccessClient() {
   const { t, bi, lang } = useLang();
+  const products = useCatalog();
+  const byId = (id: string) => products.find((p) => p.id === id);
   const { add, setOpen } = useCart();
   const { push } = useToast();
   const router = useRouter();
@@ -106,7 +109,7 @@ export function SuccessClient() {
     if (!snap) return;
     let added = 0;
     for (const item of snap.items) {
-      const product = item.id ? productById(item.id) : undefined;
+      const product = item.id ? byId(item.id) : undefined;
       if (!product) continue;
       const color =
         product.colors.find((c) => c.hex === item.tone) ||
@@ -302,7 +305,7 @@ export function SuccessClient() {
                 <>
                   <ul className="py-2">
                     {snap.items.map((item, i) => {
-                      const thumb = item.id ? productById(item.id) : undefined;
+                      const thumb = item.id ? byId(item.id) : undefined;
                       return (
                       <li key={i} className="flex items-center gap-3 py-2.5">
                         <div

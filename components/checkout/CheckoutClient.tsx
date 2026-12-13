@@ -89,6 +89,7 @@ export function CheckoutClient() {
     city: "",
     governorate: "",
     postal: "",
+    landmark: "",
     delivery: "standard" as "standard" | "express",
     payment: "card" as "card" | "wallet" | "cod",
     wallet: "vodafone" as "vodafone" | "instapay",
@@ -143,6 +144,7 @@ export function CheckoutClient() {
       "city",
       "governorate",
       "postal",
+      "landmark",
     ] as const;
     if (!keys.some((key) => saved[key])) return;
     setForm((prev) => {
@@ -288,7 +290,9 @@ export function CheckoutClient() {
             last: form.last,
             email: form.email,
             phone: form.phone,
-            address: form.address,
+            address: form.landmark.trim()
+              ? `${form.address} — ${t("checkout.landmark")}: ${form.landmark.trim()}`
+              : form.address,
             city: form.city,
             governorate: form.governorate,
             postal: form.postal,
@@ -317,6 +321,7 @@ export function CheckoutClient() {
         city: form.city,
         governorate: form.governorate,
         postal: form.postal,
+        landmark: form.landmark,
       };
       saveDetails(details);
       addRecentOrder({
@@ -656,6 +661,17 @@ export function CheckoutClient() {
                         {errors.postal}
                       </p>
                     )}
+                  </div>
+                  <div>
+                    <label className="field-label" htmlFor="landmark">{t("checkout.landmark")}</label>
+                    <input
+                      id="landmark"
+                      className="field"
+                      value={form.landmark}
+                      onChange={(e) => set("landmark", e.target.value)}
+                      autoComplete="off"
+                      placeholder={t("checkout.landmarkHint")}
+                    />
                   </div>
                 </div>
               </div>
