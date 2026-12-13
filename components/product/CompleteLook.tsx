@@ -1,0 +1,96 @@
+"use client";
+
+import { completeLookFor, recommendedSize, type Product } from "@/lib/data";
+import { useCart } from "@/lib/cart";
+import { useLang } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
+import { formatEGP } from "@/lib/format";
+import { track } from "@/lib/analytics";
+import { ProductVisual } from "../ProductVisual";
+
+export function CompleteLook({ product }: { product: Product }) {
+  const { t, bi, lang } = useLang();
+  const { add } = useCart();
+  const { push } = useToast();
+
+  const pieces = completeLookFor(product);
+  if (pieces.length === 0) return null;
+
+  const lookTotal = product.price + pieces.reduce((n, p) => n + p.price, 0);
+
+  const addPiece = (piece: Product) => {
+    add(piece.id, recommendedSize(piece), piece.colors[0].name.en, 1);
+    push(t("toast.added"));
+  };
+
+  const addAll = () => {
+    for (const piece of pieces) {
+      add(piece.id, recommendedSize(piece), piece.colors[0].name.en, 1);
+    }
+    track("add_to_cart", {
+      items: pieces.map((p) => ({
+        id: p.id,
+        name: p.name.en,
+        price: p.price,
+        qty: 1,
+      })),
+    });
+    push(t("toast.added"));
+  };
+
+  return (
+    <div className="mt-16 border-t border-bone/10 pt-10 md:mt-20">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <h2 className="display text-h3">{t("product.complete")}</h2>
+        <p className="num text-[12px] tabular-nums text-bone/40">
+          {formatEGP(lookTotal, lang)}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6">
+        {pieces.map((piece) => {
+          const size = recommendedSize(piece);
+          return (
+            <div key={piece.id}>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-[3px] bg-[#ece5d9]">
+                <ProductVisual
+                  product={piece}
+                  color={piece.colors[0].hex}
+                  showMeta={false}
+                  className="h-full w-full"
+                />
+              </div>
+              <p className="display mt-3 text-[14px] leading-tight">
+                {bi(piece.name)}
+              </p>
+              <div className="mt-1 flex items-center justify-between gap-2">
+                <span className="num text-[12px] tabular-nums text-bone/55">
+                  {formatEGP(piece.price, lang)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => addPiece(piece)}
+                  className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9.5px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
+                >
+                  {t("common.add")} · {size}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-md text-[11px] leading-relaxed text-bone/35">
+          {t("look.note")}
+        </p>
+        <button type="button" onClick={addAll} className="btn btn-outline shrink-0">
+          <span>{t("look.addAll")}</span>
+          <span className="num text-[11px] tabular-nums opacity-60">
+            {formatEGP(pieces.reduce((n, p) => n + p.price, 0), lang)}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}

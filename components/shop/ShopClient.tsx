@@ -1,0 +1,157 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { CATEGORIES, PRODUCTS } from "@/lib/data";
+import { useLang } from "@/lib/i18n";
+import { ProductCard } from "../ProductCard";
+
+type Gender = "all" | "men" | "women" | "unisex";
+type Sort = "featured" | "low" | "high";
+
+export function ShopClient({
+  initialGender,
+  initialCategory,
+}: {
+  initialGender?: string;
+  initialCategory?: string;
+}) {
+  const { t, bi } = useLang();
+  const [gender, setGender] = useState<Gender>(
+    initialGender === "men" || initialGender === "women" || initialGender === "unisex"
+      ? initialGender
+      : "all"
+  );
+  const [category, setCategory] = useState(
+    CATEGORIES.some((c) => c.key === initialCategory) ? initialCategory! : "all"
+  );
+  const [sort, setSort] = useState<Sort>("featured");
+
+  const filtered = useMemo(() => {
+    let list = [...PRODUCTS];
+    if (gender !== "all") list = list.filter((p) => p.gender === gender || p.gender === "unisex");
+    if (category !== "all") list = list.filter((p) => p.category === category);
+    if (sort === "low") list.sort((a, b) => a.price - b.price);
+    if (sort === "high") list.sort((a, b) => b.price - a.price);
+    return list;
+  }, [gender, category, sort]);
+
+  const genderOptions: Array<{ key: Gender; label: string }> = [
+    { key: "all", label: bi({ en: "All", ar: "الكل" }) },
+    { key: "women", label: t("nav.women") },
+    { key: "men", label: t("nav.men") },
+    { key: "unisex", label: bi({ en: "Unisex", ar: "للجنسين" }) },
+  ];
+
+  return (
+    <section className="pb-24 pt-[112px] md:pt-[132px]">
+      <div className="wrap">
+        <div className="flex flex-col justify-between gap-6 border-b border-bone/10 pb-8 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow mb-4">
+              <span className="dot-live" />
+              {t("home.kicker")}
+            </p>
+            <h1 className="display text-h2">
+              {t("shop.title")}
+              <span className="text-sand">.</span>
+            </h1>
+          </div>
+          <p className="lead max-w-sm md:text-end">{t("shop.copy")}</p>
+        </div>
+      </div>
+
+      <div className="sticky top-[64px] z-40 mt-5 border-y border-bone/10 bg-ink/85 backdrop-blur-xl md:top-[64px]">
+        <div className="wrap flex items-center justify-between gap-4 py-3.5">
+          <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
+            {genderOptions.map((g) => (
+              <button
+                key={g.key}
+                onClick={() => setGender(g.key)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
+                  gender === g.key
+                    ? "bg-bone text-ink"
+                    : "border border-bone/15 text-bone/55 hover:border-bone/40 hover:text-bone"
+                }`}
+              >
+                {g.label}
+              </button>
+            ))}
+            <span className="mx-2 h-4 w-px shrink-0 bg-bone/15" />
+            {CATEGORIES.map((c) => (
+              <button
+                key={c.key}
+                onClick={() => setCategory(c.key)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
+                  category === c.key
+                    ? "bg-bone text-ink"
+                    : "text-bone/45 hover:text-bone"
+                }`}
+              >
+                {bi(c.key === "all" ? { en: "All pieces", ar: "كل القطع" } : c.label)}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-4">
+            <span className="hidden text-[9.5px] tracking-[0.16em] text-bone/35 uppercase xl:block">
+              {filtered.length} {t("shop.count")}
+            </span>
+            <div className="relative">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as Sort)}
+                className="appearance-none rounded-full border border-bone/15 bg-transparent py-1.5 ps-3 pe-8 text-[10px] tracking-[0.06em] text-bone/70 focus:outline-none"
+                aria-label={t("shop.sort")}
+              >
+                <option value="featured" className="bg-ink">{t("shop.sortFeatured")}</option>
+                <option value="low" className="bg-ink">{t("shop.sortLow")}</option>
+                <option value="high" className="bg-ink">{t("shop.sortHigh")}</option>
+              </select>
+              <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-bone/40">
+                <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
+                  <path d="m2 4.5 4 4 4-4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="wrap mt-10">
+        {filtered.length === 0 ? (
+          <div className="flex flex-col items-center py-24 text-center">
+            <p className="display text-[26px] text-bone/70">{t("shop.empty")}</p>
+            <button
+              onClick={() => {
+                setGender("all");
+                setCategory("all");
+              }}
+              className="btn btn-outline mt-7"
+            >
+              <span>{t("shop.clear")}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 md:gap-y-16">
+            {filtered.map((product, i) => (
+              <ProductCard key={product.id} product={product} index={i} />
+            ))}
+          </div>
+        )}
+
+        <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">
+          <p className="max-w-md text-[13px] leading-relaxed text-bone/45">
+            {bi({
+              en: "Drop 001 is a closed run of six pieces. When a size sells out, it does not come back.",
+              ar: "دروب ٠٠١ دفعة مغلقة من ست قطع. لما مقاس يخلص، مش بيرجع تاني.",
+            })}
+          </p>
+          <Link href="/#standard" className="link-line text-bone/70">
+            {t("home.cta2")}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

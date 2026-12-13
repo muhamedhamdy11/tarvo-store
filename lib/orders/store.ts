@@ -1,0 +1,232 @@
+import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { Order, OrderStatus, PublicOrder } from "./types";
+
+/**
+ * Order store with two backends behind one small interface:
+ *
+ * - Supabase (production): when SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are
+ *   set, orders live in the `orders` table and audit events in `orders_audit`
+ *   (see supabase/schema.sql). Each row stores the full order as JSON in the
+ *   `data` column, so the schema stays in sync with `types.ts` effortlessly.
+ * - Local file (development fallback): `.data/orders.json`, good for local dev
+ *   and a single long-running server. Serverless hosts such as Vercel give
+ *   each invocation an ephemeral filesystem, so production must use Supabase
+ *   (or point ORDERS_DIR at a mounted volume).
+ *
+ * The service-role key is server-only: it bypasses Row Level Security, which
+ * is why the tables enable RLS with no public policies. Never expose it to
+ * the browser.
+ */
+
+const DATA_DIR = process.env.ORDERS_DIR || path.join(process.cwd(), ".data");
+const FILE = path.join(DATA_DIR, "orders.json");
+const MAX_ORDERS = 5000;
+
+type StoreFile = { version: 1; orders: Order[] };
+type OrderPatch = Partial<Pick<Order, "status" | "paymentStatus" | "emails">>;
+
+// ── Backend selection ──────────────────────────────────────────────────────
+
+const SUPABASE_URL = process.env.SUPABASE_URL?.trim() || "";
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || "";
+const useSupabase = Boolean(SUPABASE_URL && SUPABASE_KEY);
+
+let client: SupabaseClient | null = null;
+function db(): SupabaseClient {
+  if (!client) {
+    client = createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return client;
+}
+
+// ── File backend (local development) ───────────────────────────────────────
+
+let queue: Promise<unknown> = Promise.resolve();
+
+function serial<T>(task: () => Promise<T>): Promise<T> {
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
+async function readAll(): Promise<Order[]> {
+  try {
+    const raw = await readFile(FILE, "utf8");
+    const parsed = JSON.parse(raw) as StoreFile;
+    return Array.isArray(parsed.orders) ? parsed.orders : [];
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") return [];
+    console.error("[orders] could not read store", error);
+    return [];
+  }
+}
+
+async function writeAll(orders: Order[]) {
+  await mkdir(DATA_DIR, { recursive: true });
+  const body: StoreFile = { version: 1, orders: orders.slice(0, MAX_ORDERS) };
+  const tmp = `${FILE}.${process.pid}.tmp`;
+  await writeFile(tmp, JSON.stringify(body), "utf8");
+  await rename(tmp, FILE);
+}
+
+async function fileCreateOrder(order: Order): Promise<Order> {
+  return serial(async () => {
+    const orders = await readAll();
+    orders.unshift(order);
+    await writeAll(orders);
+    return order;
+  });
+}
+
+async function fileUpdateOrder(
+  id: string,
+  patch: OrderPatch
+): Promise<Order | null> {
+  return serial(async () => {
+    const orders = await readAll();
+    const index = orders.findIndex(
+      (order) => order.id.toUpperCase() === id.trim().toUpperCase()
+    );
+    if (index === -1) return null;
+    const next = mergePatch(orders[index], patch);
+    orders[index] = next;
+    await writeAll(orders);
+    return next;
+  });
+}
+
+// ── Supabase backend (production) ──────────────────────────────────────────
+
+async function sbCreateOrder(order: Order): Promise<Order> {
+  const { error } = await db()
+    .from("orders")
+    .insert({ id: order.id, data: order, created_at: order.createdAt });
+  if (error) throw error;
+  return order;
+}
+
+async function sbGetOrder(id: string): Promise<Order | null> {
+  const needle = id.trim().toUpperCase().replace(/[%_]/g, "");
+  const { data, error } = await db()
+    .from("orders")
+    .select("data")
+    .ilike("id", needle)
+    .maybeSingle();
+  if (error) {
+    console.error("[orders] supabase read failed", error);
+    return null;
+  }
+  return ((data?.data as Order | undefined) ?? null);
+}
+
+async function sbListOrders(limit = 200): Promise<Order[]> {
+  const { data, error } = await db()
+    .from("orders")
+    .select("data")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) {
+    console.error("[orders] supabase list failed", error);
+    return [];
+  }
+  return ((data ?? []) as Array<{ data: Order }>).map((row) => row.data);
+}
+
+async function sbUpdateOrder(
+  id: string,
+  patch: OrderPatch
+): Promise<Order | null> {
+  const current = await sbGetOrder(id);
+  if (!current) return null;
+  const next = mergePatch(current, patch);
+  const { error } = await db()
+    .from("orders")
+    .update({ data: next })
+    .eq("id", current.id);
+  if (error) throw error;
+  return next;
+}
+
+function mergePatch(order: Order, patch: OrderPatch): Order {
+  return {
+    ...order,
+    ...patch,
+    emails: { ...order.emails, ...patch.emails },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// ── Public interface (unchanged for all routes) ────────────────────────────
+
+export function makeOrderId() {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
+  return `TRV-${stamp}${rand}`;
+}
+
+export async function createOrder(order: Order): Promise<Order> {
+  return useSupabase ? sbCreateOrder(order) : fileCreateOrder(order);
+}
+
+export async function getOrder(id: string): Promise<Order | null> {
+  if (useSupabase) return sbGetOrder(id);
+  const orders = await readAll();
+  const needle = id.trim().toUpperCase();
+  return orders.find((order) => order.id.toUpperCase() === needle) || null;
+}
+
+export async function listOrders(limit = 200): Promise<Order[]> {
+  if (useSupabase) return sbListOrders(limit);
+  const orders = await readAll();
+  return orders.slice(0, limit);
+}
+
+export async function updateOrder(
+  id: string,
+  patch: OrderPatch
+): Promise<Order | null> {
+  return useSupabase ? sbUpdateOrder(id, patch) : fileUpdateOrder(id, patch);
+}
+
+export async function appendAudit(line: Record<string, unknown>) {
+  const payload = { at: new Date().toISOString(), ...line };
+  try {
+    if (useSupabase) {
+      const { error } = await db()
+        .from("orders_audit")
+        .insert({ at: payload.at, line: payload });
+      if (error) throw error;
+      return;
+    }
+    await mkdir(DATA_DIR, { recursive: true });
+    await appendFile(
+      path.join(DATA_DIR, "orders-audit.jsonl"),
+      JSON.stringify(payload) + "\n",
+      "utf8"
+    );
+  } catch (error) {
+    console.error("[orders] audit write failed", error);
+  }
+}
+
+export function toPublicOrder(order: Order): PublicOrder {
+  const { emails: _emails, mode: _mode, ...rest } = order;
+  return rest;
+}
+
+export const ORDER_STATUSES: OrderStatus[] = [
+  "new",
+  "packed",
+  "shipped",
+  "delivered",
+  "cancelled",
+];
+
+export function isOrderStatus(value: unknown): value is OrderStatus {
+  return typeof value === "string" && (ORDER_STATUSES as string[]).includes(value);
+}

@@ -1,0 +1,691 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/i18n";
+import { useCart } from "@/lib/cart";
+import { useToast } from "@/lib/toast";
+import { formatEGP, cx, itemCount } from "@/lib/format";
+import { productById, recommendedSize, WHATSAPP_URL } from "@/lib/data";
+import { deliveryEstimate } from "@/lib/delivery";
+import {
+  clearRecentOrders,
+  loadDetails,
+  loadRecentOrders,
+  type RecentOrder,
+} from "@/lib/checkout-storage";
+import type { PublicOrder } from "@/lib/orders/types";
+import { ProductVisual } from "../ProductVisual";
+
+const STATUS_KEYS = [
+  "new",
+  "packed",
+  "shipped",
+  "delivered",
+  "cancelled",
+] as const;
+
+type StatusKey = (typeof STATUS_KEYS)[number];
+
+const STATUS_LABELS: Record<StatusKey, string> = {
+  new: "track.status.new",
+  packed: "track.status.packed",
+  shipped: "track.status.shipped",
+  delivered: "track.status.delivered",
+  cancelled: "track.status.cancelled",
+};
+
+export function OrderLookup() {
+  const { t, lang, bi } = useLang();
+  const { add, setOpen } = useCart();
+  const { push } = useToast();
+  const router = useRouter();
+  const [orderId, setOrderId] = useState("");
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [order, setOrder] = useState<PublicOrder | null>(null);
+  const [recent, setRecent] = useState<RecentOrder[]>([]);
+  const [exOpen, setExOpen] = useState(false);
+  const [exItemId, setExItemId] = useState("");
+  const [exSize, setExSize] = useState("");
+  const [exReason, setExReason] = useState<"small" | "large" | "other">("small");
+  const [exBusy, setExBusy] = useState(false);
+  const [exSent, setExSent] = useState(false);
+  const [exError, setExError] = useState("");
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("order");
+    if (fromUrl) setOrderId(fromUrl.toUpperCase());
+    const saved = loadDetails();
+    if (saved?.email) setEmail(saved.email);
+    setRecent(loadRecentOrders());
+  }, []);
+
+  const find = async (nextOrder = orderId, nextEmail = email) => {
+    setBusy(true);
+    setError("");
+    setOrder(null);
+    setOrderId(nextOrder);
+    setEmail(nextEmail);
+    try {
+      const res = await fetch("/api/orders/lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: nextOrder, email: nextEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setError(t("track.notFound"));
+        setBusy(false);
+        return;
+      }
+      setOrder(data.order as PublicOrder);
+      window.setTimeout(() => {
+        resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    } catch {
+      setError(t("track.error"));
+    }
+    setBusy(false);
+  };
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    void find();
+  };
+
+  const reorder = () => {
+    if (!order) return;
+    let added = 0;
+    for (const item of order.items) {
+      const product = productById(item.id);
+      if (!product) continue;
+      const color =
+        product.colors.find((c) => c.hex === item.hex) ||
+        product.colors.find((c) => c.name.en === item.color.en) ||
+        product.colors[0];
+      add(
+        product.id,
+        product.sizes.includes(item.size) ? item.size : product.sizes[0],
+        color.name.en,
+        item.qty
+      );
+      added += 1;
+    }
+    if (added === 0) {
+      push(bi({ en: "Those pieces are no longer available.", ar: "القطع دي مش متاحة دلوقتي." }));
+      return;
+    }
+    setOpen(false);
+    push(t("toast.added"));
+    router.push("/checkout");
+  };
+
+  const copyNumber = async () => {
+    if (!order) return;
+    try {
+      await navigator.clipboard.writeText(order.id);
+      push(t("toast.copied"));
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  useEffect(() => {
+    setExOpen(false);
+    setExSent(false);
+    setExError("");
+    if (!order) return;
+    const first = order.items[0];
+    if (!first) return;
+    setExItemId(first.id);
+    const product = productById(first.id);
+    setExSize(product ? recommendedSize(product) : first.size);
+  }, [order]);
+
+  const submitExchange = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!order || exBusy) return;
+    setExBusy(true);
+    setExError("");
+    try {
+      const res = await fetch("/api/orders/exchange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order: order.id,
+          email: order.customer.email,
+          itemId: exItemId,
+          wantedSize: exSize,
+          reason: exReason,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (res.ok && data?.ok) {
+        setExSent(true);
+      } else {
+        setExError(t("exchange.error"));
+      }
+    } catch {
+      setExError(t("exchange.error"));
+    }
+    setExBusy(false);
+  };
+
+  const status: StatusKey = order ? (order.status as StatusKey) : "new";
+  const placed = order
+    ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Cairo",
+      }).format(new Date(order.createdAt))
+    : "";
+
+  const paymentLabel = order
+    ? order.payment === "cod"
+      ? t("checkout.codTab")
+      : order.payment === "wallet"
+        ? t("checkout.wallet")
+        : t("checkout.card")
+    : "";
+
+  const timeline = [
+    { key: "new", label: t("track.status.new") },
+    { key: "packed", label: t("track.status.packed") },
+    { key: "shipped", label: t("track.status.shipped") },
+    { key: "delivered", label: t("track.status.delivered") },
+  ] as const;
+  const activeIndex = order
+    ? Math.max(0, timeline.findIndex((step) => step.key === order.status))
+    : 0;
+  const cancelled = order?.status === "cancelled";
+  const estimate = order
+    ? deliveryEstimate(order.delivery, order.customer.governorate, lang, new Date(order.createdAt))
+        .label
+    : "";
+  const helpUrl = order
+    ? `${WHATSAPP_URL}?text=${encodeURIComponent(
+        lang === "ar"
+          ? `أهلاً تارفو، محتاج مساعدة في الأوردر ${order.id}.`
+          : `Hi TARVO, I need help with order ${order.id}.`
+      )}`
+    : WHATSAPP_URL;
+
+  return (
+    <>
+      <p className="eyebrow">
+        <span className="dot-live" />
+        {t("track.kicker")}
+      </p>
+      <h1 className="display mt-5 text-[clamp(2.4rem,6vw,4.6rem)]">
+        <span className="block">{t("track.title1")}</span>
+        <span className="display-italic block text-sand">
+          {t("track.title2")}
+        </span>
+      </h1>
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <form onSubmit={submit} className="self-start">
+        <p className="max-w-md text-[13px] leading-relaxed text-bone/50">
+          {t("track.copy")}
+        </p>
+
+        <div className="mt-8 grid gap-6">
+          <div>
+            <label htmlFor="order-id" className="field-label">
+              {t("track.order")}
+            </label>
+            <input
+              id="order-id"
+              className="field"
+              value={orderId}
+              onChange={(e) => setOrderId(e.target.value.toUpperCase())}
+              placeholder="TRV-XXXXXXX"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+          <div>
+            <label htmlFor="order-email" className="field-label">
+              {t("track.email")}
+            </label>
+            <input
+              id="order-email"
+              type="email"
+              className="field"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <p className="mt-5 rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={busy || !orderId.trim() || !email.trim()}
+          className="btn btn-bone mt-8 min-w-[190px]"
+        >
+          <span>{busy ? t("track.finding") : t("track.submit")}</span>
+          <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
+            <path
+              d="M5 12h14m-6-6 6 6-6 6"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <p className="mt-6 text-[11px] leading-relaxed text-bone/35">
+          {t("track.help")}{" "}
+          <a
+            href={WHATSAPP_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-bone/60 underline underline-offset-4 transition hover:text-bone"
+          >
+            {t("track.whatsapp")}
+          </a>
+        </p>
+
+        {recent.length > 0 && (
+          <div className="mt-10 border-t border-bone/10 pt-6">
+            <div className="flex items-center justify-between gap-4">
+              <p className="field-label !mb-0">{t("track.recent")}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecentOrders();
+                  setRecent([]);
+                }}
+                className="text-[9px] tracking-[0.12em] text-bone/35 uppercase underline underline-offset-4 transition hover:text-bone"
+              >
+                {t("track.clear")}
+              </button>
+            </div>
+            <ul className="mt-3 divide-y divide-bone/8">
+              {recent.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    onClick={() => void find(entry.id, entry.email)}
+                    className="group flex w-full items-center justify-between gap-4 py-3 text-start"
+                  >
+                    <span className="min-w-0">
+                      <span className="num block text-[11px] tabular-nums tracking-[0.05em] text-bone/70 transition group-hover:text-sand">
+                        {entry.id}
+                      </span>
+                      <span className="mt-0.5 block text-[9.5px] text-bone/30">
+                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          timeZone: "Africa/Cairo",
+                        }).format(new Date(entry.createdAt))}
+                        {" · "}
+                        {itemCount(entry.items, lang)}
+                      </span>
+                    </span>
+                    <span className="num shrink-0 text-[10.5px] tabular-nums text-bone/45">
+                      {formatEGP(entry.total, lang)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </form>
+
+      <div>
+        {!order ? (
+          <div className="flex min-h-[260px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
+            <span className="font-brand text-[28px] text-bone/15">TARVO</span>
+            <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/30">
+              {t("track.emptyOrder")}
+            </p>
+          </div>
+        ) : (
+          <div ref={resultRef} className="scroll-mt-[132px] border border-bone/12 bg-[#0b0b0e]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 px-5 py-4 md:px-6">
+              <div>
+                <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                  {t("track.result")}
+                </p>
+                <p className="num mt-1 text-[13px] tabular-nums tracking-[0.06em] text-sand">
+                  {order.id}
+                </p>
+              </div>
+              <span className="rounded-full border border-sand/35 px-3 py-1.5 text-[9px] tracking-[0.14em] text-sand uppercase">
+                {t(STATUS_LABELS[status] as Parameters<typeof t>[0])}
+              </span>
+            </div>
+
+            <div className="px-5 py-4 text-[10.5px] text-bone/40 md:px-6">
+              {t("track.placed")} · {placed}
+            </div>
+
+            <div className="border-t border-bone/10 px-5 py-5 md:px-6">
+              <p className="mb-4 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                {t("track.timeline")}
+              </p>
+              <div className="relative">
+                <div className="absolute inset-x-0 top-[5px] h-px bg-bone/12" />
+                <div
+                  className="absolute start-0 top-[5px] h-px bg-sand transition-[width] duration-700 ease-out"
+                  style={{
+                    width: cancelled
+                      ? "0%"
+                      : `${(activeIndex / (timeline.length - 1)) * 100}%`,
+                  }}
+                />
+                <ol className="relative grid grid-cols-4 gap-1">
+                  {timeline.map((step, index) => {
+                    const reached = !cancelled && index <= activeIndex;
+                    const current = !cancelled && index === activeIndex;
+                    return (
+                      <li key={step.key} className="flex flex-col items-center gap-2">
+                        <span
+                          className={cx(
+                            "h-[11px] w-[11px] rounded-full border transition-colors",
+                            reached
+                              ? "border-sand bg-sand"
+                              : "border-bone/25 bg-[#0b0b0e]",
+                            current && "ring-4 ring-sand/15"
+                          )}
+                        />
+                        <span
+                          className={cx(
+                            "text-center text-[8.5px] leading-tight tracking-[0.06em] uppercase",
+                            current
+                              ? "text-sand"
+                              : reached
+                                ? "text-bone/55"
+                                : "text-bone/25"
+                          )}
+                        >
+                          {step.label}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+              {cancelled && (
+                <p className="mt-4 text-[10.5px] text-[#c17a63]">
+                  {t("track.status.cancelled")}
+                </p>
+              )}
+            </div>
+
+            <ul className="border-t border-bone/10 px-5 md:px-6">
+              {order.items.map((item, index) => {
+                const product = productById(item.id);
+                return (
+                  <li
+                    key={`${item.id}-${item.size}-${index}`}
+                    className="flex items-center gap-3 py-3"
+                  >
+                    <div
+                      className="relative h-[54px] w-[42px] shrink-0 overflow-hidden rounded-[2px]"
+                      style={{ background: item.hex }}
+                    >
+                      {product && (
+                        <ProductVisual
+                          product={product}
+                          color={item.hex}
+                          showMeta={false}
+                          className="h-full w-full"
+                        />
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="display truncate text-[13px]">
+                        {bi(item.name)}
+                      </p>
+                      <p className="text-[9px] tracking-[0.08em] text-bone/35 uppercase">
+                        {item.size} · {bi(item.color)}
+                      </p>
+                    </div>
+                    <div className="text-end">
+                      <p className="num text-[10.5px] tabular-nums text-bone/70">
+                        ×{item.qty}
+                      </p>
+                      <p className="num text-[10px] tabular-nums text-bone/35">
+                        {formatEGP(item.price * item.qty, lang)}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="space-y-1.5 border-t border-bone/10 px-5 py-4 text-[11px] text-bone/55 md:px-6">
+              <div className="flex justify-between">
+                <span>{t("common.subtotal")}</span>
+                <span className="num tabular-nums text-bone/80">
+                  {formatEGP(order.subtotal, lang)}
+                </span>
+              </div>
+              {order.discount > 0 && (
+                <div className="flex justify-between text-sand">
+                  <span>{t("common.discount")}</span>
+                  <span className="num tabular-nums">
+                    −{formatEGP(order.discount, lang)}
+                  </span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>{t("common.shipping")}</span>
+                <span className="num tabular-nums">
+                  {order.deliveryFee === 0
+                    ? t("common.free")
+                    : formatEGP(order.deliveryFee, lang)}
+                </span>
+              </div>
+              {order.codFee > 0 && (
+                <div className="flex justify-between">
+                  <span>{t("checkout.cod")}</span>
+                  <span className="num tabular-nums">
+                    {formatEGP(order.codFee, lang)}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex items-baseline justify-between border-t border-bone/15 px-5 py-4 md:px-6">
+              <span className="text-[10px] tracking-[0.18em] uppercase">
+                {t("common.total")}
+              </span>
+              <span className="num text-[22px] tabular-nums">
+                {formatEGP(order.total, lang)}
+              </span>
+            </div>
+
+            <div className="grid gap-4 border-t border-bone/10 px-5 py-4 text-[11px] leading-relaxed text-bone/45 md:grid-cols-2 md:px-6">
+              <div>
+                <p className="mb-1 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                  {t("track.shippingTo")}
+                </p>
+                <p className="text-bone/65">
+                  {order.customer.first} {order.customer.last}
+                  <br />
+                  {order.customer.address}, {order.customer.city},{" "}
+                  {order.customer.governorate}
+                  {order.customer.postal ? ` ${order.customer.postal}` : ""}
+                  <br />
+                  {order.customer.phone}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <p>
+                  <span className="text-bone/30">{t("track.payment")}: </span>
+                  {paymentLabel}
+                </p>
+                <p>
+                  <span className="text-bone/30">{t("track.delivery")}: </span>
+                  {order.delivery === "express"
+                    ? t("checkout.express")
+                    : t("checkout.standard")}
+                </p>
+                {!cancelled && order.status !== "delivered" && (
+                  <p>
+                    <span className="text-bone/30">{t("track.estimate")}: </span>
+                    <span className="text-bone/65">{estimate}</span>
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="border-t border-bone/10 px-5 py-4 md:px-6">
+              <button type="button" onClick={reorder} className="btn btn-outline w-full">
+                <span>{t("track.reorder")}</span>
+                <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                  <path
+                    d="M5 12h14m-6-6 6 6-6 6"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            {!cancelled && (
+              <div className="border-t border-bone/10 px-5 py-4 md:px-6">
+                {!exOpen && !exSent ? (
+                  <button
+                    type="button"
+                    onClick={() => setExOpen(true)}
+                    className="text-[10px] tracking-[0.16em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
+                  >
+                    {t("exchange.title")}
+                  </button>
+                ) : exSent ? (
+                  <p className="text-[11px] text-sand">{t("exchange.sent")}</p>
+                ) : (
+                  <form onSubmit={submitExchange} className="grid gap-4">
+                    <div>
+                      <p className="text-[11px] font-medium text-bone/80">
+                        {t("exchange.title")}
+                      </p>
+                      <p className="mt-1 text-[10.5px] leading-relaxed text-bone/40">
+                        {t("exchange.copy")}
+                      </p>
+                    </div>
+                    <div>
+                      <label htmlFor="ex-item" className="field-label">
+                        {t("exchange.item")}
+                      </label>
+                      <select
+                        id="ex-item"
+                        className="field"
+                        value={exItemId}
+                        onChange={(e) => {
+                          setExItemId(e.target.value);
+                          const p = productById(e.target.value);
+                          if (p) setExSize(recommendedSize(p));
+                        }}
+                      >
+                        {order.items.map((item, index) => (
+                          <option key={`${item.id}-${index}`} value={item.id}>
+                            {bi(item.name)} — {item.size} · {bi(item.color)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="ex-size" className="field-label">
+                          {t("exchange.wantSize")}
+                        </label>
+                        <select
+                          id="ex-size"
+                          className="field"
+                          value={exSize}
+                          onChange={(e) => setExSize(e.target.value)}
+                        >
+                          {(productById(exItemId)?.sizes ?? []).map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label htmlFor="ex-reason" className="field-label">
+                          {t("exchange.reason")}
+                        </label>
+                        <select
+                          id="ex-reason"
+                          className="field"
+                          value={exReason}
+                          onChange={(e) =>
+                            setExReason(e.target.value as "small" | "large" | "other")
+                          }
+                        >
+                          <option value="small">{t("exchange.reasonSmall")}</option>
+                          <option value="large">{t("exchange.reasonLarge")}</option>
+                          <option value="other">{t("exchange.reasonOther")}</option>
+                        </select>
+                      </div>
+                    </div>
+                    {exError && (
+                      <p className="rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11px] text-[#e0a08c]">
+                        {exError}
+                      </p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={exBusy || !exItemId || !exSize}
+                      className="btn btn-outline w-full"
+                    >
+                      <span>
+                        {exBusy ? t("exchange.sending") : t("exchange.submit")}
+                      </span>
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+
+            {order.paymentStatus === "demo" && (
+              <p className="border-t border-bone/10 px-5 py-3 text-[10px] text-bone/30 md:px-6">
+                {t("track.demo")}
+              </p>
+            )}
+          </div>
+        )}
+
+        <p className="mt-5 text-[10px] text-bone/30">
+          <Link
+            href="/policies/returns"
+            className="underline underline-offset-4 transition hover:text-bone"
+          >
+            {t("footer.returns")}
+          </Link>
+          <span className="mx-2 text-bone/15">·</span>
+          <Link
+            href="/policies/shipping"
+            className="underline underline-offset-4 transition hover:text-bone"
+          >
+            {t("footer.shipping")}
+          </Link>
+        </p>
+      </div>
+    </div>
+    </>
+  );
+}

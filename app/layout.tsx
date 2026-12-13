@@ -1,0 +1,158 @@
+import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
+import {
+  Bodoni_Moda,
+  Inter,
+  IBM_Plex_Sans_Arabic,
+  Noto_Kufi_Arabic,
+} from "next/font/google";
+import "./globals.css";
+import { Providers } from "@/components/Providers";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { CartDrawer } from "@/components/CartDrawer";
+import { Cursor } from "@/components/Cursor";
+import { Grain } from "@/components/Grain";
+import { Preloader } from "@/components/Preloader";
+import { MotionInit } from "@/components/MotionInit";
+import { ScrollProgress } from "@/components/ScrollProgress";
+import { ConsentAnalytics } from "@/components/ConsentAnalytics";
+import { HelpPill } from "@/components/HelpPill";
+import { ScrollToTop } from "@/components/ScrollToTop";
+
+const bodoni = Bodoni_Moda({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-bodoni",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const plex = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-plex",
+  display: "swap",
+});
+
+const kufi = Noto_Kufi_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-kufi",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store"
+  ),
+  title: {
+    default: "TARVO — Wear Your Everyday",
+    template: "%s — TARVO",
+  },
+  description:
+    "Modern essentials. Everyday confidence. Minimal by design — made in Cairo. Drop 001: six pieces, small runs, natural fibres.",
+  keywords: [
+    "TARVO",
+    "Egyptian fashion",
+    "minimal clothing Egypt",
+    "everyday essentials",
+    "Cairo brand",
+    "ملابس مصرية",
+    "مينيمال",
+  ],
+  openGraph: {
+    title: "TARVO — Wear Your Everyday",
+    description:
+      "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Cairo.",
+    type: "website",
+    locale: "ar_EG",
+    siteName: "TARVO",
+  },
+  twitter: { card: "summary_large_image" },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#08080a",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+};
+
+export default async function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const cookieStore = await cookies();
+  const lang = cookieStore.get("tarvo_lang")?.value === "en" ? "en" : "ar";
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ClothingStore",
+    name: "TARVO",
+    url: site,
+    logo: `${site}/icon.svg`,
+    image: `${site}/opengraph-image`,
+    description:
+      "Modern everyday essentials, made in Cairo in small deliberate runs. Drop 001: six pieces.",
+    sameAs: ["https://instagram.com/tarvo_eg"],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Cairo",
+      addressCountry: "EG",
+    },
+    currenciesAccepted: "EGP",
+    paymentAccepted: "Card, Wallet, Cash on delivery",
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: "EG",
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 14,
+      returnMethod: "https://schema.org/ReturnByMail",
+      returnFees: "https://schema.org/ReturnShippingFees",
+    },
+  };
+
+  return (
+    <html
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className={`${bodoni.variable} ${inter.variable} ${plex.variable} ${kufi.variable}`}
+    >
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+        <a href="#main" className="skip-link">
+          {lang === "ar" ? "تجاوز إلى المحتوى" : "Skip to content"}
+        </a>
+        <Providers initialLang={lang}>
+          <Preloader />
+          <ScrollToTop />
+          <Cursor />
+          <Grain />
+          <ScrollProgress />
+          <MotionInit />
+          <Header />
+          <main id="main">{children}</main>
+          <Footer />
+          <CartDrawer />
+          <HelpPill />
+          <ConsentAnalytics />
+        </Providers>
+      </body>
+    </html>
+  );
+}

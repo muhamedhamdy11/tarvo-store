@@ -1,0 +1,88 @@
+import { isAdmin } from "@/lib/orders/auth";
+import { listOrders } from "@/lib/orders/store";
+
+export const runtime = "nodejs";
+
+function cell(value: unknown) {
+  const text = value === null || value === undefined ? "" : String(value);
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+export async function GET() {
+  if (!(await isAdmin())) {
+    return new Response("Unauthorized", { status: 401 });
+  }
+
+  const orders = await listOrders(5000);
+  const header = [
+    "Order",
+    "Placed (UTC)",
+    "Status",
+    "Payment status",
+    "Payment",
+    "Delivery",
+    "Customer",
+    "Email",
+    "Phone",
+    "Address",
+    "City",
+    "Governorate",
+    "Postal",
+    "Items",
+    "Pieces",
+    "Subtotal",
+    "Discount",
+    "Shipping",
+    "COD fee",
+    "Total",
+    "Promo",
+    "Note",
+  ];
+
+  const rows = orders.map((order) => {
+    const items = order.items
+      .map(
+        (item) =>
+          `${item.name.en} / ${item.name.ar} — ${item.size} / ${item.color.en} ×${item.qty}`
+      )
+      .join(" | ");
+    return [
+      order.id,
+      order.createdAt,
+      order.status,
+      order.paymentStatus,
+      order.payment,
+      order.delivery,
+      `${order.customer.first} ${order.customer.last}`,
+      order.customer.email,
+      order.customer.phone,
+      order.customer.address,
+      order.customer.city,
+      order.customer.governorate,
+      order.customer.postal,
+      items,
+      order.items.reduce((n, item) => n + item.qty, 0),
+      order.subtotal,
+      order.discount,
+      order.deliveryFee,
+      order.codFee,
+      order.total,
+      order.promo,
+      order.note,
+    ];
+  });
+
+  const csv =
+    "\uFEFF" +
+    [header, ...rows].map((row) => row.map(cell).join(",")).join("\r\n") +
+    "\r\n";
+
+  const date = new Date().toISOString().slice(0, 10);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="tarvo-orders-${date}.csv"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}

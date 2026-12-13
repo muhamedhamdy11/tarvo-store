@@ -1,0 +1,60 @@
+import type { Bi } from "@/lib/data";
+
+export type OrderStatus =
+  | "new"
+  | "packed"
+  | "shipped"
+  | "delivered"
+  | "cancelled";
+
+export type PaymentStatus = "demo" | "pending" | "paid" | "cod" | "refunded";
+
+export type OrderItem = {
+  id: string;
+  slug: string;
+  name: Bi;
+  size: string;
+  color: Bi;
+  hex: string;
+  qty: number;
+  price: number;
+};
+
+export type OrderCustomer = {
+  first: string;
+  last: string;
+  email: string;
+  phone: string;
+  address: string;
+  city: string;
+  governorate: string;
+  postal: string;
+};
+
+export type Order = {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  mode: string;
+  lang: "ar" | "en";
+  items: OrderItem[];
+  customer: OrderCustomer;
+  delivery: "standard" | "express";
+  payment: "card" | "wallet" | "cod";
+  promo: string;
+  note: string;
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  codFee: number;
+  total: number;
+  emails: {
+    customer: boolean;
+    owner: boolean;
+  };
+};
+
+/** Fields safe to show to the customer who proves they own the order. */
+export type PublicOrder = Omit<Order, "emails" | "mode">;

@@ -1,0 +1,168 @@
+"use client";
+
+import Link from "next/link";
+import { useLang } from "@/lib/i18n";
+import { WHATSAPP_URL } from "@/lib/data";
+import { openConsentManager } from "@/lib/analytics";
+import { Wordmark } from "./Logo";
+
+export function Footer() {
+  const { t, lang } = useLang();
+
+  const columns = [
+    {
+      title: t("footer.shop"),
+      links: [
+        { label: t("nav.shop"), href: "/shop" },
+        { label: t("nav.women"), href: "/shop?g=women" },
+        { label: t("nav.men"), href: "/shop?g=men" },
+        { label: t("nav.lookbook"), href: "/#lookbook" },
+      ],
+    },
+    {
+      title: t("footer.help"),
+      links: [
+        { label: t("footer.shipping"), href: "/policies/shipping" },
+        { label: t("footer.returns"), href: "/policies/returns" },
+        { label: t("footer.track"), href: "/orders" },
+        { label: t("footer.size"), href: "/#faq" },
+        { label: t("footer.contact"), href: "mailto:hello@tarvo.store" },
+      ],
+    },
+    {
+      title: t("footer.about"),
+      links: [
+        { label: t("footer.story"), href: "/#standard" },
+        { label: t("footer.materials"), href: "/#standard" },
+        { label: t("footer.instagram"), href: "https://instagram.com/tarvo_eg" },
+        { label: t("footer.whatsapp"), href: WHATSAPP_URL },
+      ],
+    },
+  ];
+
+  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+
+  return (
+    <footer className="relative overflow-hidden border-t border-bone/10 bg-ink">
+      <div className="wrap relative z-10 pb-10 pt-20">
+        <div className="grid gap-14 lg:grid-cols-[1.4fr_2fr]">
+          <div>
+            <Wordmark className="text-[30px] text-bone" />
+            <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-bone/45">
+              {t("footer.note")}
+            </p>
+            <div className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.18em] text-bone/40 uppercase">
+              <span className="dot-live" />
+              {t("home.kicker")}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-x-5 gap-y-10 sm:gap-10">
+            {columns.map((col) => (
+              <div key={col.title}>
+                <h4 className="mb-5 text-[9px] tracking-[0.22em] text-bone/35 uppercase">
+                  {col.title}
+                </h4>
+                <ul className="space-y-2.5">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      {link.href.startsWith("http") || link.href.startsWith("mailto") ? (
+                        <a
+                          href={link.href}
+                          target={link.href.startsWith("http") ? "_blank" : undefined}
+                          rel="noreferrer"
+                          className="text-[12.5px] text-bone/65 transition hover:text-bone"
+                        >
+                          {link.label}
+                        </a>
+                      ) : (
+                        <Link
+                          href={link.href}
+                          className="text-[12.5px] text-bone/65 transition hover:text-bone"
+                        >
+                          {link.label}
+                        </Link>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-16 border-t border-bone/10 pt-6">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[9.5px] tracking-[0.16em] text-bone/30 uppercase">
+              <span>{t("common.copy")}</span>
+              <span className="hidden text-bone/20 md:inline">·</span>
+              <span>{t("common.madeIn")}</span>
+            </div>
+
+            <nav
+              aria-label={t("footer.legal")}
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] tracking-[0.14em] text-bone/35 uppercase"
+            >
+              <Link
+                href="/policies/privacy"
+                className="transition hover:text-bone"
+              >
+                {t("footer.privacy")}
+              </Link>
+              <Link
+                href="/policies/terms"
+                className="transition hover:text-bone"
+              >
+                {t("footer.terms")}
+              </Link>
+              <Link
+                href="/policies"
+                className="transition hover:text-bone"
+              >
+                {t("footer.legal")}
+              </Link>
+              <button
+                onClick={openConsentManager}
+                className="uppercase transition hover:text-bone"
+              >
+                {t("footer.cookies")}
+              </button>
+            </nav>
+          </div>
+
+          <div className="mt-6 flex flex-col gap-4 border-t border-bone/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2">
+              {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY", "CASH"].map((m) => (
+                <span
+                  key={m}
+                  className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/30"
+                >
+                  {m}
+                </span>
+              ))}
+            </div>
+            <button
+              onClick={scrollTop}
+              className="flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/45 uppercase transition hover:text-bone"
+            >
+              {t("footer.top")}
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
+                <path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none relative -mb-6 select-none text-center font-brand text-[19vw] leading-[0.7] text-bone/[0.035]"
+        style={{ letterSpacing: "0.02em" }}
+      >
+        TARVO
+      </div>
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
+      <span className="sr-only">{lang === "ar" ? "تارفو" : "TARVO"}</span>
+    </footer>
+  );
+}

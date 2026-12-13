@@ -1,0 +1,342 @@
+import { NextResponse } from "next/server";
+import { BRAND, productById } from "@/lib/data";
+import { createOrder, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
+import { sendOrderEmails } from "@/lib/orders/email";
+import type { Order, OrderItem } from "@/lib/orders/types";
+
+export const runtime = "nodejs";
+
+type IncomingItem = { id: string; size: string; color: string; qty: number };
+
+type Body = {
+  items?: IncomingItem[];
+  customer?: {
+    first?: string;
+    last?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    governorate?: string;
+    postal?: string;
+  };
+  delivery?: "standard" | "express";
+  payment?: "card" | "wallet" | "cod";
+  promo?: string;
+  note?: string;
+  cardLast4?: string;
+  lang?: "ar" | "en";
+};
+
+const PROMOS: Record<string, { percent: number; minItems?: number }> = {
+  TARVO10: { percent: 10 },
+  SET15: { percent: 15, minItems: 3 },
+  FIRSTTIME: { percent: 15 },
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
+
+/**
+ * Lightweight in-memory throttle. Serverless instances each keep their own
+ * counter, so treat this as a first line of defence, not a quota.
+ */
+const attempts = new Map<string, { count: number; resetAt: number }>();
+
+function rateLimited(key: string) {
+  const now = Date.now();
+  const entry = attempts.get(key);
+  if (!entry || entry.resetAt < now) {
+    attempts.set(key, { count: 1, resetAt: now + 10 * 60_000 });
+    if (attempts.size > 5000) {
+      for (const [k, v] of attempts) {
+        if (v.resetAt < now) attempts.delete(k);
+      }
+    }
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > 12;
+}
+
+function clientKey(request: Request) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  const ip = forwarded?.split(",")[0]?.trim();
+  return ip || request.headers.get("x-real-ip") || "local";
+}
+
+function clean(value: unknown, max = 200) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function orderId() {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
+  return `TRV-${stamp}${rand}`;
+}
+
+async function uniqueOrderId() {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const id = orderId();
+    if (!(await getOrder(id))) return id;
+  }
+  return makeOrderId() + Math.random().toString(36).toUpperCase().slice(2, 4);
+}
+
+export async function POST(request: Request) {
+  let body: Body;
+  try {
+    body = (await request.json()) as Body;
+  } catch {
+    return NextResponse.json({ message: "Invalid request." }, { status: 400 });
+  }
+
+  const isAr = body.lang === "ar";
+  const fail = (en: string, ar: string, status = 400) =>
+    NextResponse.json({ message: isAr ? ar : en }, { status });
+
+  if (rateLimited(clientKey(request))) {
+    return fail(
+      "Too many attempts. Please wait a few minutes and try again.",
+      "محاولات كتير في وقت قصير. استنى دقايق وجرب تاني.",
+      429
+    );
+  }
+
+  if (!Array.isArray(body.items) || body.items.length === 0) {
+    return fail("Your bag is empty.", "سلتك فاضية.");
+  }
+  if (body.items.length > 40) {
+    return fail("Too many items.", "عدد القطع أكبر من المسموح.");
+  }
+
+  let subtotal = 0;
+  let count = 0;
+  const lines: Array<{ id: string; size: string; color: string; qty: number; price: number }> = [];
+  const items: OrderItem[] = [];
+
+  for (const raw of body.items) {
+    const product = productById(clean(raw.id, 40));
+    const qty = Math.floor(Number(raw.qty));
+    if (!product) {
+      return fail("A piece in your bag is unavailable.", "في قطعة في سلتك مش متاحة دلوقتي.");
+    }
+    if (!Number.isFinite(qty) || qty < 1 || qty > 9) {
+      return fail("Invalid quantity.", "الكمية غير صحيحة.");
+    }
+    const size = clean(raw.size, 20);
+    const color = clean(raw.color, 40);
+    if (!product.sizes.includes(size)) {
+      return fail("Invalid size.", "المقاس غير صحيح.");
+    }
+    const colorOption = product.colors.find((c) => c.name.en === color);
+    if (!colorOption) {
+      return fail("Invalid colour.", "اللون غير صحيح.");
+    }
+    subtotal += product.price * qty;
+    count += qty;
+    lines.push({ id: product.id, size, color, qty, price: product.price });
+    items.push({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      size,
+      color: colorOption.name,
+      hex: colorOption.hex,
+      qty,
+      price: product.price,
+    });
+  }
+
+  const customer = body.customer || {};
+  const first = clean(customer.first, 80);
+  const last = clean(customer.last, 80);
+  const email = clean(customer.email, 160);
+  const phone = clean(customer.phone, 30).replace(/[\s-]/g, "");
+  const address = clean(customer.address, 300);
+  const city = clean(customer.city, 80);
+  const governorate = clean(customer.governorate, 80);
+  const postal = clean(customer.postal, 20);
+
+  if (!first || !last || !address || !city || !governorate) {
+    return fail("Please complete the delivery details.", "كمّل بيانات التوصيل.");
+  }
+  if (!EMAIL_RE.test(email)) {
+    return fail("Please enter a valid email.", "اكتب إيميل صحيح.");
+  }
+  if (!PHONE_RE.test(phone)) {
+    return fail(
+      "Please enter a valid Egyptian mobile number.",
+      "اكتب رقم موبايل مصري صحيح."
+    );
+  }
+
+  const delivery = body.delivery === "express" ? "express" : "standard";
+  const payment =
+    body.payment === "wallet" || body.payment === "cod" ? body.payment : "card";
+
+  const promo = clean(body.promo, 30).toUpperCase();
+  let discount = 0;
+  if (promo) {
+    const rule = PROMOS[promo];
+    if (!rule) {
+      return fail("Invalid promo code.", "كود الخصم غير صحيح.");
+    }
+    if (rule.minItems && count < rule.minItems) {
+      return fail("This promo needs at least 3 pieces.", "الكود ده محتاج ٣ قطع على الأقل.");
+    }
+    discount = Math.round((subtotal * rule.percent) / 100);
+  }
+
+  const afterDiscount = subtotal - discount;
+  const standardShipping =
+    afterDiscount >= BRAND.freeShippingFrom ? 0 : BRAND.shippingFlat;
+  const deliveryFee = delivery === "express" ? 120 : standardShipping;
+  const codFee = payment === "cod" ? BRAND.codFee : 0;
+  const total = Math.max(0, afterDiscount + deliveryFee + codFee);
+
+  const id = await uniqueOrderId();
+  const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase();
+
+  if (mode === "paymob") {
+    return fail(
+      "Paymob keys are not configured. Add PAYMOB_API_KEY, integration IDs and iframe ID, then implement the Paymob flow in app/api/checkout/route.ts.",
+      "بوابة paymob مش متظبطة. ضيف مفاتيح paymob وإعدادات التاجر الأول.",
+      503
+    );
+  }
+
+  if (mode === "stripe" && !process.env.STRIPE_SECRET_KEY) {
+    return fail(
+      "Payments are not configured yet. Set STRIPE_SECRET_KEY.",
+      "الدفع مش متظبط لحد الآن. ضيف مفتاح Stripe الأول.",
+      503
+    );
+  }
+
+  const createdAt = new Date().toISOString();
+  const order: Order = {
+    id,
+    createdAt,
+    updatedAt: createdAt,
+    status: "new",
+    paymentStatus:
+      mode === "demo" ? "demo" : payment === "cod" ? "cod" : "pending",
+    mode,
+    lang: body.lang === "en" ? "en" : "ar",
+    items,
+    customer: { first, last, email, phone, address, city, governorate, postal },
+    delivery,
+    payment,
+    promo,
+    note: clean(body.note, 500),
+    subtotal,
+    discount,
+    deliveryFee,
+    codFee,
+    total,
+    emails: { customer: false, owner: false },
+  };
+
+  try {
+    await createOrder(order);
+  } catch (error) {
+    console.error("[checkout] order store failed", error);
+    return fail(
+      "We couldn't save your order, so nothing was charged. Please try again, or message us on WhatsApp.",
+      "مقدرناش نحفظ أوردرك، ومفيش أي مبلغ اتخصم. جرب تاني أو كلّمنا واتساب.",
+      503
+    );
+  }
+
+  const snapshot = {
+    id,
+    createdAt,
+    lines,
+    customer: { first, last, email, phone, address, city, governorate, postal },
+    delivery,
+    payment,
+    promo,
+    note: order.note,
+    subtotal,
+    discount,
+    deliveryFee,
+    codFee,
+    total,
+    mode,
+  };
+
+  if (mode === "stripe") {
+    const key = process.env.STRIPE_SECRET_KEY;
+    const origin =
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      request.headers.get("origin") ||
+      "http://localhost:3000";
+
+    const params = new URLSearchParams();
+    params.set("mode", "payment");
+    params.set("success_url", `${origin}/checkout/success?order=${id}&paid=1`);
+    params.set("cancel_url", `${origin}/checkout?cancelled=1`);
+    params.set("customer_email", email);
+    params.set("client_reference_id", id);
+    params.set("metadata[order_id]", id);
+    params.set("line_items[0][quantity]", "1");
+    params.set("line_items[0][price_data][currency]", "egp");
+    params.set(
+      "line_items[0][price_data][unit_amount]",
+      String(Math.round(total * 100))
+    );
+    params.set(
+      "line_items[0][price_data][product_data][name]",
+      `TARVO order ${id}`
+    );
+
+    try {
+      const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: params.toString(),
+      });
+      const data = (await stripeRes.json()) as { url?: string; error?: { message?: string } };
+      if (!stripeRes.ok || !data.url) {
+        return fail(
+          data.error?.message || "Payment could not be started.",
+          "مقدرناش نبدأ عملية الدفع. جرب تاني أو اختار طريقة دفع تانية.",
+          502
+        );
+      }
+      return NextResponse.json({ ok: true, orderId: id, mode, checkoutUrl: data.url, snapshot });
+    } catch {
+      return fail(
+        "Payment provider unreachable.",
+        "بوابة الدفع مش متاحة دلوقتي. جرب تاني بعد شوية.",
+        502
+      );
+    }
+  }
+
+  let emailed = false;
+  if (mode === "demo" || payment === "cod") {
+    const result = await sendOrderEmails(order);
+    emailed = result.customer;
+    if (result.customer || result.owner) {
+      await updateOrder(id, { emails: result }).catch((error) =>
+        console.error("[checkout] could not record email status", error)
+      );
+    }
+  }
+
+  // Demo mode — no charge is made. Card data never reaches this endpoint.
+  return NextResponse.json({
+    ok: true,
+    orderId: id,
+    mode,
+    total,
+    paymentStatus: order.paymentStatus,
+    emailed,
+    snapshot,
+  });
+}

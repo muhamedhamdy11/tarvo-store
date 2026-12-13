@@ -1,0 +1,289 @@
+import Link from "next/link";
+import { cookies } from "next/headers";
+import { notFound } from "next/navigation";
+import { AdminLogin } from "@/components/admin/AdminLogin";
+import { OrderActions } from "@/components/admin/OrderActions";
+import { Mark } from "@/components/Logo";
+import { ProductVisual } from "@/components/ProductVisual";
+import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
+import { adminConfigured, isAdmin } from "@/lib/orders/auth";
+import { getOrder } from "@/lib/orders/store";
+import { productById } from "@/lib/data";
+
+export const dynamic = "force-dynamic";
+
+function money(value: number) {
+  return `${new Intl.NumberFormat("en-EG").format(value)} EGP`;
+}
+
+export default async function AdminOrderPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const store = await cookies();
+  const lang: AdminLang = store.get("tarvo_lang")?.value === "en" ? "en" : "ar";
+  const c = ADMIN_COPY[lang];
+
+  if (!adminConfigured()) {
+    return (
+      <section className="pb-24 pt-[120px]">
+        <div className="wrap max-w-2xl">
+          <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">
+            {c.configTitle}
+          </h1>
+          <p className="mt-4 text-[13px] leading-relaxed text-bone/50">
+            {c.configCopy}
+          </p>
+          <pre className="mt-6 overflow-x-auto border border-bone/12 bg-[#0b0b0e] p-4 text-[11.5px] text-sand">
+            {c.configCode}
+          </pre>
+        </div>
+      </section>
+    );
+  }
+
+  if (!(await isAdmin())) {
+    return (
+      <section className="pb-24 pt-[120px]">
+        <div className="wrap">
+          <AdminLogin lang={lang} />
+        </div>
+      </section>
+    );
+  }
+
+  const { id } = await params;
+  const order = await getOrder(id);
+  if (!order) notFound();
+
+  const placed = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Cairo",
+  }).format(new Date(order.createdAt));
+
+  const emailConfigured = Boolean(
+    process.env.RESEND_API_KEY && process.env.ORDER_EMAIL_FROM
+  );
+
+  return (
+    <section className="pb-24 pt-[112px] md:pt-[128px]">
+      <div className="wrap">
+        <Link
+          href="/admin/orders"
+          className="inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/40 uppercase transition hover:text-bone"
+        >
+          <svg viewBox="0 0 24 24" className="h-3 w-3 rtl:rotate-180" fill="none">
+            <path
+              d="M19 12H5m6 6-6-6 6-6"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          {c.detailBack}
+        </Link>
+
+        <div className="mt-6 flex flex-wrap items-start justify-between gap-5 border-b border-bone/10 pb-6">
+          <div>
+            <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+              {c.order}
+            </p>
+            <h1 className="num mt-2 text-[clamp(1.7rem,4vw,2.4rem)] tabular-nums tracking-[0.04em] text-sand">
+              {order.id}
+            </h1>
+            <p className="mt-2 text-[11px] text-bone/40">
+              {c.placed} · {placed}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`rounded-full border px-3 py-1.5 text-[8.5px] tracking-[0.12em] uppercase ${
+                order.status === "cancelled"
+                  ? "border-bone/15 text-bone/35"
+                  : "border-sand/35 text-sand"
+              }`}
+            >
+              {c.statusLabels[order.status]}
+            </span>
+            <span className="rounded-full border border-bone/20 px-3 py-1.5 text-[8.5px] tracking-[0.12em] text-bone/55 uppercase">
+              {c.paymentStatusLabels[order.paymentStatus]}
+            </span>
+            <span className="rounded-full border border-bone/20 px-3 py-1.5 text-[8.5px] tracking-[0.12em] text-bone/55 uppercase">
+              {c.paymentLabels[order.payment]}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
+          <div>
+            <h2 className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+              {c.summary}
+            </h2>
+            <ul className="mt-4 border-t border-bone/12">
+              {order.items.map((item, index) => {
+                const product = productById(item.id);
+                return (
+                  <li
+                    key={`${item.id}-${item.size}-${index}`}
+                    className="flex items-center gap-4 border-b border-bone/10 py-3.5"
+                  >
+                    <div
+                      className="relative h-[62px] w-[48px] shrink-0 overflow-hidden rounded-[2px]"
+                      style={{ background: item.hex }}
+                    >
+                      {product ? (
+                        <ProductVisual
+                          product={product}
+                          color={item.hex}
+                          showMeta={false}
+                          className="h-full w-full"
+                        />
+                      ) : (
+                        <span className="absolute inset-0 grid place-items-center">
+                          <Mark className="h-5 w-5 text-bone/25" hole={false} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="display truncate text-[14px]">
+                        {lang === "ar" ? item.name.ar : item.name.en}
+                      </p>
+                      <p className="mt-0.5 text-[9.5px] tracking-[0.08em] text-bone/35 uppercase">
+                        {item.size} ·{" "}
+                        {lang === "ar" ? item.color.ar : item.color.en} · ×
+                        {item.qty}
+                      </p>
+                    </div>
+                    <span className="num shrink-0 text-[12px] tabular-nums text-bone/80">
+                      {money(item.price * item.qty)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="mt-5 space-y-1.5 text-[11.5px] text-bone/55">
+              <div className="flex justify-between">
+                <span>{c.subtotal}</span>
+                <span className="num tabular-nums text-bone/80">
+                  {money(order.subtotal)}
+                </span>
+              </div>
+              {order.discount > 0 && (
+                <div className="flex justify-between text-sand">
+                  <span>
+                    {c.discount}
+                    {order.promo ? ` · ${order.promo}` : ""}
+                  </span>
+                  <span className="num tabular-nums">−{money(order.discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>{c.shipping}</span>
+                <span className="num tabular-nums">
+                  {order.deliveryFee === 0 ? "—" : money(order.deliveryFee)}
+                </span>
+              </div>
+              {order.codFee > 0 && (
+                <div className="flex justify-between">
+                  <span>{c.cod}</span>
+                  <span className="num tabular-nums">{money(order.codFee)}</span>
+                </div>
+              )}
+              <div className="flex items-baseline justify-between border-t border-bone/15 pt-3">
+                <span className="text-[10px] tracking-[0.18em] uppercase">
+                  {c.total}
+                </span>
+                <span className="num text-[20px] tabular-nums">
+                  {money(order.total)}
+                </span>
+              </div>
+            </div>
+
+            {order.note && (
+              <div className="mt-6 border border-bone/12 bg-bone/[0.02] p-4">
+                <p className="text-[9px] tracking-[0.16em] text-bone/35 uppercase">
+                  {c.note}
+                </p>
+                <p className="mt-2 text-[12px] leading-relaxed text-bone/65">
+                  {order.note}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <aside className="space-y-6">
+            <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
+              <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                {c.customer}
+              </p>
+              <p className="mt-3 text-[14px] text-bone/85">
+                {order.customer.first} {order.customer.last}
+              </p>
+              <div className="mt-3 space-y-1.5 text-[11.5px] leading-relaxed text-bone/50">
+                <p>
+                  <a
+                    href={`mailto:${order.customer.email}`}
+                    className="text-bone/70 underline underline-offset-4 hover:text-bone"
+                  >
+                    {order.customer.email}
+                  </a>
+                </p>
+                <p>
+                  <a
+                    href={`tel:${order.customer.phone}`}
+                    className="text-bone/70 hover:text-bone"
+                  >
+                    {order.customer.phone}
+                  </a>
+                </p>
+                <p className="pt-2 text-bone/40">
+                  {c.deliverTo}
+                  <br />
+                  <span className="text-bone/70">
+                    {order.customer.address}
+                    <br />
+                    {order.customer.city}, {order.customer.governorate}
+                    {order.customer.postal ? ` ${order.customer.postal}` : ""}
+                  </span>
+                </p>
+                <p className="pt-1">
+                  {c.deliveryLabel}:{" "}
+                  {c.deliveryLabels[order.delivery]}
+                </p>
+              </div>
+
+              <div className="mt-5 border-t border-bone/10 pt-4">
+                <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                  {c.emails}
+                </p>
+                <div className="mt-2 flex justify-between text-[10.5px] text-bone/45">
+                  <span>{c.customerEmail}</span>
+                  <span className={order.emails.customer ? "text-sand" : ""}>
+                    {order.emails.customer ? c.sent : c.notSent}
+                  </span>
+                </div>
+                <div className="mt-1 flex justify-between text-[10.5px] text-bone/45">
+                  <span>{c.ownerEmail}</span>
+                  <span className={order.emails.owner ? "text-sand" : ""}>
+                    {order.emails.owner ? c.sent : c.notSent}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <OrderActions
+              orderId={order.id}
+              initialStatus={order.status}
+              emailConfigured={emailConfigured}
+              lang={lang}
+            />
+          </aside>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,410 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { PRODUCTS, type Product } from "@/lib/data";
+import { useCart } from "@/lib/cart";
+import { useLang } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
+import { track } from "@/lib/analytics";
+import { formatEGP, cx } from "@/lib/format";
+import { ProductVisual } from "../ProductVisual";
+import { ProductCard } from "../ProductCard";
+import { CompleteLook } from "./CompleteLook";
+import { SizeGuide } from "./SizeGuide";
+
+function Row({
+  title,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-bone/12">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between gap-6 py-5 text-start transition-opacity hover:opacity-65"
+        aria-expanded={open}
+      >
+        <span className="text-[11px] tracking-[0.16em] uppercase">{title}</span>
+        <span
+          className={`text-[16px] leading-none transition-transform duration-500 ${open ? "rotate-45" : ""}`}
+          aria-hidden
+        >
+          +
+        </span>
+      </button>
+      <div className="acc-panel" data-open={open}>
+        <div>
+          <div className="pb-6 pe-8 text-[13px] leading-relaxed text-bone/55">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TruckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="6" cy="17.5" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+      <circle cx="17" cy="17.5" r="1.8" stroke="currentColor" strokeWidth="1.2" />
+    </svg>
+  );
+}
+
+function ReturnIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden>
+      <path d="M4 9h12a4 4 0 0 1 0 8H9" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
+      <path d="m7.5 5.5-3.5 3.5 3.5 3.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function ProductDetail({ product }: { product: Product }) {
+  const { t, bi, lang } = useLang();
+  const { add } = useCart();
+  const { push } = useToast();
+  const [colorIdx, setColorIdx] = useState(0);
+  const [size, setSize] = useState("");
+  const [qty, setQty] = useState(1);
+  const [zoom, setZoom] = useState(false);
+  const [guide, setGuide] = useState(false);
+  const [err, setErr] = useState(false);
+
+  const color = product.colors[colorIdx];
+  const oneSize = product.sizes.length === 1;
+  const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
+  const guideKind: "tops" | "bottoms" =
+    product.category === "bottoms" ? "bottoms" : "tops";
+
+  useEffect(() => {
+    track("view_item", {
+      items: [
+        {
+          id: product.id,
+          name: product.name.en,
+          price: product.price,
+          qty: 1,
+        },
+      ],
+    });
+  }, [product.id, product.name.en, product.price]);
+
+  const doAdd = () => {
+    if (!oneSize && !size) {
+      setErr(true);
+      document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
+    push(t("toast.added"));
+  };
+
+  const tabs = [
+    { key: "front", label: lang === "ar" ? "أمامي" : "Front", color: product.colors[colorIdx].hex, zoom: false },
+    { key: "detail", label: lang === "ar" ? "تفاصيل" : "Detail", color: product.colors[Math.min(1, product.colors.length - 1)].hex, zoom: true },
+  ];
+
+  return (
+    <>
+      <section className="pb-28 pt-[120px] md:pt-[136px] lg:pb-24">
+        <div className="wrap">
+          <nav className="flex items-center gap-2 text-[9.5px] tracking-[0.14em] text-bone/35 uppercase">
+            <Link href="/" className="transition hover:text-bone">{lang === "ar" ? "الرئيسية" : "Home"}</Link>
+            <span className="text-bone/20">/</span>
+            <Link href="/shop" className="transition hover:text-bone">{t("product.breadcrumb")}</Link>
+            <span className="text-bone/20">/</span>
+            <span className="truncate text-bone/60">{bi(product.name)}</span>
+          </nav>
+
+          <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
+            {/* Gallery */}
+            <div className="md:sticky md:top-[124px] md:self-start lg:top-[132px]">
+              <div className="group relative aspect-[4/5] overflow-hidden rounded-[3px]">
+                <ProductVisual
+                  product={product}
+                  color={tabs[zoom ? 1 : 0].color}
+                  photoScale={zoom ? 1.5 : 1}
+                  className="h-full w-full transition-transform duration-[1.2s] group-hover:scale-[1.015]"
+                  label={bi(color.name)}
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  priority
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-[#08080a]/35 to-transparent" />
+                <span className="absolute bottom-4 end-4 z-[3] rounded-full border border-bone/20 bg-ink/40 px-3 py-1 text-[8.5px] tracking-[0.18em] text-bone/70 uppercase backdrop-blur">
+                  {zoom ? (lang === "ar" ? "تفاصيل الخامة" : "Fabric detail") : (lang === "ar" ? "القطعة" : "The piece")}
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-4 gap-3">
+                {product.colors.map((c, i) => (
+                  <button
+                    key={c.name.en}
+                    onClick={() => {
+                      setColorIdx(i);
+                      setZoom(false);
+                    }}
+                    className={cx(
+                      "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
+                      colorIdx === i && !zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
+                    )}
+                    aria-label={bi(c.name)}
+                  >
+                    <ProductVisual product={product} color={c.hex} showMeta={false} view="flat" className="h-full w-full" />
+                  </button>
+                ))}
+                {product.colors.length < 4 && (
+                  <button
+                    onClick={() => setZoom(true)}
+                    className={cx(
+                      "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
+                      zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
+                    )}
+                    aria-label={lang === "ar" ? "تفاصيل" : "Detail"}
+                  >
+                    <ProductVisual product={product} color={color.hex} showMeta={false} photoScale={1.7} className="h-full w-full" />
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-4 hidden items-center justify-between text-[8.5px] tracking-[0.18em] text-bone/30 uppercase md:flex">
+                <span>{t("product.lowStock")}</span>
+                <span>{product.drop} — {new Date().getFullYear()}</span>
+              </div>
+            </div>
+
+            {/* Info */}
+            <div>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="badge">
+                  <span className="dot-live" />
+                  {t("home.kicker")}
+                </span>
+                <span className="text-[9px] tracking-[0.18em] text-bone/35 uppercase">
+                  {lang === "ar" ? "صنع في القاهرة" : "Made in Cairo"}
+                </span>
+              </div>
+
+              <h1 className="display mt-4 text-[clamp(2.1rem,4.4vw,3.5rem)]">
+                {bi(product.name)}
+              </h1>
+              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/40 uppercase">
+                {bi(product.subtitle)} · {product.drop}
+              </p>
+
+              <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                <span className="num text-[22px] leading-none tabular-nums">
+                  {formatEGP(product.price, lang)}
+                </span>
+                {product.compareAt && (
+                  <span className="num text-[13px] leading-none tabular-nums text-bone/30 line-through">
+                    {formatEGP(product.compareAt, lang)}
+                  </span>
+                )}
+                {product.compareAt && (
+                  <span className="rounded-full bg-sand/15 px-2.5 py-1 text-[9px] tracking-[0.1em] text-sand">
+                    {lang === "ar" ? "وفّر" : "Save"} {Math.round((1 - product.price / product.compareAt) * 100)}%
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-6 max-w-lg text-[13.5px] leading-relaxed text-bone/60">
+                {bi(product.story)}
+              </p>
+
+              <div className="mt-8 space-y-7">
+                <div>
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="field-label !mb-0">
+                      {t("common.color")} — {bi(color.name)}
+                    </span>
+                    <span className="text-[9px] tracking-[0.14em] text-bone/25 uppercase">
+                      {product.colors.length} {lang === "ar" ? "ألوان" : "colours"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    {product.colors.map((c, i) => (
+                      <button
+                        key={c.name.en}
+                        onClick={() => setColorIdx(i)}
+                        title={bi(c.name)}
+                        aria-label={bi(c.name)}
+                        aria-pressed={colorIdx === i}
+                        className={cx(
+                          "h-7 w-7 rounded-full ring-1 ring-offset-2 ring-offset-ink transition",
+                          colorIdx === i ? "ring-sand" : "ring-bone/20 hover:ring-bone/50"
+                        )}
+                        style={{ background: c.hex }}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div id="size-picker">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="field-label !mb-0">
+                      {t("common.size")}
+                      {!oneSize && !size && (
+                        <span className="ms-2 normal-case tracking-normal text-bone/30">
+                          — {t("common.selectSize")}
+                        </span>
+                      )}
+                    </span>
+                    {!oneSize && (
+                      <button
+                        onClick={() => setGuide(true)}
+                        className="text-[9.5px] tracking-[0.1em] text-bone/50 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
+                      >
+                        {t("product.sizeGuide")}
+                      </button>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {product.sizes.map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => {
+                          setSize(s);
+                          setErr(false);
+                        }}
+                        className={cx(
+                          "min-w-[52px] rounded-[2px] border px-3 py-3 text-[11px] tracking-[0.06em] transition",
+                          size === s
+                            ? "border-bone bg-bone text-ink"
+                            : "border-bone/20 text-bone/65 hover:border-bone/60 hover:text-bone",
+                          err && "border-[#b4543e]/70"
+                        )}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  {err && (
+                    <p className="mt-2 text-[11px] text-[#c17a63]">{t("common.selectSize")}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-3 sm:flex-row">
+                  <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3 sm:justify-start">
+                    <button
+                      onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      className="text-bone/55 transition hover:text-bone"
+                      aria-label="-"
+                    >
+                      −
+                    </button>
+                    <span className="num w-5 text-center text-[12px] tabular-nums">{qty}</span>
+                    <button
+                      onClick={() => setQty((q) => Math.min(9, q + 1))}
+                      className="text-bone/55 transition hover:text-bone"
+                      aria-label="+"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <button onClick={doAdd} className="btn btn-bone flex-1">
+                    <span>{t("common.add")}</span>
+                    <span className="num text-[11px] opacity-60">{formatEGP(product.price * qty, lang)}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-4 border-y border-bone/10 py-4">
+                <div className="flex items-center gap-3 text-bone/50">
+                  <TruckIcon />
+                  <div>
+                    <p className="text-[10.5px] text-bone/70">{t("checkout.standard")}</p>
+                    <p className="text-[9.5px] text-bone/35">{t("checkout.standardTime")}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-3 text-bone/50">
+                  <ReturnIcon />
+                  <div>
+                    <p className="text-[10.5px] text-bone/70">{t("footer.returns")}</p>
+                    <p className="text-[9.5px] text-bone/35">{lang === "ar" ? "خلال ١٤ يوم" : "Within 14 days"}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-8">
+                <Row title={t("product.fit")} defaultOpen>
+                  <p>{bi(product.fit)}</p>
+                  {product.modelFit && (
+                    <p className="mt-2 text-bone/45">
+                      {t("product.modelWears")} {bi(product.modelFit)}
+                    </p>
+                  )}
+                  <p className="mt-2 text-bone/35">{t("size.note")}</p>
+                </Row>
+                <Row title={t("product.fabric")}>
+                  <p>{bi(product.fabric)}</p>
+                  <p className="mt-2">{t("product.care")}: {bi(product.care)}</p>
+                </Row>
+                <Row title={t("product.details")}>
+                  <ul className="space-y-1.5">
+                    {product.details.map((d, i) => (
+                      <li key={i} className="flex gap-2.5">
+                        <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-sand" />
+                        <span>{bi(d)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Row>
+                <Row title={t("product.shipping")}>
+                  <p>{t("product.shippingCopy")}</p>
+                </Row>
+              </div>
+
+              <p className="mt-6 flex items-center gap-2 text-[9.5px] tracking-[0.12em] text-bone/30 uppercase">
+                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
+                  <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.2" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.2" />
+                </svg>
+                {t("product.secure")}
+              </p>
+            </div>
+          </div>
+
+          <CompleteLook product={product} />
+
+          <div className="mt-20 border-t border-bone/10 pt-12 md:mt-28">
+            <div className="mb-8 flex items-end justify-between">
+              <h2 className="display text-h3">{t("product.alsoLike")}</h2>
+              <Link href="/shop" className="link-line hidden text-bone/60 sm:inline-block">
+                {t("home.allPieces")}
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6">
+              {related.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[11px] text-bone/60">
+              {bi(product.name)}
+              {size ? ` · ${size}` : ""}
+            </p>
+            <p className="num text-[15px] tabular-nums">{formatEGP(product.price, lang)}</p>
+          </div>
+          <button onClick={doAdd} className="btn btn-bone shrink-0 !px-6 !py-3">
+            <span>{oneSize ? t("common.add") : size ? t("common.add") : t("common.selectSize")}</span>
+          </button>
+        </div>
+      </div>
+
+      <SizeGuide open={guide} onClose={() => setGuide(false)} kind={guideKind} />
+    </>
+  );
+}

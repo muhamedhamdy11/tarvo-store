@@ -1,0 +1,160 @@
+"use client";
+
+import Link from "next/link";
+import { useRef, useState } from "react";
+import type { Product } from "@/lib/data";
+import { useCart } from "@/lib/cart";
+import { useLang } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
+import { formatEGP } from "@/lib/format";
+import { ProductVisual } from "./ProductVisual";
+
+export function ProductCard({
+  product,
+  index = 0,
+  large = false,
+}: {
+  product: Product;
+  index?: number;
+  large?: boolean;
+}) {
+  const { bi, t, lang } = useLang();
+  const { add } = useCart();
+  const { push } = useToast();
+  const [pickSize, setPickSize] = useState(false);
+  const frameRef = useRef<HTMLDivElement>(null);
+
+  const onMove = (e: React.MouseEvent) => {
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const el = frameRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(900px) rotateY(${px * 5}deg) rotateX(${
+      -py * 5
+    }deg)`;
+  };
+
+  const onLeave = () => {
+    const el = frameRef.current;
+    if (el) el.style.transform = "";
+  };
+
+  const handleAdd = (size: string) => {
+    add(product.id, size, product.colors[0].name.en);
+    push(t("toast.added"));
+    setPickSize(false);
+  };
+
+  return (
+    <article className="product-card group relative" data-reveal style={{ "--d": `${index * 70}ms` } as React.CSSProperties}>
+      <div
+        ref={frameRef}
+        className="tilt relative overflow-hidden rounded-[3px]"
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
+      >
+        <div className={large ? "aspect-[4/5] md:aspect-[16/11]" : "aspect-[4/5]"}>
+          <Link
+            href={`/product/${product.slug}`}
+            className="block h-full w-full"
+            data-cursor={t("common.view")}
+            aria-label={bi(product.name)}
+          >
+            <div className="card-tone h-full w-full">
+              <ProductVisual product={product} index={index} className="h-full w-full" />
+            </div>
+          </Link>
+        </div>
+
+        {product.badge && (
+          <div className="pointer-events-none absolute top-4 end-4 z-10 md:top-5 md:end-5">
+            <span className="badge border-ink/15 bg-[#f6f2ea]/65 text-ink backdrop-blur-md">
+              {bi(product.badge)}
+            </span>
+          </div>
+        )}
+
+        <div className="quick-bar absolute inset-x-0 bottom-0 z-20 bg-[#f6f2ea]/92 px-3 py-3 backdrop-blur-md max-md:translate-y-0">
+          {pickSize ? (
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              {product.sizes.map((size) => (
+                <button
+                  key={size}
+                  onClick={() => handleAdd(size)}
+                  className="min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone"
+                >
+                  {size}
+                </button>
+              ))}
+              <button
+                onClick={() => setPickSize(false)}
+                className="ms-1 px-2 text-[10px] text-ink/50 hover:text-ink"
+                aria-label={t("common.close")}
+              >
+                ✕
+              </button>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[9px] tracking-[0.18em] text-ink/55 uppercase">
+                {product.sizes.length > 1
+                  ? `${product.sizes.length} ${lang === "ar" ? "مقاسات" : "sizes"}`
+                  : bi(product.subtitle)}
+              </span>
+              <button
+                onClick={() =>
+                  product.sizes.length === 1
+                    ? handleAdd(product.sizes[0])
+                    : setPickSize(true)
+                }
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[9.5px] font-medium tracking-[0.14em] text-bone uppercase transition hover:bg-[#9a6b45]"
+              >
+                {t("common.quickAdd")}
+                <span aria-hidden>+</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+        <div className="min-w-0">
+          <h3 className="display text-[18px] leading-tight tracking-[-0.01em] md:text-[21px]">
+            <Link href={`/product/${product.slug}`} className="transition-opacity hover:opacity-60">
+              {bi(product.name)}
+            </Link>
+          </h3>
+          <p className="mt-1 text-[11px] tracking-[0.04em] text-bone/40">
+            {bi(product.subtitle)}
+          </p>
+        </div>
+        <div className="shrink-0 text-start sm:text-end">
+          <div className="num text-[13.5px] leading-none tabular-nums md:text-[14px]">
+            {formatEGP(product.price, lang)}
+          </div>
+          {product.compareAt && (
+            <div className="num mt-1 text-[11px] leading-none tabular-nums text-bone/30 line-through">
+              {formatEGP(product.compareAt, lang)}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-3 flex items-center gap-2">
+        {product.colors.map((c) => (
+          <span
+            key={c.name.en}
+            title={bi(c.name)}
+            className="h-2.5 w-2.5 rounded-full ring-1 ring-bone/25 ring-offset-2 ring-offset-ink"
+            style={{ background: c.hex }}
+          />
+        ))}
+        <span className="ms-auto text-[9px] tracking-[0.18em] text-bone/25 uppercase">
+          {product.gender === "women" ? bi({ en: "Women", ar: "نسائي" }) : product.gender === "men" ? bi({ en: "Men", ar: "رجالي" }) : bi({ en: "Unisex", ar: "للجنسين" })}
+        </span>
+      </div>
+    </article>
+  );
+}
