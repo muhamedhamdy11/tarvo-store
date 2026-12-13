@@ -22,3 +22,10 @@ create index if not exists orders_created_at_idx
 -- only the server-side service-role key (which bypasses RLS) can read/write.
 alter table public.orders enable row level security;
 alter table public.orders_audit enable row level security;
+
+-- Data API roles need explicit privileges on the tables in the public schema.
+-- The app only ever connects with the service_role key (server-side), so grant
+-- full DML to service_role only — never to anon/authenticated.
+grant select, insert, update, delete on public.orders to service_role;
+grant select, insert, update, delete on public.orders_audit to service_role;
+grant usage, select on all sequences in schema public to service_role;

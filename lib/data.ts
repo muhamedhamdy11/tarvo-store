@@ -37,7 +37,7 @@ export const BRAND = {
   drop: "DROP 001",
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
-  whatsapp: "201000000000",
+  whatsapp: "201281816515",
   email: "hello@tarvo.store",
   freeShippingFrom: 2500,
   shippingFlat: 60,
