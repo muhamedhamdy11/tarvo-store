@@ -14,7 +14,7 @@ const PILLARS = [
 const MATERIALS = [
   { name: { en: "Egyptian cotton twill", ar: "تويل قطن مصري" }, spec: "240 GSM", hex: "#c9ad8b" },
   { name: { en: "Combed jersey", ar: "جيرسي ممشط" }, spec: "260 GSM", hex: "#ece5d9" },
-  { name: { en: "Extra-fine merino", ar: "ميرينو إكسترا فاين" }, spec: "12 GG", hex: "#e0d3bf" },
+  { name: { en: "Extra-fine merino", ar: "صوف ميرينو فاخر" }, spec: "12 GG", hex: "#e0d3bf" },
   { name: { en: "Vegetable-tanned leather", ar: "جلد مدبوغ نباتي" }, spec: "3 MM", hex: "#8a5f3d" },
   { name: { en: "Italian wool", ar: "صوف إيطالي" }, spec: "320 GSM", hex: "#2a2a2e" },
 ];
@@ -39,7 +39,7 @@ export function Standard() {
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">40</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/45 uppercase">
-                  {lang === "ar" ? "كم نصف قطر" : "km radius"}
+                  {lang === "ar" ? "كم نصف القطر" : "km radius"}
                 </div>
               </div>
               <div>

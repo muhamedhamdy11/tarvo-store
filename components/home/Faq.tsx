@@ -6,38 +6,38 @@ import { Accordion } from "../Accordion";
 
 const FAQ = [
   {
-    q: { en: "When will my order arrive?", ar: "أوردرى هيوصل إمتى؟" },
+    q: { en: "When will my order arrive?", ar: "متى يصل طلبي؟" },
     a: {
       en: "Orders are packed by hand within 24 hours and delivered in 2–4 working days across Egypt. Cairo and Giza can choose next-day express at checkout.",
-      ar: "بنجهز الأوردر بإيدينا خلال ٢٤ ساعة، والتوصيل بياخد ٢–٤ أيام عمل لكل مصر. القاهرة والجيزة فيهم خيار توصيل سريع تاني يوم من صفحة الدفع.",
+      ar: "نجهّز الطلبات يدويًا خلال ٢٤ ساعة، والتوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر. وتتوفر خدمة التوصيل السريع في اليوم التالي بالقاهرة والجيزة من صفحة إتمام الشراء.",
     },
   },
   {
     q: { en: "How do I pick the right size?", ar: "أختار المقاس إزاي؟" },
     a: {
       en: "Every product page has a size guide with measurements in centimetres. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
-      ar: "كل صفحة منتج فيها دليل مقاسات بالسنتيمتر. بين مقاسين؟ خد الأكبر للطبقات الخارجية والأصغر للتريكو. لو لسه محتار، ابعتهولنا على واتساب بطولك ووزنك وهنساعدك.",
+      ar: "تتضمن صفحة كل منتج دليل مقاسات بالسنتيمتر. بين مقاسين؟ اختر الأكبر للطبقات الخارجية والأصغر للتريكو. وإذا لم تزل حائرًا، راسلنا على واتساب بطولك ووزنك وسنساعدك.",
     },
   },
   {
-    q: { en: "Can I return or exchange?", ar: "ينفع أرجع أو أستبدل؟" },
+    q: { en: "Can I return or exchange?", ar: "هل يمكنني الإرجاع أو الاستبدال؟" },
     a: {
       en: "Yes — 14 days from delivery, unworn with the tags attached. Exchanges are free; refunds are processed within 5 working days of us receiving the piece.",
-      ar: "أيوه — خلال ١٤ يوم من الاستلام، غير مستخدمة والتيجز موجودة. الاستبدال مجاني، والاسترجاع بيتم خلال ٥ أيام عمل من استلامنا القطعة.",
+      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. الاستبدال مجاني، ويتم ردّ المبلغ خلال ٥ أيام عمل من استلامنا القطعة.",
     },
   },
   {
-    q: { en: "How can I pay?", ar: "الدفع إزاي؟" },
+    q: { en: "How can I pay?", ar: "كيف يمكنني الدفع؟" },
     a: {
       en: "Card, mobile wallet, or cash on delivery. Online payments are encrypted end-to-end and we never store your card details. Cash on delivery adds a 25 EGP handling fee.",
-      ar: "كارت، محفظة موبايل، أو كاش عند الاستلام. الدفع الأونلاين مشفر بالكامل وإحنا مش بنحفظ بيانات كارتك. الدفع عند الاستلام بيضيف ٢٥ ج.م مصاريف.",
+      ar: "بطاقة، أو محفظة إلكترونية، أو الدفع عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل ولا نحفظ بيانات بطاقتك. ويضيف الدفع عند الاستلام رسومًا بقيمة ٢٥ ج.م.",
     },
   },
   {
-    q: { en: "Do you ship outside Egypt?", ar: "بتشحنوا بره مصر؟" },
+    q: { en: "Do you ship outside Egypt?", ar: "هل تشحنون خارج مصر؟" },
     a: {
       en: "Not yet. Drop 001 ships inside Egypt only. The GCC is next — join the list and you'll hear first.",
-      ar: "لسه. دروب ٠٠١ بيشحن جوه مصر بس. الخليج هو الخطوة الجاية — انضم للقائمة وهتعرف الأول.",
+      ar: "ليس بعد. تشكيلة ٠٠١ تُشحن داخل مصر فقط. الخطوة التالية هي دول الخليج — انضم إلى القائمة لتكون أول من يعلم.",
     },
   },
 ];
@@ -68,7 +68,7 @@ export function Faq() {
             </h2>
             <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/55">
               {lang === "ar"
-                ? "مش لاقي اللي بتدور عليه؟ كلّمنا على واتساب وهنرد عليك في نفس اليوم."
+                ? "لم تجد ما تبحث عنه؟ راسلنا على واتساب وسنرد في اليوم نفسه."
                 : "Can't find what you're looking for? Message us on WhatsApp and we'll reply the same day."}
             </p>
             <a

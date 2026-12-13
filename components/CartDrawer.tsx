@@ -76,7 +76,7 @@ export function CartDrawer() {
   const estimate = deliveryEstimate("standard", "", lang).label;
 
   const shareText = [
-    lang === "ar" ? "أهلاً تارفو، دي القطع اللي في سلتي:" : "Hi TARVO, here's my bag:",
+    lang === "ar" ? "مرحبًا تارفو، هذه القطع في سلة التسوق الخاصة بي:" : "Hi TARVO, here's my bag:",
     ...items.map(
       ({ line, product }) =>
         `• ${bi(product.name)} — ${line.size} ×${line.qty} — ${formatEGP(product.price * line.qty, lang)}`
@@ -232,7 +232,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => setQty(line.key, line.qty - 1)}
                               className="text-bone/60 transition hover:text-bone"
-                              aria-label={lang === "ar" ? "قلّل الكمية" : "Decrease quantity"}
+                              aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
                             >
                               −
                             </button>
@@ -242,7 +242,7 @@ export function CartDrawer() {
                             <button
                               onClick={() => setQty(line.key, line.qty + 1)}
                               className="text-bone/60 transition hover:text-bone"
-                              aria-label={lang === "ar" ? "زوّد الكمية" : "Increase quantity"}
+                              aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                             >
                               +
                             </button>
@@ -260,7 +260,7 @@ export function CartDrawer() {
               {suggestions.length > 0 && (
                 <div className="border-b border-bone/10 py-5">
                   <p className="field-label">
-                    {lang === "ar" ? "كمّل اللوك" : "Complete the look"}
+                    {lang === "ar" ? "أكمل الإطلالة" : "Complete the look"}
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     {suggestions.map((product) => (

@@ -99,7 +99,7 @@ export const PRODUCTS: Product[] = [
     gender: "unisex",
     colors: [
       { name: { en: "Bone", ar: "عاجي" }, hex: "#ece5d9" },
-      { name: { en: "Ink", ar: "حبري" }, hex: "#111112" },
+      { name: { en: "Ink", ar: "أسود" }, hex: "#111112" },
       { name: { en: "Sand", ar: "رملي" }, hex: "#cbb08d" },
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
@@ -155,18 +155,18 @@ export const PRODUCTS: Product[] = [
   {
     id: "cot-01",
     slug: "the-long-coat",
-    name: { en: "The Long Coat", ar: "الكوت الطويل" },
-    subtitle: { en: "Camel wool", ar: "صوف كاميل" },
+    name: { en: "The Long Coat", ar: "المعطف الطويل" },
+    subtitle: { en: "Camel wool", ar: "صوف جملي" },
     price: 3200,
     category: "outerwear",
     gender: "women",
     colors: [
-      { name: { en: "Camel", ar: "كاميل" }, hex: "#b99168" },
-      { name: { en: "Ink", ar: "حبري" }, hex: "#131315" },
+      { name: { en: "Camel", ar: "جملي" }, hex: "#b99168" },
+      { name: { en: "Ink", ar: "أسود" }, hex: "#131315" },
     ],
     sizes: ["XS", "S", "M", "L", "XL"],
     image: img("p-coat"),
-    imageAlt: { en: "Long camel wool coat", ar: "كوت صوف كاميل طويل" },
+    imageAlt: { en: "Long camel wool coat", ar: "معطف صوف جملي طويل" },
     badge: { en: "Limited", ar: "محدود" },
     story: {
       en: "Cut long and straight, with a shoulder that means business. A coat you keep for a decade — and the reason winter becomes something to look forward to.",
@@ -193,7 +193,7 @@ export const PRODUCTS: Product[] = [
     gender: "women",
     colors: [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e7ddcc" },
-      { name: { en: "Ink", ar: "حبري" }, hex: "#141416" },
+      { name: { en: "Ink", ar: "أسود" }, hex: "#141416" },
     ],
     sizes: ["XS", "S", "M", "L", "XL"],
     image: img("p-knit"),
@@ -204,7 +204,7 @@ export const PRODUCTS: Product[] = [
     },
     fit: { en: "Slim, slightly cropped at the waist.", ar: "ضيقة وقصيرة شوية عند الوسط." },
     modelFit: { en: "is 170 cm and wears S", ar: "طولها ١٧٠ سم ولابسة S" },
-    fabric: { en: "100% extra-fine merino wool · 12 gg", ar: "ميرينو إكسترا فاين ١٠٠٪ · ١٢ جيج" },
+    fabric: { en: "100% extra-fine merino wool · 12 gg", ar: "صوف ميرينو فاخر ١٠٠٪ · ١٢ جيج" },
     care: { en: "Hand wash cold. Dry flat.", ar: "غسيل يدوي بارد. نشّر مسطح." },
     details: [
       { en: "Fully fashioned seams", ar: "حروف مشغولة بالكامل" },

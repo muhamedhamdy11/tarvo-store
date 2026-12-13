@@ -364,7 +364,7 @@ export function Header() {
             >
               <Icon name="search" className="h-4 w-4 shrink-0" />
               <span className="truncate">
-                {lang === "ar" ? "دوّر على ستايلك…" : "Search for your style…"}
+                {lang === "ar" ? "ابحث عن قطعتك…" : "Search for your style…"}
               </span>
             </button>
 

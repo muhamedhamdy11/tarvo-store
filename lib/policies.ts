@@ -32,7 +32,7 @@ export const POLICIES: Policy[] = [
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
       en: "Made in Cairo, delivered across Egypt. Every order is wrapped by hand and leaves the studio within one working day.",
-      ar: "مصنوع في القاهرة، وبيوصل لكل مصر. كل أوردر بيتلف بإيدينا وبيخرج من الاستوديو خلال يوم عمل واحد.",
+      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. يُغلّف كل طلب يدويًا ويغادر الاستوديو خلال يوم عمل واحد.",
     },
     reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
     stats: [
@@ -52,73 +52,73 @@ export const POLICIES: Policy[] = [
     sections: [
       {
         id: "where",
-        title: { en: "Where we deliver", ar: "بنوصل فين" },
+        title: { en: "Where we deliver", ar: "نطاق التوصيل" },
         body: [
           {
             en: "Drop 001 ships anywhere in Egypt. We do not ship internationally yet — if you are outside Egypt, join the list and we will tell you the moment we do.",
-            ar: "دروب ٠٠١ بيتبعت لأي مكان في مصر. لسه مبنشحنش خارج مصر — لو أنت بره مصر، انضم للقائمة وهنقولك أول ما نبدأ.",
+            ar: "تشكيلة ٠٠١ تُشحن إلى أي مكان في مصر. لا نشحن دوليًا بعد — إذا كنت خارج مصر، انضم إلى القائمة وسنعلمك فور بدء الشحن الدولي.",
           },
         ],
       },
       {
         id: "timing",
-        title: { en: "How long it takes", ar: "بياخد وقت قد إيه" },
+        title: { en: "How long it takes", ar: "مدة التوصيل" },
         body: [
           {
             en: "Orders placed before 2pm Sunday to Thursday are packed the same day. Orders placed on Friday or Saturday leave the studio on Sunday morning.",
-            ar: "الأوردرات اللي بتتطلب قبل ٢ الظهر من الحد للخميس بتتجهز نفس اليوم. أوردرات الجمعة والسبت بتخرج من الاستوديو صباح الحد.",
+            ar: "تُجهَّز الطلبات المُقدَّمة قبل الثانية ظهرًا من الأحد إلى الخميس في اليوم نفسه. وتُشحن طلبات الجمعة والسبت صباح الأحد.",
           },
           {
             en: "Standard delivery takes 2–4 working days across Egypt, and next working day in Cairo and Giza with express. Remote areas may take one or two extra days; we will always tell you if that happens.",
-            ar: "التوصيل العادي بياخد ٢–٤ أيام عمل لكل مصر، ويوم العمل اللي بعده في القاهرة والجيزة مع التوصيل السريع. المناطق البعيدة ممكن تاخد يوم أو يومين زيادة؛ وهنقولك لو ده حصل.",
+            ar: "التوصيل العادي يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، ويوم عمل واحد في القاهرة والجيزة مع التوصيل السريع. قد تستغرق المناطق البعيدة يومًا أو يومين إضافيين؛ وسنعلمك بذلك دائمًا.",
           },
         ],
         points: [
           {
             en: "Express is available for Cairo and Giza only.",
-            ar: "التوصيل السريع متاح للقاهرة والجيزة بس.",
+            ar: "التوصيل السريع متاح للقاهرة والجيزة فقط.",
           },
           {
             en: "Working days exclude Fridays, Saturdays and public holidays.",
-            ar: "أيام العمل ما بتشملش الجمعة والسبت والإجازات الرسمية.",
+            ar: "لا تشمل أيام العمل أيامَ الجمعة والسبت والإجازات الرسمية.",
           },
         ],
       },
       {
         id: "cost",
-        title: { en: "What it costs", ar: "الشحن بكام" },
+        title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
             en: `Standard shipping is a flat ${BRAND.shippingFlat} EGP. It is free on orders of ${BRAND.freeShippingFrom.toLocaleString("en-US")} EGP or more after any discount. Cash on delivery adds a ${BRAND.codFee} EGP handling fee.`,
-            ar: `الشحن العادي ثابت ${BRAND.shippingFlat} ج.م. ومجاني على الأوردرات من ${BRAND.freeShippingFrom.toLocaleString("ar-EG")} ج.م أو أكتر بعد أي خصم. الدفع عند الاستلام بيضيف ${BRAND.codFee} ج.م مصاريف تحصيل.`,
+            ar: `الشحن القياسي ثابت بقيمة ${BRAND.shippingFlat} ج.م، ومجاني للطلبات التي تبلغ ${BRAND.freeShippingFrom.toLocaleString("ar-EG")} ج.م أو أكثر بعد أي خصم. يضيف الدفع عند الاستلام رسوم تحصيل بقيمة ${BRAND.codFee} ج.م.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
-            ar: "المبلغ بالظبط بيظهر دايماً في الشيك أوت قبل ما تدفع. مفيش مصاريف تغليف أو رسوم مخفية.",
+            ar: "يظهر المبلغ الدقيق دائمًا عند إتمام الشراء قبل الدفع. لا نضيف رسوم تغليف أو رسومًا خفية.",
           },
         ],
       },
       {
         id: "tracking",
-        title: { en: "Tracking your order", ar: "تتبع أوردرك" },
+        title: { en: "Tracking your order", ar: "تتبّع طلبك" },
         body: [
           {
             en: "When the courier collects your parcel, we send a tracking link by SMS and email. The courier will call you before arriving.",
-            ar: "لما المندوب يستلم الشحنة، بنبعتلك لينك تتبع برسالة وإيميل. والمندوب هيكلمك قبل ما يوصل.",
+            ar: "عند استلام المندوب للشحنة، نرسل إليك رابط تتبع عبر رسالة نصية وبريد إلكتروني. وسيتصل بك المندوب قبل الوصول.",
           },
         ],
       },
       {
         id: "missed",
-        title: { en: "If you miss the courier", ar: "لو المندوب مجاش عليك" },
+        title: { en: "If you miss the courier", ar: "إذا فاتك موعد المندوب" },
         body: [
           {
             en: "The courier will try twice. If both attempts fail, the parcel comes back to the studio. We can send it again for the standard shipping fee.",
-            ar: "المندوب هيحاول مرتين. لو المحاولتين فشلوا، الشحنة بترجع للاستوديو. نقدر نبعتها تاني بمصاريف الشحن العادية.",
+            ar: "سيحاول المندوب مرتين. وإذا فشلت المحاولتان، ستعود الشحنة إلى الاستوديو. ويمكننا إعادة شحنها برسوم الشحن العادية.",
           },
           {
             en: "Need to change your address or phone number? Message us on WhatsApp before dispatch and we will update it at no cost.",
-            ar: "محتاج تغيّر العنوان أو الرقم؟ كلمنا واتساب قبل الشحن وهنعدّلهم من غير أي مصاريف.",
+            ar: "تحتاج إلى تعديل العنوان أو رقم الهاتف؟ راسلنا على واتساب قبل الشحن وسنحدّثهما دون أي رسوم.",
           },
         ],
       },
@@ -128,7 +128,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "Weather, public holidays and courier backlogs can occasionally add a day. If something is delayed, we will contact you with a real update — not an automated apology.",
-            ar: "الطقس والإجازات الرسمية وزحمة الشحن ممكن يضيفوا يوم أحياناً. لو حصل تأخير، هنكلمك بتحديث حقيقي — مش اعتذار آلي.",
+            ar: "قد تضيف الظروف الجوية والإجازات الرسمية والازدحام لدى شركات الشحن يومًا إضافيًا أحيانًا. وإذا تأخر طلبك، سنتواصل معك بتحديث حقيقي — لا باعتذار آلي.",
           },
         ],
       },
@@ -140,7 +140,7 @@ export const POLICIES: Policy[] = [
     title: { en: "Returns & exchanges.", ar: "الاسترجاع والاستبدال." },
     intro: {
       en: "Clothes should fit the life you actually live. If a piece is not right, send it back within 14 days — unworn, with its tags.",
-      ar: "الهدوم لازم تناسب حياتك فعلًا. لو قطعة مش مظبوطة، رجّعها خلال ١٤ يوم — غير مستخدمة وبالتيجز.",
+      ar: "الملابس يجب أن تناسب حياتك الفعلية. إذا لم تكن قطعة مناسبة، أعدها خلال ١٤ يومًا — غير مستخدمة وبملصقاتها الأصلية.",
     },
     reading: { en: "5 min read", ar: "٥ دقائق قراءة" },
     stats: [
@@ -160,39 +160,39 @@ export const POLICIES: Policy[] = [
     sections: [
       {
         id: "window",
-        title: { en: "The 14-day window", ar: "مهلة الـ ١٤ يوم" },
+        title: { en: "The 14-day window", ar: "مهلة الأربعة عشر يومًا" },
         body: [
           {
             en: "You have 14 days from the day your order is delivered to tell us you want to return or exchange a piece.",
-            ar: "عندك ١٤ يوم من يوم استلام الأوردر تقولنا إنك عايز ترجّع أو تستبدل قطعة.",
+            ar: "لديك ١٤ يومًا من تاريخ استلام طلبك لإبلاغنا برغبتك في إرجاع قطعة أو استبدالها.",
           },
           {
             en: "To be accepted, pieces must be unworn, unwashed and unaltered, with the original tags attached and in their original packaging. Trying something on indoors is exactly what we want you to do.",
-            ar: "عشان نقبل الإرجاع، القطع لازم تكون غير مستخدمة وغير مغسولة وغير معدّلة، وبالتيجز الأصلية وفي تغليفها الأصلي. إنك تجربها في البيت ده بالظبط اللي عايزينك تعمله.",
+            ar: "لكي نقبل الإرجاع، يجب أن تكون القطع غير مستخدمة وغير مغسولة وغير معدّلة، وبملصقاتها الأصلية وفي تغليفها الأصلي. وتجريبها في المنزل هو بالضبط ما نريده منك.",
           },
         ],
       },
       {
         id: "how",
-        title: { en: "How to start a return", ar: "تبدأ الإرجاع إزاي" },
+        title: { en: "How to start a return", ar: "كيفية بدء الإرجاع" },
         body: [
           {
             en: "Message us on WhatsApp or email with your order number and the piece you want to return. We will arrange a courier pickup and send you a label.",
-            ar: "كلمنا واتساب أو ابعت إيميل برقم الأوردر والقطعة اللي عايز ترجّعها. هنرتب استلام مع المندوب ونبعتلك البوليصة.",
+            ar: "راسلنا عبر واتساب أو البريد الإلكتروني برقم الطلب والقطعة التي تريد إرجاعها. سنرتّب استلامًا مع المندوب ونرسل إليك بوليصة الشحن.",
           },
         ],
         points: [
           {
             en: "Return shipping is 60 EGP, deducted from the refund.",
-            ar: "مصاريف إرجاع الشحن ٦٠ ج.م وبتتخصم من المبلغ المسترد.",
+            ar: "رسوم شحن الإرجاع ٦٠ ج.م، وتُخصم من المبلغ المسترد.",
           },
           {
             en: "Your first exchange is free. Subsequent exchanges are 60 EGP.",
-            ar: "أول استبدال مجاني. الاستبدال اللي بعده بـ ٦٠ ج.م.",
+            ar: "الاستبدال الأول مجاني. تكلفة الاستبدالات التالية ٦٠ ج.م.",
           },
           {
             en: "Faulty pieces are always our cost — return shipping and replacement.",
-            ar: "القطع المعيبة على حسابنا دايماً — الشحن والاستبدال.",
+            ar: "القطع المعيبة على نفقتنا دائمًا — الشحن والاستبدال.",
           },
         ],
       },
@@ -202,37 +202,37 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7–14 working days. Card and wallet refunds go back to the original payment method. Cash-on-delivery orders are refunded by bank transfer or wallet — we will ask which you prefer.",
-            ar: "لما القطعة توصل الاستوديو وتعدّي فحص سريع، بنرجّع المبلغ خلال ٧–١٤ يوم عمل. الكارت والمحفظة بيرجعوا لنفس وسيلة الدفع. أوردرات الكاش بتترد بتحويل بنكي أو محفظة — وهنسألك تفضل إيه.",
+            ar: "بعد وصول القطعة إلى الاستوديو واجتيازها فحصًا سريعًا، نعيد المبلغ خلال ٧–١٤ يوم عمل. تصل المبالغ المستردة بالبطاقة أو المحفظة إلى وسيلة الدفع الأصلية. أما طلبات الدفع عند الاستلام فتُسترد بتحويل بنكي أو عبر المحفظة — وسنسألك عن وسيلة التفضيل لديك.",
           },
         ],
       },
       {
         id: "exceptions",
-        title: { en: "What cannot be returned", ar: "إيه اللي مينفعش يترجع" },
+        title: { en: "What cannot be returned", ar: "ما لا يمكن إرجاعه" },
         body: [
           {
             en: "For hygiene and fairness, final-sale pieces and anything worn, washed, altered or missing its tags cannot be returned. If a piece was marked final sale, it will say so on the product page and at checkout.",
-            ar: "للنظافة والعدالة، القطع المخصومة نهائياً أو أي قطعة اتلبست أو اتغسلت أو اتعدلت أو التيجز بتاعتها ضاعت مينفعش تترجع. لو قطعة final sale، ده بيبان في صفحة المنتج وفي الشيك أوت.",
+            ar: "لأسباب تتعلق بالنظافة والعدالة، لا يمكن إرجاع القطع الخاضعة للتخفيض النهائي أو أي قطعة مُرتداة أو مغسولة أو معدّلة أو فقدت ملصقاتها. وإذا كُتب على قطعة «بيع نهائي»، فسيظهر ذلك في صفحة المنتج وعند إتمام الشراء.",
           },
         ],
       },
       {
         id: "faulty",
-        title: { en: "If something is wrong", ar: "لو في حاجة غلط" },
+        title: { en: "If something is wrong", ar: "إذا وصلتك قطعة تالفة" },
         body: [
           {
             en: "If a piece arrives damaged, faulty or not what you ordered, message us within 48 hours with a photo. We will repair, replace or refund it — your choice — and cover every shipping cost.",
-            ar: "لو قطعة وصلت تالفة أو فيها عيب أو مش اللي طلبته، كلمنا خلال ٤٨ ساعة ومعاك صورة. هنصلّح أو نستبدل أو نرجّع الفلوس — انت تختار — ومصاريف الشحن كلها علينا.",
+            ar: "إذا وصلت قطعة تالفة أو معيبة أو لم تكن كما طلبتها، راسلنا خلال ٤٨ ساعة مع إرفاق صورة. سنصلحها أو نستبدلها أو نعيد المبلغ — حسب اختيارك — ونتحمل جميع تكاليف الشحن.",
           },
         ],
       },
       {
         id: "help",
-        title: { en: "Not sure about a size?", ar: "مش متأكد من المقاس؟" },
+        title: { en: "Not sure about a size?", ar: "غير متأكد من المقاس؟" },
         body: [
           {
             en: "Send us your height, usual size and how you like things to fit. We will tell you honestly which size to take — it is cheaper for everyone than a return.",
-            ar: "ابعتلنا طولك ومقاسك المعتاد وبتحب اللبس يكون واسع ولا مظبوط. هنقولك بصراحة تاخد أنهي مقاس — ده أرخص للطرفين من الإرجاع.",
+            ar: "أرسل لنا طولك ومقاسك المعتاد وكيف تحب أن تكون القطعة عليك. سنخبرك بصراحة بالمقاس المناسب لك — فهذا أرخص للجميع من الإرجاع.",
           },
         ],
       },
@@ -244,47 +244,47 @@ export const POLICIES: Policy[] = [
     title: { en: "Privacy & cookies.", ar: "الخصوصية وملفات التعريف." },
     intro: {
       en: "We collect the minimum we need to take your order, deliver it and improve the shop. We do not sell your data. Ever.",
-      ar: "بنجمع أقل حاجة محتاجينها عشان ناخد أوردرك ونوصّله ونحسّن المتجر. ومبنبيعش بياناتك. أبداً.",
+      ar: "نجمع الحد الأدنى اللازم لاستلام طلبك وتوصيله وتحسين المتجر. لا نبيع بياناتك أبدًا.",
     },
     reading: { en: "6 min read", ar: "٦ دقائق قراءة" },
     sections: [
       {
         id: "who",
-        title: { en: "Who is responsible", ar: "مين المسؤول" },
+        title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
             en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, write to ${BRAND.email} and a person — not a bot — will reply.`,
-            ar: `تارفو براند مستقل مقره القاهرة، مصر. لأي حاجة في السياسة دي، اكتب على ${BRAND.email} وحد من الفريق — مش بوت — هيرد عليك.`,
+            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي استفسار بشأن هذه السياسة، اكتب إلى ${BRAND.email} وسيردّ عليك شخص من الفريق — لا روبوت.`,
           },
         ],
       },
       {
         id: "collect",
-        title: { en: "What we collect", ar: "بنجمع إيه" },
+        title: { en: "What we collect", ar: "ما نجمعه" },
         body: [
           {
             en: "When you order, we collect your name, email, phone number, delivery address and order details. When you join the list, we collect your email and language preference.",
-            ar: "لما تطلب، بنجمع اسمك وإيميلك ورقمك وعنوان التوصيل وتفاصيل الأوردر. ولما تنضم للقائمة، بنجمع إيميلك ولغة الموقع اللي بتفضلها.",
+            ar: "عند الطلب، نجمع اسمك وبريدك الإلكتروني ورقم هاتفك وعنوان التوصيل وتفاصيل الطلب. وعند الانضمام إلى القائمة، نجمع بريدك الإلكتروني وتفضيل لغة الموقع.",
           },
         ],
         points: [
           {
             en: "We never store full card numbers — payments are handled by our payment provider.",
-            ar: "عمرنا ما بنخزن رقم كارت كامل — الدفع بيتعالج عند مزود الدفع.",
+            ar: "لا نخزّن أرقام البطاقات كاملة أبدًا — تتم معالجة المدفوعات لدى مزوّد الدفع.",
           },
           {
             en: "Technical data (browser, device, approximate location) is used only in aggregate.",
-            ar: "البيانات التقنية (المتصفح، الجهاز، الموقع التقريبي) بتستخدم بشكل مجمّع بس.",
+            ar: "تُستخدم البيانات التقنية (المتصفح والجهاز والموقع التقريبي) لأغراض إحصائية عامة فقط.",
           },
         ],
       },
       {
         id: "why",
-        title: { en: "Why we use it", ar: "بنستخدمها ليه" },
+        title: { en: "Why we use it", ar: "لماذا نستخدمها" },
         body: [
           {
             en: "To confirm and deliver your order, answer your messages, handle returns, prevent fraud, and — only with your permission — understand how the shop is used so we can make it better.",
-            ar: "عشان نأكد ونوصّل أوردرك، نرد على رسائلك، نتعامل مع الإرجاع، نمنع الاحتيال، وبس بموافقتك — نفهم المتجر بيتستخدم إزاي عشان نحسّنه.",
+            ar: "لتأكيد طلبك وتوصيله، والرد على رسائلك، ومعالجة الإرجاع، ومنع الاحتيال، وبموافقتك فقط — فهم كيفية استخدام المتجر لتحسينه.",
           },
         ],
       },
@@ -294,31 +294,31 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "Essential cookies keep your bag, remember your language and store your cookie choice. They are always on because the shop cannot work without them.",
-            ar: "الكوكيز الضرورية بتحفظ سلتك وتفتكر لغتك وتخزن اختيارك للكوكيز. دي شغالة دايماً لأن المتجر مش بيشتغل من غيرها.",
+            ar: "تحفظ ملفات تعريف الارتباط الضرورية سلة التسوق وتتذكر لغتك وخيار ملفات تعريف الارتباط. وهي مفعّلة دائمًا لأن المتجر لا يعمل من دونها.",
           },
           {
             en: "With your permission, we use Google Analytics and Meta Pixel to see which pieces and pages people use. They are never loaded before you accept, and you can change your choice at any time from “Cookie settings” in the footer.",
-            ar: "بموافقتك، بنستخدم Google Analytics وMeta Pixel عشان نعرف الناس بتستخدم أنهي قطع وصفحات. مش بيتم تحميلهم قبل ما توافق، وتقدر تغيّر اختيارك في أي وقت من «إعدادات الكوكيز» في الفوتر.",
+            ar: "بموافقتك، نستخدم Google Analytics وMeta Pixel لمعرفة القطع والصفحات الأكثر استخدامًا. ولا تُحمَّل قبل موافقتك، ويمكنك تغيير اختيارك في أي وقت من «إعدادات ملفات تعريف الارتباط» في التذييل.",
           },
         ],
         points: [
           {
             en: "No advertising cookies are set unless you accept all.",
-            ar: "مفيش كوكيز إعلانات بتتحط إلا لو وافقت على الكل.",
+            ar: "لا تُوضع ملفات تعريف ارتباط إعلانية إلا عند اختيار «الكل».",
           },
           {
             en: "Analytics data is kept for up to 14 months.",
-            ar: "بيانات التحليلات بتتحفظ لحد ١٤ شهر.",
+            ar: "تُحفظ بيانات التحليلات لمدة تصل إلى ١٤ شهرًا.",
           },
         ],
       },
       {
         id: "sharing",
-        title: { en: "Who we share it with", ar: "بنشاركها مع مين" },
+        title: { en: "Who we share it with", ar: "مع من نشاركها" },
         body: [
           {
             en: "Only the people who help us run the shop: the courier delivering your parcel, the payment provider processing your payment, our email provider, and our analytics providers if you agree. They may only use the data to do that job.",
-            ar: "بس الناس اللي بيساعدونا نشغّل المتجر: المندوب اللي بيوصّل الشحنة، مزود الدفع اللي بيعالج دفعك، مزود الإيميل، ومزودي التحليلات لو وافقت. ودول مسموح لهم يستخدموا البيانات لشغلهم ده بس.",
+            ar: "فقط مع من يساعدوننا في تشغيل المتجر: مندوب التوصيل، مزوّد الدفع، مزوّد البريد الإلكتروني، ومزوّدو التحليلات عند موافقتك. ولا يجوز لهم استخدام البيانات إلا لأداء مهامهم.",
           },
         ],
       },
@@ -328,21 +328,21 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "You can ask to see, correct or delete your personal data, withdraw consent for analytics, or object to a specific use. Write to us and we will respond within 30 days.",
-            ar: "تقدر تطلب تشوف أو تصحح أو تمسح بياناتك الشخصية، تسحب موافقتك على التحليلات، أو تعترض على استخدام معين. اكتبلنا وهنرد خلال ٣٠ يوم.",
+            ar: "يمكنك طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها، وسحب الموافقة على التحليلات، أو الاعتراض على استخدام محدد. راسلنا وسنرد خلال ٣٠ يومًا.",
           },
           {
             en: "You also have the right to complain to the Egyptian Personal Data Protection Centre under Law 151 of 2020.",
-            ar: "وليك الحق تعمل شكوى عند مركز حماية البيانات الشخصية المصري وفقاً للقانون ١٥١ لسنة ٢٠٢٠.",
+            ar: "ولك أيضًا الحق في تقديم شكوى إلى مركز حماية البيانات الشخصية المصري بموجب القانون رقم ١٥١ لسنة ٢٠٢٠.",
           },
         ],
       },
       {
         id: "retention",
-        title: { en: "How long we keep it", ar: "بنحتفظ بيها قد إيه" },
+        title: { en: "How long we keep it", ar: "مدة الاحتفاظ" },
         body: [
           {
             en: "Order records are kept for seven years because Egyptian accounting law requires it. Marketing emails are kept until you unsubscribe. Analytics data is kept for up to 14 months.",
-            ar: "سجلات الأوردرات بتتحفظ ٧ سنين لأن قانون المحاسبة المصري بيطلب كده. إيميلات التسويق بتتحفظ لحد ما تلغي الاشتراك. بيانات التحليلات بتتحفظ لحد ١٤ شهر.",
+            ar: "تُحفظ سجلات الطلبات لمدة سبع سنوات لأن قانون المحاسبة المصري يتطلب ذلك. وتُحفظ رسائل التسويق حتى إلغاء الاشتراك. وتُحفظ بيانات التحليلات لمدة تصل إلى ١٤ شهرًا.",
           },
         ],
       },
@@ -352,7 +352,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "The shop runs over HTTPS. Access to order data is limited to the people who need it, and payment data never touches our servers in full.",
-            ar: "المتجر شغال على HTTPS. الوصول لبيانات الأوردرات محدود للناس اللي محتاجاها، وبيانات الدفع عمرها ما بتوصل لسيرفراتنا كاملة.",
+            ar: "يعمل المتجر عبر HTTPS. ويقتصر الوصول إلى بيانات الطلبات على من يحتاجونها، ولا تصل بيانات الدفع إلى خوادمنا كاملة أبدًا.",
           },
         ],
       },
@@ -362,7 +362,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: `If this policy changes, we will update the date at the top and — for anything significant — tell you by email. Questions: ${BRAND.email}.`,
-            ar: `لو السياسة دي اتغيرت، هنحدّث التاريخ اللي فوق — ولو التغيير مهم، هنقولك بإيميل. للأسئلة: ${BRAND.email}.`,
+            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك بالبريد الإلكتروني. للأسئلة: ${BRAND.email}.`,
           },
         ],
       },
@@ -374,31 +374,31 @@ export const POLICIES: Policy[] = [
     title: { en: "Terms of sale.", ar: "شروط البيع." },
     intro: {
       en: "The short version: order honestly, pay the price you see, and we will make and deliver the piece with care. Here is the longer version.",
-      ar: "النسخة القصيرة: اطلب بصدق، ادفع السعر اللي شايفه، وإحنا هنعمل ونوصّل القطعة بعناية. ودي النسخة الأطول.",
+      ar: "النسخة المختصرة: اطلب بصدق، وادفع السعر الظاهر، وسنصنع القطعة ونوصلها بعناية. وإليك النسخة الكاملة.",
     },
     reading: { en: "6 min read", ar: "٦ دقائق قراءة" },
     sections: [
       {
         id: "about",
-        title: { en: "About these terms", ar: "عن الشروط دي" },
+        title: { en: "About these terms", ar: "نطاق هذه الشروط" },
         body: [
           {
             en: "These terms apply when you order from TARVO. By placing an order you accept them, along with our shipping, returns and privacy policies.",
-            ar: "الشروط دي بتنطبق لما تطلب من تارفو. بتأكيد الأوردر إنت بتقبلها، ومعاها سياسات الشحن والاسترجاع والخصوصية.",
+            ar: "تنطبق هذه الشروط عند الطلب من تارفو. وبإتمام الطلب أنت تقبلها، إلى جانب سياسات الشحن والاسترجاع والخصوصية.",
           },
         ],
       },
       {
         id: "orders",
-        title: { en: "Orders & acceptance", ar: "الأوردرات والقبول" },
+        title: { en: "Orders & acceptance", ar: "الطلبات وقبولها" },
         body: [
           {
             en: "An order is an offer to buy. We accept it when we send your confirmation email. Until then, we may decline an order — for example if a piece sells out, if the price was clearly wrong, or if we suspect fraud.",
-            ar: "الأوردر هو عرض للشراء. إحنا بنقبله لما نبعتلك إيميل التأكيد. لحد ساعتها، ممكن نرفض أوردر — مثلاً لو قطعة خلصت، أو السعر كان غلط بشكل واضح، أو لو شكينا في احتيال.",
+            ar: "الطلب هو عرض للشراء. ونقبله عند إرسال بريد التأكيد. وحتى ذلك الحين، يجوز لنا رفض أي طلب — على سبيل المثال إذا نفدت قطعة، أو كان السعر خاطئًا بوضوح، أو اشتبهنا في احتيال.",
           },
           {
             en: "If we decline after payment, we refund you in full.",
-            ar: "لو رفضنا بعد الدفع، بنرجّعلك المبلغ كامل.",
+            ar: "إذا رفضنا طلبًا بعد الدفع، سنعيد المبلغ كاملًا.",
           },
         ],
       },
@@ -408,21 +408,21 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "All prices are in Egyptian pounds and include any applicable taxes. Shipping and cash-on-delivery fees are shown separately at checkout before you pay.",
-            ar: "كل الأسعار بالجنيه المصري وبتشمل أي ضرائب مطبقة. مصاريف الشحن والدفع عند الاستلام بتظهر منفصلة في الشيك أوت قبل ما تدفع.",
+            ar: "جميع الأسعار بالجنيه المصري وتشمل أي ضرائب مطبقة. وتظهر رسوم الشحن والدفع عند الاستلام منفصلة عند إتمام الشراء قبل الدفع.",
           },
           {
             en: "We may change prices, but never after you have placed an order. Payment is taken by our payment provider; we do not store your full card details.",
-            ar: "ممكن نغيّر الأسعار، لكن عمرنا ما بنغيّرها بعد ما تعمل أوردر. الدفع بيتم عن طريق مزود الدفع؛ وإحنا مش بنخزن تفاصيل كارتك كاملة.",
+            ar: "يجوز لنا تغيير الأسعار، لكن لا نفعل ذلك بعد إتمام طلبك. تتم المدفوعات بواسطة مزوّد الدفع؛ ولا نخزّن تفاصيل بطاقتك كاملة.",
           },
         ],
       },
       {
         id: "promotions",
-        title: { en: "Promotions & sets", ar: "العروض والسِتات" },
+        title: { en: "Promotions & sets", ar: "العروض والأطقم" },
         body: [
           {
             en: "Promo codes apply to the pieces in your bag, one code per order, and cannot be combined unless we say so. A set discount applies when the qualifying pieces are in the same order. We may end a promotion at any time, but not retroactively.",
-            ar: "أكواد الخصم بتتطبق على القطع اللي في سلتك، كود واحد لكل أوردر، ومش بتتجمع إلا لو قلنا غير كده. خصم السِت بيتطبق لما القطع المؤهلة تكون في نفس الأوردر. وممكن نوقف أي عرض في أي وقت، لكن مش بأثر رجعي.",
+            ar: "تنطبق أكواد الخصم على القطع في سلة التسوق، بكود واحد لكل طلب، ولا يمكن جمعها إلا إذا أشرنا إلى ذلك. وينطبق خصم الطقم عند وجود القطع المؤهلة في الطلب نفسه. ويمكننا إنهاء أي عرض في أي وقت، لكن دون أثر رجعي.",
           },
         ],
       },
@@ -432,7 +432,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "We describe every piece as accurately as we can. Natural fibres and hand-finished details vary slightly — that is part of the material, not a defect. Screens render colour differently; if a colour matters, ask us for a photo in daylight.",
-            ar: "بنوصف كل قطعة بأكبر دقة ممكنة. الألياف الطبيعية والتفاصيل المشطبة بإيد بتختلف شوية — ده جزء من الخامة مش عيب. الشاشات بتعرض اللون بشكل مختلف؛ لو اللون مهم، اطلب مننا صورة في نور النهار.",
+            ar: "نصف كل قطعة بأكبر قدر ممكن من الدقة. وتختلف الألياف الطبيعية والتفاصيل اليدوية قليلًا — وهذا جزء من طبيعة الخامة وليس عيبًا. وتختلف الشاشات في عرض الألوان؛ فإذا كان اللون مهمًا لك، اطلب منا صورة في ضوء النهار.",
           },
         ],
       },
@@ -442,7 +442,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "The TARVO name, the T mark, our product designs, photography and copy belong to us. Please do not reproduce them commercially without written permission.",
-            ar: "اسم تارفو، علامة الـ T، تصميمات منتجاتنا، الصور، والنصوص بتاعتنا. من فضلك متعيدش استخدامهم تجارياً من غير إذن مكتوب.",
+            ar: "اسم تارفو وعلامة T وتصميمات منتجاتنا وصورنا ونصوصنا ملك لنا. يُرجى عدم إعادة إنتاجها تجاريًا دون إذن مكتوب.",
           },
         ],
       },
@@ -452,7 +452,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "Nothing in these terms limits your rights under Egyptian consumer law. Beyond those rights, we are not liable for indirect losses such as lost time or opportunity.",
-            ar: "مفيش في الشروط دي حاجة بتقلل حقوقك تحت قانون حماية المستهلك المصري. وبعيد عن الحقوق دي، إحنا مش مسؤولين عن خسائر غير مباشرة زي ضياع وقت أو فرصة.",
+            ar: "لا شيء في هذه الشروط يحدّ من حقوقك بموجب قانون حماية المستهلك المصري. وبخلاف تلك الحقوق، لا نتحمل مسؤولية الخسائر غير المباشرة كضياع الوقت أو الفرص.",
           },
         ],
       },
@@ -462,7 +462,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "These terms are governed by the laws of the Arab Republic of Egypt, and the courts of Cairo have jurisdiction. If something goes wrong, talk to us first — almost everything is easier over a message.",
-            ar: "الشروط دي بيحكمها قانون جمهورية مصر العربية، ومحاكم القاهرة هي المختصة. لو حصلت مشكلة، كلمنا الأول — تقريباً كل حاجة أسهل برسالة.",
+            ar: "تخضع هذه الشروط لقوانين جمهورية مصر العربية، وتختص محاكم القاهرة بالنظر في أي نزاع. وإذا حدث أي خطأ، تحدث إلينا أولًا — فغالبًا ما يكون كل شيء أسهل برسالة واحدة.",
           },
         ],
       },
@@ -472,7 +472,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: `Questions about an order or these terms: ${BRAND.email}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
-            ar: `أسئلة عن أوردر أو عن الشروط دي: ${BRAND.email}. بنرد من الحد للخميس، ١٠ الصبح لـ ٦ المغرب بتوقيت القاهرة.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط: ${BRAND.email}. نرد من الأحد إلى الخميس، ١٠:٠٠–١٨:٠٠ بتوقيت القاهرة.`,
           },
         ],
       },

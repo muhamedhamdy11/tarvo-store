@@ -136,7 +136,7 @@ export function SetBuilder() {
             })}
             <p className="mt-4 text-[10.5px] leading-relaxed text-bone/30">
               {lang === "ar"
-                ? "المقاسات الافتراضية M — تقدر تعدّلها في السلة قبل الدفع."
+                ? "المقاسات الافتراضية: M — يمكنك تعديلها في السلة قبل الدفع."
                 : "Sizes default to M — you can adjust them in the bag before checkout."}
             </p>
           </div>

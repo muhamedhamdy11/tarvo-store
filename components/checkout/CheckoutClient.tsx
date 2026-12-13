@@ -201,7 +201,7 @@ export function CheckoutClient() {
     if (!form.city.trim()) e.city = t("checkout.requiredField");
     if (!form.governorate) e.governorate = t("checkout.requiredField");
     if (form.postal.trim() && !/^\d{5}$/.test(form.postal.trim()))
-      e.postal = bi({ en: "Egyptian postal codes are 5 digits.", ar: "الرمز البريدي في مصر ٥ أرقام." });
+      e.postal = bi({ en: "Egyptian postal codes are 5 digits.", ar: "الرمز البريدي المصري يتكون من ٥ أرقام." });
     setErrors(e);
     if (Object.keys(e).length > 0) focusFirstError(e);
     return Object.keys(e).length === 0;
@@ -420,7 +420,7 @@ export function CheckoutClient() {
         <Mark className="h-14 w-14 text-sand/50" />
         <h1 className="display mt-6 text-[clamp(2rem,5vw,3.4rem)]">{t("cart.empty")}</h1>
         <p className="mt-3 max-w-sm text-[13px] text-bone/45">
-          {bi({ en: "Add a piece to begin checkout.", ar: "ضيف قطعة عشان تبدأ الدفع." })}
+          {bi({ en: "Add a piece to begin checkout.", ar: "أضف قطعة لبدء إتمام الشراء." })}
         </p>
         <Link href="/shop" className="btn btn-bone mt-8">
           <span>{t("cart.emptyCta")}</span>
@@ -512,7 +512,7 @@ export function CheckoutClient() {
                     <p className="text-[11px] leading-relaxed text-bone/55">
                       {bi({
                         en: "We filled your details from your last order on this device. Edit anything you need.",
-                        ar: "ملينا بياناتك من آخر أوردر على الجهاز ده. عدّل أي حاجة تحبها.",
+                        ar: "ملأنا بياناتك من آخر طلب على هذا الجهاز. يمكنك تعديل أي حقل.",
                       })}
                     </p>
                     <button
@@ -665,7 +665,7 @@ export function CheckoutClient() {
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/40">
-                  {bi({ en: "Orders are packed by hand within 24 hours.", ar: "بنجهز الأوردر بإيدينا خلال ٢٤ ساعة." })}
+                  {bi({ en: "Orders are packed by hand within 24 hours.", ar: "نجهّز الطلبات يدويًا خلال ٢٤ ساعة." })}
                 </p>
 
                 <div className="mt-8 space-y-3">
@@ -744,7 +744,7 @@ export function CheckoutClient() {
                   <p className="text-[11.5px] leading-relaxed text-bone/45">
                     {bi({
                       en: "You'll get an SMS and an email with a tracking link as soon as the courier collects your order.",
-                      ar: "هتوصلك رسالة وإيميل بلينك التتبع أول ما المندوب يستلم الأوردر.",
+                      ar: "ستصلك رسالة وبريد إلكتروني برابط التتبع بمجرد استلام المندوب للطلب.",
                     })}
                   </p>
                 </div>
@@ -755,7 +755,7 @@ export function CheckoutClient() {
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.paymentTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/40">
-                  {bi({ en: "Choose how you'd like to pay.", ar: "اختار طريقة الدفع." })}
+                  {bi({ en: "Choose how you'd like to pay.", ar: "اختر طريقة الدفع." })}
                 </p>
 
                 <div className="mt-7 grid grid-cols-3 gap-2">
@@ -911,7 +911,7 @@ export function CheckoutClient() {
                       <p className="mt-3 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/40">
                         {bi({
                           en: "Demo mode — wallet payment is simulated, no charge is made.",
-                          ar: "وضع تجريبي — دفع المحفظة محاكاة، ومفيش أي مبلغ بيتخصم.",
+                          ar: "وضع تجريبي — محفظة المحاكاة لا تخصم أي مبلغ.",
                         })}
                       </p>
                     )}
@@ -972,7 +972,7 @@ export function CheckoutClient() {
                   rel="noreferrer"
                   className="underline underline-offset-4 transition hover:text-bone"
                 >
-                  {bi({ en: "Need a hand? WhatsApp us", ar: "محتاج مساعدة؟ كلّمنا واتساب" })}
+                  {bi({ en: "Need a hand? WhatsApp us", ar: "تحتاج مساعدة؟ راسلنا على واتساب" })}
                 </a>
               </p>
             )}
@@ -1016,7 +1016,7 @@ export function CheckoutClient() {
                     onClick={() => setCartOpen(true)}
                     className="text-[9px] tracking-[0.12em] text-sand/80 uppercase underline underline-offset-4 transition hover:text-sand"
                   >
-                    {bi({ en: "Edit bag", ar: "عدّل السلة" })}
+                    {bi({ en: "Edit bag", ar: "تعديل السلة" })}
                   </button>
                 </div>
               </div>
@@ -1066,7 +1066,7 @@ export function CheckoutClient() {
                   </>
                 ) : (
                   <p className="text-[10px] text-sand">
-                    {bi({ en: "Free delivery unlocked.", ar: "الشحن المجاني اتفعّل." })}
+                    {bi({ en: "Free delivery unlocked.", ar: "تم تفعيل الشحن المجاني." })}
                   </p>
                 )}
               </div>

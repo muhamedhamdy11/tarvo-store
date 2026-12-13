@@ -117,7 +117,7 @@ export function OrderLookup() {
       added += 1;
     }
     if (added === 0) {
-      push(bi({ en: "Those pieces are no longer available.", ar: "القطع دي مش متاحة دلوقتي." }));
+      push(bi({ en: "Those pieces are no longer available.", ar: "هذه القطع لم تعد متوفرة." }));
       return;
     }
     setOpen(false);
@@ -210,7 +210,7 @@ export function OrderLookup() {
   const helpUrl = order
     ? `${WHATSAPP_URL}?text=${encodeURIComponent(
         lang === "ar"
-          ? `أهلاً تارفو، محتاج مساعدة في الأوردر ${order.id}.`
+          ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${order.id}.`
           : `Hi TARVO, I need help with order ${order.id}.`
       )}`
     : WHATSAPP_URL;

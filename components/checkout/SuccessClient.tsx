@@ -121,7 +121,7 @@ export function SuccessClient() {
       added += 1;
     }
     if (added === 0) {
-      push(bi({ en: "Those pieces are no longer available.", ar: "القطع دي مش متاحة دلوقتي." }));
+      push(bi({ en: "Those pieces are no longer available.", ar: "هذه القطع لم تعد متوفرة." }));
       return;
     }
     setOpen(false);
@@ -227,7 +227,7 @@ export function SuccessClient() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               {snap && (
                 <button type="button" onClick={reorder} className="btn btn-bone flex-1">
-                  <span>{bi({ en: "Buy it again", ar: "اطلب تاني" })}</span>
+                  <span>{bi({ en: "Buy it again", ar: "اشتري من جديد" })}</span>
                   <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
                     <path
                       d="M5 12h14m-6-6 6 6-6 6"
@@ -256,7 +256,7 @@ export function SuccessClient() {
             <a
               href={`${WHATSAPP_URL}?text=${encodeURIComponent(
                 lang === "ar"
-                  ? `أهلاً تارفو، محتاج مساعدة في الأوردر ${ref}.`
+                  ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${ref}.`
                   : `Hi TARVO, I need help with order ${ref}.`
               )}`}
               target="_blank"
@@ -270,7 +270,7 @@ export function SuccessClient() {
               <p className="mt-4 text-[10.5px] text-bone/30">
                 {snap.emailed
                   ? lang === "ar"
-                    ? "بعتنا التأكيد على "
+                    ? "أرسلنا التأكيد إلى "
                     : "Confirmation sent to "
                   : t("success.noEmail")}
                 <span className="text-bone/55">{snap.email}</span>

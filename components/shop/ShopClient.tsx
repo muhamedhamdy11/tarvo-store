@@ -144,7 +144,7 @@ export function ShopClient({
           <p className="max-w-md text-[13px] leading-relaxed text-bone/45">
             {bi({
               en: "Drop 001 is a closed run of six pieces. When a size sells out, it does not come back.",
-              ar: "دروب ٠٠١ دفعة مغلقة من ست قطع. لما مقاس يخلص، مش بيرجع تاني.",
+              ar: "تشكيلة ٠٠١ دفعة محدودة من ست قطع. عند نفاد مقاس، لا يعود توفره.",
             })}
           </p>
           <Link href="/#standard" className="link-line text-bone/70">
