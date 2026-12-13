@@ -10,7 +10,7 @@ const SLIDES = [
     src: "/media/hero-editorial.jpg",
     en: "Overshirt silhouette in warm afternoon light",
     ar: "ظل أوفرشيرت في ضوء العصر",
-    position: "50% 26%",
+    position: "50% 12%",
   },
   {
     src: "/media/p-coat.jpg",
@@ -86,11 +86,14 @@ export function Hero() {
               >
                 <span className="block">
                   {t("home.line1")} {t("home.line2")}
+                  {lang === "ar" && <span className="text-sand">.</span>}
                 </span>
-                <span className="block">
-                  {t("home.line3")}
-                  <span className="text-sand">.</span>
-                </span>
+                {lang !== "ar" && (
+                  <span className="block">
+                    {t("home.line3")}
+                    <span className="text-sand">.</span>
+                  </span>
+                )}
               </h1>
 
               <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/65 md:text-[15px]">
@@ -128,7 +131,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="display-italic pointer-events-none absolute end-[4%] top-[43%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper/90 md:block">
+          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper/90 md:block">
             {t("home.forHimHer")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>

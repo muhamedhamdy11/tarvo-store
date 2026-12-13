@@ -114,7 +114,7 @@ const en = {
   "home.allPieces": "All pieces",
   "home.lookKicker": "02 — The lookbook",
   "home.lookTitle": "Worn, not styled.",
-  "home.lookHint": "Scroll to move through the looks",
+  "home.lookHint": "Three looks, one wardrobe",
   "home.standardKicker": "03 — The standard",
   "home.standardTitle": "Fewer, better\nthings.",
   "home.standardCopy":
@@ -424,8 +424,8 @@ const ar: Dict = {
   "common.madeIn": "مصمم ومصنوع في القاهرة، مصر.",
   "home.kicker": "تشكيلة ٠٠١ — القاهرة",
   "home.line1": "أناقة",
-  "home.line2": "كل",
-  "home.line3": "يوم",
+  "home.line2": "كل يوم",
+  "home.line3": "",
   "home.lead":
     "أساسيات عصرية تمنحك الثقة كل يوم، بتصميم بسيط صُنع للحياة التي تعيشها فعلًا.",
   "home.cta": "تسوق التشكيلة",
@@ -475,9 +475,9 @@ const ar: Dict = {
   "home.editCopy":
     "كل اللي محتاجه تلبس من غير ما تفكر، وتبان واخد بالك من نفسك لما تلبس.",
   "home.allPieces": "كل القطع",
-  "home.lookKicker": "٠٢ — اللوك بوك",
-  "home.lookTitle": "متلبس، مش مستايل.",
-  "home.lookHint": "انزل تتحرك بين اللوكات",
+  "home.lookKicker": "٠٢ — الإطلالات",
+  "home.lookTitle": "صُنع ليُلبس، لا ليُستعرض.",
+  "home.lookHint": "ثلاث إطلالات، خزانة واحدة",
   "home.standardKicker": "٠٣ — معاييرنا",
   "home.standardTitle": "قطع أقل،\nجودة أعلى.",
   "home.standardCopy":
