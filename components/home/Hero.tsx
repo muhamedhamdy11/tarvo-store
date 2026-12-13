@@ -7,16 +7,16 @@ import { useLang } from "@/lib/i18n";
 
 const SLIDES = [
   {
+    src: "/media/p-coat.jpg",
+    en: "Camel long coat in warm studio light",
+    ar: "معطف صوف جملي طويل في ضوء استوديو دافئ",
+    position: "58% 22%",
+  },
+  {
     src: "/media/hero-editorial.jpg",
     en: "Overshirt silhouette in warm afternoon light",
     ar: "ظل أوفرشيرت في ضوء العصر",
     position: "50% 12%",
-  },
-  {
-    src: "/media/p-coat.jpg",
-    en: "Camel long coat in warm studio light",
-    ar: "كوت كاميل طويل في ضوء استوديو دافئ",
-    position: "50% 38%",
   },
   {
     src: "/media/material.jpg",
@@ -131,7 +131,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_14px_rgba(8,8,10,0.6)] md:block">
+          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] md:block">
             {t("home.forHimHer")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>
