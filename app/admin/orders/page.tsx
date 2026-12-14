@@ -101,7 +101,7 @@ export default async function AdminOrdersPage() {
               href="/admin/accounting"
               className="rounded-full border border-bone/20 px-4 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
             >
-              {lang === "ar" ? "المحاسبة" : "Accounting"}
+              {lang === "ar" ? "الحسابات" : "Accounting"}
             </a>
             <a
               href="/api/admin/orders/export"
