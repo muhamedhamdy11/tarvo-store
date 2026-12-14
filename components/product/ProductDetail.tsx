@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type Product } from "@/lib/data";
+import { type Product, colorPhotos } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -79,6 +79,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const router = useRouter();
   const { push } = useToast();
   const [colorIdx, setColorIdx] = useState(0);
+  const [photoIdx, setPhotoIdx] = useState(0);
   const [size, setSize] = useState("");
   const [qty, setQty] = useState(1);
   const [zoom, setZoom] = useState(false);
@@ -143,9 +144,10 @@ export function ProductDetail({ product }: { product: Product }) {
     router.push("/checkout");
   };
 
+  const variantPhotos = colorPhotos(product, colorIdx);
   const variantSrc =
-    product.colorImages?.[colorIdx] ||
-    (colorIdx === 0 ? product.image : `/media/colors/${product.id}-${colorIdx}.jpg`);
+    variantPhotos[Math.min(photoIdx, variantPhotos.length - 1)] ??
+    product.image;
   const estimate = deliveryEstimate("standard", "", lang).label;
 
   return (
@@ -182,36 +184,34 @@ export function ProductDetail({ product }: { product: Product }) {
                 </span>
               </div>
 
-              <div className="mt-3 grid grid-cols-4 gap-3">
-                {product.colors.map((c, i) => (
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                {variantPhotos.map((src, pi) => (
                   <button
-                    key={c.name.en}
+                    key={`${src}-${pi}`}
                     onClick={() => {
-                      setColorIdx(i);
+                      setPhotoIdx(pi);
                       setZoom(false);
                     }}
-                    aria-pressed={colorIdx === i && !zoom}
+                    aria-pressed={photoIdx === pi && !zoom}
                     className={cx(
                       "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
-                      colorIdx === i && !zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
+                      photoIdx === pi && !zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
                     )}
-                    aria-label={bi(c.name)}
+                    aria-label={`${bi(color.name)} — ${pi + 1}`}
                   >
-                    <ProductVisual product={product} color={c.hex} src={product.colorImages?.[i] || (i === 0 ? product.image : `/media/colors/${product.id}-${i}.jpg`)} showMeta={false} className="h-full w-full" />
+                    <ProductVisual product={product} color={color.hex} src={src} showMeta={false} className="h-full w-full" />
                   </button>
                 ))}
-                {product.colors.length < 4 && (
-                  <button
-                    onClick={() => setZoom(true)}
-                    className={cx(
-                      "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
-                      zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
-                    )}
-                    aria-label={lang === "ar" ? "تفاصيل" : "Detail"}
-                  >
-                    <ProductVisual product={product} color={color.hex} src={variantSrc} showMeta={false} photoScale={1.7} className="h-full w-full" />
-                  </button>
-                )}
+                <button
+                  onClick={() => setZoom(true)}
+                  className={cx(
+                    "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
+                    zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
+                  )}
+                  aria-label={lang === "ar" ? "تفاصيل" : "Detail"}
+                >
+                  <ProductVisual product={product} color={color.hex} src={variantSrc} showMeta={false} photoScale={1.7} className="h-full w-full" />
+                </button>
               </div>
 
               <div className="mt-4 hidden items-center justify-between text-[8.5px] tracking-[0.18em] text-bone/30 uppercase md:flex">
@@ -269,7 +269,11 @@ export function ProductDetail({ product }: { product: Product }) {
                     {product.colors.map((c, i) => (
                       <button
                         key={c.name.en}
-                        onClick={() => setColorIdx(i)}
+                        onClick={() => {
+                          setColorIdx(i);
+                          setPhotoIdx(0);
+                          setZoom(false);
+                        }}
                         title={bi(c.name)}
                         aria-label={bi(c.name)}
                         aria-pressed={colorIdx === i}

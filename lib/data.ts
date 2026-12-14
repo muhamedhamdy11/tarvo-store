@@ -2,6 +2,9 @@ export type Bi = { en: string; ar: string };
 
 export type ColorOption = { name: Bi; hex: string; ring?: string };
 
+/** How many photos the dashboard allows per colour. */
+export const MAX_COLOR_PHOTOS = 2;
+
 export type Product = {
   id: string;
   slug: string;
@@ -13,8 +16,10 @@ export type Product = {
   category: string;
   gender: "men" | "women" | "unisex";
   colors: ColorOption[];
-  /** Per-colour photo override (same order as colors); falls back to the
-   *  /media/colors/{id}-{index}.jpg convention, then the main image. */
+  /** Up to MAX_COLOR_PHOTOS photos per colour, aligned with colors by index.
+   *  The first photo is the one shown when the colour is selected. */
+  colorGalleries?: string[][];
+  /** Legacy single-photo-per-colour field (still read as a fallback). */
   colorImages?: string[];
   sizes: string[];
   image: string;
@@ -30,6 +35,23 @@ export type Product = {
   details: Bi[];
   drop: string;
 };
+
+/** Photos for one colour: gallery → legacy single → main image / colour file. */
+export function colorPhotos(product: Product, index: number): string[] {
+  const gallery = (product.colorGalleries?.[index] ?? [])
+    .filter(Boolean)
+    .slice(0, MAX_COLOR_PHOTOS);
+  if (gallery.length) return gallery;
+
+  const single = product.colorImages?.[index];
+  if (single) return [single];
+
+  return [
+    index === 0
+      ? product.image
+      : `/media/colors/${product.id}-${index}.jpg`,
+  ];
+}
 
 /**
  * Placeholder photography lives in /public/media. Swap these files (same names,

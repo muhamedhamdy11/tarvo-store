@@ -67,6 +67,11 @@ const C = {
     colorAr: "الاسم عربي",
     addColor: "إضافة لون",
     colorImage: "صورة اللون (اختياري)",
+    colorCard: "اللون",
+    mainColor: "الأساسي",
+    colorPhoto1: "الصورة الأولى",
+    colorPhoto2: "الصورة الثانية (اختياري)",
+    removeColor: "حذف اللون",
     sizes: "المقاسات (افصل بفاصلة)",
     soldOut: "نافد",
     soldOutHint: "علّم على المقاسات النافذة من المخزون — هتتعطل في صفحة المنتج والشيك أوت.",
@@ -138,6 +143,11 @@ const C = {
     colorAr: "Name AR",
     addColor: "Add colour",
     colorImage: "Colour image (optional)",
+    colorCard: "Colour",
+    mainColor: "Primary",
+    colorPhoto1: "Photo 1",
+    colorPhoto2: "Photo 2 (optional)",
+    removeColor: "Remove colour",
     sizes: "Sizes (comma separated)",
     soldOut: "Sold out",
     soldOutHint: "Mark sizes that are out of stock — they will be disabled on the product page and at checkout.",
@@ -250,12 +260,28 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
 
   const setImage = (url: string) => setDraft((d) => (d ? { ...d, image: url } : d));
 
-  const setColorImage = (index: number, url: string) =>
+  /** What the dashboard shows in a photo slot (gallery → legacy single). */
+  const photoAt = (p: Product, ci: number, pi: number) =>
+    p.colorGalleries?.[ci]?.[pi] ||
+    (pi === 0 ? p.colorImages?.[ci] ?? "" : "");
+
+  const setColorPhoto = (ci: number, pi: number, url: string) =>
     setDraft((d) => {
       if (!d) return d;
-      const next = [...(d.colorImages ?? [])];
-      next[index] = url;
-      return { ...d, colorImages: next };
+      const galleries = (d.colorGalleries ?? []).map((g) => [...(g ?? [])]);
+      while (galleries.length <= ci) galleries.push([]);
+      if (!galleries[ci][0] && d.colorImages?.[ci]) {
+        galleries[ci][0] = d.colorImages[ci];
+      }
+      while (galleries[ci].length <= pi) galleries[ci].push("");
+      galleries[ci][pi] = url;
+      galleries[ci] = galleries[ci].slice(0, 2);
+
+      const colorImages = [...(d.colorImages ?? [])];
+      while (colorImages.length <= ci) colorImages.push("");
+      colorImages[ci] = galleries[ci].find(Boolean) ?? "";
+
+      return { ...d, colorGalleries: galleries, colorImages };
     });
 
   const saveCategories = (next: CategoryDef[]) => {
@@ -643,94 +669,136 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             <p className="field-label">{c.colors}</p>
             <div className="grid gap-3">
               {draft.colors.map((col, i) => (
-                <div key={i} className="flex flex-wrap items-end gap-3">
-                  <input
-                    type="color"
-                    value={/^#[0-9a-f]{6}$/i.test(col.hex) ? col.hex : "#cccccc"}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        colors: draft.colors.map((x, xi) => (xi === i ? { ...x, hex: e.target.value } : x)),
-                      })
-                    }
-                    className="h-11 w-14 shrink-0 cursor-pointer rounded-[3px] border border-bone/20 bg-transparent"
-                    aria-label={c.colorHex}
-                  />
-                  <Field label={c.colorHex}>
+                <div key={i} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e]/70 p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className="h-5 w-5 shrink-0 rounded-full ring-1 ring-bone/25"
+                        style={{ background: /^#[0-9a-f]{6}$/i.test(col.hex) ? col.hex : "#cccccc" }}
+                      />
+                      <span className="text-[10px] tracking-[0.12em] text-bone/45 uppercase">
+                        {c.colorCard} {i + 1}
+                      </span>
+                      {i === 0 && (
+                        <span className="rounded-full border border-bone/15 px-2 py-0.5 text-[8.5px] text-bone/35">
+                          {c.mainColor}
+                        </span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={draft.colors.length <= 1}
+                      onClick={() =>
+                        setDraft((d) =>
+                          d
+                            ? {
+                                ...d,
+                                colors: d.colors.filter((_, xi) => xi !== i),
+                                colorImages: (d.colorImages ?? []).filter((_, xi) => xi !== i),
+                                colorGalleries: (d.colorGalleries ?? []).filter((_, xi) => xi !== i),
+                              }
+                            : d
+                        )
+                      }
+                      className="rounded-full border border-bone/20 px-3.5 py-2 text-[9px] tracking-[0.1em] text-bone/50 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c] disabled:opacity-25"
+                    >
+                      ✕ {c.removeColor}
+                    </button>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-end gap-3">
                     <input
-                      className="field w-28"
-                      value={col.hex}
-                      dir="ltr"
+                      type="color"
+                      value={/^#[0-9a-f]{6}$/i.test(col.hex) ? col.hex : "#cccccc"}
                       onChange={(e) =>
                         setDraft({
                           ...draft,
                           colors: draft.colors.map((x, xi) => (xi === i ? { ...x, hex: e.target.value } : x)),
                         })
                       }
+                      className="h-11 w-14 shrink-0 cursor-pointer rounded-[3px] border border-bone/20 bg-transparent"
+                      aria-label={c.colorHex}
                     />
-                  </Field>
-                  <Field label={c.colorEn}>
-                    <input
-                      className="field w-36"
-                      value={col.name.en}
-                      dir="ltr"
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          colors: draft.colors.map((x, xi) =>
-                            xi === i ? { ...x, name: { ...x.name, en: e.target.value } } : x
-                          ),
-                        })
-                      }
+                    <Field label={c.colorHex}>
+                      <input
+                        className="field w-28"
+                        value={col.hex}
+                        dir="ltr"
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            colors: draft.colors.map((x, xi) => (xi === i ? { ...x, hex: e.target.value } : x)),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label={c.colorEn}>
+                      <input
+                        className="field w-36"
+                        value={col.name.en}
+                        dir="ltr"
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            colors: draft.colors.map((x, xi) =>
+                              xi === i ? { ...x, name: { ...x.name, en: e.target.value } } : x
+                            ),
+                          })
+                        }
+                      />
+                    </Field>
+                    <Field label={c.colorAr}>
+                      <input
+                        className="field w-36"
+                        value={col.name.ar}
+                        onChange={(e) =>
+                          setDraft({
+                            ...draft,
+                            colors: draft.colors.map((x, xi) =>
+                              xi === i ? { ...x, name: { ...x.name, ar: e.target.value } } : x
+                            ),
+                          })
+                        }
+                      />
+                    </Field>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                    <MediaField
+                      compact
+                      className="w-full"
+                      lang={lang}
+                      label={c.colorPhoto1}
+                      value={photoAt(draft, i, 0)}
+                      folder={`products/${draft.id}`}
+                      onChange={(url) => setColorPhoto(i, 0, url)}
                     />
-                  </Field>
-                  <Field label={c.colorAr}>
-                    <input
-                      className="field w-36"
-                      value={col.name.ar}
-                      onChange={(e) =>
-                        setDraft({
-                          ...draft,
-                          colors: draft.colors.map((x, xi) =>
-                            xi === i ? { ...x, name: { ...x.name, ar: e.target.value } } : x
-                          ),
-                        })
-                      }
+                    <MediaField
+                      compact
+                      className="w-full"
+                      lang={lang}
+                      label={c.colorPhoto2}
+                      value={photoAt(draft, i, 1)}
+                      folder={`products/${draft.id}`}
+                      onChange={(url) => setColorPhoto(i, 1, url)}
                     />
-                  </Field>
-                  <MediaField
-                    compact
-                    lang={lang}
-                    label={c.colorImage}
-                    value={draft.colorImages?.[i] ?? ""}
-                    folder={`products/${draft.id}`}
-                    onChange={(url) => setColorImage(i, url)}
-                  />
-                  <button
-                    type="button"
-                    disabled={draft.colors.length <= 1}
-                    onClick={() =>
-                      setDraft({
-                        ...draft,
-                        colors: draft.colors.filter((_, xi) => xi !== i),
-                        colorImages: (draft.colorImages ?? []).filter((_, xi) => xi !== i),
-                      })
-                    }
-                    className="rounded-full border border-bone/20 px-3.5 py-2.5 text-[10px] text-bone/60 transition hover:border-[#b4543e]/70 hover:text-[#e0a08c] disabled:opacity-30"
-                  >
-                    ✕
-                  </button>
+                  </div>
                 </div>
               ))}
             </div>
             <button
               type="button"
               onClick={() =>
-                setDraft({
-                  ...draft,
-                  colors: [...draft.colors, { name: { en: "", ar: "" }, hex: "#111111" }],
-                  colorImages: [...(draft.colorImages ?? []), ""],
-                })
+                setDraft((d) =>
+                  d
+                    ? {
+                        ...d,
+                        colors: [...d.colors, { name: { en: "", ar: "" }, hex: "#111111" }],
+                        colorImages: [...(d.colorImages ?? []), ""],
+                        colorGalleries: [...(d.colorGalleries ?? []), []],
+                      }
+                    : d
+                )
               }
               className="mt-3 rounded-full border border-bone/20 px-4 py-2 text-[10px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
             >

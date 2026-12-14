@@ -73,5 +73,6 @@ UGC wall (needs real customers/photos).
   size/type guards, browser-side resize to 1600px WebP (~300 KB), storage in a
   public Supabase Storage bucket (`media`, auto-created on first upload). No SQL
   needed. Local dev falls back to public/media/uploads.
-- Still later: a multi-photo gallery per colour (front/back/detail), inventory
-  counts per size, sales-based bestseller badges.
+- Two photos per colour shipped Dec 2026 (gallery + legacy colorImages fallback).
+  A third detail photo can be added by raising MAX_COLOR_PHOTOS to 3.
+- Still later: inventory counts per size, sales-based bestseller badges.

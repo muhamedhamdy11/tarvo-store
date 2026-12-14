@@ -135,6 +135,33 @@ export function sanitizeProducts(input: unknown): Product[] {
       colorImages.pop();
     }
 
+    // Up to MAX_COLOR_PHOTOS (2) photos per colour. When present, the first
+    // photo also fills the legacy colorImages field so older reads keep working.
+    const galleriesRaw = Array.isArray(r.colorGalleries) ? r.colorGalleries : [];
+    const colorGalleries = galleriesRaw
+      .slice(0, 12)
+      .map((group) =>
+        (Array.isArray(group) ? group : [])
+          .slice(0, 2)
+          .map((v) => cleanImagePath(v))
+      );
+    while (
+      colorGalleries.length &&
+      !colorGalleries[colorGalleries.length - 1].some(Boolean)
+    ) {
+      colorGalleries.pop();
+    }
+    const galleriesFilled = colorGalleries.some((g) => g.some(Boolean));
+    const mergedColorImages = galleriesFilled
+      ? colorGalleries.map((g) => g.find(Boolean) ?? "")
+      : colorImages;
+    while (
+      mergedColorImages.length &&
+      mergedColorImages[mergedColorImages.length - 1] === ""
+    ) {
+      mergedColorImages.pop();
+    }
+
     const badge = r.badge ? bi(r.badge, "") : undefined;
     const badgeClean = badge && (badge.en || badge.ar) ? badge : undefined;
     const modelFitRaw = r.modelFit ? bi(r.modelFit, "") : undefined;
@@ -166,7 +193,8 @@ export function sanitizeProducts(input: unknown): Product[] {
       colors: colors.length
         ? colors
         : seed?.colors ?? [{ name: { en: "One", ar: "واحد" }, hex: "#cccccc" }],
-      ...(colorImages.some(Boolean) ? { colorImages } : {}),
+      ...(colorGalleries.some((g) => g.some(Boolean)) ? { colorGalleries } : {}),
+      ...(mergedColorImages.some(Boolean) ? { colorImages: mergedColorImages } : {}),
       sizes: sizes.length ? sizes : seed?.sizes ?? ["One size"],
       image,
       imageAlt: bi(r.imageAlt, seed?.imageAlt.en || ""),
