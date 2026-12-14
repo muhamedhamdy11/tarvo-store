@@ -3,15 +3,16 @@ import { cookies } from "next/headers";
 
 export const ADMIN_COOKIE = "tarvo_studio";
 const PAYLOAD = "tarvo-studio-v1";
+const SESSION_MS = 60 * 60 * 24 * 7 * 1000;
 
 export function adminConfigured() {
   return Boolean(process.env.ADMIN_PASSWORD);
 }
 
-function expectedToken() {
+function macFor(exp: number) {
   const password = process.env.ADMIN_PASSWORD;
   if (!password) return null;
-  return createHmac("sha256", password).update(PAYLOAD).digest("hex");
+  return createHmac("sha256", password).update(`${PAYLOAD}.${exp}`).digest("hex");
 }
 
 function safeEqual(a: string, b: string) {
@@ -28,23 +29,28 @@ export function passwordMatches(input: string) {
 }
 
 export async function isAdmin() {
-  const expected = expectedToken();
-  if (!expected) return false;
+  if (!adminConfigured()) return false;
   const store = await cookies();
   const value = store.get(ADMIN_COOKIE)?.value;
-  return Boolean(value && safeEqual(value, expected));
+  if (!value) return false;
+  const [expStr, mac] = value.split(".");
+  const exp = Number(expStr);
+  if (!exp || !mac || exp < Date.now()) return false;
+  const expected = macFor(exp);
+  return Boolean(expected && safeEqual(mac, expected));
 }
 
 export function adminCookie() {
-  const token = expectedToken();
-  if (!token) return null;
+  const exp = Date.now() + SESSION_MS;
+  const mac = macFor(exp);
+  if (!mac) return null;
   return {
     name: ADMIN_COOKIE,
-    value: token,
+    value: `${exp}.${mac}`,
     httpOnly: true,
     sameSite: "strict" as const,
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: SESSION_MS / 1000,
   };
 }

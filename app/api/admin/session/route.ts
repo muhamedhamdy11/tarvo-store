@@ -12,16 +12,24 @@ const WINDOW_MS = 10 * 60 * 1000;
 const LIMIT = 8;
 const buckets = new Map<string, { count: number; reset: number }>();
 
-function rateLimited(ip: string) {
+function isLimited(ip: string) {
+  const bucket = buckets.get(ip);
+  return Boolean(bucket && bucket.reset >= Date.now() && bucket.count >= LIMIT);
+}
+
+function recordFailure(ip: string) {
   const now = Date.now();
-  if (buckets.size > 1000) buckets.clear();
+  if (buckets.size > 1000) {
+    for (const [key, bucket] of buckets) {
+      if (bucket.reset < now) buckets.delete(key);
+    }
+  }
   const bucket = buckets.get(ip);
   if (!bucket || bucket.reset < now) {
     buckets.set(ip, { count: 1, reset: now + WINDOW_MS });
-    return false;
+  } else {
+    bucket.count += 1;
   }
-  bucket.count += 1;
-  return bucket.count > LIMIT;
 }
 
 export async function POST(request: Request) {
@@ -37,7 +45,7 @@ export async function POST(request: Request) {
     request.headers.get("x-real-ip") ||
     "local";
 
-  if (rateLimited(ip)) {
+  if (isLimited(ip)) {
     return NextResponse.json({ ok: false, code: "rate" }, { status: 429 });
   }
 
@@ -49,6 +57,7 @@ export async function POST(request: Request) {
   }
 
   if (typeof body.password !== "string" || !passwordMatches(body.password)) {
+    recordFailure(ip);
     return NextResponse.json({ ok: false, code: "wrong" }, { status: 401 });
   }
 

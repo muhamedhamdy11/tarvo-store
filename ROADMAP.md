@@ -137,3 +137,12 @@ UGC wall (needs real customers/photos).
    role permissions later.
 5. Finally 10 test orders from a real phone (cart, checkout, search,
    wishlist, EN version, mobile layout still to be re-checked then).
+- Security foundation (Dec 2026): response security headers (nosniff, frame
+  deny, referrer/permissions policies, HSTS); admin session tokens now carry
+  a server-checked 7-day expiry; login rate limit counts failures only and
+  prunes expired buckets instead of clearing all; one-click catalog backup
+  download in /admin/catalog. Still planned before launch: public-API rate
+  limits (checkout/lookup/newsletter/reviews), cache/ISR audit so PDPs and
+  the shop stay fast under heavy traffic, order-creation idempotency,
+  dependency audit, and CSP starting in report-only mode. All prices,
+  texts and seed data remain placeholders until the real products land.

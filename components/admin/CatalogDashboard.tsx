@@ -104,6 +104,23 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
     void putBody({ products: list });
   };
 
+  const downloadBackup = async () => {
+    try {
+      const res = await fetch("/api/admin/catalog");
+      if (!res.ok) throw new Error("backup failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `tarvo-catalog-backup-${stamp}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      setError(c.backupError);
+    }
+  };
+
   const startNew = () => {
     const id = `p-${Date.now().toString(36)}`;
     setDraft({
@@ -196,6 +213,13 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button type="button" onClick={startNew} className="btn btn-bone">
               <span>{c.add}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void downloadBackup()}
+              className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.14em] text-bone/60 uppercase transition hover:border-bone hover:text-bone"
+            >
+              {c.backup}
             </button>
             {confirmReset ? (
               <span className="flex flex-wrap items-center gap-3 text-[11px] text-bone/60">
