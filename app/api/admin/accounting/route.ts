@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import {
+  applyRecurring,
   getAccountingState,
   saveAccountingState,
   purchaseTotal,
   type AccountingState,
 } from "@/lib/accounting/store";
 import { listOrders } from "@/lib/orders/store";
-import { getCatalogProducts } from "@/lib/catalog/store";
+import { getCatalogProducts, saveCatalogProducts } from "@/lib/catalog/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,9 +17,8 @@ function round2(n: number) {
   return Math.round(n * 100) / 100;
 }
 
-async function buildReport() {
-  const [state, orders, catalog] = await Promise.all([
-    getAccountingState(),
+async function buildReport(state: AccountingState, month: string | null) {
+  const [orders, catalog] = await Promise.all([
     listOrders(1000),
     getCatalogProducts(),
   ]);
@@ -51,7 +51,9 @@ async function buildReport() {
   );
 
   // Profit (demo orders excluded; COD fee is a pass-through, excluded).
-  const real = live.filter((o) => o.mode !== "demo");
+  const real = live.filter(
+    (o) => o.mode !== "demo" && (!month || o.createdAt.startsWith(month))
+  );
   let revenue = 0;
   let cogs = 0;
   let shippingCharged = 0;
@@ -113,6 +115,12 @@ async function buildReport() {
   });
 
   return {
+    catalogProducts: catalog.map((p) => ({
+      id: p.id,
+      name: p.name,
+      price: p.price,
+      costPrice: p.costPrice ?? 0,
+    })),
     customers,
     profit: {
       revenue, cogs, shippingCharged, estProfit, marginPct,
@@ -129,11 +137,24 @@ async function buildReport() {
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   if (!(await isAdmin())) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
-  const [state, report] = await Promise.all([getAccountingState(), buildReport()]);
+  const monthParam = new URL(request.url).searchParams.get("month");
+  const month = monthParam && /^\d{4}-\d{2}$/.test(monthParam) ? monthParam : null;
+
+  const initial = await getAccountingState();
+  const { state: generated, changed } = applyRecurring(initial);
+  let state = generated;
+  if (changed) {
+    try {
+      state = await saveAccountingState(generated);
+    } catch (error) {
+      console.error("[accounting] recurring generation save failed", error);
+    }
+  }
+  const report = await buildReport(state, month);
   return NextResponse.json({ ok: true, state, ...report });
 }
 
@@ -149,6 +170,37 @@ export async function PUT(request: Request) {
   }
   try {
     const saved = await saveAccountingState(body);
+
+    // Weighted-average cost: refresh catalog costPrice for products linked
+    // in purchase lines (simple average weighted by purchased quantities).
+    try {
+      const catalog = await getCatalogProducts();
+      const weighted = new Map<string, { qty: number; cost: number }>();
+      for (const pur of saved.purchases) {
+        for (const line of pur.lines) {
+          if (!line.productId) continue;
+          const cur = weighted.get(line.productId) ?? { qty: 0, cost: 0 };
+          cur.qty += line.qty;
+          cur.cost += line.qty * line.unitCost;
+          weighted.set(line.productId, cur);
+        }
+      }
+      let costChanged = false;
+      const updated = catalog.map((p) => {
+        const w = weighted.get(p.id);
+        if (!w || w.qty <= 0) return p;
+        const avg = Math.round((w.cost / w.qty) * 100) / 100;
+        if (avg > 0 && avg !== (p.costPrice ?? 0)) {
+          costChanged = true;
+          return { ...p, costPrice: avg };
+        }
+        return p;
+      });
+      if (costChanged) await saveCatalogProducts(updated);
+    } catch (error) {
+      console.error("[accounting] weighted cost update failed", error);
+    }
+
     return NextResponse.json({ ok: true, state: saved });
   } catch (error) {
     console.error("[accounting] save failed", error);

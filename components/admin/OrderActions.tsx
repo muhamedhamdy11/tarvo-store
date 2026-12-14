@@ -10,11 +10,21 @@ export function OrderActions({
   initialStatus,
   emailConfigured,
   lang,
+  payment,
+  collectedAt,
+  collectedAmount,
+  collectedLabel,
+  accounts,
 }: {
   orderId: string;
   initialStatus: OrderStatus;
   emailConfigured: boolean;
   lang: AdminLang;
+  payment: string;
+  collectedAt?: string;
+  collectedAmount?: number;
+  collectedLabel?: string;
+  accounts: Array<{ id: string; name: string }>;
 }) {
   const c = ADMIN_COPY[lang];
   const router = useRouter();
@@ -23,6 +33,9 @@ export function OrderActions({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [resending, setResending] = useState(false);
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
+  const [collecting, setCollecting] = useState(false);
+  const [collectMsg, setCollectMsg] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
   const save = async () => {
@@ -65,6 +78,28 @@ export function OrderActions({
       setResendMessage(c.resendFailed);
     }
     setResending(false);
+  };
+
+  const collect = async () => {
+    setCollecting(true);
+    setCollectMsg("");
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collect: true, accountId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setCollectMsg(c.collectedDone);
+        router.refresh();
+      } else {
+        setCollectMsg(c.saveFailed);
+      }
+    } catch {
+      setCollectMsg(c.saveFailed);
+    }
+    setCollecting(false);
   };
 
   return (
@@ -125,6 +160,51 @@ export function OrderActions({
           </p>
         )}
       </div>
+
+      {payment === "cod" && (
+        <div className="mt-6 border-t border-bone/10 pt-5">
+          <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+            {c.collectTitle}
+          </p>
+          {collectedAt ? (
+            <p className="mt-3 text-[11.5px] text-sand">
+              {c.collectedAt}: {collectedLabel ?? ""} ({collectedAmount} {lang === "ar" ? "ج.م" : "EGP"})
+            </p>
+          ) : initialStatus === "delivered" ? (
+            <>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <select
+                  value={accountId}
+                  onChange={(e) => setAccountId(e.target.value)}
+                  className="field appearance-none pe-8 sm:w-[190px]"
+                  aria-label={c.account}
+                >
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id} className="bg-ink">
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={collect}
+                  disabled={collecting || !accountId}
+                  className="btn btn-outline min-w-[190px]"
+                >
+                  <span>{collecting ? c.collecting : c.collectBtn}</span>
+                </button>
+              </div>
+              {collectMsg && (
+                <p className={`mt-3 text-[11px] ${collectMsg === c.collectedDone ? "text-sand" : "text-[#e0a08c]"}`}>
+                  {collectMsg}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-3 text-[11px] leading-relaxed text-bone/40">{c.collectHint}</p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

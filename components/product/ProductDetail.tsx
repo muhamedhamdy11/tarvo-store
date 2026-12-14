@@ -88,6 +88,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const guideKind: "tops" | "bottoms" =
     product.category === "bottoms" ? "bottoms" : "tops";
   const [showBar, setShowBar] = useState(false);
+  const [addedOpen, setAddedOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowBar(window.scrollY > 720);
@@ -116,7 +117,8 @@ export function ProductDetail({ product }: { product: Product }) {
       return;
     }
     add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
-    push(t("toast.added"));
+    setOpen(false);
+    setAddedOpen(true);
   };
 
   const doBuyNow = () => {
@@ -429,6 +431,52 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </section>
 
+      {addedOpen && (
+        <div
+          role="dialog"
+          aria-label={t("common.added")}
+          className="fixed inset-x-4 bottom-24 z-[90] sm:inset-x-auto sm:end-6 sm:w-[380px]"
+        >
+          <div className="border border-bone/15 bg-[#0d0d10]/98 p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[12px] font-medium text-sand">{t("common.added")}</p>
+                <p className="display mt-1 truncate text-[16px]">{bi(product.name)}</p>
+                <p className="mt-0.5 text-[11px] text-bone/50">
+                  {bi(color.name)} · {oneSize ? product.sizes[0] : size} · ×{qty} —{" "}
+                  {formatEGP(product.price * qty, lang)}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAddedOpen(false)}
+                aria-label={t("common.close")}
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-bone hover:text-bone"
+              >
+                <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden>
+                  <path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <button type="button" onClick={() => setAddedOpen(false)} className="btn btn-outline">
+                <span>{t("cart.continue")}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setAddedOpen(false);
+                  router.push("/checkout");
+                }}
+                className="btn btn-bone"
+              >
+                <span>{t("cart.checkout")}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div
         aria-hidden={!showBar}
         className={`fixed inset-x-0 bottom-0 z-[60] hidden border-t border-bone/12 bg-ink/92 backdrop-blur-xl transition-transform duration-500 md:block ${showBar ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
@@ -476,7 +524,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <SizeGuide open={guide} onClose={() => setGuide(false)} kind={guideKind} />
+      <SizeGuide open={guide} onClose={() => setGuide(false)} kind={guideKind} sizes={product.sizes} />
     </>
   );
 }

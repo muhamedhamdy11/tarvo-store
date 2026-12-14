@@ -30,6 +30,17 @@ const C = {
     loadError: "تعذّر تحميل بيانات المحاسبة.",
     saveError: "تعذّر الحفظ. تأكد من إنشاء جدول accounting في Supabase (شغّل supabase/schema.sql المحدث) ثم حاول مرة أخرى.",
     saved: "تم الحفظ.",
+    monthLabel: "الشهر",
+    allMonths: "كل الشهور",
+    alertsTitle: "تنبيهات",
+    recTitle: "مصروفات متكررة",
+    recAdd: "إضافة مصروف متكرر",
+    recLabel: "البند",
+    recDay: "يوم الاستحقاق (١–٢٨)",
+    active: "نشط",
+    inactive: "متوقف",
+    linkedProduct: "ربط بمنتج (اختياري)",
+    noProduct: "بدون ربط",
     dlExcel: "تنزيل Excel",
     saving: "جارٍ الحفظ…",
     add: "إضافة",
@@ -111,6 +122,17 @@ const C = {
     loadError: "Could not load accounting data.",
     saveError: "Could not save. Make sure the accounting table exists in Supabase (run the updated supabase/schema.sql), then try again.",
     saved: "Saved.",
+    monthLabel: "Month",
+    allMonths: "All months",
+    alertsTitle: "Alerts",
+    recTitle: "Recurring expenses",
+    recAdd: "Add recurring expense",
+    recLabel: "Label",
+    recDay: "Due day (1–28)",
+    active: "Active",
+    inactive: "Paused",
+    linkedProduct: "Link to product (optional)",
+    noProduct: "Unlinked",
     dlExcel: "Download Excel",
     saving: "Saving…",
     add: "Add",
@@ -217,18 +239,30 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+  const [month, setMonth] = useState("");
+  const [catalogProducts, setCatalogProducts] = useState<
+    Array<{ id: string; name: { en: string; ar: string }; price: number; costPrice?: number }>
+  >([]);
+  const [recDraft, setRecDraft] = useState<{
+    label: string; amount: number; accountId: string; category: string; dayOfMonth: number; active: boolean;
+  } | null>(null);
 
   const [supDraft, setSupDraft] = useState<Supplier | null>(null);
   const [purDraft, setPurDraft] = useState<Purchase | null>(null);
   const [accDraft, setAccDraft] = useState<{ name: string; openingBalance: number } | null>(null);
   const [entDraft, setEntDraft] = useState<TreasuryEntry | null>(null);
 
-  const load = async () => {
+  const load = async (monthParam = "") => {
     try {
-      const res = await fetch("/api/admin/accounting");
-      const data = (await res.json()) as { ok?: boolean; state?: AccountingState } & Report;
+      const res = await fetch(monthParam ? `/api/admin/accounting?month=${monthParam}` : "/api/admin/accounting");
+      const data = (await res.json()) as {
+        ok?: boolean;
+        state?: AccountingState;
+        catalogProducts?: Array<{ id: string; name: { en: string; ar: string }; price: number; costPrice?: number }>;
+      } & Report;
       if (!res.ok || !data.ok || !data.state) throw new Error("load failed");
       setState(data.state);
+      setCatalogProducts(data.catalogProducts ?? []);
       setReport({
         customers: data.customers ?? [],
         profit: data.profit,
@@ -362,6 +396,53 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
 
           {tab === "overview" && report && (
             <div className="mt-8">
+              <div className="mb-6 flex flex-wrap items-end gap-3">
+                <label className="block">
+                  <span className="field-label">{c.monthLabel}</span>
+                  <input
+                    type="month"
+                    className="field w-44"
+                    dir="ltr"
+                    value={month}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setMonth(v);
+                      void load(v);
+                    }}
+                  />
+                </label>
+                {month && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMonth("");
+                      void load("");
+                    }}
+                    className={smallBtn}
+                  >
+                    {c.allMonths}
+                  </button>
+                )}
+              </div>
+              {(report.payables.some((p) => p.payable > 0) || report.balances.some((b) => b.balance < 0)) && (
+                <div className="mb-6 rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] leading-relaxed text-[#e0a08c]">
+                  <p className="font-medium">{c.alertsTitle}</p>
+                  {report.payables
+                    .filter((p) => p.payable > 0)
+                    .map((p) => (
+                      <p key={p.supplierId} className="mt-1">
+                        {p.name}: {egp(p.payable)}
+                      </p>
+                    ))}
+                  {report.balances
+                    .filter((b) => b.balance < 0)
+                    .map((b) => (
+                      <p key={b.accountId} className="mt-1">
+                        {b.name}: {egp(b.balance)}
+                      </p>
+                    ))}
+                </div>
+              )}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { label: c.revenue, value: egp(report.profit.revenue) },
@@ -575,6 +656,32 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                   <div className="grid gap-3">
                     {purDraft.lines.map((line, i) => (
                       <div key={i} className="flex flex-wrap items-end gap-3">
+                        <label className="block w-48">
+                          <span className="field-label">{c.linkedProduct}</span>
+                          <select
+                            className={inputCls}
+                            value={line.productId ?? ""}
+                            onChange={(e) => {
+                              const pid = e.target.value;
+                              const prod = catalogProducts.find((x) => x.id === pid);
+                              setPurDraft({
+                                ...purDraft,
+                                lines: purDraft.lines.map((l, li) =>
+                                  li === i
+                                    ? { ...l, productId: pid || undefined, desc: prod ? bi(prod.name) : l.desc }
+                                    : l
+                                ),
+                              });
+                            }}
+                          >
+                            <option value="" className="bg-ink">{c.noProduct}</option>
+                            {catalogProducts.map((pr) => (
+                              <option key={pr.id} value={pr.id} className="bg-ink">
+                                {bi(pr.name)}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                         <label className="block flex-1">
                           <span className="field-label">{c.desc}</span>
                           <input className={inputCls} value={line.desc} onChange={(e) => setPurDraft({ ...purDraft, lines: purDraft.lines.map((l, li) => (li === i ? { ...l, desc: e.target.value } : l)) })} />
@@ -821,6 +928,120 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                       ))}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {tab === "treasury" && (
+            <div className="mt-10">
+              <h3 className="display text-[20px]">{c.recTitle}</h3>
+              {!recDraft ? (
+                <button
+                  type="button"
+                  className={`${smallBtn} mt-4`}
+                  onClick={() =>
+                    setRecDraft({
+                      label: "",
+                      amount: 0,
+                      accountId: state.accounts[0]?.id ?? "",
+                      category: c.catRent,
+                      dayOfMonth: 1,
+                      active: true,
+                    })
+                  }
+                >
+                  + {c.recAdd}
+                </button>
+              ) : (
+                <form
+                  className="mt-4 grid gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-5 md:grid-cols-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void persist({
+                      ...state,
+                      recurring: [
+                        ...state.recurring,
+                        { id: uid("rec"), ...recDraft },
+                      ],
+                    });
+                  }}
+                >
+                  <label className="block">
+                    <span className="field-label">{c.recLabel}</span>
+                    <input className={inputCls} required value={recDraft.label} onChange={(e) => setRecDraft({ ...recDraft, label: e.target.value })} />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{c.amount}</span>
+                    <input className={inputCls} type="number" min={0} step="0.01" required value={recDraft.amount || ""} onChange={(e) => setRecDraft({ ...recDraft, amount: Number(e.target.value) || 0 })} />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{c.account}</span>
+                    <select className={inputCls} value={recDraft.accountId} onChange={(e) => setRecDraft({ ...recDraft, accountId: e.target.value })}>
+                      {state.accounts.map((a) => (
+                        <option key={a.id} value={a.id} className="bg-ink">{a.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{c.category}</span>
+                    <select className={inputCls} value={recDraft.category} onChange={(e) => setRecDraft({ ...recDraft, category: e.target.value })}>
+                      {[c.catSales, c.catPurchases, c.catShipping, c.catMarketing, c.catSalaries, c.catRent, c.catOther].map((cat) => (
+                        <option key={cat} value={cat} className="bg-ink">{cat}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="field-label">{c.recDay}</span>
+                    <input className={inputCls} type="number" min={1} max={28} value={recDraft.dayOfMonth} onChange={(e) => setRecDraft({ ...recDraft, dayOfMonth: Math.min(28, Math.max(1, Number(e.target.value) || 1)) })} />
+                  </label>
+                  <label className="flex items-center gap-3 text-[12px] text-bone/70">
+                    <input type="checkbox" checked={recDraft.active} onChange={(e) => setRecDraft({ ...recDraft, active: e.target.checked })} className="h-4 w-4 accent-[#c9ad8b]" />
+                    {c.active}
+                  </label>
+                  <div className="flex gap-3 md:col-span-3">
+                    <button type="submit" disabled={saving} className="btn btn-bone"><span>{saving ? c.saving : c.save}</span></button>
+                    <button type="button" onClick={() => setRecDraft(null)} className={smallBtn}>{c.cancel}</button>
+                  </div>
+                </form>
+              )}
+
+              <div className="mt-6 grid gap-3">
+                {state.recurring.map((rec) => (
+                  <div key={rec.id} className="flex flex-wrap items-center gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13px] text-bone/80">{rec.label}</p>
+                      <p className="num mt-0.5 text-[11.5px] tabular-nums text-bone/45">
+                        {egp(rec.amount)} · {state.accounts.find((a) => a.id === rec.accountId)?.name ?? "—"} · {c.recDay}: {rec.dayOfMonth}
+                      </p>
+                    </div>
+                    <span className={cx("rounded-full border px-3 py-1 text-[9px] tracking-[0.12em] uppercase", rec.active ? "border-sand/40 text-sand" : "border-bone/20 text-bone/40")}>
+                      {rec.active ? c.active : c.inactive}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() =>
+                        void persist({
+                          ...state,
+                          recurring: state.recurring.map((x) => (x.id === rec.id ? { ...x, active: !x.active } : x)),
+                        })
+                      }
+                      className={smallBtn}
+                    >
+                      {rec.active ? c.inactive : c.active}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() =>
+                        void persist({ ...state, recurring: state.recurring.filter((x) => x.id !== rec.id) })
+                      }
+                      className="rounded-full border border-bone/20 px-4 py-2 text-[10px] tracking-[0.12em] text-bone/60 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
+                    >
+                      {c.del}
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
           )}

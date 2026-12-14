@@ -54,6 +54,8 @@ export type Order = {
     customer: boolean;
     owner: boolean;
   };
+  collectedAt?: string;
+  collectedAmount?: number;
 };
 
 /** Fields safe to show to the customer who proves they own the order. */

@@ -245,6 +245,21 @@ export function accountingWorkbook(
       ],
     },
     {
+      name: L("مصروفات متكررة", "Recurring expenses"),
+      rows: [
+        [L("البند", "Label"), L("المبلغ (ج.م)", "Amount (EGP)"), L("الحساب", "Account"), L("البند المحاسبي", "Category"), L("يوم الاستحقاق", "Due day"), L("نشط؟", "Active"), L("آخر تشغيل", "Last run")],
+        ...state.recurring.map((r) => [
+          r.label,
+          r.amount,
+          accountName(r.accountId),
+          r.category,
+          r.dayOfMonth,
+          r.active ? L("نعم", "Yes") : L("لا", "No"),
+          r.lastRun ?? "",
+        ]),
+      ],
+    },
+    {
       name: L("حركات الخزنة", "Treasury entries"),
       rows: [
         [L("التاريخ", "Date"), L("الحساب", "Account"), L("النوع", "Type"), L("البند", "Category"), L("المبلغ (ج.م)", "Amount (EGP)"), L("ملاحظات", "Notes")],

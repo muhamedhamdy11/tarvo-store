@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
+import { getAccountingState, saveAccountingState } from "@/lib/accounting/store";
 import {
   appendAudit,
   getOrder,
@@ -27,9 +28,9 @@ export async function POST(
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  let body: { status?: unknown; resend?: unknown };
+  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown };
   try {
-    body = (await request.json()) as { status?: unknown; resend?: unknown };
+    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -48,6 +49,39 @@ export async function POST(
       emailed: result.customer,
       order: next,
     });
+  }
+
+  if (body.collect) {
+    if (order.payment !== "cod" || order.status !== "delivered") {
+      return NextResponse.json({ ok: false, code: "not_collectable" }, { status: 400 });
+    }
+    if (order.collectedAt) {
+      return NextResponse.json({ ok: false, code: "already_collected" }, { status: 400 });
+    }
+    const accState = await getAccountingState();
+    const wanted = typeof body.accountId === "string" ? body.accountId : "";
+    const accountId = accState.accounts.some((a) => a.id === wanted)
+      ? wanted
+      : accState.accounts[0]?.id ?? "acc-cash";
+    const now = new Date().toISOString();
+    const next = await updateOrder(order.id, {
+      collectedAt: now,
+      collectedAmount: order.total,
+    });
+    accState.entries.unshift({
+      id: `ent-collect-${order.id}`,
+      accountId,
+      direction: "in",
+      amount: order.total,
+      category: order.lang === "ar" ? "تحصيل عند الاستلام" : "COD collection",
+      date: now.slice(0, 10),
+      note: order.id,
+    });
+    await saveAccountingState(accState).catch((e) =>
+      console.error("[orders] collect treasury save failed", e)
+    );
+    await appendAudit({ action: "collect", order: order.id, amount: order.total, accountId });
+    return NextResponse.json({ ok: true, order: next, collected: true });
   }
 
   if (!isOrderStatus(body.status)) {

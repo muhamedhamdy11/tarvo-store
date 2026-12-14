@@ -25,7 +25,9 @@ const FILE = path.join(DATA_DIR, "orders.json");
 const MAX_ORDERS = 5000;
 
 type StoreFile = { version: 1; orders: Order[] };
-type OrderPatch = Partial<Pick<Order, "status" | "paymentStatus" | "emails">>;
+type OrderPatch = Partial<
+  Pick<Order, "status" | "paymentStatus" | "emails" | "collectedAt" | "collectedAmount">
+>;
 
 // ── Backend selection ──────────────────────────────────────────────────────
 

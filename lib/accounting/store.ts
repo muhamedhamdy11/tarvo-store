@@ -25,6 +25,18 @@ export type PurchaseLine = {
   desc: string;
   qty: number;
   unitCost: number;
+  productId?: string;
+};
+
+export type RecurringExpense = {
+  id: string;
+  label: string;
+  amount: number;
+  accountId: string;
+  category: string;
+  dayOfMonth: number; // 1-28
+  active: boolean;
+  lastRun?: string; // YYYY-MM
 };
 
 export type Purchase = {
@@ -58,6 +70,7 @@ export type AccountingState = {
   purchases: Purchase[];
   accounts: TreasuryAccount[];
   entries: TreasuryEntry[];
+  recurring: RecurringExpense[];
 };
 
 export function purchaseTotal(p: Purchase): number {
@@ -78,6 +91,7 @@ function defaultState(): AccountingState {
       { id: "acc-bank", name: "البنك", openingBalance: 0 },
     ],
     entries: [],
+    recurring: [],
   };
 }
 
@@ -134,6 +148,7 @@ function sanitizeState(input: unknown): AccountingState {
         desc: str(lo.desc, 200),
         qty: Math.max(0, Math.floor(Number(lo.qty) || 0)),
         unitCost: num(lo.unitCost),
+        productId: str(lo.productId, 60) || undefined,
       };
     }).filter((l) => l.desc || l.qty > 0);
     return {
@@ -172,7 +187,23 @@ function sanitizeState(input: unknown): AccountingState {
     };
   });
 
-  return { suppliers, purchases, accounts, entries };
+  const recurringRaw = Array.isArray(r.recurring) ? r.recurring : [];
+  const recurring: RecurringExpense[] = recurringRaw.map((rec, i) => {
+    const o = (rec && typeof rec === "object" ? rec : {}) as Record<string, unknown>;
+    const day = Math.floor(Number(o.dayOfMonth) || 1);
+    return {
+      id: str(o.id, 60) || `rec-${i}`,
+      label: str(o.label, 160),
+      amount: num(o.amount),
+      accountId: str(o.accountId, 60),
+      category: str(o.category, 80) || "أخرى",
+      dayOfMonth: Math.min(28, Math.max(1, day)),
+      active: o.active !== false,
+      lastRun: str(o.lastRun, 20) || undefined,
+    };
+  }).filter((rec) => rec.label);
+
+  return { suppliers, purchases, accounts, entries, recurring };
 }
 
 export async function getAccountingState(): Promise<AccountingState> {
@@ -229,4 +260,36 @@ export async function saveAccountingState(input: unknown): Promise<AccountingSta
   );
   await rename(tmp, FILE);
   return clean;
+}
+
+/** Generate due recurring-expense entries for the current month (lazy, on read). */
+export function applyRecurring(
+  state: AccountingState,
+  now: Date = new Date()
+): { state: AccountingState; changed: boolean } {
+  const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const today = now.getDate();
+  let changed = false;
+  const next: AccountingState = JSON.parse(JSON.stringify(state)) as AccountingState;
+  for (const rec of next.recurring) {
+    if (!rec.active || rec.lastRun === ym) continue;
+    if (today < Math.min(rec.dayOfMonth, 28)) continue;
+    const entryId = `ent-rec-${rec.id}-${ym}`;
+    if (!next.entries.some((e) => e.id === entryId)) {
+      const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+      const day = Math.min(rec.dayOfMonth, lastDay);
+      next.entries.unshift({
+        id: entryId,
+        accountId: rec.accountId,
+        direction: "out",
+        amount: rec.amount,
+        category: rec.category,
+        date: `${ym}-${String(day).padStart(2, "0")}`,
+        note: rec.label,
+      });
+    }
+    rec.lastRun = ym;
+    changed = true;
+  }
+  return { state: next, changed };
 }

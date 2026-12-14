@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { SIZES_GUIDE, WHATSAPP_URL } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 
@@ -8,10 +8,12 @@ export function SizeGuide({
   open,
   onClose,
   kind,
+  sizes,
 }: {
   open: boolean;
   onClose: () => void;
   kind: "tops" | "bottoms";
+  sizes?: string[];
 }) {
   const { t, lang } = useLang();
 
@@ -33,6 +35,57 @@ export function SizeGuide({
   const rows = SIZES_GUIDE[kind] as Array<Record<string, string>>;
   const secondary = kind === "tops" ? "chest" : "waist";
   const tertiary = kind === "tops" ? "length" : "inseam";
+
+  const [heightStr, setHeightStr] = useState("");
+  const [weightStr, setWeightStr] = useState("");
+  const [suggested, setSuggested] = useState<string | null>(null);
+
+  const suggestSize = () => {
+    const h = Number(heightStr);
+    const w = Number(weightStr);
+    if (!h || !w) {
+      setSuggested(null);
+      return;
+    }
+    const bands: Array<[string, number, number]> =
+      kind === "tops"
+        ? [
+            ["XS", 48, 55],
+            ["S", 55, 65],
+            ["M", 65, 75],
+            ["L", 75, 85],
+            ["XL", 85, 95],
+            ["XXL", 95, 115],
+          ]
+        : [
+            ["28", 53, 60],
+            ["30", 60, 68],
+            ["32", 68, 76],
+            ["34", 76, 84],
+            ["36", 84, 93],
+            ["38", 93, 110],
+          ];
+    let idx = bands.findIndex(([, lo, hi]) => w >= lo && w < hi);
+    if (idx < 0) idx = w < bands[0][1] ? 0 : bands.length - 1;
+    if (h >= 188) idx = Math.min(idx + 1, bands.length - 1);
+    else if (h <= 160 && idx > 0) idx -= 1;
+    let size = bands[idx][0];
+    const available = sizes?.length ? sizes : rows.map((r) => r.size);
+    if (!available.includes(size)) {
+      const order = bands.map((b) => b[0]);
+      let best = available[0];
+      let bestDist = Infinity;
+      for (const a of available) {
+        const d = Math.abs(order.indexOf(a) - idx);
+        if (d < bestDist) {
+          bestDist = d;
+          best = a;
+        }
+      }
+      size = best;
+    }
+    setSuggested(size);
+  };
 
   return (
     <div className="fixed inset-0 z-[260] flex items-end justify-center sm:items-center">
@@ -57,6 +110,57 @@ export function SizeGuide({
         <p className="mt-3 max-w-md text-[12.5px] leading-relaxed text-bone/50">
           {t("size.copy")}
         </p>
+
+        <div className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.03] p-4">
+          <p className="text-[12px] font-medium text-bone/80">
+            {lang === "ar" ? "اعرف مقاسك بالطول والوزن" : "Find your size by height & weight"}
+          </p>
+          <div className="mt-3 flex flex-wrap items-end gap-3">
+            <label className="block">
+              <span className="field-label">{lang === "ar" ? "الطول (سم)" : "Height (cm)"}</span>
+              <input
+                className="field w-32"
+                type="number"
+                min={120}
+                max={220}
+                value={heightStr}
+                dir="ltr"
+                onChange={(e) => {
+                  setHeightStr(e.target.value);
+                  setSuggested(null);
+                }}
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">{lang === "ar" ? "الوزن (كجم)" : "Weight (kg)"}</span>
+              <input
+                className="field w-32"
+                type="number"
+                min={35}
+                max={160}
+                value={weightStr}
+                dir="ltr"
+                onChange={(e) => {
+                  setWeightStr(e.target.value);
+                  setSuggested(null);
+                }}
+              />
+            </label>
+            <button type="button" onClick={suggestSize} className="btn btn-bone !px-6 !py-3">
+              <span>{lang === "ar" ? "احسب مقاسي" : "Find my size"}</span>
+            </button>
+          </div>
+          {suggested && (
+            <p className="mt-3 text-[12.5px] text-sand">
+              {lang === "ar" ? `المقاس المناسب لك غالبًا: ${suggested}` : `Your likely size: ${suggested}`}
+              <span className="mt-1 block text-[10.5px] text-bone/40">
+                {lang === "ar"
+                  ? "تقدير تقريبي بناءً على الطول والوزن — قارنه بجدول المقاسات بالسنتيمتر بالأسفل."
+                  : "A rough estimate from height & weight — compare it with the centimetre chart below."}
+              </span>
+            </p>
+          )}
+        </div>
 
         <div className="mt-6 overflow-x-auto">
           <table className="w-full min-w-[420px] border-collapse text-start">

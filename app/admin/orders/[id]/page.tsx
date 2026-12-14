@@ -8,6 +8,7 @@ import { ProductVisual } from "@/components/ProductVisual";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { getOrder } from "@/lib/orders/store";
+import { getAccountingState } from "@/lib/accounting/store";
 import { productById } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -66,6 +67,15 @@ export default async function AdminOrderPage({
   const emailConfigured = Boolean(
     process.env.RESEND_API_KEY && process.env.ORDER_EMAIL_FROM
   );
+
+  const accState = await getAccountingState();
+  const collectedLabel = order.collectedAt
+    ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        timeZone: "Africa/Cairo",
+      }).format(new Date(order.collectedAt))
+    : undefined;
 
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
@@ -280,6 +290,11 @@ export default async function AdminOrderPage({
               initialStatus={order.status}
               emailConfigured={emailConfigured}
               lang={lang}
+              payment={order.payment}
+              collectedAt={order.collectedAt}
+              collectedAmount={order.collectedAmount}
+              collectedLabel={collectedLabel}
+              accounts={accState.accounts}
             />
           </aside>
         </div>
