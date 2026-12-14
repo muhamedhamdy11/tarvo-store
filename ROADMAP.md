@@ -165,7 +165,9 @@ UGC wall (needs real customers/photos).
   planned: broader cache/ISR tuning if traffic demands it. CSP itself
   shipped report-only (Dec 2026) and was console-scanned clean across
   home/PDP/shop/checkout/size-guide/admin; enforcing it is a later
-  deliberate step (needs 'unsafe-inline' for Next inline scripts, plus a
-  report endpoint if production telemetry is wanted). All
+  deliberate step (needs 'unsafe-inline' for Next inline scripts). Report
+  sink shipped Dec 2026: /api/csp-report (rate-limited, deduped, sanitised
+  summaries to the audit log + studio bell) accepts both legacy and
+  Reporting-API formats; watch real reports before flipping to enforcing. All
   prices, texts and seed data remain placeholders until the real products
   land.

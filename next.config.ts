@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
               "base-uri 'self'",
               "object-src 'none'",
               "frame-ancestors 'none'",
+              "report-uri /api/csp-report",
             ].join("; "),
           },
         ],
