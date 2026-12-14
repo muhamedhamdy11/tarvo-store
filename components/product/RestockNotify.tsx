@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Product } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { loadDetails } from "@/lib/checkout-storage";
@@ -15,10 +15,13 @@ export function RestockNotify({
   const { t, lang } = useLang();
   const soldOut = [...new Set([...(product.soldOutSizes ?? []), ...(extraSizes ?? [])])];
   const [size, setSize] = useState(soldOut[0] ?? "");
-  const [contact, setContact] = useState(() => {
+  const [contact, setContact] = useState("");
+  // Saved details load after mount only — reading localStorage in the
+  // initializer renders differently on server vs client (hydration #418).
+  useEffect(() => {
     const saved = loadDetails();
-    return saved?.phone || saved?.email || "";
-  });
+    if (saved?.phone || saved?.email) setContact(saved.phone || saved.email || "");
+  }, []);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState(false);

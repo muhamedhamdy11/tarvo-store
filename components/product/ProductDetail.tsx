@@ -162,7 +162,15 @@ export function ProductDetail({ product }: { product: Product }) {
   const variantSrc =
     variantPhotos[Math.min(photoIdx, variantPhotos.length - 1)] ??
     product.image;
-  const estimate = deliveryEstimate("standard", "", lang).label;
+  // Dated estimate must not render during SSR/hydration: SSG pages are
+  // prerendered at build time, so a build-date label mismatches the
+  // visit-date label on hydration (#418). Start generic, fill in on mount.
+  const [estimate, setEstimate] = useState(
+    lang === "ar" ? "٢–٤ أيام عمل" : "2–4 working days"
+  );
+  useEffect(() => {
+    setEstimate(deliveryEstimate("standard", "", lang).label);
+  }, [lang]);
 
   return (
     <>

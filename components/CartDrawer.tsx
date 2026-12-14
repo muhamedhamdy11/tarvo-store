@@ -75,7 +75,14 @@ export function CartDrawer() {
   const suggestions = products.filter(
     (product) => !items.some((item) => item.product.id === product.id)
   ).slice(0, 2);
-  const estimate = deliveryEstimate("standard", "", lang).label;
+  // Same hydration guard as the PDP: start generic, fill the dated
+  // estimate in only after mount (the drawer is SSR'd into every page).
+  const [estimate, setEstimate] = useState(
+    lang === "ar" ? "٢–٤ أيام عمل" : "2–4 working days"
+  );
+  useEffect(() => {
+    setEstimate(deliveryEstimate("standard", "", lang).label);
+  }, [lang]);
 
   const shareText = [
     lang === "ar" ? "مرحبًا تارفو، هذه القطع في سلة التسوق الخاصة بي:" : "Hi TARVO, here's my bag:",

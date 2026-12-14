@@ -98,10 +98,11 @@ UGC wall (needs real customers/photos).
   "40 km radius", "0% plastic") are placeholder experiment text. Revisit and
   confirm each claim with suppliers when the real products and photography
   land — do not treat the current wording as approved launch copy.
-- Known issue (pre-existing; found while polishing per the external review,
-  Dec 2026): React hydration text mismatch (#418) on product pages in EN
-  mode. Verified present in the build before those changes; needs its own
-  dedicated fix.
+- Hydration mismatch (#418) fixed (Dec 2026): dated delivery estimates on
+  the PDP and cart drawer now render after mount (SSG pages are prerendered
+  at build time, so build-date text mismatched visit-date text), and the
+  restock-notify contact loads in an effect instead of a useState
+  initializer reading localStorage during first render.
 - Still later: inventory counts per size, sales-based bestseller badges.
 
 ## 6) Launch order (owner plan, Dec 2026)
