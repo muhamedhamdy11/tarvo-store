@@ -34,6 +34,8 @@ type OrderPatch = Partial<
     | "collectedAt"
     | "collectedAmount"
     | "shipment"
+    | "customer"
+    | "note"
   >
 >;
 

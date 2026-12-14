@@ -13,16 +13,25 @@ export type ExcelReport = {
     ordersCount: number; totalSpent: number; lastOrderAt: string;
   }>;
   profit: {
-    revenue: number; cogs: number; shippingCharged: number; estProfit: number;
+    revenue: number; cogs: number; shippingCharged: number;
+    shippingCost?: number; codFees?: number; estProfit: number;
     marginPct: number; ordersCount: number; excludedDemoCount: number;
     missingCost: Array<{ id: string; name: { en: string; ar: string } }>;
   };
+  monthly?: MonthlyReport | null;
   perProduct: Array<{
     id: string; name: { en: string; ar: string }; qty: number;
     revenue: number; cogs: number; profit: number; costKnown: boolean;
   }>;
   payables: Array<{ supplierId: string; name: string; payable: number }>;
   balances: Array<{ accountId: string; name: string; balance: number }>;
+};
+
+export type MonthlyReport = {
+  ordersTotal: number; cancelledCount: number; cancelledValue: number;
+  deliveredCount: number; demoCount: number; complaints: number; exchanges: number;
+  collectionsCount: number; collectionsTotal: number; treasuryOut: number;
+  purchasesTotal: number; codFees: number;
 };
 
 type Row = Array<string | number>;
@@ -176,6 +185,8 @@ export function accountingWorkbook(
         [L("إيرادات المبيعات (ج.م)", "Sales revenue (EGP)"), report.profit.revenue],
         [L("تكلفة البضاعة المباعة (ج.م)", "Cost of goods sold (EGP)"), report.profit.cogs],
         [L("الشحن المحصّل من العملاء (ج.م)", "Shipping charged to customers (EGP)"), report.profit.shippingCharged],
+        [L("تكلفة الشحن لشركات الشحن (ج.م)", "Courier shipping cost (EGP)"), report.profit.shippingCost ?? report.profit.shippingCharged],
+        [L("رسوم التحصيل عند الاستلام — ممرّرة لشركة الشحن (ج.م)", "COD fees — pass-through to courier (EGP)"), report.profit.codFees ?? 0],
         [L("الربح التقديري (ج.م)", "Estimated profit (EGP)"), report.profit.estProfit],
         [L("هامش الربح %", "Margin %"), report.profit.marginPct],
         [L("أوردرات محسوبة", "Orders counted"), report.profit.ordersCount],
@@ -183,7 +194,7 @@ export function accountingWorkbook(
         [L("إجمالي الخزنة والحسابات (ج.م)", "Total treasury & accounts (EGP)"), report.balances.reduce((n, b) => n + b.balance, 0)],
         [L("إجمالي مستحقات الموردين (ج.م)", "Total supplier payables (EGP)"), report.payables.reduce((n, p) => n + p.payable, 0)],
         [L("منتجات بلا سعر تكلفة", "Products without cost price"), report.profit.missingCost.map((m) => (ar ? m.name.ar : m.name.en)).join("، ")],
-        [L("ملحوظة", "Note"), L("الربح = (المجموع بعد الخصم) − تكلفة البضاعة − الشحن المحصّل. رسوم التحصيل عند الاستلام ممرّرة لشركة الشحن ولا تدخل في الربح. الأوردرات الملغاة والتجريبية مستبعدة.", "Profit = (subtotal after discount) − COGS − shipping charged. COD fees pass through to the courier and are excluded. Cancelled and demo orders are excluded.")],
+        [L("ملحوظة", "Note"), L("الربح = (المجموع بعد الخصم) − تكلفة البضاعة − تكلفة الشحن الفعلية لشركة الشحن (المدخلة لكل أوردر؛ ولو مش مدخلة بيتستخدم الشحن المحصّل تقديريًا). رسوم التحصيل ممرّرة لشركة الشحن. الأوردرات الملغاة والتجريبية مستبعدة.", "Profit = (subtotal after discount) − COGS − actual courier cost (entered per order; falls back to shipping charged as estimate). COD fees pass through to the courier. Cancelled and demo orders are excluded.")],
       ],
     },
     {
@@ -275,6 +286,29 @@ export function accountingWorkbook(
           ]),
       ],
     },
+    ...(report.monthly
+      ? [
+          {
+            name: L("التقرير الشهري", "Monthly report"),
+            rows: [
+              [L("البند", "Item"), L("القيمة", "Value")],
+              [L("إجمالي الأوردرات", "Total orders"), report.monthly.ordersTotal],
+              [L("أوردرات تم تسليمها", "Delivered orders"), report.monthly.deliveredCount],
+              [L("أوردرات ملغاة", "Cancelled orders"), report.monthly.cancelledCount],
+              [L("قيمة الأوردرات الملغاة (ج.م)", "Cancelled value (EGP)"), report.monthly.cancelledValue],
+              [L("أوردرات تجريبية", "Demo orders"), report.monthly.demoCount],
+              [L("شكاوى ورسائل العملاء", "Customer complaints & messages"), report.monthly.complaints],
+              [L("طلبات الاستبدال", "Exchange requests"), report.monthly.exchanges],
+              [L("كاش اتحصّل واتضاف للخزنة (ج.م)", "Cash collected to treasury (EGP)"), report.monthly.collectionsTotal],
+              [L("عدد مرات التحصيل", "Collections count"), report.monthly.collectionsCount],
+              [L("مصروفات خارجة من الخزنة (ج.م)", "Treasury money out (EGP)"), report.monthly.treasuryOut],
+              [L("مشتريات الفترة (ج.م)", "Purchases in period (EGP)"), report.monthly.purchasesTotal],
+              [L("رسوم التحصيل عند الاستلام (ج.م)", "COD fees (EGP)"), report.monthly.codFees],
+              [L("ملحوظة", "Note"), L("الشكاوى والاستبدالات من سجل الإشعارات (آخر ٢٠٠ إشعار).", "Complaints and exchanges come from the notifications feed (latest 200).")],
+            ] as Row[],
+          },
+        ]
+      : []),
   ];
 
   const sheetNames = sheets.map((s) => sheetName(s.name));
@@ -315,6 +349,51 @@ export function accountingWorkbook(
     { name: "xl/_rels/workbook.xml.rels", content: wbRels },
     ...sheets.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, content: sheetXml(s.rows) })),
   ]);
+}
+
+export function downloadSimpleXlsx(rows: Row[], sheetTitle: string, filename: string) {
+  const name = sheetName(sheetTitle);
+  const overrides = `<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+  const contentTypes =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    overrides +
+    "</Types>";
+  const rels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+    "</Relationships>";
+  const wbRels =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+    "</Relationships>";
+  const workbook =
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    `<sheets><sheet name="${esc(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const bytes = zipStore([
+    { name: "[Content_Types].xml", content: contentTypes },
+    { name: "_rels/.rels", content: rels },
+    { name: "xl/workbook.xml", content: workbook },
+    { name: "xl/_rels/workbook.xml.rels", content: wbRels },
+    { name: "xl/worksheets/sheet1.xml", content: sheetXml(rows) },
+  ]);
+  const blob = new Blob([bytes.buffer as ArrayBuffer], {
+    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 export function downloadAccountingExcel(state: AccountingState, report: ExcelReport, lang: Lang) {

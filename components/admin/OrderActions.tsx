@@ -49,6 +49,9 @@ export function OrderActions({
   const [trackingUrl, setTrackingUrl] = useState(
     initialShipment?.trackingUrl ?? ""
   );
+  const [shipCost, setShipCost] = useState(
+    initialShipment?.cost !== undefined ? String(initialShipment.cost) : ""
+  );
   const [busyShip, setBusyShip] = useState(false);
 
   const FLOW: OrderStatus[] = ["new", "packed", "shipped", "delivered"];
@@ -78,7 +81,7 @@ export function OrderActions({
         body: JSON.stringify({
           status: targetStatus,
           ...(includeShipment
-            ? { shipment: { carrier, trackingNumber, trackingUrl } }
+            ? { shipment: { carrier, trackingNumber, trackingUrl, cost: Number(shipCost) || 0 } }
             : {}),
         }),
       });
@@ -110,7 +113,7 @@ export function OrderActions({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          shipment: { carrier, trackingNumber, trackingUrl },
+          shipment: { carrier, trackingNumber, trackingUrl, cost: Number(shipCost) || 0 },
         }),
       });
       const data = await res.json();
@@ -203,6 +206,19 @@ export function OrderActions({
             autoComplete="off"
             dir="ltr"
             inputMode="url"
+          />
+          <input
+            className="field"
+            value={shipCost}
+            onChange={(e) => setShipCost(e.target.value)}
+            placeholder={c.shipCostLabel}
+            aria-label={c.shipCostLabel}
+            autoComplete="off"
+            dir="ltr"
+            inputMode="decimal"
+            type="number"
+            min={0}
+            step="0.01"
           />
         </div>
         <button

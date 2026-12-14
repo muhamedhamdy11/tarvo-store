@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import { getAccountingState, saveAccountingState } from "@/lib/accounting/store";
 import { appendNotification } from "@/lib/notifications/store";
+import { sendCourierWebhook } from "@/lib/courier";
 import {
   appendAudit,
   getOrder,
@@ -29,9 +30,9 @@ export async function POST(
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown };
+  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown };
   try {
-    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown };
+    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -93,9 +94,55 @@ export async function POST(
     return NextResponse.json({ ok: true, order: next, collected: true });
   }
 
+  // Customer contact/address correction (admin edits the order in place).
+  if (body.customer !== undefined) {
+    const raw = body.customer as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object") {
+      return NextResponse.json({ ok: false, code: "invalid_customer" }, { status: 400 });
+    }
+    const cs = (v: unknown, max: number) =>
+      typeof v === "string" ? v.trim().slice(0, max) : "";
+    const customer = {
+      first: cs(raw.first, 80),
+      last: cs(raw.last, 80),
+      email: cs(raw.email, 160),
+      phone: cs(raw.phone, 30).replace(/[\s-]/g, ""),
+      address: cs(raw.address, 300),
+      city: cs(raw.city, 80),
+      governorate: cs(raw.governorate, 80),
+      postal: cs(raw.postal, 20),
+    };
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
+    if (
+      !customer.first ||
+      !customer.last ||
+      !customer.address ||
+      !customer.city ||
+      !customer.governorate ||
+      !EMAIL_RE.test(customer.email) ||
+      !PHONE_RE.test(customer.phone)
+    ) {
+      return NextResponse.json({ ok: false, code: "invalid_customer" }, { status: 400 });
+    }
+    const patch: { customer: typeof customer; note?: string } = { customer };
+    if (typeof body.note === "string") patch.note = body.note.trim().slice(0, 500);
+    const next = await updateOrder(order.id, patch);
+    if (!next) {
+      return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+    }
+    await appendAudit({
+      action: "customer_edit",
+      order: order.id,
+      phone: customer.phone,
+      email: customer.email,
+    });
+    return NextResponse.json({ ok: true, order: next });
+  }
+
   // Shipment details (courier / tracking) shown to the customer on tracking.
   let shipment:
-    | { carrier: string; trackingNumber: string; trackingUrl: string }
+    | { carrier: string; trackingNumber: string; trackingUrl: string; cost: number }
     | undefined;
   if (body.shipment !== undefined) {
     const raw = body.shipment as Record<string, unknown> | null;
@@ -108,6 +155,10 @@ export async function POST(
       carrier: cleanShip(raw.carrier, 80),
       trackingNumber: cleanShip(raw.trackingNumber, 80),
       trackingUrl: cleanShip(raw.trackingUrl, 300),
+      cost: Math.max(
+        0,
+        Math.min(1000000, Math.round((Number(raw.cost) || 0) * 100) / 100)
+      ),
     };
     if (shipment.trackingUrl && !/^https?:\/\//i.test(shipment.trackingUrl)) {
       return NextResponse.json({ ok: false, code: "invalid_shipment" }, { status: 400 });
@@ -151,6 +202,10 @@ export async function POST(
       status === "cancelled")
   ) {
     emailed = await sendStatusUpdateEmail(next, status);
+  }
+
+  if (changed && status === "shipped") {
+    await sendCourierWebhook(next).catch(() => false);
   }
 
   await appendAudit({ action: "status", order: order.id, from: order.status, to: status, emailed });

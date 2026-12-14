@@ -81,7 +81,18 @@ const C = {
     payablesTotal: "مستحقات الموردين",
     ordersCount: "أوردرات محسوبة",
     demoExcluded: "أوردرات تجريبية مستبعدة من الربح",
-    profitNote: "الربح = (المجموع بعد الخصم) − تكلفة البضاعة (من أسعار تكلفة المنتجات في الكتالوج) − الشحن المحصّل. رسوم التحصيل عند الاستلام ممرّرة لشركة الشحن ولا تدخل في الربح. الأوردرات الملغاة والتجريبية مستبعدة.",
+    profitNote: "الربح = (المجموع بعد الخصم) − تكلفة البضاعة − تكلفة الشحن الفعلية لشركة الشحن (المدخلة لكل أوردر؛ ولو مش مدخلة بيتستخدم الشحن المحصّل تقديريًا). رسوم التحصيل عند الاستلام ممرّرة لشركة الشحن. الأوردرات الملغاة والتجريبية مستبعدة.",
+    courierCost: "تكلفة الشحن لشركات الشحن",
+    codFees: "رسوم التحصيل عند الاستلام (ممرّرة)",
+    complaints: "شكاوى ورسائل العملاء",
+    exchanges: "طلبات الاستبدال",
+    cancelledOrders: "أوردرات ملغاة",
+    deliveredOrders: "أوردرات تم تسليمها",
+    collectedCash: "كاش اتحصّل واتضاف للخزنة",
+    treasuryOut: "مصروفات خارجة من الخزنة",
+    purchasesMonth: "مشتريات الفترة",
+    monthlyOps: "تشغيل الشهر",
+    monthlyNote: "الشكاوى والاستبدالات من سجل الإشعارات (آخر ٢٠٠ إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
     missingCost: "منتجات بلا سعر تكلفة (الربح بتاعها ناقص) — املأ «سعر التكلفة» من الكتالوج:",
     perProduct: "الربح حسب المنتج",
     product: "المنتج",
@@ -173,7 +184,18 @@ const C = {
     payablesTotal: "Supplier payables",
     ordersCount: "Orders counted",
     demoExcluded: "Demo orders excluded from profit",
-    profitNote: "Profit = (subtotal after discount) − cost of goods (from catalog cost prices) − shipping charged. Cash-on-delivery fees pass through to the courier and are excluded. Cancelled and demo orders are excluded.",
+    profitNote: "Profit = (subtotal after discount) − cost of goods − actual courier shipping cost (entered per order; falls back to shipping charged as an estimate). Cash-on-delivery fees pass through to the courier. Cancelled and demo orders are excluded.",
+    courierCost: "Courier shipping costs",
+    codFees: "COD fees (pass-through)",
+    complaints: "Customer complaints & messages",
+    exchanges: "Exchange requests",
+    cancelledOrders: "Cancelled orders",
+    deliveredOrders: "Delivered orders",
+    collectedCash: "Cash collected to treasury",
+    treasuryOut: "Treasury money out",
+    purchasesMonth: "Purchases in period",
+    monthlyOps: "Period operations",
+    monthlyNote: "Complaints and exchanges come from the notifications feed (latest 200). Pick a month above for its standalone report.",
     missingCost: "Products without a cost price (their profit is incomplete) — fill in «Cost price» from the catalog:",
     perProduct: "Profit by product",
     product: "Product",
@@ -208,10 +230,17 @@ type Report = {
     ordersCount: number; totalSpent: number; lastOrderAt: string;
   }>;
   profit: {
-    revenue: number; cogs: number; shippingCharged: number; estProfit: number;
+    revenue: number; cogs: number; shippingCharged: number; shippingCost: number;
+    codFees: number; estProfit: number;
     marginPct: number; ordersCount: number; excludedDemoCount: number;
     missingCost: Array<{ id: string; name: { en: string; ar: string } }>;
   };
+  monthly?: {
+    ordersTotal: number; cancelledCount: number; cancelledValue: number;
+    deliveredCount: number; demoCount: number; complaints: number; exchanges: number;
+    collectionsCount: number; collectionsTotal: number; treasuryOut: number;
+    purchasesTotal: number; codFees: number;
+  } | null;
   perProduct: Array<{
     id: string; name: { en: string; ar: string }; qty: number;
     revenue: number; cogs: number; profit: number; costKnown: boolean;
@@ -267,6 +296,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
       setReport({
         customers: data.customers ?? [],
         profit: data.profit,
+        monthly: data.monthly ?? null,
         perProduct: data.perProduct ?? [],
         payables: data.payables ?? [],
         balances: data.balances ?? [],
@@ -445,11 +475,21 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                     ))}
                 </div>
               )}
+              {report.monthly &&
+                (report.monthly.complaints > 0 || report.monthly.cancelledCount > 0) && (
+                  <div className="mb-6 rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">
+                    {c.complaints}: {report.monthly.complaints} · {c.exchanges}:{" "}
+                    {report.monthly.exchanges} · {c.cancelledOrders}:{" "}
+                    {report.monthly.cancelledCount} ({egp(report.monthly.cancelledValue)})
+                  </div>
+                )}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {[
                   { label: c.revenue, value: egp(report.profit.revenue) },
                   { label: c.cogs, value: egp(report.profit.cogs) },
                   { label: c.shipCharged, value: egp(report.profit.shippingCharged) },
+                  { label: c.courierCost, value: egp(report.profit.shippingCost) },
+                  { label: c.codFees, value: egp(report.profit.codFees) },
                   { label: `${c.profit} (${c.margin} ${report.profit.marginPct}%)`, value: egp(report.profit.estProfit) },
                   { label: c.treasuryTotal, value: egp(treasuryTotal) },
                   { label: c.payablesTotal, value: egp(payablesTotal) },
@@ -464,6 +504,35 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                 {c.ordersCount}: {report.profit.ordersCount} · {c.demoExcluded}: {report.profit.excludedDemoCount}
               </p>
               <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-bone/35">{c.profitNote}</p>
+              {report.monthly && (
+                <div className="mt-8">
+                  <h3 className="display text-[20px]">{c.monthlyOps}</h3>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    {[
+                      { label: c.complaints, value: String(report.monthly.complaints) },
+                      { label: c.exchanges, value: String(report.monthly.exchanges) },
+                      {
+                        label: `${c.cancelledOrders} (${egp(report.monthly.cancelledValue)})`,
+                        value: String(report.monthly.cancelledCount),
+                      },
+                      { label: c.deliveredOrders, value: String(report.monthly.deliveredCount) },
+                      { label: c.collectedCash, value: egp(report.monthly.collectionsTotal) },
+                      { label: c.treasuryOut, value: egp(report.monthly.treasuryOut) },
+                      { label: c.purchasesMonth, value: egp(report.monthly.purchasesTotal) },
+                      {
+                        label: `${c.ordersCount} · ${c.demoExcluded}`,
+                        value: `${report.monthly.ordersTotal} · ${report.monthly.demoCount}`,
+                      },
+                    ].map((kpi) => (
+                      <div key={kpi.label} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
+                        <p className="text-[10px] tracking-[0.14em] text-bone/40 uppercase">{kpi.label}</p>
+                        <p className="num mt-1.5 text-[17px] tabular-nums">{kpi.value}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-[11px] text-bone/35">{c.monthlyNote}</p>
+                </div>
+              )}
               {report.profit.missingCost.length > 0 && (
                 <p className="mt-3 max-w-3xl rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">
                   {c.missingCost}{" "}

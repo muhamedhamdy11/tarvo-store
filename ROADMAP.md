@@ -1,0 +1,58 @@
+# TARVO — Deferred roadmap (remembered, not forgotten)
+
+## 1) WhatsApp notifications TO customers (order shipped / delivered)
+- Deferred by owner decision. Implement when starting: Meta WhatsApp Cloud API.
+- Cost: Meta gives a free tier (1,000 service conversations/month at time of
+  writing); beyond that, utility/authentication messages are billed per
+  conversation at a low per-message rate for Egypt — no large fixed monthly
+  fee. Exact current rates must be re-checked with Meta when we start.
+- Needs: Meta app + business verification, a dedicated number, and approved
+  template messages for proactive (outside-24h) notifications.
+- Code hooks already exist: `lib/notifications/whatsapp.ts` (owner alerts).
+
+## 2) Extra shipping statuses (out for delivery / failed / returned)
+- Deferred until the courier company is chosen and contracted.
+- Planned statuses: `out_for_delivery`, `delivery_failed`, `returned`.
+- Will extend OrderStatus, the customer timeline, status emails, and the
+  monthly accounting report (return reasons).
+
+## 2b) Courier handoff & integration (ready before choosing a company)
+- Built: bulk handoff panel in /admin/orders (select "being prepared"
+  orders → handed to courier in one action, with carrier, per-order cost
+  and optional tracking numbers), Excel handoff sheet download, and
+  one-tap WhatsApp handoff message (number saved in the admin browser).
+- API-ready: outbound webhook POSTs shipment JSON to COURIER_WEBHOOK_URL
+  (see lib/courier); inbound POST /api/webhooks/courier accepts courier
+  status updates (x-courier-secret) and syncs delivered/shipped back.
+- When a company is chosen: set the three COURIER_* env vars (or keep
+  using the sheet/WhatsApp channels — they work with zero integration).
+
+## 3) Still external / later phases
+- Real product photography (drop originals into `public/media/incoming/`).
+- Paymob live payments (merchant keys).
+- Custom domain `tarvo.store` + Resend domain verification so customer
+  emails can send from a branded address.
+- Order-edit for items is intentionally NOT allowed (financial integrity);
+  customer contact/address/note editing exists in the admin order page.
+
+## 4) Professional polish backlog (wow + repeat purchase) — prioritized
+### Phase A — trust & conversion polish
+- Customer photos wall (UGC try-on) + verified reviews with photos/ratings.
+- Model fit info per product (height/size worn) + real garment measurements.
+- Back-in-stock alerts (sold-out size → notify me by email/phone).
+- Free-shipping progress bar in the cart (“X left for free shipping”).
+- Drop page with countdown + notify-me for limited pieces.
+- Wishlist + recently viewed (local, no account needed).
+### Phase B — repeat purchase engine
+- Referral: “invite a friend, both get 10%” codes tracked per customer.
+- Post-delivery journey: garment care guide in tracking, exchange CTA,
+  reorder in another colour, next-order code in the parcel (printed QR).
+- WhatsApp opt-in at checkout for drops/restocks (consent checkbox).
+- Repair service (“we repair your TARVO pieces”) as a brand moat.
+### Phase C — content & brand depth
+- Journal/editorial stories per drop; fabric-science page (why 240gsm etc.).
+- Community color voting (customers pick the next colourway).
+- Trust center: payment security, exchange guarantee, real business data.
+### Phase D — ops intelligence
+- Low-stock alerts, bestseller auto-badges, promo-code manager in catalog.
+- Funnel analytics (view → add-to-cart → checkout) privacy-safe.

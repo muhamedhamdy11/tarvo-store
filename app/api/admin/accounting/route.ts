@@ -8,6 +8,7 @@ import {
   type AccountingState,
 } from "@/lib/accounting/store";
 import { listOrders } from "@/lib/orders/store";
+import { listNotifications } from "@/lib/notifications/store";
 import { getCatalogProducts, saveCatalogProducts } from "@/lib/catalog/store";
 
 export const runtime = "nodejs";
@@ -57,6 +58,8 @@ async function buildReport(state: AccountingState, month: string | null) {
   let revenue = 0;
   let cogs = 0;
   let shippingCharged = 0;
+  let shippingCostTotal = 0;
+  let codFeesTotal = 0;
   const missingCostIds = new Set<string>();
   const perProductMap = new Map<string, {
     id: string; name: { en: string; ar: string }; qty: number;
@@ -65,6 +68,8 @@ async function buildReport(state: AccountingState, month: string | null) {
   for (const o of real) {
     revenue += Math.max(0, o.subtotal - o.discount);
     shippingCharged += o.deliveryFee;
+    shippingCostTotal += o.shipment?.cost ?? o.deliveryFee;
+    codFeesTotal += o.codFee;
     for (const item of o.items) {
       const costKnown = (costById.get(item.id) ?? 0) > 0 || catalog.some((p) => p.id === item.id && (p.costPrice ?? 0) > 0);
       if (!catalog.some((p) => p.id === item.id) || !costKnown) missingCostIds.add(item.id);
@@ -85,7 +90,9 @@ async function buildReport(state: AccountingState, month: string | null) {
   cogs = round2(cogs);
   revenue = round2(revenue);
   shippingCharged = round2(shippingCharged);
-  const estProfit = round2(revenue - cogs - shippingCharged);
+  shippingCostTotal = round2(shippingCostTotal);
+  codFeesTotal = round2(codFeesTotal);
+  const estProfit = round2(revenue - cogs - shippingCostTotal);
   const marginPct = revenue > 0 ? round2((estProfit / revenue) * 100) : 0;
   const perProduct = [...perProductMap.values()]
     .map((p) => ({ ...p, profit: round2(p.revenue - p.cogs) }))
@@ -114,6 +121,44 @@ async function buildReport(state: AccountingState, month: string | null) {
     return { accountId: a.id, name: a.name, balance: round2(bal) };
   });
 
+  // Monthly operations snapshot (complaints/exchanges come from the
+  // notifications feed, which keeps the latest 200 items).
+  const inMonth = (iso?: string) =>
+    !month || (iso ? iso.startsWith(month) : false);
+  let notifs: Array<{ type: string; createdAt: string }> = [];
+  try {
+    notifs = await listNotifications(200);
+  } catch {
+    notifs = [];
+  }
+  const monthOrders = orders.filter((o) => inMonth(o.createdAt));
+  const cancelledInMonth = monthOrders.filter((o) => o.status === "cancelled");
+  const collectionsInMonth = orders.filter((o) => inMonth(o.collectedAt));
+  const monthly = {
+    ordersTotal: monthOrders.length,
+    cancelledCount: cancelledInMonth.length,
+    cancelledValue: round2(cancelledInMonth.reduce((n, o) => n + o.total, 0)),
+    deliveredCount: monthOrders.filter((o) => o.status === "delivered").length,
+    demoCount: monthOrders.filter((o) => o.mode === "demo").length,
+    complaints: notifs.filter((n) => n.type === "complaint" && inMonth(n.createdAt)).length,
+    exchanges: notifs.filter((n) => n.type === "exchange" && inMonth(n.createdAt)).length,
+    collectionsCount: collectionsInMonth.length,
+    collectionsTotal: round2(
+      collectionsInMonth.reduce((n, o) => n + (o.collectedAmount ?? o.total), 0)
+    ),
+    treasuryOut: round2(
+      state.entries
+        .filter((e) => e.direction === "out" && inMonth(e.date))
+        .reduce((n, e) => n + e.amount, 0)
+    ),
+    purchasesTotal: round2(
+      state.purchases
+        .filter((p) => inMonth(p.date))
+        .reduce((n, p) => n + purchaseTotal(p), 0)
+    ),
+    codFees: codFeesTotal,
+  };
+
   return {
     catalogProducts: catalog.map((p) => ({
       id: p.id,
@@ -123,7 +168,8 @@ async function buildReport(state: AccountingState, month: string | null) {
     })),
     customers,
     profit: {
-      revenue, cogs, shippingCharged, estProfit, marginPct,
+      revenue, cogs, shippingCharged, shippingCost: shippingCostTotal,
+      codFees: codFeesTotal, estProfit, marginPct,
       ordersCount: real.length,
       excludedDemoCount: live.length - real.length,
       missingCost: [...missingCostIds].map((id) => ({
@@ -132,6 +178,7 @@ async function buildReport(state: AccountingState, month: string | null) {
       })),
     },
     perProduct,
+    monthly,
     payables,
     balances,
   };

@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { OrderCustomerEditor } from "@/components/admin/OrderCustomerEditor";
+import { getCatalogProducts } from "@/lib/catalog/store";
+import { computeOrderProfit } from "@/lib/orders/profit";
 import { Mark } from "@/components/Logo";
 import { ProductVisual } from "@/components/ProductVisual";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
@@ -76,6 +79,11 @@ export default async function AdminOrderPage({
       minute: "2-digit",
       timeZone: "Africa/Cairo",
     }).format(new Date(iso));
+  const catalogForProfit = await getCatalogProducts();
+  const profit = computeOrderProfit(
+    order,
+    new Map(catalogForProfit.map((p) => [p.id, p.costPrice ?? 0]))
+  );
   const accState = await getAccountingState();
   const collectedLabel = order.collectedAt
     ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
@@ -292,6 +300,69 @@ export default async function AdminOrderPage({
                 </div>
               </div>
             </div>
+
+            <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
+              <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                {c.orderProfitTitle}
+              </p>
+              <div className="mt-4 space-y-1.5 text-[11.5px] text-bone/55">
+                <div className="flex justify-between">
+                  <span>{c.profitGoods}</span>
+                  <span className="num tabular-nums text-bone/80">{money(profit.goodsRevenue)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>{c.profitCost}</span>
+                  <span className="num tabular-nums text-bone/80">−{money(profit.cogs)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>
+                    {c.shipping} ({c.profitCharged})
+                  </span>
+                  <span className="num tabular-nums text-bone/80">{money(profit.shippingCharged)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>{c.profitCourier}</span>
+                  <span className="num tabular-nums text-bone/80">−{money(profit.courierCost)}</span>
+                </div>
+                {profit.codFee > 0 && (
+                  <div className="flex justify-between text-bone/40">
+                    <span>{c.profitCod}</span>
+                    <span className="num tabular-nums">{money(profit.codFee)}</span>
+                  </div>
+                )}
+                <div className="flex items-baseline justify-between border-t border-bone/15 pt-3">
+                  <span className="text-[10px] tracking-[0.18em] uppercase">
+                    {c.profitNet}
+                  </span>
+                  <span className={`num text-[18px] tabular-nums ${profit.netProfit < 0 ? "text-[#e0a08c]" : "text-sand"}`}>
+                    {money(profit.netProfit)}
+                  </span>
+                </div>
+                <p className="pt-1 text-[10px] text-bone/35">
+                  {c.profitMargin}: {profit.marginPct}%
+                </p>
+              </div>
+              {profit.courierCostEstimated && (
+                <p className="mt-3 text-[10.5px] leading-relaxed text-bone/40">
+                  {c.profitCourierEstimated}
+                </p>
+              )}
+              {profit.missingCost && (
+                <p className="mt-2 text-[10.5px] leading-relaxed text-[#e0a08c]">
+                  {c.profitCostUnknown}
+                </p>
+              )}
+              {(order.mode === "demo" || order.status === "cancelled") && (
+                <p className="mt-2 text-[10.5px] text-bone/35">{c.profitExcluded}</p>
+              )}
+            </div>
+
+            <OrderCustomerEditor
+              orderId={order.id}
+              initialCustomer={order.customer}
+              initialNote={order.note}
+              lang={lang}
+            />
 
             <OrderActions
               orderId={order.id}

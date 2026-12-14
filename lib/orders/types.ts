@@ -16,6 +16,12 @@ export type OrderShipment = {
   carrier: string;
   trackingNumber: string;
   trackingUrl: string;
+  /** Actual shipping cost paid to the courier company (EGP), if entered. */
+  cost?: number;
+  /** Latest mapped status reported by the courier company, if integrated. */
+  courierStatus?: string;
+  courierStatusRaw?: string;
+  courierUpdatedAt?: string;
 };
 
 export type OrderItem = {

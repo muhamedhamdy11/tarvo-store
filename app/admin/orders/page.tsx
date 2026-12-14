@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminLogout } from "@/components/admin/AdminLogout";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
+import { BulkHandoff } from "@/components/admin/BulkHandoff";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { listOrders } from "@/lib/orders/store";
@@ -121,6 +122,26 @@ export default async function AdminOrdersPage() {
             <p className="max-w-md text-[#e0a08c]">{c.serverlessWarning}</p>
           )}
         </div>
+
+        <BulkHandoff
+          lang={lang}
+          orders={orders
+            .filter((o) => o.status === "packed")
+            .map((o) => ({
+              id: o.id,
+              customer: o.customer,
+              items: o.items.map((i) => ({
+                name: i.name,
+                size: i.size,
+                qty: i.qty,
+              })),
+              payment: o.payment,
+              total: o.total,
+              note: o.note,
+              shipment: o.shipment,
+              createdAt: o.createdAt,
+            }))}
+        />
 
         {orders.length === 0 ? (
           <div className="mt-14 flex min-h-[240px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
