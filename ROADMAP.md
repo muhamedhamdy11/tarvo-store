@@ -161,7 +161,10 @@ UGC wall (needs real customers/photos).
   drawer and PDP sticky bar use `inert` when closed (no focusable elements
   inside aria-hidden subtrees). Muted-text contrast floor raised sitewide
   (bone/ink opacities 25–45% → 55–70%, same hues/hierarchy), taking the PDP
-  Lighthouse accessibility score to 100 with no layout or identity change. Still
+  Lighthouse accessibility score to 100 with no layout or identity change.
+  Mobile audit (Dec 2026): no horizontal overflow on key pages at narrow
+  widths (wide tables scroll inside their containers); quantity stepper
+  buttons raised to 40px touch targets in PDP + cart drawer. Still
   planned: broader cache/ISR tuning if traffic demands it. CSP itself
   shipped report-only (Dec 2026) and was console-scanned clean across
   home/PDP/shop/checkout/size-guide/admin; enforcing it is a later

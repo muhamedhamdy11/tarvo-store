@@ -402,7 +402,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3 sm:justify-start">
                     <button
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="text-bone/55 transition hover:text-bone"
+                      className="grid min-h-10 min-w-10 place-items-center text-bone/55 transition hover:text-bone"
                       aria-label="-"
                     >
                       −
@@ -411,7 +411,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <button
                       onClick={() => setQty((q) => Math.min(qtyCap, q + 1))}
                       disabled={qty >= qtyCap}
-                      className="text-bone/55 transition hover:text-bone disabled:opacity-30"
+                      className="grid min-h-10 min-w-10 place-items-center text-bone/55 transition hover:text-bone disabled:opacity-30"
                       aria-label="+"
                     >
                       +

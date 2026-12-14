@@ -240,7 +240,7 @@ export function CartDrawer() {
                           <div className="flex items-center gap-3 rounded-full border border-bone/15 px-3 py-1">
                             <button
                               onClick={() => setQty(line.key, line.qty - 1)}
-                              className="text-bone/60 transition hover:text-bone"
+                              className="grid min-h-10 min-w-10 place-items-center text-bone/60 transition hover:text-bone"
                               aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
                             >
                               −
@@ -250,7 +250,7 @@ export function CartDrawer() {
                             </span>
                             <button
                               onClick={() => setQty(line.key, line.qty + 1)}
-                              className="text-bone/60 transition hover:text-bone"
+                              className="grid min-h-10 min-w-10 place-items-center text-bone/60 transition hover:text-bone"
                               aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                             >
                               +
