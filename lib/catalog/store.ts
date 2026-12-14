@@ -68,6 +68,7 @@ export function sanitizeProducts(input: unknown): Product[] {
 
     const seed = PRODUCTS.find((p) => p.id === id);
     const price = Math.max(0, Math.round(Number(r.price) || 0));
+    const costPrice = Math.max(0, Number(r.costPrice) || 0);
     const compareRaw = Number(r.compareAt);
     const compareAt =
       Number.isFinite(compareRaw) && compareRaw > price
@@ -112,6 +113,7 @@ export function sanitizeProducts(input: unknown): Product[] {
       name: bi(r.name, seed?.name.en || id),
       subtitle: bi(r.subtitle, seed?.subtitle.en || ""),
       price,
+      costPrice: costPrice > 0 ? costPrice : undefined,
       ...(compareAt ? { compareAt } : {}),
       category: (CATEGORIES.includes(str(r.category))
         ? str(r.category)

@@ -1,0 +1,157 @@
+import { NextResponse } from "next/server";
+import { isAdmin } from "@/lib/orders/auth";
+import {
+  getAccountingState,
+  saveAccountingState,
+  purchaseTotal,
+  type AccountingState,
+} from "@/lib/accounting/store";
+import { listOrders } from "@/lib/orders/store";
+import { getCatalogProducts } from "@/lib/catalog/store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}
+
+async function buildReport() {
+  const [state, orders, catalog] = await Promise.all([
+    getAccountingState(),
+    listOrders(1000),
+    getCatalogProducts(),
+  ]);
+
+  const costById = new Map(catalog.map((p) => [p.id, p.costPrice ?? 0]));
+  const nameById = new Map(catalog.map((p) => [p.id, p.name]));
+
+  // Customers derived from orders (latest name/phone/governorate wins).
+  const custMap = new Map<string, {
+    name: string; phone: string; email: string; governorate: string;
+    ordersCount: number; totalSpent: number; lastOrderAt: string;
+  }>();
+  const live = orders.filter((o) => o.status !== "cancelled");
+  for (const o of [...live].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
+    const key = o.customer.email.trim().toLowerCase();
+    const cur = custMap.get(key) ?? {
+      name: "", phone: "", email: o.customer.email, governorate: "",
+      ordersCount: 0, totalSpent: 0, lastOrderAt: "",
+    };
+    cur.name = `${o.customer.first} ${o.customer.last}`.trim();
+    cur.phone = o.customer.phone;
+    cur.governorate = o.customer.governorate;
+    cur.ordersCount += 1;
+    cur.totalSpent = round2(cur.totalSpent + o.total);
+    cur.lastOrderAt = o.createdAt;
+    custMap.set(key, cur);
+  }
+  const customers = [...custMap.values()].sort((a, b) =>
+    b.lastOrderAt.localeCompare(a.lastOrderAt)
+  );
+
+  // Profit (demo orders excluded; COD fee is a pass-through, excluded).
+  const real = live.filter((o) => o.mode !== "demo");
+  let revenue = 0;
+  let cogs = 0;
+  let shippingCharged = 0;
+  const missingCostIds = new Set<string>();
+  const perProductMap = new Map<string, {
+    id: string; name: { en: string; ar: string }; qty: number;
+    revenue: number; cogs: number; costKnown: boolean;
+  }>();
+  for (const o of real) {
+    revenue += Math.max(0, o.subtotal - o.discount);
+    shippingCharged += o.deliveryFee;
+    for (const item of o.items) {
+      const costKnown = (costById.get(item.id) ?? 0) > 0 || catalog.some((p) => p.id === item.id && (p.costPrice ?? 0) > 0);
+      if (!catalog.some((p) => p.id === item.id) || !costKnown) missingCostIds.add(item.id);
+      const c = costById.get(item.id) ?? 0;
+      cogs += c * item.qty;
+      const cur = perProductMap.get(item.id) ?? {
+        id: item.id,
+        name: nameById.get(item.id) ?? item.name,
+        qty: 0, revenue: 0, cogs: 0, costKnown,
+      };
+      cur.qty += item.qty;
+      cur.revenue = round2(cur.revenue + item.price * item.qty);
+      cur.cogs = round2(cur.cogs + c * item.qty);
+      cur.costKnown = costKnown;
+      perProductMap.set(item.id, cur);
+    }
+  }
+  cogs = round2(cogs);
+  revenue = round2(revenue);
+  shippingCharged = round2(shippingCharged);
+  const estProfit = round2(revenue - cogs - shippingCharged);
+  const marginPct = revenue > 0 ? round2((estProfit / revenue) * 100) : 0;
+  const perProduct = [...perProductMap.values()]
+    .map((p) => ({ ...p, profit: round2(p.revenue - p.cogs) }))
+    .sort((a, b) => b.profit - a.profit);
+
+  // Supplier payables + treasury balances.
+  const payables = state.suppliers.map((s) => {
+    const bought = state.purchases
+      .filter((p) => p.supplierId === s.id)
+      .reduce((n, p) => n + purchaseTotal(p), 0);
+    const paid = state.purchases
+      .filter((p) => p.supplierId === s.id)
+      .reduce((n, p) => n + p.paidAmount, 0);
+    return {
+      supplierId: s.id,
+      name: s.name,
+      payable: round2(s.openingBalance + bought - paid),
+    };
+  });
+  const balances = state.accounts.map((a) => {
+    let bal = a.openingBalance;
+    for (const e of state.entries) {
+      if (e.accountId !== a.id) continue;
+      bal += e.direction === "in" ? e.amount : -e.amount;
+    }
+    return { accountId: a.id, name: a.name, balance: round2(bal) };
+  });
+
+  return {
+    customers,
+    profit: {
+      revenue, cogs, shippingCharged, estProfit, marginPct,
+      ordersCount: real.length,
+      excludedDemoCount: live.length - real.length,
+      missingCost: [...missingCostIds].map((id) => ({
+        id,
+        name: nameById.get(id) ?? { en: id, ar: id },
+      })),
+    },
+    perProduct,
+    payables,
+    balances,
+  };
+}
+
+export async function GET() {
+  if (!(await isAdmin())) {
+    return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
+  }
+  const [state, report] = await Promise.all([getAccountingState(), buildReport()]);
+  return NextResponse.json({ ok: true, state, ...report });
+}
+
+export async function PUT(request: Request) {
+  if (!(await isAdmin())) {
+    return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
+  }
+  let body: AccountingState;
+  try {
+    body = (await request.json()) as AccountingState;
+  } catch {
+    return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
+  }
+  try {
+    const saved = await saveAccountingState(body);
+    return NextResponse.json({ ok: true, state: saved });
+  } catch (error) {
+    console.error("[accounting] save failed", error);
+    return NextResponse.json({ ok: false, code: "save_failed" }, { status: 500 });
+  }
+}

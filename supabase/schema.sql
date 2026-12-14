@@ -41,3 +41,15 @@ create table if not exists public.catalog (
 alter table public.catalog enable row level security;
 
 grant select, insert, update, delete on public.catalog to service_role;
+
+-- Accounting (suppliers / purchases / treasury). One row (id = 'main')
+-- holding { suppliers, purchases, accounts, entries } as JSON.
+create table if not exists public.accounting (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.accounting enable row level security;
+
+grant select, insert, update, delete on public.accounting to service_role;

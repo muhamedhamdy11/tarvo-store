@@ -37,6 +37,8 @@ const C = {
     subEn: "وصف قصير (EN)",
     subAr: "وصف قصير (عربي)",
     price: "السعر (ج.م)",
+    cost: "سعر التكلفة (ج.م) — لحساب الربح",
+    accLink: "المحاسبة",
     compareAt: "السعر قبل الخصم (اختياري)",
     category: "التصنيف",
     gender: "الفئة",
@@ -104,6 +106,8 @@ const C = {
     subEn: "Subtitle (EN)",
     subAr: "Subtitle (AR)",
     price: "Price (EGP)",
+    cost: "Cost price (EGP) — for profit",
+    accLink: "Accounting",
     compareAt: "Compare-at price (optional)",
     category: "Category",
     gender: "Gender",
@@ -282,6 +286,12 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             className="rounded-full border border-bone/20 px-4 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
           >
             {c.orders}
+          </Link>
+          <Link
+            href="/admin/accounting"
+            className="rounded-full border border-bone/20 px-4 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
+          >
+            {c.accLink}
           </Link>
           <Link
             href="/"
@@ -472,6 +482,18 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                 value={draft.compareAt ?? ""}
                 onChange={(e) =>
                   setDraft({ ...draft, compareAt: e.target.value === "" ? undefined : Number(e.target.value) || 0 })
+                }
+              />
+            </Field>
+            <Field label={c.cost}>
+              <input
+                className="field"
+                type="number"
+                min={0}
+                step="0.01"
+                value={draft.costPrice ?? ""}
+                onChange={(e) =>
+                  setDraft({ ...draft, costPrice: e.target.value === "" ? undefined : Number(e.target.value) || 0 })
                 }
               />
             </Field>

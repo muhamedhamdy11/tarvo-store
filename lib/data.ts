@@ -8,6 +8,7 @@ export type Product = {
   name: Bi;
   subtitle: Bi;
   price: number;
+  costPrice?: number;
   compareAt?: number;
   category: "outerwear" | "tops" | "bottoms" | "accessories";
   gender: "men" | "women" | "unisex";
