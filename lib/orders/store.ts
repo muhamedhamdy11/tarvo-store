@@ -202,6 +202,34 @@ export async function getOrder(id: string): Promise<Order | null> {
   return orders.find((order) => order.id.toUpperCase() === needle) || null;
 }
 
+/** Find an order created with a given checkout idempotency key, if any. */
+export async function findOrderByIdempotencyKey(
+  key: string
+): Promise<Order | null> {
+  const needle = key.trim();
+  if (!needle) return null;
+  if (useSupabase) {
+    try {
+      const { data, error } = await db()
+        .from("orders")
+        .select("data")
+        .eq("data->>idempotencyKey", needle)
+        .limit(1)
+        .maybeSingle();
+      if (error) {
+        console.error("[orders] idempotency lookup failed", error);
+        return null;
+      }
+      return (data?.data as Order | undefined) ?? null;
+    } catch (error) {
+      console.error("[orders] idempotency lookup failed", error);
+      return null;
+    }
+  }
+  const orders = await readAll();
+  return orders.find((order) => order.idempotencyKey === needle) ?? null;
+}
+
 export async function listOrders(limit = 200): Promise<Order[]> {
   if (useSupabase) return sbListOrders(limit);
   const orders = await readAll();
@@ -237,7 +265,7 @@ export async function appendAudit(line: Record<string, unknown>) {
 }
 
 export function toPublicOrder(order: Order): PublicOrder {
-  const { emails: _emails, mode: _mode, ...rest } = order;
+  const { emails: _emails, mode: _mode, idempotencyKey: _idem, ...rest } = order;
   return rest;
 }
 

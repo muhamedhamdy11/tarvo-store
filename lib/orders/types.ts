@@ -61,6 +61,7 @@ export type Order = {
   promo: string;
   note: string;
   whatsappOptIn?: boolean;
+  idempotencyKey?: string;
   subtotal: number;
   discount: number;
   deliveryFee: number;

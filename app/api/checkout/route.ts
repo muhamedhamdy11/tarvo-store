@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { BRAND } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
-import { createOrder, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
+import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { sendOrderEmails } from "@/lib/orders/email";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
@@ -64,6 +64,19 @@ function clientKey(request: Request) {
   return ip || request.headers.get("x-real-ip") || "local";
 }
 
+/** Serialize work per idempotency key (single warm instance). */
+const keyChains = new Map<string, Promise<unknown>>();
+function withKeyLock<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const prev = keyChains.get(key) ?? Promise.resolve();
+  const run = prev.then(task, task);
+  const stored = run.catch(() => undefined);
+  keyChains.set(key, stored);
+  stored.then(() => {
+    if (keyChains.get(key) === stored) keyChains.delete(key);
+  });
+  return run;
+}
+
 function clean(value: unknown, max = 200) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -101,6 +114,11 @@ export async function POST(request: Request) {
       429
     );
   }
+
+  const rawIdempotencyKey = request.headers.get("idempotency-key") ?? "";
+  const idempotencyKey = /^[A-Za-z0-9-]{8,80}$/.test(rawIdempotencyKey)
+    ? rawIdempotencyKey
+    : "";
 
   if (!Array.isArray(body.items) || body.items.length === 0) {
     return fail("Your bag is empty.", "سلتك فاضية.");
@@ -207,11 +225,10 @@ export async function POST(request: Request) {
   const afterDiscount = subtotal - discount;
   const standardShipping =
     afterDiscount >= BRAND.freeShippingFrom ? 0 : BRAND.shippingFlat;
-  const deliveryFee = delivery === "express" ? 120 : standardShipping;
+  const deliveryFee = delivery === "express" ? BRAND.expressFee : standardShipping;
   const codFee = payment === "cod" ? BRAND.codFee : 0;
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 
-  const id = await uniqueOrderId();
   const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase();
 
   if (mode === "paymob") {
@@ -231,33 +248,35 @@ export async function POST(request: Request) {
   }
 
   const createdAt = new Date().toISOString();
-  const order: Order = {
-    id,
-    createdAt,
-    updatedAt: createdAt,
-    status: "new",
-    paymentStatus:
-      mode === "demo" ? "demo" : payment === "cod" ? "cod" : "pending",
-    mode,
-    lang: body.lang === "en" ? "en" : "ar",
-    items,
-    customer: { first, last, email, phone, address, city, governorate, postal },
-    delivery,
-    payment,
-    promo,
-    note: clean(body.note, 500),
-    whatsappOptIn: body.whatsappOptIn === true,
-    subtotal,
-    discount,
-    deliveryFee,
-    codFee,
-    total,
-    emails: { customer: false, owner: false },
-    statusHistory: [{ status: "new", at: createdAt }],
-  };
 
-  try {
-    await createOrder(order);
+  const createOnce = async (): Promise<Order> => {
+    const oid = await uniqueOrderId();
+    const ord: Order = {
+      id: oid,
+      createdAt,
+      updatedAt: createdAt,
+      status: "new",
+      paymentStatus:
+        mode === "demo" ? "demo" : payment === "cod" ? "cod" : "pending",
+      mode,
+      lang: body.lang === "en" ? "en" : "ar",
+      items,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
+      customer: { first, last, email, phone, address, city, governorate, postal },
+      delivery,
+      payment,
+      promo,
+      note: clean(body.note, 500),
+      whatsappOptIn: body.whatsappOptIn === true,
+      subtotal,
+      discount,
+      deliveryFee,
+      codFee,
+      total,
+      emails: { customer: false, owner: false },
+      statusHistory: [{ status: "new", at: createdAt }],
+    };
+    await createOrder(ord);
     if (promoDef) {
       await saveCatalogState({
         products: catalogState.products,
@@ -274,12 +293,30 @@ export async function POST(request: Request) {
     await appendNotification({
       type: "order",
       title: {
-        en: `New order ${id} — ${total} EGP`,
-        ar: `طلب جديد ${id} — ${total} ج.م`,
+        en: `New order ${oid} — ${total} EGP`,
+        ar: `طلب جديد ${oid} — ${total} ج.م`,
       },
       body: `${first} ${last} · ${phone}`,
-      link: `/admin/orders/${id}`,
+      link: `/admin/orders/${oid}`,
     });
+    return ord;
+  };
+
+  let order: Order;
+  let duplicate = false;
+  try {
+    if (idempotencyKey) {
+      order = await withKeyLock(idempotencyKey, async () => {
+        const found = await findOrderByIdempotencyKey(idempotencyKey);
+        if (found) {
+          duplicate = true;
+          return found;
+        }
+        return createOnce();
+      });
+    } else {
+      order = await createOnce();
+    }
   } catch (error) {
     console.error("[checkout] order store failed", error);
     return fail(
@@ -289,24 +326,48 @@ export async function POST(request: Request) {
     );
   }
 
-  const snapshot = {
-    id,
-    createdAt,
-    lines,
-    customer: { first, last, email, phone, address, city, governorate, postal },
-    delivery,
-    payment,
-    promo,
-    note: order.note,
-    subtotal,
-    discount,
-    deliveryFee,
-    codFee,
-    total,
-    mode,
-  };
+  const id = order.id;
+  const snapshot = duplicate
+    ? {
+        id: order.id,
+        createdAt: order.createdAt,
+        lines: order.items.map((i) => ({
+          id: i.id,
+          size: i.size,
+          color: i.color.en,
+          qty: i.qty,
+          price: i.price,
+        })),
+        customer: order.customer,
+        delivery: order.delivery,
+        payment: order.payment,
+        promo: order.promo,
+        note: order.note,
+        subtotal: order.subtotal,
+        discount: order.discount,
+        deliveryFee: order.deliveryFee,
+        codFee: order.codFee,
+        total: order.total,
+        mode: order.mode,
+      }
+    : {
+        id,
+        createdAt,
+        lines,
+        customer: { first, last, email, phone, address, city, governorate, postal },
+        delivery,
+        payment,
+        promo,
+        note: order.note,
+        subtotal,
+        discount,
+        deliveryFee,
+        codFee,
+        total,
+        mode,
+      };
 
-  if (mode === "stripe") {
+  if (mode === "stripe" && !duplicate) {
     const key = process.env.STRIPE_SECRET_KEY;
     const origin =
       process.env.NEXT_PUBLIC_SITE_URL ||
@@ -359,7 +420,7 @@ export async function POST(request: Request) {
   }
 
   let emailed = false;
-  if (mode === "demo" || payment === "cod") {
+  if ((mode === "demo" || payment === "cod") && !duplicate) {
     const result = await sendOrderEmails(order);
     emailed = result.customer;
     if (result.customer || result.owner) {
@@ -374,6 +435,7 @@ export async function POST(request: Request) {
     ok: true,
     orderId: id,
     mode,
+    duplicate,
     total,
     paymentStatus: order.paymentStatus,
     emailed,

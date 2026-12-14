@@ -276,9 +276,34 @@ export function CheckoutClient() {
     setPlacing(true);
     setServerError("");
     try {
+      // One idempotency key per exact basket+buyer attempt: retries after a
+      // dropped connection reuse it, so the server returns the same order
+      // instead of creating a duplicate. A changed basket gets a fresh key.
+      const fingerprint = JSON.stringify({
+        items: items.map(({ line }) => ({
+          id: line.id,
+          size: line.size,
+          color: line.color,
+          qty: line.qty,
+        })),
+        promo,
+        delivery: form.delivery,
+        payment: form.payment,
+        email: form.email,
+        phone: form.phone,
+      });
+      let idempotencyKey = sessionStorage.getItem("tarvo-idem-key") || "";
+      if (sessionStorage.getItem("tarvo-idem-fp") !== fingerprint || !idempotencyKey) {
+        idempotencyKey =
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        sessionStorage.setItem("tarvo-idem-key", idempotencyKey);
+        sessionStorage.setItem("tarvo-idem-fp", fingerprint);
+      }
       const res = await fetch("/api/checkout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey },
         body: JSON.stringify({
           items: items.map(({ line }) => ({
             id: line.id,
@@ -314,6 +339,8 @@ export function CheckoutClient() {
         return;
       }
 
+      sessionStorage.removeItem("tarvo-idem-key");
+      sessionStorage.removeItem("tarvo-idem-fp");
       const details = {
         first: form.first,
         last: form.last,

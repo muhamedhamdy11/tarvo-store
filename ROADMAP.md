@@ -141,8 +141,14 @@ UGC wall (needs real customers/photos).
   deny, referrer/permissions policies, HSTS); admin session tokens now carry
   a server-checked 7-day expiry; login rate limit counts failures only and
   prunes expired buckets instead of clearing all; one-click catalog backup
-  download in /admin/catalog. Still planned before launch: public-API rate
-  limits (checkout/lookup/newsletter/reviews), cache/ISR audit so PDPs and
-  the shop stay fast under heavy traffic, order-creation idempotency,
-  dependency audit, and CSP starting in report-only mode. All prices,
-  texts and seed data remain placeholders until the real products land.
+  download in /admin/catalog. Public-API rate limits were verified to exist
+  per route (checkout 12/10min, lookup/contact/reviews/restock/newsletter
+ similar windows, all returning 429 code "rate"). Checkout is now idempotent
+  (Dec 2026): the browser sends an Idempotency-Key per exact basket+buyer
+  attempt, the server dedupes by key under a per-key lock before creating
+  the order, incrementing promo usage or sending emails; express fee is
+  single-sourced from BRAND.expressFee on server and client. Still planned
+  before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
+  traffic, dependency audit, and CSP starting in report-only mode. All
+  prices, texts and seed data remain placeholders until the real products
+  land.
