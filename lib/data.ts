@@ -84,6 +84,12 @@ export const FACEBOOK_URL = `https://www.facebook.com/${(
   .replace(/^https?:\/\/(www\.)?facebook\.com\//, "")
   .replace(/\/$/, "")}`;
 
+export const INSTAGRAM_URL = `https://www.instagram.com/${(
+  process.env.NEXT_PUBLIC_INSTAGRAM || BRAND.instagram
+)
+  .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
+  .replace(/\/$/, "")}`;
+
 /** Placeholder hero photograph — replace /public/media/hero-editorial.jpg. */
 export const HERO_IMAGE = "/media/hero-editorial.jpg";
 export const HERO_IMAGE_ALT: Bi = {

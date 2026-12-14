@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/data";
+import { FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/data";
 import { openConsentManager } from "@/lib/analytics";
 import { Wordmark } from "./Logo";
 
@@ -34,7 +34,7 @@ export function Footer() {
       links: [
         { label: t("footer.story"), href: "/#standard" },
         { label: t("footer.materials"), href: "/#standard" },
-        { label: t("footer.instagram"), href: "https://instagram.com/tarvo_eg" },
+        { label: t("footer.instagram"), href: INSTAGRAM_URL },
         { label: t("footer.whatsapp"), href: WHATSAPP_URL },
         { label: "0110 443 6579", href: "tel:+201104436579" },
         { label: t("footer.facebook"), href: FACEBOOK_URL },

@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
-import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/data";
+import { FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/data";
 import { Logo, WordmarkBold } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -311,7 +311,7 @@ export function Header() {
               </span>
               <span className="hidden h-3 w-px bg-bone/15 lg:block" />
               <a
-                href="https://instagram.com/tarvo_eg"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
@@ -503,7 +503,7 @@ export function Header() {
                 <div>
                   <p className="eyebrow mb-3">{t("footer.contact")}</p>
                   <a
-                    href="https://instagram.com/tarvo_eg"
+                    href={INSTAGRAM_URL}
                     className="block text-sm text-bone/70"
                   >
                     @tarvo_eg
