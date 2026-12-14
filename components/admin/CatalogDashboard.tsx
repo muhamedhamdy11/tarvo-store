@@ -512,19 +512,23 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
 
       {products && !draft && (
         <>
-          <CategoryManager
-            lang={lang}
-            categories={categories}
-            counts={categoryCounts}
-            saving={saving}
-            onSave={saveCategories}
-          />
-          <PromoManager
-            lang={lang}
-            promos={promos}
-            saving={saving}
-            onSave={savePromos}
-          />
+          <div id="categories" className="scroll-mt-24">
+            <CategoryManager
+              lang={lang}
+              categories={categories}
+              counts={categoryCounts}
+              saving={saving}
+              onSave={saveCategories}
+            />
+          </div>
+          <div id="promos" className="scroll-mt-24">
+            <PromoManager
+              lang={lang}
+              promos={promos}
+              saving={saving}
+              onSave={savePromos}
+            />
+          </div>
         </>
       )}
 

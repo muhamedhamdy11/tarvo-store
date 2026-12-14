@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { AccountingDashboard } from "@/components/admin/AccountingDashboard";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import type { AdminLang } from "@/lib/admin-copy";
@@ -56,6 +57,7 @@ export default async function AdminAccountingPage() {
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
       <div className="wrap">
+        <AdminNav />
         <AccountingDashboard initialLang={lang} />
       </div>
     </section>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { AdminLogin } from "@/components/admin/AdminLogin";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { OrderCustomerEditor } from "@/components/admin/OrderCustomerEditor";
 import { getCatalogProducts } from "@/lib/catalog/store";
@@ -96,6 +97,7 @@ export default async function AdminOrderPage({
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
       <div className="wrap">
+        <AdminNav />
         <Link
           href="/admin/orders"
           className="inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/40 uppercase transition hover:text-bone"

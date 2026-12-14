@@ -75,4 +75,8 @@ UGC wall (needs real customers/photos).
   needed. Local dev falls back to public/media/uploads.
 - Two photos per colour shipped Dec 2026 (gallery + legacy colorImages fallback).
   A third detail photo can be added by raising MAX_COLOR_PHOTOS to 3.
+- Dashboard home at /admin (Dec 2026): four big cards (products, orders,
+  accounting, reviews) with live numbers and one-tap access, quick-action
+  pills, plus the same top navigation on every studio page. Login still lands
+  on the page you opened; the home page is the natural start.
 - Still later: inventory counts per size, sales-based bestseller badges.

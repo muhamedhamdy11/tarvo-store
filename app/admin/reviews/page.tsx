@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminLogout } from "@/components/admin/AdminLogout";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { ReviewsManager } from "@/components/admin/ReviewsManager";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
@@ -44,6 +45,7 @@ export default async function AdminReviewsPage() {
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
       <div className="wrap">
+        <AdminNav />
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-bone/10 pb-6">
           <div>
             <p className="eyebrow">
