@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { ProductDetail } from "@/components/product/ProductDetail";
@@ -14,15 +15,29 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const store = await cookies();
+  const ar = store.get("tarvo_lang")?.value !== "en";
   const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
   if (!product) return { title: "Not found" };
+  const pick = (bi: { ar: string; en: string }) =>
+    ar ? bi.ar || bi.en : bi.en || bi.ar;
+  const name = pick(product.name);
+  const story = pick(product.story);
+  const fabric = pick(product.fabric);
+  const clip = (s: string, max = 180) => {
+    if (s.length <= max) return s;
+    const cut = s.slice(0, max);
+    const lastSpace = cut.lastIndexOf(" ");
+    return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+  };
   return {
-    title: product.name.en,
-    description: `${product.story.en} ${product.fabric.en}`.slice(0, 180),
+    title: name,
+    description: clip(story + (fabric ? ` ${fabric}` : "")),
     openGraph: {
-      title: `${product.name.en} — TARVO`,
-      description: product.story.en.slice(0, 180),
+      title: `${name} — TARVO`,
+      description: clip(story),
       type: "website",
+      images: [product.image],
     },
   };
 }

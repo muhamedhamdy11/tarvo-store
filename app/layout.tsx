@@ -47,39 +47,46 @@ const kufi = Noto_Kufi_Arabic({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store"
-  ),
-  title: {
-    default: "TARVO — Wear Your Everyday",
-    template: "%s — TARVO",
-  },
-  description:
-    "Modern essentials. Everyday confidence. Minimal by design — made in Cairo. Drop 001: six pieces, small runs, natural fibres.",
-  keywords: [
-    "TARVO",
-    "Egyptian fashion",
-    "minimal clothing Egypt",
-    "everyday essentials",
-    "Cairo brand",
-    "ملابس مصرية",
-    "مينيمال",
-  ],
-  openGraph: {
-    title: "TARVO — Wear Your Everyday",
-    description:
-      "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Cairo.",
-    type: "website",
-    locale: "ar_EG",
-    siteName: "TARVO",
-  },
-  twitter: { card: "summary_large_image" },
-  icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const store = await cookies();
+  const ar = store.get("tarvo_lang")?.value !== "en";
+  const tagline = ar ? "البس كل يوم" : "Wear Your Everyday";
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store"
+    ),
+    title: {
+      default: `TARVO — ${tagline}`,
+      template: "%s — TARVO",
+    },
+    description: ar
+      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة القاهرة. التشكيلة ٠٠١: ست قطع بدفعات صغيرة وخامات طبيعية."
+      : "Modern essentials. Everyday confidence. Minimal by design — made in Cairo. Drop 001: six pieces, small runs, natural fibres.",
+    keywords: [
+      "TARVO",
+      "Egyptian fashion",
+      "minimal clothing Egypt",
+      "everyday essentials",
+      "Cairo brand",
+      "ملابس مصرية",
+      "مينيمال",
+    ],
+    openGraph: {
+      title: `TARVO — ${tagline}`,
+      description: ar
+        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — صناعة القاهرة."
+        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Cairo.",
+      type: "website",
+      locale: ar ? "ar_EG" : "en_US",
+      siteName: "TARVO",
+    },
+    twitter: { card: "summary_large_image" },
+    icons: {
+      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#08080a",

@@ -8,9 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ar = lang === "ar";
 
   return {
-    title: ar
-      ? "السياسات — الشحن والاسترجاع والخصوصية"
-      : "Policies — Shipping, returns, privacy & terms",
+    title: ar ? "السياسات" : "Policies",
     description: ar
       ? "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في تارفو."
       : "The fine print, made readable. Shipping and delivery, returns and exchanges, privacy and cookies, and the terms of sale for TARVO.",
