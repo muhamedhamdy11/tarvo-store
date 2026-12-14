@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { CategoryDef, Product, PromoDef } from "@/lib/data";
 import { lowStockEntries } from "@/lib/data";
@@ -25,6 +25,13 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
   const [isNew, setIsNew] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [restoreData, setRestoreData] = useState<{
+    products: unknown;
+    categories?: unknown;
+    promos?: unknown;
+    name: string;
+  } | null>(null);
+  const restoreInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -120,6 +127,39 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
     } catch {
       setError(c.backupError);
     }
+  };
+
+  const onRestoreFile = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as {
+        products?: unknown;
+        categories?: unknown;
+        promos?: unknown;
+      };
+      if (!Array.isArray(parsed.products)) throw new Error("invalid backup");
+      setRestoreData({
+        products: parsed.products,
+        categories: parsed.categories,
+        promos: parsed.promos,
+        name: file.name,
+      });
+      setError("");
+    } catch {
+      setError(c.restoreInvalid);
+    }
+  };
+
+  const confirmRestore = () => {
+    if (!restoreData) return;
+    void putBody({
+      products: restoreData.products,
+      ...(restoreData.categories !== undefined
+        ? { categories: restoreData.categories }
+        : {}),
+      ...(restoreData.promos !== undefined ? { promos: restoreData.promos } : {}),
+    });
+    setRestoreData(null);
   };
 
   const startNew = () => {
@@ -222,6 +262,25 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             >
               {c.backup}
             </button>
+            <button
+              type="button"
+              onClick={() => restoreInputRef.current?.click()}
+              className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.14em] text-bone/60 uppercase transition hover:border-bone hover:text-bone"
+            >
+              {c.restore}
+            </button>
+            <input
+              ref={restoreInputRef}
+              type="file"
+              accept="application/json,.json"
+              className="hidden"
+              aria-hidden
+              tabIndex={-1}
+              onChange={(e) => {
+                void onRestoreFile(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
             {confirmReset ? (
               <span className="flex flex-wrap items-center gap-3 text-[11px] text-bone/60">
                 {c.resetConfirm}
@@ -251,6 +310,35 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
               </button>
             )}
           </div>
+
+          {restoreData && (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-[3px] border border-sand/40 bg-sand/10 px-4 py-3 text-[11.5px] text-bone/75">
+              <span>
+                {c.restoreConfirm}{" "}
+                <span dir="ltr" className="text-sand">
+                  {restoreData.name}
+                </span>{" "}
+                ({Array.isArray(restoreData.products) ? restoreData.products.length : 0})
+              </span>
+              <span className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={confirmRestore}
+                  className="rounded-full border border-[#b4543e]/60 px-4 py-2 text-[10px] tracking-[0.12em] text-[#e0a08c] uppercase transition hover:bg-[#b4543e]/15 disabled:opacity-40"
+                >
+                  {c.restoreYes}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRestoreData(null)}
+                  className="rounded-full border border-bone/20 px-4 py-2 text-[10px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone"
+                >
+                  {c.no}
+                </button>
+              </span>
+            </div>
+          )}
 
           {products.length === 0 ? (
             <p className="mt-10 text-[12px] text-bone/65">{c.empty}</p>

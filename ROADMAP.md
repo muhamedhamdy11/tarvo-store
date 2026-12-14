@@ -146,7 +146,8 @@ UGC wall (needs real customers/photos).
   deny, referrer/permissions policies, HSTS); admin session tokens now carry
   a server-checked 7-day expiry; login rate limit counts failures only and
   prunes expired buckets instead of clearing all; one-click catalog backup
-  download in /admin/catalog. Public-API rate limits were verified to exist
+  download in /admin/catalog plus restore-from-backup upload (drilled live
+  Dec 2026: download → mutate price → restore from file → verified). Public-API rate limits were verified to exist
   per route (checkout 12/10min, lookup/contact/reviews/restock/newsletter
  similar windows, all returning 429 code "rate"). Checkout is now idempotent
   (Dec 2026): the browser sends an Idempotency-Key per exact basket+buyer

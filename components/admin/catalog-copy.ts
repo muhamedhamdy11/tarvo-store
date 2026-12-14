@@ -21,6 +21,10 @@ export const C = {
     resetConfirm: "استعادة منتجات المتجر الافتراضية؟ ستضيع كل تعديلات الكتالوج.",
     backup: "نسخة احتياطية (تنزيل)",
     backupError: "تعذّر تنزيل النسخة الاحتياطية — جرّب تاني.",
+    restore: "استعادة من نسخة",
+    restoreConfirm: "استعادة الكتالوج من الملف ده؟ التعديلات الحالية هتتبدل.",
+    restoreInvalid: "الملف ده مش نسخة احتياطية صحيحة.",
+    restoreYes: "أيوا، استرجع",
     saved: "تم الحفظ — المتجر محدّث الآن.",
     saveError:
       "تعذّر الحفظ. تأكد من إنشاء جدول catalog في Supabase (شغّل supabase/schema.sql المحدث) ثم حاول مرة أخرى.",
@@ -150,6 +154,10 @@ export const C = {
     resetConfirm: "Restore the default storefront products? All catalog edits will be lost.",
     backup: "Backup (download)",
     backupError: "Couldn't download the backup — try again.",
+    restore: "Restore from backup",
+    restoreConfirm: "Restore the catalog from this file? Current edits will be replaced.",
+    restoreInvalid: "This file isn't a valid backup.",
+    restoreYes: "Yes, restore",
     saved: "Saved — the storefront is updated.",
     saveError:
       "Could not save. Make sure the catalog table exists in Supabase (run the updated supabase/schema.sql), then try again.",
