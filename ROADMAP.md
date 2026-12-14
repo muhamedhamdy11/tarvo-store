@@ -79,4 +79,10 @@ UGC wall (needs real customers/photos).
   accounting, reviews) with live numbers and one-tap access, quick-action
   pills, plus the same top navigation on every studio page. Login still lands
   on the page you opened; the home page is the natural start.
+- Product editor rebuilt as four steps (basics → photos → colours & sizes →
+  description): sticky save/cancel/delete bar, inline errors that jump to the
+  first problem, auto slug from the English name, ID/slug/badge/model/drop
+  folded into «بيانات متقدمة», and an unsaved-changes guard. The colour code
+  text box is hidden behind a small advanced toggle — the colour picker is the
+  default. Empty translations fall back to the other language site-wide.
 - Still later: inventory counts per size, sales-based bestseller badges.

@@ -913,7 +913,7 @@ export function LangProvider({
       lang,
       setLang,
       t: (key) => DICTS[lang][key] ?? DICTS.en[key] ?? String(key),
-      bi: (v) => (lang === "ar" ? v.ar : v.en),
+      bi: (v) => (lang === "ar" ? v.ar || v.en : v.en || v.ar),
       dir: lang === "ar" ? "rtl" : "ltr",
     }),
     [lang, setLang]
