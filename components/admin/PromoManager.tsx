@@ -1,62 +1,129 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PromoDef } from "@/lib/data";
+import { cx } from "@/lib/format";
 
 const C = {
   ar: {
-    title: "العروض والخصومات",
-    hint: "أنشئ أكواد خصم، عدّل نسبتها، حدّد حدًا أدنى لعدد القطع أو تاريخ انتهاء أو أقصى مرات استخدام، ووقّف أي كود مؤقتًا. بتشتغل فورًا في السلة وإتمام الشراء.",
-    code: "الكود",
-    percent: "الخصم %",
-    minItems: "أقل قطع (٠ = من غير حد)",
-    expires: "ينتهي في",
-    maxUses: "أقصى مرات استخدام (٠ = من غير حد)",
-    used: "اتستخدّم",
+    title: "أكواد الخصم",
+    hint: "الكود هو اللي العميل بيكتبه في السلة عشان ياخد خصم. حدّد نسبته وخلاص — والشروط اختيارية. أي تعديل بيتحفظ لوحده.",
+    noCodes: "مفيش أكواد خصم لسه. اكتب أول كود تحت.",
+    codeLabel: "الكود اللي العميل بيكتبه",
+    codeHint: "حروف إنجليزي وأرقام من غير مسافات — زي TARVO10",
+    percent: "نسبة الخصم",
+    percentInvalid: "النسبة من ١ لـ ٩٠.",
+    off: "خصم {p}%",
+    minItemsApplied: "لو الطلب {n} قطع أو أكتر",
+    expiresUntil: "لحد {date}",
+    maxUsesApplied: "لأول {n} عميل",
+    used: "اتستخدم {n} مرة",
     active: "شغّال",
     paused: "متوقف",
-    save: "حفظ",
+    expired: "انتهى",
+    usedUp: "خلص استخداماته",
+    pause: "إيقاف",
+    resume: "تشغيل",
     del: "حذف",
-    confirmDel: "حذف الكود نهائيًا؟",
-    yes: "أيوا، احذف",
-    no: "لا",
-    add: "إضافة كود",
-    invalid: "اكتب كود (٣ حروف على الأقل) ونسبة خصم من ١ لـ ٩٠.",
-    dup: "الكود ده موجود خلاص.",
-    never: "بدون انتهاء",
+    confirmDel: "تحذف الكود؟ العميل مش هيقدر يستخدمه تاني.",
+    yes: "أيوا، احذفه",
+    no: "لا، سيبه",
+    advanced: "شروط إضافية (اختياري)",
+    minItems: "أقل عدد قطع",
+    noMin: "من غير حد",
+    expires: "ينتهي في",
+    noExpiry: "من غير تاريخ",
+    maxUses: "أقصى عدد استخدامات",
+    noMax: "من غير حد",
+    addTitle: "كود جديد",
+    add: "إضافة الكود",
+    suggest: "اقترح كود",
+    invalid: "اكتب كود ٣ حروف على الأقل ونسبة من ١ لـ ٩٠.",
+    dup: "الكود ده موجود خلاص — جرّب غيره.",
+    copied: "اتنسخ ✓",
+    copy: "انسخ الكود",
+    savedLive: "بيتحفظ لوحده",
+    addHint: "الكود اللي هتقوله للعميل في السوشيال أو الواتساب.",
   },
   en: {
-    title: "Offers & discount codes",
-    hint: "Create promo codes, edit their percentage, set a minimum item count, expiry date or max uses, and pause any code. Live in the cart and checkout instantly.",
-    code: "Code",
-    percent: "Discount %",
-    minItems: "Min items (0 = none)",
-    expires: "Expires on",
-    maxUses: "Max uses (0 = unlimited)",
-    used: "used",
+    title: "Discount codes",
+    hint: "The code is what the customer types in the cart to get a discount. Set the percentage — conditions are optional. Every change saves itself.",
+    noCodes: "No discount codes yet. Create the first one below.",
+    codeLabel: "The code the customer types",
+    codeHint: "Latin letters and numbers, no spaces — like TARVO10",
+    percent: "Discount",
+    percentInvalid: "The percentage must be 1 to 90.",
+    off: "{p}% off",
+    minItemsApplied: "on orders of {n}+ items",
+    expiresUntil: "until {date}",
+    maxUsesApplied: "for the first {n} customers",
+    used: "Used {n} times",
     active: "Active",
     paused: "Paused",
-    save: "Save",
+    expired: "Expired",
+    usedUp: "All uses taken",
+    pause: "Pause",
+    resume: "Resume",
     del: "Delete",
-    confirmDel: "Delete this code permanently?",
+    confirmDel: "Delete this code? Customers won't be able to use it again.",
     yes: "Yes, delete",
-    no: "No",
+    no: "No, keep it",
+    advanced: "Extra conditions (optional)",
+    minItems: "Minimum items",
+    noMin: "No minimum",
+    expires: "Expires on",
+    noExpiry: "No end date",
+    maxUses: "Maximum uses",
+    noMax: "No limit",
+    addTitle: "New code",
     add: "Add code",
-    invalid: "Code (at least 3 characters) and a percent between 1 and 90 are required.",
-    dup: "That code already exists.",
-    never: "No expiry",
+    suggest: "Suggest a code",
+    invalid: "Enter a code of at least 3 characters and a percentage from 1 to 90.",
+    dup: "That code already exists — try another.",
+    copied: "Copied ✓",
+    copy: "Copy code",
+    savedLive: "Saves itself",
+    addHint: "The code you'll tell customers on social or WhatsApp.",
   },
 } as const;
 
+type Copy = { readonly [K in keyof (typeof C)["ar"]]: string };
 type Lang = keyof typeof C;
 
-const inputCls = "field";
 const smallBtn =
-  "rounded-full border border-bone/25 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone disabled:opacity-30";
+  "rounded-full border border-bone/20 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/65 uppercase transition hover:border-bone hover:text-bone disabled:opacity-30";
 
 function numOrUndef(v: string) {
   const n = Number(v);
-  return Number.isFinite(n) && n > 0 ? n : undefined;
+  return Number.isFinite(n) && n > 0 ? Math.floor(n) : undefined;
+}
+
+function isExpired(p: PromoDef) {
+  return Boolean(p.expiresAt && Date.parse(p.expiresAt) < Date.now());
+}
+
+function isUsedUp(p: PromoDef) {
+  return Boolean(p.maxUses && (p.usedCount ?? 0) >= p.maxUses);
+}
+
+function describe(p: PromoDef, c: Copy) {
+  return [
+    c.off.replace("{p}", String(p.percent)),
+    p.minItems ? c.minItemsApplied.replace("{n}", String(p.minItems)) : "",
+    p.expiresAt ? c.expiresUntil.replace("{date}", p.expiresAt.slice(0, 10)) : "",
+    p.maxUses ? c.maxUsesApplied.replace("{n}", String(p.maxUses)) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+function suggestCode(percent: string, rows: PromoDef[]) {
+  const n = Math.round(Number(percent));
+  const base = n >= 1 && n <= 90 ? `TARVO${n}` : "TARVO";
+  let code = base;
+  let i = 2;
+  while (rows.some((r) => r.code === code)) code = `${base}-${i++}`;
+  return code;
 }
 
 export function PromoManager({
@@ -73,15 +140,65 @@ export function PromoManager({
   const c = C[lang];
   const [rows, setRows] = useState<PromoDef[]>(promos);
   const [confirmCode, setConfirmCode] = useState<string | null>(null);
+  const [rowError, setRowError] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
-  const [draft, setDraft] = useState({ code: "", percent: "", minItems: "" });
+  const [copied, setCopied] = useState<string | null>(null);
+  const [draft, setDraft] = useState({ code: "", percent: "" });
+  const lastSaved = useRef(JSON.stringify(promos));
 
+  // Same guard as CategoryManager: only reset rows when the server promos
+  // actually changed, so an unrelated save can't wipe edits still being typed.
   useEffect(() => {
-    setRows(promos);
+    const incoming = JSON.stringify(promos);
+    if (incoming !== lastSaved.current) {
+      lastSaved.current = incoming;
+      setRows(promos);
+    }
   }, [promos]);
+
+  const save = (next: PromoDef[]) => {
+    lastSaved.current = JSON.stringify(next);
+    setRows(next);
+    onSave(next);
+  };
+
+  // Same idea as CategoryManager: pause/delete/add must persist based on
+  // the last saved promos, never on screen edits that are still unsaved
+  // (an invalid percent being typed must not ride along and get clamped).
+  const savedRows = (): PromoDef[] => JSON.parse(lastSaved.current || "[]");
+
+  const persist = (serverNext: PromoDef[], uiNext?: PromoDef[]) => {
+    lastSaved.current = JSON.stringify(serverNext);
+    setRows(uiNext ?? serverNext);
+    onSave(serverNext);
+  };
 
   const patchRow = (code: string, patch: Partial<PromoDef>) =>
     setRows((rs) => rs.map((r) => (r.code === code ? { ...r, ...patch } : r)));
+
+  const commitRow = (p: PromoDef) => {
+    if (!(p.percent >= 1 && p.percent <= 90)) {
+      setRowError((prev) => ({ ...prev, [p.code]: c.percentInvalid }));
+      return;
+    }
+    setRowError((prev) => {
+      if (!(p.code in prev)) return prev;
+      const next = { ...prev };
+      delete next[p.code];
+      return next;
+    });
+    if (JSON.stringify(rows) !== lastSaved.current) save(rows);
+  };
+
+  const copyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(code);
+      window.setTimeout(() => setCopied((prev) => (prev === code ? null : prev)), 1600);
+    } catch {
+      /* clipboard blocked — the code is visible on screen anyway */
+    }
+  };
 
   const addPromo = () => {
     const code = draft.code.trim().toUpperCase();
@@ -95,185 +212,277 @@ export function PromoManager({
       return;
     }
     setFormError("");
-    const next = [
-      ...rows,
-      { code, percent, minItems: numOrUndef(draft.minItems), active: true },
-    ];
-    setRows(next);
-    setDraft({ code: "", percent: "", minItems: "" });
-    onSave(next);
+    const created: PromoDef = { code, percent, active: true };
+    persist([...savedRows(), created], [...rows, created]);
+    setDraft({ code: "", percent: "" });
   };
 
   return (
     <section className="mt-12 border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
-      <h2 className="display text-[22px]">{c.title}</h2>
-      <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/45">{c.hint}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="display text-[22px]">{c.title}</h2>
+          <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/45">{c.hint}</p>
+        </div>
+        <span className="rounded-full border border-bone/15 px-3 py-1.5 text-[9px] tracking-[0.1em] text-bone/35 uppercase">
+          {c.savedLive}
+        </span>
+      </div>
 
-      <ul className="mt-5 space-y-3">
-        {rows.map((p) => (
-          <li key={p.code} className="rounded-[3px] border border-bone/10 p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="num rounded-full border border-sand/40 px-3 py-1 text-[11px] font-semibold tracking-[0.08em] text-sand" dir="ltr">
-                {p.code}
-              </span>
-              <span className="text-[11px] text-bone/40">
-                {p.usedCount ?? 0} {c.used}
-                {p.maxUses ? ` / ${p.maxUses}` : ""}
-                {p.expiresAt ? ` · ${p.expiresAt.slice(0, 10)}` : ` · ${c.never}`}
-              </span>
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => {
-                  const next = rows.map((x) =>
-                    x.code === p.code ? { ...x, active: !x.active } : x
-                  );
-                  setRows(next);
-                  onSave(next);
-                }}
-                className={`ms-auto ${smallBtn} ${p.active ? "border-sand/50 text-sand" : ""}`}
+      {rows.length === 0 ? (
+        <p className="mt-6 text-[12px] text-bone/40">{c.noCodes}</p>
+      ) : (
+        <ul className="mt-5 grid gap-3">
+          {rows.map((p) => {
+            const dead = isExpired(p) || isUsedUp(p);
+            const status = !p.active ? c.paused : isUsedUp(p) ? c.usedUp : isExpired(p) ? c.expired : c.active;
+            return (
+              <li
+                key={p.code}
+                className={cx(
+                  "rounded-[3px] border border-bone/12 bg-[#08080a] p-4",
+                  (dead || !p.active) && "opacity-70"
+                )}
               >
-                {p.active ? c.active : c.paused}
-              </button>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-4">
-              <label className="block">
-                <span className="field-label">{c.percent}</span>
-                <input
-                  className={inputCls}
-                  type="number"
-                  min={1}
-                  max={90}
-                  dir="ltr"
-                  value={p.percent}
-                  onChange={(e) =>
-                    patchRow(p.code, { percent: Number(e.target.value) || 0 })
-                  }
-                />
-              </label>
-              <label className="block">
-                <span className="field-label">{c.minItems}</span>
-                <input
-                  className={inputCls}
-                  type="number"
-                  min={0}
-                  dir="ltr"
-                  value={p.minItems ?? ""}
-                  placeholder="0"
-                  onChange={(e) =>
-                    patchRow(p.code, { minItems: numOrUndef(e.target.value) })
-                  }
-                />
-              </label>
-              <label className="block">
-                <span className="field-label">{c.expires}</span>
-                <input
-                  className={inputCls}
-                  type="date"
-                  dir="ltr"
-                  value={p.expiresAt ? p.expiresAt.slice(0, 10) : ""}
-                  onChange={(e) =>
-                    patchRow(p.code, {
-                      expiresAt: e.target.value ? new Date(e.target.value).toISOString() : undefined,
-                    })
-                  }
-                />
-              </label>
-              <label className="block">
-                <span className="field-label">{c.maxUses}</span>
-                <input
-                  className={inputCls}
-                  type="number"
-                  min={0}
-                  dir="ltr"
-                  value={p.maxUses ?? ""}
-                  placeholder="0"
-                  onChange={(e) =>
-                    patchRow(p.code, { maxUses: numOrUndef(e.target.value) })
-                  }
-                />
-              </label>
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => onSave(rows)}
-                className="btn btn-outline !px-5 !py-2.5"
-              >
-                <span>{c.save}</span>
-              </button>
-              {confirmCode === p.code ? (
-                <>
-                  <span className="text-[11px] text-bone/60">{c.confirmDel}</span>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span
+                    className="num rounded-full border border-sand/40 px-3 py-1 text-[12px] font-semibold tracking-[0.08em] text-sand"
+                    dir="ltr"
+                  >
+                    {p.code}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => void copyCode(p.code)}
+                    className={smallBtn}
+                    aria-label={c.copy}
+                  >
+                    {copied === p.code ? c.copied : c.copy}
+                  </button>
+                  <span
+                    className={cx(
+                      "ms-auto rounded-full border px-3 py-1 text-[9px] tracking-[0.1em] uppercase",
+                      p.active && !dead
+                        ? "border-sand/50 text-sand"
+                        : "border-bone/20 text-bone/45"
+                    )}
+                  >
+                    {status}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
+                  <label className="block w-28">
+                    <span className="field-label">{c.percent}</span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        min={1}
+                        max={90}
+                        dir="ltr"
+                        value={p.percent}
+                        aria-label={c.percent}
+                        className={cx("field num !text-[17px] tabular-nums", rowError[p.code] && "!border-[#b4543e]")}
+                        onChange={(e) => {
+                          setRowError((prev) => {
+                            if (!(p.code in prev)) return prev;
+                            const next = { ...prev };
+                            delete next[p.code];
+                            return next;
+                          });
+                          patchRow(p.code, { percent: Number(e.target.value) || 0 });
+                        }}
+                        onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
+                      />
+                      <span className="text-[13px] text-bone/40">%</span>
+                    </div>
+                  </label>
+                  <p className="min-w-0 flex-1 pb-2 text-[11.5px] leading-relaxed text-bone/55">
+                    {describe(p, c)}
+                    {(p.usedCount ?? 0) > 0 && (
+                      <span className="ms-1 text-bone/30">{c.used.replace("{n}", String(p.usedCount))}</span>
+                    )}
+                  </p>
+                </div>
+                {rowError[p.code] && (
+                  <p className="mt-2 text-[10.5px] text-[#e0a08c]">{rowError[p.code]}</p>
+                )}
+
+                <details className="mt-3">
+                  <summary className="cursor-pointer list-none text-[9.5px] tracking-[0.1em] text-bone/35 uppercase transition hover:text-bone/60">
+                    {c.advanced}
+                  </summary>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    <label className="block">
+                      <span className="field-label">{c.minItems}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        dir="ltr"
+                        value={p.minItems ?? ""}
+                        placeholder={c.noMin}
+                        className="field"
+                        onChange={(e) => patchRow(p.code, { minItems: numOrUndef(e.target.value) })}
+                        onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="field-label">{c.expires}</span>
+                      <input
+                        type="date"
+                        dir="ltr"
+                        value={p.expiresAt ? p.expiresAt.slice(0, 10) : ""}
+                        className="field"
+                        onChange={(e) =>
+                          patchRow(p.code, {
+                            expiresAt: e.target.value
+                              ? new Date(`${e.target.value}T23:59:59`).toISOString()
+                              : undefined,
+                          })
+                        }
+                        onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="field-label">{c.maxUses}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        dir="ltr"
+                        value={p.maxUses ?? ""}
+                        placeholder={c.noMax}
+                        className="field"
+                        onChange={(e) => patchRow(p.code, { maxUses: numOrUndef(e.target.value) })}
+                        onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
+                      />
+                    </label>
+                  </div>
+                </details>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     disabled={saving}
-                    onClick={() => {
-                      const next = rows.filter((x) => x.code !== p.code);
-                      setRows(next);
-                      setConfirmCode(null);
-                      onSave(next);
-                    }}
-                    className="rounded-full border border-[#b4543e]/60 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-[#e0a08c] uppercase"
+                    onClick={() =>
+                      persist(
+                        savedRows().map((x) =>
+                          x.code === p.code ? { ...x, active: !x.active } : x
+                        ),
+                        rows.map((x) =>
+                          x.code === p.code ? { ...x, active: !x.active } : x
+                        )
+                      )
+                    }
+                    className={cx(smallBtn, p.active && "border-sand/50 text-sand")}
                   >
-                    {c.yes}
+                    {p.active ? c.pause : c.resume}
                   </button>
-                  <button type="button" onClick={() => setConfirmCode(null)} className={smallBtn}>
-                    {c.no}
-                  </button>
-                </>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setConfirmCode(p.code)}
-                  className="rounded-full border border-bone/20 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/60 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
-                >
-                  {c.del}
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+                  {confirmCode === p.code ? (
+                    <>
+                      <span className="text-[10.5px] text-bone/55">{c.confirmDel}</span>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => {
+                          persist(
+                            savedRows().filter((x) => x.code !== p.code),
+                            rows.filter((x) => x.code !== p.code)
+                          );
+                          setConfirmCode(null);
+                        }}
+                        className="rounded-full border border-[#b4543e]/60 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-[#e0a08c] uppercase transition hover:bg-[#b4543e]/15"
+                      >
+                        {c.yes}
+                      </button>
+                      <button type="button" onClick={() => setConfirmCode(null)} className={smallBtn}>
+                        {c.no}
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => setConfirmCode(p.code)}
+                      className="rounded-full border border-bone/15 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/50 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
+                    >
+                      {c.del}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
-      <div className="mt-6 grid gap-3 border-t border-bone/10 pt-5 sm:grid-cols-3">
-        <input
-          className={inputCls}
-          value={draft.code}
-          placeholder={c.code}
-          dir="ltr"
-          onChange={(e) => setDraft({ ...draft, code: e.target.value.toUpperCase() })}
-        />
-        <input
-          className={inputCls}
-          value={draft.percent}
-          placeholder={c.percent}
-          dir="ltr"
-          type="number"
-          min={1}
-          max={90}
-          onChange={(e) => setDraft({ ...draft, percent: e.target.value })}
-        />
-        <input
-          className={inputCls}
-          value={draft.minItems}
-          placeholder={c.minItems}
-          dir="ltr"
-          type="number"
-          min={0}
-          onChange={(e) => setDraft({ ...draft, minItems: e.target.value })}
-        />
+      <div className="mt-6 border-t border-bone/10 pt-5">
+        <p className="field-label">{c.addTitle}</p>
+        <div className="grid gap-3 sm:grid-cols-[1.4fr_0.7fr_auto]">
+          <label className="block">
+            <span className="sr-only">{c.codeLabel}</span>
+            <input
+              className={cx("field", formError && "!border-[#b4543e]")}
+              value={draft.code}
+              placeholder={c.codeLabel}
+              aria-label={c.codeLabel}
+              dir="ltr"
+              onChange={(e) => {
+                setFormError("");
+                setDraft({ ...draft, code: e.target.value.toUpperCase().replace(/\s+/g, "") });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addPromo();
+                }
+              }}
+            />
+          </label>
+          <label className="block">
+            <span className="sr-only">{c.percent}</span>
+            <div className="flex items-center gap-2">
+              <input
+                className="field num"
+                value={draft.percent}
+                placeholder={c.percent}
+                aria-label={c.percent}
+                dir="ltr"
+                type="number"
+                min={1}
+                max={90}
+                onChange={(e) => {
+                  setFormError("");
+                  setDraft({ ...draft, percent: e.target.value });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    addPromo();
+                  }
+                }}
+              />
+              <span className="text-[13px] text-bone/40">%</span>
+            </div>
+          </label>
+          <button type="button" disabled={saving} onClick={addPromo} className="btn btn-bone">
+            <span>+ {c.add}</span>
+          </button>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              setFormError("");
+              setDraft({ ...draft, code: suggestCode(draft.percent, rows) });
+            }}
+            className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9px] tracking-[0.1em] text-bone/50 uppercase transition hover:border-bone hover:text-bone"
+          >
+            {c.suggest}
+          </button>
+          <p className="text-[10px] leading-relaxed text-bone/35">{c.addHint}</p>
+        </div>
+        {formError && <p className="mt-2 text-[11px] text-[#e0a08c]">{formError}</p>}
       </div>
-      {formError && <p className="mt-2 text-[11px] text-[#e0a08c]">{formError}</p>}
-      <button
-        type="button"
-        disabled={saving}
-        onClick={addPromo}
-        className="btn btn-outline mt-4 min-w-[170px]"
-      >
-        <span>+ {c.add}</span>
-      </button>
     </section>
   );
 }

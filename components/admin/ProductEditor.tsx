@@ -221,8 +221,11 @@ export function ProductEditor({
     else onCancel();
   };
 
-  const categoryLabel =
-    categories.find((cat) => cat.key === draft.category)?.label[lang] ?? draft.category;
+  const categoryLabel = (() => {
+    const cat = categories.find((row) => row.key === draft.category);
+    if (!cat) return draft.category;
+    return cat.label[lang] || cat.label[lang === "ar" ? "en" : "ar"] || draft.category;
+  })();
 
   return (
     <form
@@ -437,7 +440,7 @@ export function ProductEditor({
                 >
                   {categories.map((cat) => (
                     <option key={cat.key} value={cat.key} className="bg-ink">
-                      {lang === "ar" ? cat.label.ar : cat.label.en}
+                      {cat.label[lang] || cat.label[lang === "ar" ? "en" : "ar"]}
                     </option>
                   ))}
                   {!categories.some((cat) => cat.key === draft.category) && draft.category && (

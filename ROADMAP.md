@@ -85,4 +85,17 @@ UGC wall (needs real customers/photos).
   folded into «بيانات متقدمة», and an unsaved-changes guard. The colour code
   text box is hidden behind a small advanced toggle — the colour picker is the
   default. Empty translations fall back to the other language site-wide.
+- Categories & discount codes simplified (Dec 2026): the category key box is
+  gone (auto-generated from the English name, `cat-XXXX` fallback; Arabic name
+  is the only requirement), hide/show in plain words, move up/down arrows.
+  Promos ask for code + percent only up front, with min-items/expiry/max-uses
+  folded into «شروط إضافية», a live plain-language summary («خصم 20% · لو الطلب
+  3 قطع أو أكتر»), copy-code and suggest-a-code buttons, and expired/used-up
+  status. Every change saves itself; unsaved edits in one panel now survive
+  saves in the other (guard + persist-from-saved-rows fixes).
+- Deferred (owner decision, Dec 2026): fabric/quality claims in the seed copy
+  (100% long-staple Egyptian cotton, 100% merino, vegetable-tanned leather,
+  "40 km radius", "0% plastic") are placeholder experiment text. Revisit and
+  confirm each claim with suppliers when the real products and photography
+  land — do not treat the current wording as approved launch copy.
 - Still later: inventory counts per size, sales-based bestseller badges.
