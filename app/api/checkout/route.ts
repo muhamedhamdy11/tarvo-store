@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BRAND } from "@/lib/data";
+import { BRAND, stockOf } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
@@ -155,6 +155,13 @@ export async function POST(request: Request) {
     const colorOption = product.colors.find((c) => c.name.en === color);
     if (!colorOption) {
       return fail("Invalid colour.", "اللون غير صحيح.");
+    }
+    const trackedStock = stockOf(colorOption, size);
+    if (trackedStock !== undefined && qty > trackedStock) {
+      return fail(
+        "Only a few left in this size — please reduce the quantity.",
+        "الكمية اللي طلبتها أكبر من المتاح بالمقاس ده — قلّلها شوية."
+      );
     }
     subtotal += product.price * qty;
     count += qty;

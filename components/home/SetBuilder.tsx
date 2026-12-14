@@ -187,11 +187,11 @@ export function SetBuilder() {
                                 <option
                                   key={s}
                                   value={s}
-                                  disabled={p.soldOutSizes?.includes(s)}
+                                  disabled={p.soldOutSizes?.includes(s) || p.colors[0].stock?.[s] === 0}
                                   className="bg-ink text-bone"
                                 >
                                   {t("common.size")}: {s}
-                                  {p.soldOutSizes?.includes(s) ? ` — ${lang === "ar" ? "نفدت" : "Sold out"}` : ""}
+                                  {p.soldOutSizes?.includes(s) || p.colors[0].stock?.[s] === 0 ? ` — ${lang === "ar" ? "نفدت" : "Sold out"}` : ""}
                                 </option>
                               ))}
                             </select>

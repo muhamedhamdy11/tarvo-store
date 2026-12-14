@@ -106,20 +106,33 @@ export function sanitizeProducts(input: unknown): Product[] {
         ? Math.round(compareRaw)
         : undefined;
 
+    const sizesRaw = Array.isArray(r.sizes) ? r.sizes : [];
+    const sizes = [...new Set(sizesRaw.map((s) => str(s, 20)).filter(Boolean))];
+
     const colorsRaw = Array.isArray(r.colors) ? r.colors : [];
     const colors = colorsRaw
       .map((c) => {
         const o = (c && typeof c === "object" ? c : {}) as Record<string, unknown>;
         const hex = str(o.hex, 10);
+        const stockRaw =
+          o.stock && typeof o.stock === "object"
+            ? (o.stock as Record<string, unknown>)
+            : {};
+        const stock: Record<string, number> = {};
+        for (const [rawSize, rawCount] of Object.entries(stockRaw)) {
+          const sizeKey = str(rawSize, 20);
+          const count = Math.floor(Number(rawCount));
+          if (sizeKey && sizes.includes(sizeKey) && Number.isFinite(count)) {
+            stock[sizeKey] = Math.max(0, Math.min(9999, count));
+          }
+        }
         return {
           name: bi(o.name, ""),
           hex: /^#[0-9a-f]{6}$/i.test(hex) ? hex : "#cccccc",
+          ...(Object.keys(stock).length ? { stock } : {}),
         };
       })
       .filter((c) => c.name.en || c.name.ar);
-
-    const sizesRaw = Array.isArray(r.sizes) ? r.sizes : [];
-    const sizes = [...new Set(sizesRaw.map((s) => str(s, 20)).filter(Boolean))];
 
     const detailsRaw = Array.isArray(r.details) ? r.details : [];
     const details = detailsRaw.map((d) => bi(d, "")).filter((d) => d.en || d.ar);

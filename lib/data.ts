@@ -1,6 +1,6 @@
 export type Bi = { en: string; ar: string };
 
-export type ColorOption = { name: Bi; hex: string; ring?: string };
+export type ColorOption = { name: Bi; hex: string; ring?: string; stock?: Record<string, number> };
 
 /** How many photos the dashboard allows per colour. */
 export const MAX_COLOR_PHOTOS = 2;
@@ -396,7 +396,19 @@ export function recommendedSize(product: Product): string {
 
 /** First size that is not sold out (falls back to the first size). */
 export function availableSize(product: Product): string {
+  const firstStock = product.colors[0]?.stock;
   return (
-    product.sizes.find((s) => !product.soldOutSizes?.includes(s)) ?? product.sizes[0]
+    product.sizes.find(
+      (s) => !product.soldOutSizes?.includes(s) && firstStock?.[s] !== 0
+    ) ?? product.sizes[0]
   );
+}
+
+/** Tracked stock for a colour+size, or undefined when not tracked. */
+export function stockOf(
+  color: ColorOption | undefined,
+  size: string
+): number | undefined {
+  if (!color?.stock || !(size in color.stock)) return undefined;
+  return color.stock[size];
 }

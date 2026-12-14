@@ -5,9 +5,15 @@ import type { Product } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { loadDetails } from "@/lib/checkout-storage";
 
-export function RestockNotify({ product }: { product: Product }) {
+export function RestockNotify({
+  product,
+  extraSizes,
+}: {
+  product: Product;
+  extraSizes?: string[];
+}) {
   const { t, lang } = useLang();
-  const soldOut = product.soldOutSizes ?? [];
+  const soldOut = [...new Set([...(product.soldOutSizes ?? []), ...(extraSizes ?? [])])];
   const [size, setSize] = useState(soldOut[0] ?? "");
   const [contact, setContact] = useState(() => {
     const saved = loadDetails();

@@ -123,8 +123,9 @@ UGC wall (needs real customers/photos).
    countdown removed until real drop dates/prices exist. Complete-look
    pricing was already clarified in the previous commit.
 3. Real products intake per piece (owner supplies): stable code, price,
-   cost, stock counts per size + colour (needs the inventory-counts feature
-   in the product editor — currently sold-out toggles only), 4–6 real
+   cost, stock counts per size + colour (feature built Dec 2026: entered
+   per colour in the editor, untracked by default, enforced on the PDP and
+   server-side at checkout), 4–6 real
    photos, centimetre measurements taken from the garment itself, and
    supplier-confirmed fabric/care. Start with a few pieces that can really
    be supplied. Fabric claims stay placeholder until then.

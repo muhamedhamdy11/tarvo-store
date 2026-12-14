@@ -633,6 +633,55 @@ export function ProductEditor({
                     />
                   </div>
                   <p className="mt-2 text-[10px] leading-relaxed text-bone/35">{c.colorHint}</p>
+                  {draft.sizes.filter(Boolean).length > 0 && (
+                    <div className="mt-4">
+                      <p className="field-label">{c.stockTitle}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {draft.sizes.filter(Boolean).map((s) => (
+                          <label
+                            key={s}
+                            className="flex items-center gap-2 rounded-full border border-bone/20 px-3 py-1.5"
+                          >
+                            <span dir="ltr" className="text-[11px] text-bone/70">
+                              {s}
+                            </span>
+                            <input
+                              type="number"
+                              min={0}
+                              max={9999}
+                              step={1}
+                              inputMode="numeric"
+                              dir="ltr"
+                              className="num w-16 bg-transparent text-[12px] tabular-nums text-bone focus:outline-none"
+                              placeholder="—"
+                              aria-label={`${c.stockTitle}: ${s}`}
+                              value={col.stock?.[s] ?? ""}
+                              onChange={(e) => {
+                                const stock = { ...(col.stock ?? {}) };
+                                if (e.target.value === "") delete stock[s];
+                                else
+                                  stock[s] = Math.max(
+                                    0,
+                                    Math.min(9999, Math.floor(Number(e.target.value) || 0))
+                                  );
+                                onChange({
+                                  ...draft,
+                                  colors: draft.colors.map((x, xi) => {
+                                    if (xi !== i) return x;
+                                    const nextColor = { ...x };
+                                    if (Object.keys(stock).length) nextColor.stock = stock;
+                                    else delete nextColor.stock;
+                                    return nextColor;
+                                  }),
+                                });
+                              }}
+                            />
+                          </label>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-[10px] leading-relaxed text-bone/35">{c.stockHint}</p>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

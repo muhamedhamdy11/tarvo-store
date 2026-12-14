@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type Product, colorPhotos } from "@/lib/data";
+import { type Product, colorPhotos, stockOf } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -85,9 +85,15 @@ export function ProductDetail({ product }: { product: Product }) {
   const [zoom, setZoom] = useState(false);
   const [guide, setGuide] = useState(false);
   const [err, setErr] = useState(false);
+  const [stockErr, setStockErr] = useState(false);
 
   const color = product.colors[colorIdx];
   const oneSize = product.sizes.length === 1;
+  const effectiveSize = oneSize ? product.sizes[0] : size;
+  const trackedStock = effectiveSize ? stockOf(color, effectiveSize) : undefined;
+  const qtyCap =
+    trackedStock !== undefined && trackedStock > 0 ? Math.min(9, trackedStock) : 9;
+  const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const guideKind: "tops" | "bottoms" =
@@ -128,6 +134,10 @@ export function ProductDetail({ product }: { product: Product }) {
       document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    if (trackedStock !== undefined && qty > trackedStock) {
+      setStockErr(true);
+      return;
+    }
     add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
     setOpen(false);
     setAddedOpen(true);
@@ -137,6 +147,10 @@ export function ProductDetail({ product }: { product: Product }) {
     if (!oneSize && !size) {
       setErr(true);
       document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    if (trackedStock !== undefined && qty > trackedStock) {
+      setStockErr(true);
       return;
     }
     add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
@@ -281,6 +295,11 @@ export function ProductDetail({ product }: { product: Product }) {
                           setColorIdx(i);
                           setPhotoIdx(0);
                           setZoom(false);
+                          setStockErr(false);
+                          const st = stockOf(product.colors[i], effectiveSize);
+                          setQty((q) =>
+                            Math.min(q, st !== undefined && st > 0 ? Math.min(9, st) : 9)
+                          );
                         }}
                         title={bi(c.name)}
                         aria-label={bi(c.name)}
@@ -318,11 +337,24 @@ export function ProductDetail({ product }: { product: Product }) {
                     {product.sizes.map((s) => (
                       <button
                         key={s}
-                        disabled={product.soldOutSizes?.includes(s)}
-                        title={product.soldOutSizes?.includes(s) ? (lang === "ar" ? "نفدت" : "Sold out") : undefined}
+                        disabled={
+                          product.soldOutSizes?.includes(s) || stockOf(color, s) === 0
+                        }
+                        title={
+                          product.soldOutSizes?.includes(s) || stockOf(color, s) === 0
+                            ? lang === "ar"
+                              ? "نفدت"
+                              : "Sold out"
+                            : undefined
+                        }
                         onClick={() => {
                           setSize(s);
                           setErr(false);
+                          setStockErr(false);
+                          const st = stockOf(color, s);
+                          setQty((q) =>
+                            Math.min(q, st !== undefined && st > 0 ? Math.min(9, st) : 9)
+                          );
                         }}
                         className={cx(
                           "min-w-[52px] rounded-[2px] border px-3 py-3 text-[11px] tracking-[0.06em] transition",
@@ -330,7 +362,8 @@ export function ProductDetail({ product }: { product: Product }) {
                             ? "border-bone bg-bone text-ink"
                             : "border-bone/20 text-bone/65 hover:border-bone/60 hover:text-bone",
                           err && "border-[#b4543e]/70",
-                          product.soldOutSizes?.includes(s) && "cursor-not-allowed opacity-35 line-through"
+                          (product.soldOutSizes?.includes(s) || stockOf(color, s) === 0) &&
+                            "cursor-not-allowed opacity-35 line-through"
                         )}
                       >
                         {s}
@@ -340,7 +373,21 @@ export function ProductDetail({ product }: { product: Product }) {
                   {err && (
                     <p className="mt-2 text-[11px] text-[#c17a63]">{t("common.selectSize")}</p>
                   )}
-                  <RestockNotify product={product} />
+                  <RestockNotify key={colorIdx} product={product} extraSizes={zeroStockSizes} />
+                  {trackedStock !== undefined && trackedStock > 0 && trackedStock <= 3 && (
+                    <p className="mt-2 text-[10.5px] text-sand">
+                      {lang === "ar"
+                        ? `باقي ${trackedStock} بس بالمقاس ده`
+                        : `Only ${trackedStock} left in this size`}
+                    </p>
+                  )}
+                  {stockErr && (
+                    <p className="mt-2 text-[11px] text-[#c17a63]">
+                      {lang === "ar"
+                        ? "العدد اللي طلبته أكبر من المتاح بالمقاس ده."
+                        : "You asked for more than we have in this size."}
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -354,8 +401,9 @@ export function ProductDetail({ product }: { product: Product }) {
                     </button>
                     <span className="num w-5 text-center text-[12px] tabular-nums">{qty}</span>
                     <button
-                      onClick={() => setQty((q) => Math.min(9, q + 1))}
-                      className="text-bone/55 transition hover:text-bone"
+                      onClick={() => setQty((q) => Math.min(qtyCap, q + 1))}
+                      disabled={qty >= qtyCap}
+                      className="text-bone/55 transition hover:text-bone disabled:opacity-30"
                       aria-label="+"
                     >
                       +
