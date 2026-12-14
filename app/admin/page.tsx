@@ -6,6 +6,7 @@ import { AdminLogout } from "@/components/admin/AdminLogout";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { formatEGP } from "@/lib/format";
+import { lowStockEntries } from "@/lib/data";
 import { getCatalogState } from "@/lib/catalog/store";
 import { listOrders } from "@/lib/orders/store";
 import { listAllReviews } from "@/lib/reviews/store";
@@ -162,6 +163,12 @@ export default async function AdminHomePage() {
   const hiddenProducts = products.length - liveProducts;
   const activePromos = catalog.promos.filter((promo) => promo.active).length;
   const pendingReviews = reviews.filter((review) => !review.approved).length;
+  const lowStock = products
+    .filter((p) => !p.hidden)
+    .flatMap((p) =>
+      lowStockEntries(p).map((entry) => ({ ...entry, productName: p.name }))
+    )
+    .sort((a, b) => a.qty - b.qty);
 
   const nonCancelled = orders.filter((order) => order.status !== "cancelled");
   const thisMonth = cairoMonth(new Date());
@@ -216,6 +223,13 @@ export default async function AdminHomePage() {
     monthSales: lang === "ar" ? "مبيعات الشهر" : "Sales this month",
     todayOrders: lang === "ar" ? "أوردر النهارده" : "orders today",
     waiting: lang === "ar" ? "في انتظار الموافقة" : "awaiting approval",
+    stockAlerts: lang === "ar" ? "تنبيه مخزون" : "stock alerts",
+    stockTitle: lang === "ar" ? "تنبيه مخزون قليل" : "Low stock alert",
+    stockSoldOut: lang === "ar" ? "نفد" : "sold out",
+    stockLeft: lang === "ar" ? "باقي" : "left",
+    stockMore: lang === "ar" ? "و" : "and",
+    stockMore2: lang === "ar" ? "تانيين" : "more",
+    stockFix: lang === "ar" ? "افتح المنتجات وحدّث المخزون" : "Open products to update stock",
     signOut: lang === "ar" ? "تسجيل الخروج" : "Sign out",
   };
 
@@ -261,7 +275,7 @@ export default async function AdminHomePage() {
               hiddenProducts ? ` · ${hiddenProducts} ${t.hidden}` : ""
             } · ${catalog.categories.length} ${lang === "ar" ? "فئة" : "categories"} · ${activePromos} ${
               lang === "ar" ? "كود شغال" : "active codes"
-            }`}
+            }${lowStock.length ? ` · ${lowStock.length} ${t.stockAlerts}` : ""}`}
             hint={t.productsHint}
             action={t.productsAction}
           />
@@ -304,6 +318,63 @@ export default async function AdminHomePage() {
             accent={pendingReviews > 0}
           />
         </div>
+
+        {lowStock.length > 0 && (
+          <section className="mt-6 rounded-[3px] border border-sand/40 bg-sand/[0.07] p-5 md:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2.5 text-[13px] font-medium text-sand">
+                <span className="dot-live" />
+                {t.stockTitle} ({lowStock.length})
+              </h2>
+              <Link
+                href="/admin/catalog"
+                className="rounded-full border border-sand/40 px-3.5 py-1.5 text-[9px] tracking-[0.12em] text-sand uppercase transition hover:border-sand"
+              >
+                {t.stockFix}
+              </Link>
+            </div>
+            <ul className="mt-4 grid gap-2">
+              {lowStock.slice(0, 6).map((entry, i) => (
+                <li
+                  key={i}
+                  className="flex flex-wrap items-center gap-2.5 rounded-[3px] border border-bone/10 bg-[#0b0b0e]/60 px-3.5 py-2.5 text-[11.5px]"
+                >
+                  <span
+                    className="h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-bone/25"
+                    style={{ background: entry.hex }}
+                  />
+                  <span className="text-bone/85">
+                    {lang === "ar"
+                      ? entry.productName.ar || entry.productName.en
+                      : entry.productName.en || entry.productName.ar}
+                  </span>
+                  <span className="text-bone/55">
+                    {lang === "ar"
+                      ? entry.color.ar || entry.color.en
+                      : entry.color.en || entry.color.ar}
+                  </span>
+                  <span dir="ltr" className="num rounded-full border border-bone/20 px-2 py-0.5 text-[10px] tabular-nums text-bone/70">
+                    {entry.size}
+                  </span>
+                  <span
+                    className={`ms-auto text-[10.5px] ${
+                      entry.qty === 0 ? "text-[#e0a08c]" : "text-sand"
+                    }`}
+                  >
+                    {entry.qty === 0
+                      ? `${t.stockSoldOut} (0)`
+                      : `${t.stockLeft} ${entry.qty}`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {lowStock.length > 6 && (
+              <p className="mt-3 text-[10.5px] text-bone/55">
+                {t.stockMore} {lowStock.length - 6} {t.stockMore2}
+              </p>
+            )}
+          </section>
+        )}
 
         <div className="mt-10 border-t border-bone/10 pt-6">
           <p className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">{t.shortcuts}</p>

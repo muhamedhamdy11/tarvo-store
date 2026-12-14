@@ -412,3 +412,28 @@ export function stockOf(
   if (!color?.stock || !(size in color.stock)) return undefined;
   return color.stock[size];
 }
+
+export type LowStockEntry = {
+  color: Bi;
+  hex: string;
+  size: string;
+  qty: number;
+};
+
+/** Tracked colour/size entries at or below the threshold (default 3). */
+export function lowStockEntries(
+  product: Product,
+  threshold = 3
+): LowStockEntry[] {
+  const out: LowStockEntry[] = [];
+  for (const color of product.colors) {
+    if (!color.stock) continue;
+    for (const size of product.sizes) {
+      const qty = color.stock[size];
+      if (qty !== undefined && qty <= threshold) {
+        out.push({ color: color.name, hex: color.hex, size, qty });
+      }
+    }
+  }
+  return out;
+}

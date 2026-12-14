@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { CategoryDef, Product, PromoDef } from "@/lib/data";
+import { lowStockEntries } from "@/lib/data";
 import { CategoryManager } from "./CategoryManager";
 import { ProductEditor } from "./ProductEditor";
 import { PromoManager } from "./PromoManager";
@@ -282,6 +283,11 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                       {(p.soldOutSizes?.length ?? 0) > 0 && (
                         <span className="rounded-full border border-[#b4543e]/50 px-2 py-0.5 text-[9px] tracking-[0.1em] text-[#e0a08c] uppercase">
                           {(p.soldOutSizes?.length ?? 0)} {c.soldOut}
+                        </span>
+                      )}
+                      {lowStockEntries(p).length > 0 && (
+                        <span className="rounded-full border border-sand/50 px-2 py-0.5 text-[9px] tracking-[0.1em] text-sand uppercase">
+                          {c.lowStockBadge} ({lowStockEntries(p).length})
                         </span>
                       )}
                     </div>

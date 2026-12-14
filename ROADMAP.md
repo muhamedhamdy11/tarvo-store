@@ -126,7 +126,8 @@ UGC wall (needs real customers/photos).
 3. Real products intake per piece (owner supplies): stable code, price,
    cost, stock counts per size + colour (feature built Dec 2026: entered
    per colour in the editor, untracked by default, enforced on the PDP and
-   server-side at checkout), 4–6 real
+   server-side at checkout, with low-stock alerts on the studio home and
+   catalog badges), 4–6 real
    photos, centimetre measurements taken from the garment itself, and
    supplier-confirmed fabric/care. Start with a few pieces that can really
    be supplied. Fabric claims stay placeholder until then.
