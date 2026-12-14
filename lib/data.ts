@@ -66,7 +66,7 @@ export const BRAND = {
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
   whatsapp: "201104436579",
-  facebook: "tarvo.egypt",
+  facebook: "61597059797998",
   email: "hello@tarvo.store",
   freeShippingFrom: 2500,
   shippingFlat: 60,
