@@ -155,7 +155,10 @@ UGC wall (needs real customers/photos).
   (patched sharp/tar + postcss override to 8.5.35 instead of a forced Next
   major upgrade; one high `tar` advisory remains in dev-only tooling).
   PDP edits from the dashboard were verified to reflect immediately. Still
-  planned: broader cache/ISR tuning if traffic demands it, and CSP in
-  report-only mode first. All
+  planned: broader cache/ISR tuning if traffic demands it. CSP itself
+  shipped report-only (Dec 2026) and was console-scanned clean across
+  home/PDP/shop/checkout/size-guide/admin; enforcing it is a later
+  deliberate step (needs 'unsafe-inline' for Next inline scripts, plus a
+  report endpoint if production telemetry is wanted). All
   prices, texts and seed data remain placeholders until the real products
   land.
