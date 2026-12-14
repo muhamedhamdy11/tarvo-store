@@ -1,7 +1,14 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { PRODUCTS, type Product } from "@/lib/data";
+import {
+  CATEGORIES,
+  DEFAULT_PROMOS,
+  PRODUCTS,
+  type CategoryDef,
+  type Product,
+  type PromoDef,
+} from "@/lib/data";
 
 /**
  * Visible catalog injected by the server layout (from Supabase or the local
@@ -10,16 +17,39 @@ import { PRODUCTS, type Product } from "@/lib/data";
  */
 export const CatalogContext = createContext<Product[]>(PRODUCTS);
 
+export type CatalogMeta = { categories: CategoryDef[]; promos: PromoDef[] };
+
+export const CatalogMetaContext = createContext<CatalogMeta>({
+  categories: CATEGORIES,
+  promos: DEFAULT_PROMOS,
+});
+
 export function CatalogProvider({
   value,
+  meta,
   children,
 }: {
   value: Product[];
+  meta?: CatalogMeta;
   children: ReactNode;
 }) {
-  return <CatalogContext.Provider value={value}>{children}</CatalogContext.Provider>;
+  return (
+    <CatalogContext.Provider value={value}>
+      <CatalogMetaContext.Provider
+        value={
+          meta ?? { categories: CATEGORIES, promos: DEFAULT_PROMOS }
+        }
+      >
+        {children}
+      </CatalogMetaContext.Provider>
+    </CatalogContext.Provider>
+  );
 }
 
 export function useCatalog(): Product[] {
   return useContext(CatalogContext);
+}
+
+export function useCatalogMeta(): CatalogMeta {
+  return useContext(CatalogMetaContext);
 }

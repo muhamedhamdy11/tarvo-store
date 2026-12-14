@@ -9,8 +9,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BRAND, PRODUCTS, type Product } from "./data";
-import { CatalogContext } from "@/lib/catalog/context";
+import { BRAND, DEFAULT_PROMOS, PRODUCTS, type Product, type PromoDef } from "./data";
+import { CatalogContext, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "./analytics";
 
 export type CartLine = {
@@ -59,14 +59,20 @@ const CART_KEY = "tarvo_cart_v1";
 const PROMO_KEY = "tarvo_promo_v1";
 const NOTE_KEY = "tarvo_note_v1";
 
-const PROMOS: Record<string, { type: "percent"; value: number; minItems?: number }> = {
-  TARVO10: { type: "percent", value: 10 },
-  SET15: { type: "percent", value: 15, minItems: 3 },
-  FIRSTTIME: { type: "percent", value: 15 },
-};
+function promoExpired(p: PromoDef) {
+  return Boolean(p.expiresAt && Date.parse(p.expiresAt) < Date.now());
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useContext(CatalogContext);
+  const { promos } = useCatalogMeta();
+  const promoMap = useMemo(() => {
+    const map: Record<string, PromoDef> = {};
+    for (const p of promos) {
+      if (p.active && !promoExpired(p)) map[p.code] = p;
+    }
+    return map;
+  }, [promos]);
   const [lines, setLines] = useState<CartLine[]>([]);
   const [open, setOpen] = useState(false);
   const [promo, setPromo] = useState("");
@@ -176,11 +182,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
           qty: 1,
         }));
       if (tracked.length) track("add_to_cart", { items: tracked });
-      setPromo("SET15");
-      setPromoInput("SET15");
+      if (promoMap["SET15"]) {
+        setPromo("SET15");
+        setPromoInput("SET15");
+      }
       setOpen(true);
     },
-    []
+    [promoMap]
   );
 
   const setQty = useCallback((key: string, qty: number) => {
@@ -216,18 +224,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const promoError = useMemo<"invalid" | "min" | null>(() => {
     if (!promo) return null;
-    const rule = PROMOS[promo];
+    const rule = promoMap[promo];
     if (!rule) return "invalid";
     if (rule.minItems && count < rule.minItems) return "min";
     return null;
-  }, [promo, count]);
+  }, [promo, count, promoMap]);
 
   const discount = useMemo(() => {
     if (!promo) return 0;
-    const rule = PROMOS[promo];
+    const rule = promoMap[promo];
     if (!rule || promoError) return 0;
-    return Math.round((subtotal * rule.value) / 100);
-  }, [promo, promoError, subtotal]);
+    return Math.round((subtotal * rule.percent) / 100);
+  }, [promo, promoError, subtotal, promoMap]);
 
   const shipping = useMemo(() => {
     if (subtotal === 0) return 0;
@@ -241,13 +249,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const applyPromo = useCallback(
     (code: string): "ok" | "invalid" | "min" => {
       const clean = code.trim().toUpperCase();
-      if (!PROMOS[clean]) return "invalid";
-      if (PROMOS[clean].minItems && count < PROMOS[clean].minItems!) return "min";
+      if (!promoMap[clean]) return "invalid";
+      if (promoMap[clean].minItems && count < promoMap[clean].minItems!) return "min";
       setPromo(clean);
       setPromoInput(clean);
       return "ok";
     },
-    [count]
+    [count, promoMap]
   );
 
   const removePromo = useCallback(() => {
@@ -320,7 +328,9 @@ export function useCart() {
 }
 
 export function validatePromo(code: string) {
-  return Boolean(PROMOS[code.toUpperCase()]);
+  return DEFAULT_PROMOS.some(
+    (p) => p.code === code.trim().toUpperCase() && p.active && !promoExpired(p)
+  );
 }
 
 export function productCount() {

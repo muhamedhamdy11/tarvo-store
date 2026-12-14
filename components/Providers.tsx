@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { LangProvider, type Lang } from "@/lib/i18n";
-import { CatalogProvider } from "@/lib/catalog/context";
+import { CatalogProvider, type CatalogMeta } from "@/lib/catalog/context";
 import { PRODUCTS, type Product } from "@/lib/data";
 import { CartProvider } from "@/lib/cart";
 import { WishlistProvider } from "@/lib/wishlist";
@@ -11,15 +11,17 @@ import { ToastProvider } from "@/lib/toast";
 export function Providers({
   initialLang,
   initialProducts,
+  initialMeta,
   children,
 }: {
   initialLang: Lang;
   initialProducts?: Product[];
+  initialMeta?: CatalogMeta;
   children: ReactNode;
 }) {
   return (
     <LangProvider initial={initialLang}>
-      <CatalogProvider value={initialProducts ?? PRODUCTS}>
+      <CatalogProvider value={initialProducts ?? PRODUCTS} meta={initialMeta}>
         <ToastProvider>
           <CartProvider>
             <WishlistProvider>{children}</WishlistProvider>

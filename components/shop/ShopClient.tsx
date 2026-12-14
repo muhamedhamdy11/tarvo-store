@@ -2,8 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { CATEGORIES } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { ProductCard } from "../ProductCard";
 
@@ -19,13 +18,15 @@ export function ShopClient({
 }) {
   const { t, bi } = useLang();
   const products = useCatalog();
+  const { categories } = useCatalogMeta();
+  const visibleCats = categories.filter((c) => !c.hidden && c.key !== "all");
   const [gender, setGender] = useState<Gender>(
     initialGender === "men" || initialGender === "women" || initialGender === "unisex"
       ? initialGender
       : "all"
   );
   const [category, setCategory] = useState(
-    CATEGORIES.some((c) => c.key === initialCategory) ? initialCategory! : "all"
+    visibleCats.some((c) => c.key === initialCategory) ? initialCategory! : "all"
   );
   const [sort, setSort] = useState<Sort>("featured");
 
@@ -80,7 +81,17 @@ export function ShopClient({
               </button>
             ))}
             <span className="mx-2 h-4 w-px shrink-0 bg-bone/15" />
-            {CATEGORIES.map((c) => (
+            <button
+              onClick={() => setCategory("all")}
+              className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
+                category === "all"
+                  ? "bg-bone text-ink"
+                  : "text-bone/45 hover:text-bone"
+              }`}
+            >
+              {bi({ en: "All pieces", ar: "كل القطع" })}
+            </button>
+            {visibleCats.map((c) => (
               <button
                 key={c.key}
                 onClick={() => setCategory(c.key)}
@@ -90,7 +101,7 @@ export function ShopClient({
                     : "text-bone/45 hover:text-bone"
                 }`}
               >
-                {bi(c.key === "all" ? { en: "All pieces", ar: "كل القطع" } : c.label)}
+                {bi(c.label)}
               </button>
             ))}
           </div>

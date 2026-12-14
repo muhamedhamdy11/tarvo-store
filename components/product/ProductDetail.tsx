@@ -144,7 +144,8 @@ export function ProductDetail({ product }: { product: Product }) {
   };
 
   const variantSrc =
-    colorIdx === 0 ? product.image : `/media/colors/${product.id}-${colorIdx}.jpg`;
+    product.colorImages?.[colorIdx] ||
+    (colorIdx === 0 ? product.image : `/media/colors/${product.id}-${colorIdx}.jpg`);
   const estimate = deliveryEstimate("standard", "", lang).label;
 
   return (
@@ -196,7 +197,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     )}
                     aria-label={bi(c.name)}
                   >
-                    <ProductVisual product={product} color={c.hex} src={i === 0 ? product.image : `/media/colors/${product.id}-${i}.jpg`} showMeta={false} className="h-full w-full" />
+                    <ProductVisual product={product} color={c.hex} src={product.colorImages?.[i] || (i === 0 ? product.image : `/media/colors/${product.id}-${i}.jpg`)} showMeta={false} className="h-full w-full" />
                   </button>
                 ))}
                 {product.colors.length < 4 && (

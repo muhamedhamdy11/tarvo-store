@@ -1,14 +1,22 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { PRODUCTS, type Product } from "@/lib/data";
+import {
+  CATEGORIES,
+  DEFAULT_PROMOS,
+  PRODUCTS,
+  type CategoryDef,
+  type Product,
+  type PromoDef,
+} from "@/lib/data";
 
 /**
- * Catalog store (products the storefront sells).
+ * Catalog store (products, storefront categories and promo codes — all
+ * managed from the admin dashboard).
  *
  * Same dual-backend pattern as lib/orders/store.ts:
  * - Supabase (production): a single `catalog` row (id "main") holding
- *   { products: [...] } as JSON. See supabase/schema.sql.
+ *   { products, categories, promos } as JSON. See supabase/schema.sql.
  * - Local file fallback: `.data/catalog.json` for development.
  *
  * Falls back to the seed catalogue in lib/data.ts whenever storage is
@@ -32,8 +40,25 @@ function db(): SupabaseClient {
   return client;
 }
 
+export type CatalogState = {
+  products: Product[];
+  categories: CategoryDef[];
+  promos: PromoDef[];
+};
+
 function cloneSeed(): Product[] {
   return JSON.parse(JSON.stringify(PRODUCTS)) as Product[];
+}
+
+function cloneSeedCategories(): CategoryDef[] {
+  // The built-in "all" filter is rendered by the shop itself, never stored.
+  return (JSON.parse(JSON.stringify(CATEGORIES)) as CategoryDef[]).filter(
+    (c) => c.key !== "all"
+  );
+}
+
+function cloneSeedPromos(): PromoDef[] {
+  return JSON.parse(JSON.stringify(DEFAULT_PROMOS)) as PromoDef[];
 }
 
 function str(value: unknown, max = 500): string {
@@ -49,8 +74,13 @@ function bi(value: unknown, fallback = ""): { en: string; ar: string } {
   };
 }
 
-const CATEGORIES = ["outerwear", "tops", "bottoms", "accessories"];
 const GENDERS = ["men", "women", "unisex"];
+const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,39}$/;
+
+function cleanImagePath(value: unknown): string {
+  const v = str(value, 300);
+  return /^(\/|https?:\/\/)/.test(v) ? v : "";
+}
 
 /** Whitelist-sanitise an untrusted catalog payload into valid Products. */
 export function sanitizeProducts(input: unknown): Product[] {
@@ -96,6 +126,15 @@ export function sanitizeProducts(input: unknown): Product[] {
     const soldRaw = Array.isArray(r.soldOutSizes) ? r.soldOutSizes : [];
     const soldOutSizes = soldRaw.map((s) => str(s, 20)).filter((s) => sizes.includes(s));
 
+    // Per-colour photos, aligned with the colors array by index.
+    const colorImagesRaw = Array.isArray(r.colorImages) ? r.colorImages : [];
+    const colorImages = colorImagesRaw
+      .slice(0, 12)
+      .map((v) => cleanImagePath(v));
+    while (colorImages.length && colorImages[colorImages.length - 1] === "") {
+      colorImages.pop();
+    }
+
     const badge = r.badge ? bi(r.badge, "") : undefined;
     const badgeClean = badge && (badge.en || badge.ar) ? badge : undefined;
     const modelFitRaw = r.modelFit ? bi(r.modelFit, "") : undefined;
@@ -107,6 +146,11 @@ export function sanitizeProducts(input: unknown): Product[] {
       ? imageRaw
       : seed?.image || "/media/p-tee.jpg";
 
+    const categoryRaw = str(r.category, 40).toLowerCase();
+    const category = SLUG_RE.test(categoryRaw)
+      ? categoryRaw
+      : seed?.category || "tops";
+
     out.push({
       id,
       slug,
@@ -115,15 +159,14 @@ export function sanitizeProducts(input: unknown): Product[] {
       price,
       costPrice: costPrice > 0 ? costPrice : undefined,
       ...(compareAt ? { compareAt } : {}),
-      category: (CATEGORIES.includes(str(r.category))
-        ? str(r.category)
-        : seed?.category || "tops") as Product["category"],
+      category,
       gender: (GENDERS.includes(str(r.gender))
         ? str(r.gender)
         : seed?.gender || "unisex") as Product["gender"],
       colors: colors.length
         ? colors
         : seed?.colors ?? [{ name: { en: "One", ar: "واحد" }, hex: "#cccccc" }],
+      ...(colorImages.some(Boolean) ? { colorImages } : {}),
       sizes: sizes.length ? sizes : seed?.sizes ?? ["One size"],
       image,
       imageAlt: bi(r.imageAlt, seed?.imageAlt.en || ""),
@@ -144,7 +187,72 @@ export function sanitizeProducts(input: unknown): Product[] {
   return out;
 }
 
-export async function getCatalogProducts(): Promise<Product[]> {
+/** Sanitise dashboard-managed categories (the "all" filter is built-in). */
+export function sanitizeCategories(input: unknown): CategoryDef[] {
+  if (!Array.isArray(input)) return cloneSeedCategories();
+  const seen = new Set<string>(["all"]);
+  const out: CategoryDef[] = [];
+  for (const raw of input.slice(0, 30)) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const key = str(r.key, 40).toLowerCase();
+    if (!SLUG_RE.test(key) || seen.has(key)) continue;
+    const label = bi(r.label, "");
+    if (!label.en && !label.ar) continue;
+    seen.add(key);
+    out.push({ key, label, ...(r.hidden === true ? { hidden: true } : {}) });
+  }
+  return out.length ? out : cloneSeedCategories().filter((c) => c.key !== "all");
+}
+
+export function sanitizePromos(input: unknown): PromoDef[] {
+  if (!Array.isArray(input)) return cloneSeedPromos();
+  const seen = new Set<string>();
+  const out: PromoDef[] = [];
+  for (const raw of input.slice(0, 40)) {
+    if (!raw || typeof raw !== "object") continue;
+    const r = raw as Record<string, unknown>;
+    const code = str(r.code, 24).toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,23}$/.test(code) || seen.has(code)) continue;
+    seen.add(code);
+    const percentRaw = Number(r.percent);
+    const percent = Number.isFinite(percentRaw)
+      ? Math.max(1, Math.min(90, Math.round(percentRaw)))
+      : 0;
+    if (!percent) continue;
+    const minItemsRaw = Number(r.minItems);
+    const minItems =
+      Number.isFinite(minItemsRaw) && minItemsRaw > 0
+        ? Math.min(99, Math.floor(minItemsRaw))
+        : undefined;
+    const expiresRaw = str(r.expiresAt, 40);
+    const expiresAt = expiresRaw && !Number.isNaN(Date.parse(expiresRaw)) ? expiresRaw : undefined;
+    const maxUsesRaw = Number(r.maxUses);
+    const maxUses =
+      Number.isFinite(maxUsesRaw) && maxUsesRaw > 0
+        ? Math.floor(maxUsesRaw)
+        : undefined;
+    const usedCountRaw = Number(r.usedCount);
+    const usedCount =
+      Number.isFinite(usedCountRaw) && usedCountRaw > 0
+        ? Math.floor(usedCountRaw)
+        : undefined;
+    out.push({
+      code,
+      percent,
+      ...(minItems ? { minItems } : {}),
+      active: r.active !== false,
+      ...(expiresAt ? { expiresAt } : {}),
+      ...(maxUses ? { maxUses } : {}),
+      ...(usedCount ? { usedCount } : {}),
+    });
+  }
+  return out;
+}
+
+type RawState = { products?: unknown; categories?: unknown; promos?: unknown };
+
+async function readRawState(): Promise<RawState> {
   if (useSupabase) {
     try {
       const { data, error } = await db()
@@ -153,57 +261,114 @@ export async function getCatalogProducts(): Promise<Product[]> {
         .eq("id", "main")
         .maybeSingle();
       if (error) throw error;
-      const arr = (data?.data as { products?: unknown } | undefined)?.products;
-      if (Array.isArray(arr) && arr.length) return sanitizeProducts(arr);
+      return ((data?.data as RawState | undefined) ?? {}) as RawState;
     } catch (error) {
       console.error("[catalog] supabase read failed, using seed", error);
+      return {};
     }
-    return cloneSeed();
   }
-
   try {
     const raw = await readFile(FILE, "utf8");
-    const parsed = JSON.parse(raw) as { products?: unknown };
-    if (Array.isArray(parsed.products) && parsed.products.length) {
-      return sanitizeProducts(parsed.products);
-    }
+    return JSON.parse(raw) as RawState;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
       console.error("[catalog] file read failed", error);
     }
+    return {};
   }
-  return cloneSeed();
 }
 
-export function visibleProducts(products: Product[]): Product[] {
-  return products.filter((p) => !p.hidden);
-}
-
-export async function saveCatalogProducts(input: unknown): Promise<Product[]> {
-  const clean = sanitizeProducts(input);
-
+async function writeRawState(state: CatalogState): Promise<CatalogState> {
+  const payload = {
+    products: state.products,
+    categories: state.categories,
+    promos: state.promos,
+  };
   if (useSupabase) {
     const { error } = await db()
       .from("catalog")
       .upsert(
         {
           id: "main",
-          data: { products: clean },
+          data: payload,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "id" }
       );
     if (error) throw error;
-    return clean;
+    return state;
   }
 
   await mkdir(DATA_DIR, { recursive: true });
   const tmp = `${FILE}.${process.pid}.tmp`;
   await writeFile(
     tmp,
-    JSON.stringify({ version: 1, products: clean, updatedAt: new Date().toISOString() }),
+    JSON.stringify({ version: 1, ...payload, updatedAt: new Date().toISOString() }),
     "utf8"
   );
   await rename(tmp, FILE);
-  return clean;
+  return state;
+}
+
+export async function getCatalogState(): Promise<CatalogState> {
+  const raw = await readRawState();
+  let products: Product[];
+  try {
+    products =
+      Array.isArray(raw.products) && raw.products.length
+        ? sanitizeProducts(raw.products)
+        : cloneSeed();
+  } catch {
+    products = cloneSeed();
+  }
+  return {
+    products,
+    categories: sanitizeCategories(raw.categories),
+    promos: sanitizePromos(raw.promos),
+  };
+}
+
+export async function getCatalogProducts(): Promise<Product[]> {
+  return (await getCatalogState()).products;
+}
+
+export function visibleProducts(products: Product[]): Product[] {
+  return products.filter((p) => !p.hidden);
+}
+
+export async function saveCatalogState(input: {
+  products: unknown;
+  categories?: unknown;
+  promos?: unknown;
+}): Promise<CatalogState> {
+  const current = await getCatalogState();
+  return writeRawState({
+    products: sanitizeProducts(input.products),
+    categories:
+      input.categories !== undefined
+        ? sanitizeCategories(input.categories)
+        : current.categories,
+    promos:
+      input.promos !== undefined
+        ? sanitizePromos(input.promos)
+        : current.promos,
+  });
+}
+
+/**
+ * Legacy products-only save (accounting weighted-cost updates call this):
+ * categories and promos are preserved untouched.
+ */
+export async function saveCatalogProducts(input: unknown): Promise<Product[]> {
+  const saved = await saveCatalogState({ products: input });
+  return saved.products;
+}
+
+/** Full reset to the seed defaults (products + categories + promos). */
+export async function resetCatalogState(): Promise<CatalogState> {
+  return writeRawState({
+    products: cloneSeed(),
+    categories: cloneSeedCategories(),
+    promos: cloneSeedPromos(),
+  });
 }

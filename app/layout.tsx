@@ -8,7 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { getCatalogProducts, visibleProducts } from "@/lib/catalog/store";
+import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -96,7 +96,8 @@ export default async function RootLayout({
   const cookieStore = await cookies();
   const lang = cookieStore.get("tarvo_lang")?.value === "en" ? "en" : "ar";
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
-  const visibleCatalog = visibleProducts(await getCatalogProducts());
+  const catalogState = await getCatalogState();
+  const visibleCatalog = visibleProducts(catalogState.products);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -139,7 +140,14 @@ export default async function RootLayout({
         <a href="#main" className="skip-link">
           {lang === "ar" ? "تجاوز إلى المحتوى" : "Skip to content"}
         </a>
-        <Providers initialLang={lang} initialProducts={visibleCatalog}>
+        <Providers
+          initialLang={lang}
+          initialProducts={visibleCatalog}
+          initialMeta={{
+            categories: catalogState.categories,
+            promos: catalogState.promos,
+          }}
+        >
           <Preloader />
           <ScrollToTop />
           <Grain />

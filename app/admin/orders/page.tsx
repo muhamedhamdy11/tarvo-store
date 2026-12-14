@@ -5,6 +5,7 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminLogout } from "@/components/admin/AdminLogout";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { BulkHandoff } from "@/components/admin/BulkHandoff";
+import { OrdersTable } from "@/components/admin/OrdersTable";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { listOrders } from "@/lib/orders/store";
@@ -149,71 +150,18 @@ export default async function AdminOrdersPage() {
             }))}
         />
 
-        {orders.length === 0 ? (
-          <div className="mt-14 flex min-h-[240px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
-            <span className="font-brand text-[30px] text-bone/15">TARVO</span>
-            <p className="mt-4 text-[13px] text-bone/55">{c.empty}</p>
-            <p className="mt-1 text-[11px] text-bone/30">{c.emptyCopy}</p>
-          </div>
-        ) : (
-          <div className="mt-8 border-t border-bone/12">
-            <div className="hidden grid-cols-[120px_1fr_150px_110px_130px_72px] gap-4 border-b border-bone/10 py-3 text-[8.5px] tracking-[0.16em] text-bone/30 uppercase md:grid">
-              <span>{c.order}</span>
-              <span>{c.customer}</span>
-              <span>{c.date}</span>
-              <span>{c.payment}</span>
-              <span>{c.total}</span>
-              <span />
-            </div>
-            <ul>
-              {orders.map((order) => (
-                <li key={order.id}>
-                  <Link
-                    href={`/admin/orders/${order.id}`}
-                    className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-bone/10 py-4 transition hover:bg-bone/[0.02] md:grid-cols-[120px_1fr_150px_110px_130px_72px] md:py-3.5"
-                  >
-                    <span className="num text-[11px] tabular-nums text-sand">
-                      {order.id}
-                    </span>
-                    <span className="min-w-0 md:order-none">
-                      <span className="block truncate text-[12.5px] text-bone/80">
-                        {order.customer.first} {order.customer.last}
-                      </span>
-                      <span className="block truncate text-[10px] text-bone/30">
-                        {order.customer.governorate} ·{" "}
-                        {order.items.reduce((n, item) => n + item.qty, 0)}{" "}
-                        {c.items.toLowerCase()}
-                      </span>
-                    </span>
-                    <span className="num hidden text-[10.5px] tabular-nums text-bone/40 md:block">
-                      {dateLabel(order.createdAt, lang)}
-                    </span>
-                    <span className="hidden text-[9px] tracking-[0.1em] text-bone/40 uppercase md:block">
-                      {c.paymentLabels[order.payment]}
-                    </span>
-                    <span className="num text-end text-[12px] tabular-nums text-bone/85 md:text-start">
-                      {new Intl.NumberFormat("en-EG").format(order.total)} EGP
-                    </span>
-                    <span className="text-end md:text-start">
-                      <span
-                        className={`inline-block rounded-full border px-2 py-1 text-[8px] tracking-[0.1em] uppercase ${
-                          order.status === "cancelled"
-                            ? "border-bone/15 text-bone/30"
-                            : order.status === "delivered" ||
-                                order.status === "shipped"
-                              ? "border-sand/35 text-sand"
-                              : "border-bone/20 text-bone/60"
-                        }`}
-                      >
-                        {c.statusLabels[order.status]}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <OrdersTable
+          lang={lang}
+          orders={orders.map((o) => ({
+            id: o.id,
+            customer: o.customer,
+            createdAt: o.createdAt,
+            payment: o.payment,
+            total: o.total,
+            status: o.status,
+            itemsCount: o.items.reduce((n, i) => n + i.qty, 0),
+          }))}
+        />
       </div>
     </section>
   );

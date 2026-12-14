@@ -10,9 +10,12 @@ export type Product = {
   price: number;
   costPrice?: number;
   compareAt?: number;
-  category: "outerwear" | "tops" | "bottoms" | "accessories";
+  category: string;
   gender: "men" | "women" | "unisex";
   colors: ColorOption[];
+  /** Per-colour photo override (same order as colors); falls back to the
+   *  /media/colors/{id}-{index}.jpg convention, then the main image. */
+  colorImages?: string[];
   sizes: string[];
   image: string;
   imageAlt: Bi;
@@ -306,12 +309,32 @@ export const LOOKBOOK = [
   },
 ];
 
-export const CATEGORIES: { key: string; label: Bi }[] = [
+export const CATEGORIES: CategoryDef[] = [
   { key: "all", label: { en: "All pieces", ar: "كل القطع" } },
   { key: "outerwear", label: { en: "Outerwear", ar: "طبقات خارجية" } },
   { key: "tops", label: { en: "Tops", ar: "قطع علوية" } },
   { key: "bottoms", label: { en: "Bottoms", ar: "قطع سفلية" } },
   { key: "accessories", label: { en: "Accessories", ar: "إكسسوارات" } },
+];
+
+/** Storefront categories managed from the admin catalog dashboard. */
+export type CategoryDef = { key: string; label: Bi; hidden?: boolean };
+
+/** Discount codes managed from the admin catalog dashboard. */
+export type PromoDef = {
+  code: string;
+  percent: number;
+  minItems?: number;
+  active: boolean;
+  expiresAt?: string;
+  maxUses?: number;
+  usedCount?: number;
+};
+
+export const DEFAULT_PROMOS: PromoDef[] = [
+  { code: "FIRSTTIME", percent: 15, active: true },
+  { code: "TARVO10", percent: 10, active: true },
+  { code: "SET15", percent: 15, minItems: 3, active: true },
 ];
 
 export function getProduct(slug: string) {

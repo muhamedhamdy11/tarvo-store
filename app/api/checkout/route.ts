@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { BRAND } from "@/lib/data";
-import { getCatalogProducts } from "@/lib/catalog/store";
+import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { sendOrderEmails } from "@/lib/orders/email";
@@ -31,11 +31,7 @@ type Body = {
   whatsappOptIn?: boolean;
 };
 
-const PROMOS: Record<string, { percent: number; minItems?: number }> = {
-  TARVO10: { percent: 10 },
-  SET15: { percent: 15, minItems: 3 },
-  FIRSTTIME: { percent: 15 },
-};
+
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_RE = /^(?:\+?20|0)?1[0125]\d{8}$/;
@@ -118,7 +114,8 @@ export async function POST(request: Request) {
   const lines: Array<{ id: string; size: string; color: string; qty: number; price: number }> = [];
   const items: OrderItem[] = [];
 
-  const catalog = await getCatalogProducts();
+  const catalogState = await getCatalogState();
+  const catalog = catalogState.products;
 
   for (const raw of body.items) {
     const product = catalog.find((p) => p.id === clean(raw.id, 40) && !p.hidden);
@@ -185,14 +182,25 @@ export async function POST(request: Request) {
 
   const promo = clean(body.promo, 30).toUpperCase();
   let discount = 0;
+  let promoDef: (typeof catalogState.promos)[number] | undefined;
   if (promo) {
-    const rule = PROMOS[promo];
-    if (!rule) {
+    const rule = catalogState.promos.find((p) => p.code === promo);
+    const expired = Boolean(
+      rule?.expiresAt && Date.parse(rule.expiresAt) < Date.now()
+    );
+    const exhausted = Boolean(
+      rule?.maxUses && (rule.usedCount ?? 0) >= rule.maxUses
+    );
+    if (!rule || !rule.active || expired || exhausted) {
       return fail("Invalid promo code.", "كود الخصم غير صحيح.");
     }
     if (rule.minItems && count < rule.minItems) {
-      return fail("This promo needs at least 3 pieces.", "الكود ده محتاج ٣ قطع على الأقل.");
+      return fail(
+        "This promo needs at least 3 pieces.",
+        "الكود ده محتاج ٣ قطع على الأقل."
+      );
     }
+    promoDef = rule;
     discount = Math.round((subtotal * rule.percent) / 100);
   }
 
@@ -250,6 +258,19 @@ export async function POST(request: Request) {
 
   try {
     await createOrder(order);
+    if (promoDef) {
+      await saveCatalogState({
+        products: catalogState.products,
+        categories: catalogState.categories,
+        promos: catalogState.promos.map((p) =>
+          p.code === promoDef!.code
+            ? { ...p, usedCount: (p.usedCount ?? 0) + 1 }
+            : p
+        ),
+      }).catch((error) =>
+        console.error("[checkout] promo usage increment failed", error)
+      );
+    }
     await appendNotification({
       type: "order",
       title: {

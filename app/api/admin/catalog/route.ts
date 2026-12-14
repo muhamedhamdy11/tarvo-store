@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
-import { getCatalogProducts, saveCatalogProducts } from "@/lib/catalog/store";
-import { PRODUCTS } from "@/lib/data";
+import {
+  getCatalogState,
+  resetCatalogState,
+  saveCatalogState,
+} from "@/lib/catalog/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,8 +13,13 @@ export async function GET() {
   if (!(await isAdmin())) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
-  const products = await getCatalogProducts();
-  return NextResponse.json({ ok: true, products });
+  const state = await getCatalogState();
+  return NextResponse.json({
+    ok: true,
+    products: state.products,
+    categories: state.categories,
+    promos: state.promos,
+  });
 }
 
 export async function PUT(request: Request) {
@@ -19,9 +27,14 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
 
-  let body: { products?: unknown; reset?: unknown };
+  let body: {
+    products?: unknown;
+    categories?: unknown;
+    promos?: unknown;
+    reset?: unknown;
+  };
   try {
-    body = (await request.json()) as { products?: unknown; reset?: unknown };
+    body = (await request.json()) as typeof body;
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -29,9 +42,18 @@ export async function PUT(request: Request) {
   try {
     const saved =
       body.reset === true
-        ? await saveCatalogProducts(PRODUCTS)
-        : await saveCatalogProducts(body.products);
-    return NextResponse.json({ ok: true, products: saved });
+        ? await resetCatalogState()
+        : await saveCatalogState({
+            products: body.products ?? (await getCatalogState()).products,
+            categories: body.categories,
+            promos: body.promos,
+          });
+    return NextResponse.json({
+      ok: true,
+      products: saved.products,
+      categories: saved.categories,
+      promos: saved.promos,
+    });
   } catch (error) {
     console.error("[catalog] save failed", error);
     return NextResponse.json({ ok: false, code: "save_failed" }, { status: 500 });

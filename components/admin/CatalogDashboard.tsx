@@ -2,7 +2,9 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
-import type { Bi, Product } from "@/lib/data";
+import type { Bi, CategoryDef, Product, PromoDef } from "@/lib/data";
+import { CategoryManager } from "./CategoryManager";
+import { PromoManager } from "./PromoManager";
 import { formatEGP, cx } from "@/lib/format";
 import { AdminLogout } from "./AdminLogout";
 import { NotificationsBell } from "./NotificationsBell";
@@ -62,6 +64,7 @@ const C = {
     colorEn: "الاسم EN",
     colorAr: "الاسم عربي",
     addColor: "إضافة لون",
+    colorImage: "صورة اللون (مسار أو رابط)",
     sizes: "المقاسات (افصل بفاصلة)",
     soldOut: "نافد",
     soldOutHint: "علّم على المقاسات النافذة من المخزون — هتتعطل في صفحة المنتج والشيك أوت.",
@@ -131,6 +134,7 @@ const C = {
     colorEn: "Name EN",
     colorAr: "Name AR",
     addColor: "Add colour",
+    colorImage: "Colour image (path or URL)",
     sizes: "Sizes (comma separated)",
     soldOut: "Sold out",
     soldOutHint: "Mark sizes that are out of stock — they will be disabled on the product page and at checkout.",
@@ -164,6 +168,8 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
   const [lang, setLang] = useState<Lang>(initialLang);
   const c = C[lang];
   const [products, setProducts] = useState<Product[] | null>(null);
+  const [categories, setCategories] = useState<CategoryDef[]>([]);
+  const [promos, setPromos] = useState<PromoDef[]>([]);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -177,13 +183,20 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
     (async () => {
       try {
         const res = await fetch("/api/admin/catalog");
-        const data = (await res.json()) as { ok?: boolean; products?: Product[] };
+        const data = (await res.json()) as {
+          ok?: boolean;
+          products?: Product[];
+          categories?: CategoryDef[];
+          promos?: PromoDef[];
+        };
         if (!alive) return;
         if (!res.ok || !data.ok || !Array.isArray(data.products)) {
           setError(c.loadError);
           return;
         }
         setProducts(data.products);
+        if (Array.isArray(data.categories)) setCategories(data.categories);
+        if (Array.isArray(data.promos)) setPromos(data.promos);
       } catch {
         if (alive) setError(c.loadError);
       }
@@ -204,9 +217,16 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = (await res.json()) as { ok?: boolean; products?: Product[] };
+      const data = (await res.json()) as {
+        ok?: boolean;
+        products?: Product[];
+        categories?: CategoryDef[];
+        promos?: PromoDef[];
+      };
       if (!res.ok || !data.ok || !Array.isArray(data.products)) throw new Error("save failed");
       setProducts(data.products);
+      if (Array.isArray(data.categories)) setCategories(data.categories);
+      if (Array.isArray(data.promos)) setPromos(data.promos);
       setDraft(null);
       setConfirmReset(false);
       setConfirmDelete(null);
@@ -224,6 +244,19 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
       const cur = (d[field] as Bi | undefined) ?? { en: "", ar: "" };
       return { ...d, [field]: { ...cur, [lk]: v } };
     });
+
+  const saveCategories = (next: CategoryDef[]) => {
+    void putBody({ categories: next });
+  };
+
+  const savePromos = (next: PromoDef[]) => {
+    void putBody({ promos: next });
+  };
+
+  const categoryCounts = (products ?? []).reduce<Record<string, number>>(
+    (acc, p) => ({ ...acc, [p.category]: (acc[p.category] ?? 0) + 1 }),
+    {}
+  );
 
   const saveDraft = () => {
     if (!draft || !products) return;
@@ -438,6 +471,24 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
         </>
       )}
 
+      {products && !draft && (
+        <>
+          <CategoryManager
+            lang={lang}
+            categories={categories}
+            counts={categoryCounts}
+            saving={saving}
+            onSave={saveCategories}
+          />
+          <PromoManager
+            lang={lang}
+            promos={promos}
+            saving={saving}
+            onSave={savePromos}
+          />
+        </>
+      )}
+
       {draft && (
         <form
           className="mt-8 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-5 md:p-7"
@@ -500,11 +551,17 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
               />
             </Field>
             <Field label={c.category}>
-              <select className="field" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value as Product["category"] })}>
-                <option value="outerwear" className="bg-ink">{c.catOuter}</option>
-                <option value="tops" className="bg-ink">{c.catTops}</option>
-                <option value="bottoms" className="bg-ink">{c.catBottoms}</option>
-                <option value="accessories" className="bg-ink">{c.catAcc}</option>
+              <select className="field" value={draft.category} onChange={(e) => setDraft({ ...draft, category: e.target.value })}>
+                {categories.map((cat) => (
+                  <option key={cat.key} value={cat.key} className="bg-ink">
+                    {lang === "ar" ? cat.label.ar : cat.label.en}
+                  </option>
+                ))}
+                {!categories.some((cat) => cat.key === draft.category) && draft.category && (
+                  <option value={draft.category} className="bg-ink">
+                    {draft.category}
+                  </option>
+                )}
               </select>
             </Field>
             <Field label={c.gender}>
@@ -628,10 +685,33 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                       }
                     />
                   </Field>
+                  <Field label={c.colorImage}>
+                    <input
+                      className="field w-56"
+                      dir="ltr"
+                      value={draft.colorImages?.[i] ?? ""}
+                      placeholder="/media/colors/…"
+                      onChange={(e) => {
+                        const arr = [...(draft.colorImages ?? [])];
+                        arr[i] = e.target.value;
+                        setDraft({ ...draft, colorImages: arr });
+                      }}
+                    />
+                  </Field>
+                  {draft.colorImages?.[i] && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={draft.colorImages[i]} alt="" className="h-14 w-11 shrink-0 rounded-[2px] object-cover" />
+                  )}
                   <button
                     type="button"
                     disabled={draft.colors.length <= 1}
-                    onClick={() => setDraft({ ...draft, colors: draft.colors.filter((_, xi) => xi !== i) })}
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        colors: draft.colors.filter((_, xi) => xi !== i),
+                        colorImages: (draft.colorImages ?? []).filter((_, xi) => xi !== i),
+                      })
+                    }
                     className="rounded-full border border-bone/20 px-3.5 py-2.5 text-[10px] text-bone/60 transition hover:border-[#b4543e]/70 hover:text-[#e0a08c] disabled:opacity-30"
                   >
                     ✕
@@ -642,7 +722,11 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             <button
               type="button"
               onClick={() =>
-                setDraft({ ...draft, colors: [...draft.colors, { name: { en: "", ar: "" }, hex: "#111111" }] })
+                setDraft({
+                  ...draft,
+                  colors: [...draft.colors, { name: { en: "", ar: "" }, hex: "#111111" }],
+                  colorImages: [...(draft.colorImages ?? []), ""],
+                })
               }
               className="mt-3 rounded-full border border-bone/20 px-4 py-2 text-[10px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
             >
