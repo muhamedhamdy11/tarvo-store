@@ -102,7 +102,9 @@ UGC wall (needs real customers/photos).
   the PDP and cart drawer now render after mount (SSG pages are prerendered
   at build time, so build-date text mismatched visit-date text), and the
   restock-notify contact loads in an effect instead of a useState
-  initializer reading localStorage during first render.
+  initializer reading localStorage during first render. Branded error
+  boundaries (app/error.tsx + app/global-error.tsx) added Dec 2026 and
+  verified live with a temporary throwing route (removed after the test).
 - Still later: inventory counts per size, sales-based bestseller badges.
 
 ## 6) Launch order (owner plan, Dec 2026)

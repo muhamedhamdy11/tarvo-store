@@ -340,6 +340,10 @@ const en = {
   "notfound.title": "This page slipped\nthrough the seam.",
   "notfound.copy": "The link may be old, or the piece may have sold out.",
   "notfound.cta": "Back home",
+  "error.title": "Something interrupted\nthat page.",
+  "error.copy":
+    "It happens rarely, and your bag is safe. Try again — or message us on WhatsApp and we'll sort it out.",
+  "error.retry": "Try again",
   "success.track": "Track this order",
   "success.noEmail":
     "Save your order number — we couldn't email a receipt:",
@@ -774,6 +778,10 @@ const ar: Dict = {
   "notfound.title": "هذه الصفحة\nغير موجودة.",
   "notfound.copy": "قد يكون الرابط قديمًا، أو أن القطعة نفدت.",
   "notfound.cta": "ارجع للرئيسية",
+  "error.title": "حصلت حاجة\nقطعت الصفحة دي.",
+  "error.copy":
+    "بتحصل نادرًا، وسلتك في أمان. جرّب تاني — أو كلّمنا واتساب وهنظبطها.",
+  "error.retry": "جرّب تاني",
   "success.track": "تتبّع هذا الطلب",
   "success.noEmail": "احفظ رقم طلبك — تعذّر إرسال الإيصال إلى البريد الإلكتروني:",
   "track.kicker": "تتبع الطلبات — القاهرة",
