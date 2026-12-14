@@ -115,7 +115,7 @@ export function CartDrawer() {
   return (
     <div
       className={cx("fixed inset-0 z-[250]", open ? "visible" : "invisible")}
-      aria-hidden={!open}
+      inert={!open}
       data-drawer-open={open}
     >
       <div

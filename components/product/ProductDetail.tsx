@@ -577,7 +577,7 @@ export function ProductDetail({ product }: { product: Product }) {
       )}
 
       <div
-        aria-hidden={!showBar}
+        inert={!showBar}
         className={`fixed inset-x-0 bottom-0 z-[60] hidden border-t border-bone/12 bg-ink/92 backdrop-blur-xl transition-transform duration-500 md:block ${showBar ? "translate-y-0" : "pointer-events-none translate-y-full"}`}
       >
         <div className="wrap flex items-center justify-between gap-6 py-3">
