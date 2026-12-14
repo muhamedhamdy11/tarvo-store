@@ -16,6 +16,9 @@ export function SizeGuide({
   sizes?: string[];
 }) {
   const { t, lang } = useLang();
+  const [heightStr, setHeightStr] = useState("");
+  const [weightStr, setWeightStr] = useState("");
+  const [suggested, setSuggested] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -35,10 +38,6 @@ export function SizeGuide({
   const rows = SIZES_GUIDE[kind] as Array<Record<string, string>>;
   const secondary = kind === "tops" ? "chest" : "waist";
   const tertiary = kind === "tops" ? "length" : "inseam";
-
-  const [heightStr, setHeightStr] = useState("");
-  const [weightStr, setWeightStr] = useState("");
-  const [suggested, setSuggested] = useState<string | null>(null);
 
   const suggestSize = () => {
     const h = Number(heightStr);
