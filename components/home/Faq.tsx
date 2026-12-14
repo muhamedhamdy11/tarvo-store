@@ -8,8 +8,8 @@ const FAQ = [
   {
     q: { en: "When will my order arrive?", ar: "متى يصل طلبي؟" },
     a: {
-      en: "Orders are packed by hand within 24 hours and delivered in 2–4 working days across Egypt. Cairo and Giza can choose next-day express at checkout.",
-      ar: "نجهّز الطلبات يدويًا خلال ٢٤ ساعة، والتوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر. وتتوفر خدمة التوصيل السريع في اليوم التالي بالقاهرة والجيزة من صفحة إتمام الشراء.",
+      en: "Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout.",
+      ar: "الطلبات قبل 2 الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، والتوصيل السريع في اليوم التالي متاح في القاهرة والجيزة من صفحة إتمام الشراء.",
     },
   },
   {

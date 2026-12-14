@@ -82,9 +82,7 @@ export function Preloader() {
           </div>
           <div className="mt-4 flex items-center justify-between text-[10px] tracking-[0.2em] text-bone/45 uppercase">
             <span>Drop 001</span>
-            <span className="num tabular-nums text-bone/80">
-              {String(pct).padStart(3, "0")}
-            </span>
+            <span className="num tabular-nums text-bone/80">{pct}%</span>
           </div>
         </div>
       </div>
