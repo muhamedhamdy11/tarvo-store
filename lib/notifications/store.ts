@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { sendOwnerWhatsApp } from "./whatsapp";
+import { sendOwnerTelegram } from "./telegram";
 
 /**
  * Admin notifications feed (new orders, exchanges, signups, complaints,
@@ -133,9 +134,9 @@ export async function appendNotification(input: {
     });
     state.items = state.items.slice(0, MAX_ITEMS);
     await writeState(state);
-    await sendOwnerWhatsApp(
-      [input.title.ar, input.body].filter(Boolean).join("\n")
-    );
+    const alertText = [input.title.ar, input.body].filter(Boolean).join("\n");
+    await sendOwnerWhatsApp(alertText);
+    await sendOwnerTelegram(alertText);
   } catch (error) {
     console.error("[notifications] append failed", error);
   }
