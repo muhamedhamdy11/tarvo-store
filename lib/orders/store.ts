@@ -26,7 +26,15 @@ const MAX_ORDERS = 5000;
 
 type StoreFile = { version: 1; orders: Order[] };
 type OrderPatch = Partial<
-  Pick<Order, "status" | "paymentStatus" | "emails" | "collectedAt" | "collectedAmount">
+  Pick<
+    Order,
+    | "status"
+    | "paymentStatus"
+    | "emails"
+    | "collectedAt"
+    | "collectedAmount"
+    | "shipment"
+  >
 >;
 
 // ── Backend selection ──────────────────────────────────────────────────────
@@ -155,11 +163,21 @@ async function sbUpdateOrder(
 }
 
 function mergePatch(order: Order, patch: OrderPatch): Order {
+  const now = new Date().toISOString();
+  const baseHistory =
+    order.statusHistory && order.statusHistory.length > 0
+      ? order.statusHistory
+      : [{ status: order.status, at: order.createdAt }];
+  const statusHistory =
+    patch.status && patch.status !== order.status
+      ? [...baseHistory, { status: patch.status, at: now }]
+      : baseHistory;
   return {
     ...order,
     ...patch,
     emails: { ...order.emails, ...patch.emails },
-    updatedAt: new Date().toISOString(),
+    statusHistory,
+    updatedAt: now,
   };
 }
 

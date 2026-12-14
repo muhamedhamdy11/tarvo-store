@@ -327,6 +327,7 @@ export function CheckoutClient() {
       addRecentOrder({
         id: data.orderId,
         email: form.email,
+        phone: form.phone,
         total: data.total ?? grandTotal,
         createdAt: data.snapshot?.createdAt || new Date().toISOString(),
         items: totals.count,

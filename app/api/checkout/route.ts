@@ -243,6 +243,7 @@ export async function POST(request: Request) {
     codFee,
     total,
     emails: { customer: false, owner: false },
+    statusHistory: [{ status: "new", at: createdAt }],
   };
 
   try {

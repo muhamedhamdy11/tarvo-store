@@ -19,6 +19,28 @@ function rateLimited(ip: string) {
   return bucket.count > LIMIT;
 }
 
+/** Forgiving order-number cleanup: Arabic numerals, spaces, missing prefix. */
+function normalizeOrderId(raw: string): string {
+  const western = raw
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/\s+/g, "")
+    .trim()
+    .toUpperCase();
+  if (/^[A-Z0-9]{5,12}$/.test(western) && !western.startsWith("TRV-")) {
+    return `TRV-${western}`;
+  }
+  return western;
+}
+
+/** Egyptian mobile normalization: +20 / 20 / 0 prefixes all become 01… */
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("20")) return `0${digits.slice(2)}`;
+  if (digits.length === 13 && digits.startsWith("0020")) return `0${digits.slice(4)}`;
+  return digits;
+}
+
 export async function POST(request: Request) {
   const ip =
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
@@ -29,24 +51,37 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, code: "rate" }, { status: 429 });
   }
 
-  let body: { order?: unknown; email?: unknown };
+  let body: { order?: unknown; email?: unknown; phone?: unknown };
   try {
-    body = (await request.json()) as { order?: unknown; email?: unknown };
+    body = (await request.json()) as { order?: unknown; email?: unknown; phone?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
 
   const orderId =
-    typeof body.order === "string" ? body.order.trim().toUpperCase() : "";
+    typeof body.order === "string" ? normalizeOrderId(body.order) : "";
   const email =
     typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const phone =
+    typeof body.phone === "string" ? normalizePhone(body.phone) : "";
 
-  if (!/^TRV-[A-Z0-9]{5,12}$/.test(orderId) || !email) {
+  if (!/^TRV-[A-Z0-9]{5,12}$/.test(orderId) || (!email && phone.length < 10)) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
   const order = await getOrder(orderId);
-  if (!order || order.customer.email.trim().toLowerCase() !== email) {
+  if (!order) {
+    return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+  }
+
+  const emailOk =
+    email.length > 0 &&
+    order.customer.email.trim().toLowerCase() === email;
+  const phoneOk =
+    phone.length >= 10 &&
+    normalizePhone(order.customer.phone) === phone;
+
+  if (!emailOk && !phoneOk) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 

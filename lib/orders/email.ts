@@ -7,8 +7,8 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace
 
 const STATUS_LABEL: Record<OrderStatus, { en: string; ar: string }> = {
   new: { en: "Order received", ar: "تم استلام الطلب" },
-  packed: { en: "Packed", ar: "تم التجهيز" },
-  shipped: { en: "On its way", ar: "في الطريق" },
+  packed: { en: "Being prepared", ar: "قيد التجهيز" },
+  shipped: { en: "With the courier", ar: "مع شركة الشحن" },
   delivered: { en: "Delivered", ar: "تم التوصيل" },
   cancelled: { en: "Cancelled", ar: "ملغي" },
 };
@@ -176,7 +176,7 @@ export function customerEmail(order: Order) {
     )
     .join("");
 
-  const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}`;
+  const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}&email=${encodeURIComponent(order.customer.email)}`;
 
   return {
     subject: rtl
@@ -322,8 +322,8 @@ export function statusEmail(order: Order, status: OrderStatus) {
   const title =
     status === "shipped"
       ? order.lang === "ar"
-        ? "أوردرك في الطريق."
-        : "Your order is on its way."
+        ? "طلبك مع شركة الشحن."
+        : "Your order is with the courier."
       : status === "delivered"
         ? order.lang === "ar"
           ? "أوردرك وصل."
@@ -336,8 +336,8 @@ export function statusEmail(order: Order, status: OrderStatus) {
   const body =
     status === "shipped"
       ? order.lang === "ar"
-        ? "سلمنا القطع للمندوب. هيتواصل معاك قبل التسليم."
-        : "We handed your pieces to the courier. They'll contact you before delivery."
+        ? "سلمنا طلبك لشركة الشحن، وهيتواصل معاك المندوب في أقرب وقت قبل التسليم."
+        : "We handed your order to the courier company — they'll contact you very soon before delivery."
       : status === "delivered"
         ? order.lang === "ar"
           ? "نتمنى تعجبك. لو محتاج استبدال، عندك ١٤ يوم."
@@ -346,11 +346,24 @@ export function statusEmail(order: Order, status: OrderStatus) {
           ? order.lang === "ar"
             ? "لو ده مش متوقع، رد على الإيميل ده وفريقنا هيتابع."
             : "If this wasn't expected, reply to this email and we'll sort it."
-          : order.lang === "ar"
-            ? "حالة أوردرك اتحدثت."
-            : "Your order status has been updated.";
+          : status === "packed"
+            ? order.lang === "ar"
+              ? "بنجهز القطع بتاعتك دلوقتي عندنا، وأول ما تتحرك هنحدّثك هنا."
+              : "We're preparing your pieces now — we'll update you as soon as it moves."
+            : order.lang === "ar"
+              ? "حالة أوردرك اتحدثت."
+              : "Your order status has been updated.";
 
-  const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}`;
+  const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}&email=${encodeURIComponent(order.customer.email)}`;
+  const ship = order.shipment;
+  const shipLine =
+    ship && (ship.carrier || ship.trackingNumber)
+      ? `${order.lang === "ar" ? "شركة الشحن" : "Courier"}: ${ship.carrier}${
+          ship.trackingNumber
+            ? ` · ${order.lang === "ar" ? "رقم التتبع" : "Tracking"}: ${ship.trackingNumber}`
+            : ""
+        }`
+      : "";
 
   return {
     subject: rtl
@@ -363,12 +376,13 @@ export function statusEmail(order: Order, status: OrderStatus) {
           <h1 style="margin:0;font:400 28px/1.15 Georgia,serif;color:#08080a">${esc(title)}</h1>
           <p style="margin:12px 0 0;font:400 13.5px/1.7 Helvetica,Arial,sans-serif;color:#5c564c">${esc(body)}</p>
           <p style="margin:18px 0 0;font:400 12px/1.6 Helvetica,Arial,sans-serif;color:#8a8275">${esc(c.order)} <strong style="color:#08080a">${esc(order.id)}</strong></p>
+          ${shipLine ? `<p style="margin:8px 0 0;font:400 12px/1.6 Helvetica,Arial,sans-serif;color:#8a8275">${esc(shipLine)}</p>` : ""}
           <p style="margin:18px 0 0"><a href="${trackUrl}" style="color:#9a6b45;font:400 12px/1.6 Helvetica,Arial,sans-serif">${esc(c.track)} →</a></p>
           <p style="margin:26px 0 0;font:400 11px/1.6 Helvetica,Arial,sans-serif;color:#8a8275">${esc(c.help)}</p>
         </td></tr>
       </table>
     </body></html>`,
-    text: `${label}\n${body}\n\n${c.order}: ${order.id}\n${trackUrl}\n\n${c.help}`,
+    text: `${label}\n${body}${shipLine ? `\n${shipLine}` : ""}\n\n${c.order}: ${order.id}\n${trackUrl}\n\n${c.help}`,
   };
 }
 

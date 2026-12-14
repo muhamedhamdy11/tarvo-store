@@ -13,6 +13,7 @@ export type CheckoutDetails = {
 export type RecentOrder = {
   id: string;
   email: string;
+  phone?: string;
   total: number;
   createdAt: string;
   items: number;
@@ -80,11 +81,12 @@ export function loadRecentOrders(): RecentOrder[] {
   const raw = read(RECENT_KEY);
   if (!Array.isArray(raw)) return [];
   return raw
-    .map((entry) => {
+    .map((entry): RecentOrder | null => {
       if (!entry || typeof entry !== "object") return null;
       const value = entry as Record<string, unknown>;
       const id = str(value.id, 40).toUpperCase();
       const email = str(value.email, 160);
+      const phone = str(value.phone, 30);
       const total = Number(value.total);
       const createdAt = str(value.createdAt, 40);
       const items = Number(value.items);
@@ -92,6 +94,7 @@ export function loadRecentOrders(): RecentOrder[] {
       return {
         id,
         email,
+        phone,
         total,
         createdAt,
         items: Number.isFinite(items) ? items : 0,
@@ -106,11 +109,14 @@ export function addRecentOrder(order: RecentOrder) {
   const clean: RecentOrder = {
     id: str(order.id, 40).toUpperCase(),
     email: str(order.email, 160),
+    phone: str(order.phone, 30),
     total: Number(order.total) || 0,
     createdAt: order.createdAt || new Date().toISOString(),
     items: Number(order.items) || 0,
   };
   if (!clean.id || !clean.email) return;
+  const existing = loadRecentOrders().find((o) => o.id === clean.id);
+  if (!clean.phone && existing?.phone) clean.phone = existing.phone;
   const next = [clean, ...loadRecentOrders().filter((o) => o.id !== clean.id)]
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0, MAX_RECENT);

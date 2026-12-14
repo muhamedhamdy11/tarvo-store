@@ -68,6 +68,14 @@ export default async function AdminOrderPage({
     process.env.RESEND_API_KEY && process.env.ORDER_EMAIL_FROM
   );
 
+  const fmtWhen = (iso: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      timeZone: "Africa/Cairo",
+    }).format(new Date(iso));
   const accState = await getAccountingState();
   const collectedLabel = order.collectedAt
     ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
@@ -295,6 +303,10 @@ export default async function AdminOrderPage({
               collectedAmount={order.collectedAmount}
               collectedLabel={collectedLabel}
               accounts={accState.accounts}
+              initialShipment={order.shipment}
+              statusHistory={(order.statusHistory ?? [
+                { status: order.status, at: order.createdAt },
+              ]).map((e) => ({ status: e.status, atLabel: fmtWhen(e.at) }))}
             />
           </aside>
         </div>

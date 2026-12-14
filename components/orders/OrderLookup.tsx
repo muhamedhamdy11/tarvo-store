@@ -19,6 +19,14 @@ import {
 import type { PublicOrder } from "@/lib/orders/types";
 import { ProductVisual } from "../ProductVisual";
 
+function normalizeTypedId(raw: string) {
+  return raw
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/\s+/g, " ")
+    .trim()
+    .toUpperCase();
+}
+
 const STATUS_KEYS = [
   "new",
   "packed",
@@ -45,7 +53,7 @@ export function OrderLookup() {
   const { push } = useToast();
   const router = useRouter();
   const [orderId, setOrderId] = useState("");
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [order, setOrder] = useState<PublicOrder | null>(null);
@@ -61,24 +69,44 @@ export function OrderLookup() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const fromUrl = params.get("order");
-    if (fromUrl) setOrderId(fromUrl.toUpperCase());
+    const fromUrl = params.get("order")?.toUpperCase() || "";
+    const preset = params.get("email") || params.get("phone") || "";
+    const recents = loadRecentOrders();
+    setRecent(recents);
+    if (fromUrl) setOrderId(fromUrl);
     const saved = loadDetails();
-    if (saved?.email) setEmail(saved.email);
-    setRecent(loadRecentOrders());
+    const match = fromUrl
+      ? recents.find((r) => r.id === fromUrl)
+      : undefined;
+    const autoIdentifier = preset || match?.phone || match?.email || "";
+    if (preset) {
+      setIdentifier(preset);
+    } else if (fromUrl && match) {
+      setIdentifier(autoIdentifier);
+    } else if (saved?.phone || saved?.email) {
+      setIdentifier(saved.phone || saved.email || "");
+    }
+    if (fromUrl && autoIdentifier) void find(fromUrl, autoIdentifier);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const find = async (nextOrder = orderId, nextEmail = email) => {
+  const find = async (nextOrder = orderId, nextIdentifier = identifier) => {
+    const ident = nextIdentifier.trim();
+    const isEmail = ident.includes("@");
     setBusy(true);
     setError("");
     setOrder(null);
-    setOrderId(nextOrder);
-    setEmail(nextEmail);
+    setOrderId(normalizeTypedId(nextOrder));
+    setIdentifier(nextIdentifier);
     try {
       const res = await fetch("/api/orders/lookup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order: nextOrder, email: nextEmail }),
+        body: JSON.stringify(
+          isEmail
+            ? { order: nextOrder, email: ident }
+            : { order: nextOrder, phone: ident }
+        ),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -180,13 +208,24 @@ export function OrderLookup() {
   };
 
   const status: StatusKey = order ? (order.status as StatusKey) : "new";
-  const placed = order
-    ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
-        dateStyle: "medium",
-        timeStyle: "short",
-        timeZone: "Africa/Cairo",
-      }).format(new Date(order.createdAt))
-    : "";
+  const fmtDate = (iso?: string) =>
+    iso
+      ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+          dateStyle: "medium",
+          timeStyle: "short",
+          timeZone: "Africa/Cairo",
+        }).format(new Date(iso))
+      : "";
+  const placed = order ? fmtDate(order.createdAt) : "";
+  const updatedLabel = order ? fmtDate(order.updatedAt) : "";
+  const stepAt = (key: string) => {
+    if (!order) return "";
+    const hist = order.statusHistory?.filter((e) => e.status === key);
+    if (hist && hist.length > 0) return fmtDate(hist[hist.length - 1].at);
+    if (key === order.status) return fmtDate(order.updatedAt || order.createdAt);
+    if (key === "new") return fmtDate(order.createdAt);
+    return "";
+  };
 
   const paymentLabel = order
     ? order.payment === "cod"
@@ -197,10 +236,10 @@ export function OrderLookup() {
     : "";
 
   const timeline = [
-    { key: "new", label: t("track.status.new") },
-    { key: "packed", label: t("track.status.packed") },
-    { key: "shipped", label: t("track.status.shipped") },
-    { key: "delivered", label: t("track.status.delivered") },
+    { key: "new", descKey: "track.step.new" },
+    { key: "packed", descKey: "track.step.packed" },
+    { key: "shipped", descKey: "track.step.shipped" },
+    { key: "delivered", descKey: "track.step.delivered" },
   ] as const;
   const activeIndex = order
     ? Math.max(0, timeline.findIndex((step) => step.key === order.status))
@@ -237,6 +276,56 @@ export function OrderLookup() {
           {t("track.copy")}
         </p>
 
+        {recent.length > 0 && (
+          <div className="mt-8 border border-sand/25 bg-sand/[0.04] p-4">
+            <div className="flex items-center justify-between gap-4">
+              <p className="field-label !mb-0">{t("track.recent")}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  clearRecentOrders();
+                  setRecent([]);
+                }}
+                className="text-[9px] tracking-[0.12em] text-bone/35 uppercase underline underline-offset-4 transition hover:text-bone"
+              >
+                {t("track.clear")}
+              </button>
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-bone/45">
+              {t("track.recentHint")}
+            </p>
+            <ul className="mt-3 divide-y divide-bone/8">
+              {recent.map((entry) => (
+                <li key={entry.id}>
+                  <button
+                    type="button"
+                    onClick={() => void find(entry.id, entry.phone || entry.email)}
+                    className="group flex w-full items-center justify-between gap-4 py-3 text-start"
+                  >
+                    <span className="min-w-0">
+                      <span className="num block text-[11px] tabular-nums tracking-[0.05em] text-bone/70 transition group-hover:text-sand">
+                        {entry.id}
+                      </span>
+                      <span className="mt-0.5 block text-[9.5px] text-bone/30">
+                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+                          day: "numeric",
+                          month: "short",
+                          timeZone: "Africa/Cairo",
+                        }).format(new Date(entry.createdAt))}
+                        {" · "}
+                        {itemCount(entry.items, lang)}
+                      </span>
+                    </span>
+                    <span className="num shrink-0 text-[10.5px] tabular-nums text-bone/45">
+                      {formatEGP(entry.total, lang)}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <div className="mt-8 grid gap-6">
           <div>
             <label htmlFor="order-id" className="field-label">
@@ -246,25 +335,28 @@ export function OrderLookup() {
               id="order-id"
               className="field"
               value={orderId}
-              onChange={(e) => setOrderId(e.target.value.toUpperCase())}
+              onChange={(e) => setOrderId(normalizeTypedId(e.target.value))}
               placeholder="TRV-XXXXXXX"
               autoComplete="off"
               spellCheck={false}
             />
           </div>
           <div>
-            <label htmlFor="order-email" className="field-label">
-              {t("track.email")}
+            <label htmlFor="order-identifier" className="field-label">
+              {t("track.phoneOrEmail")}
             </label>
             <input
-              id="order-email"
-              type="email"
+              id="order-identifier"
               className="field"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              autoComplete="email"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="01xxxxxxxxx"
+              autoComplete="tel"
+              spellCheck={false}
             />
+            <p className="mt-2 text-[10px] text-bone/35">
+              {t("track.identifierHint")}
+            </p>
           </div>
         </div>
 
@@ -276,7 +368,7 @@ export function OrderLookup() {
 
         <button
           type="submit"
-          disabled={busy || !orderId.trim() || !email.trim()}
+          disabled={busy || !orderId.trim() || !identifier.trim()}
           className="btn btn-bone mt-8 min-w-[190px]"
         >
           <span>{busy ? t("track.finding") : t("track.submit")}</span>
@@ -303,52 +395,6 @@ export function OrderLookup() {
           </a>
         </p>
 
-        {recent.length > 0 && (
-          <div className="mt-10 border-t border-bone/10 pt-6">
-            <div className="flex items-center justify-between gap-4">
-              <p className="field-label !mb-0">{t("track.recent")}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  clearRecentOrders();
-                  setRecent([]);
-                }}
-                className="text-[9px] tracking-[0.12em] text-bone/35 uppercase underline underline-offset-4 transition hover:text-bone"
-              >
-                {t("track.clear")}
-              </button>
-            </div>
-            <ul className="mt-3 divide-y divide-bone/8">
-              {recent.map((entry) => (
-                <li key={entry.id}>
-                  <button
-                    type="button"
-                    onClick={() => void find(entry.id, entry.email)}
-                    className="group flex w-full items-center justify-between gap-4 py-3 text-start"
-                  >
-                    <span className="min-w-0">
-                      <span className="num block text-[11px] tabular-nums tracking-[0.05em] text-bone/70 transition group-hover:text-sand">
-                        {entry.id}
-                      </span>
-                      <span className="mt-0.5 block text-[9.5px] text-bone/30">
-                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
-                          day: "numeric",
-                          month: "short",
-                          timeZone: "Africa/Cairo",
-                        }).format(new Date(entry.createdAt))}
-                        {" · "}
-                        {itemCount(entry.items, lang)}
-                      </span>
-                    </span>
-                    <span className="num shrink-0 text-[10.5px] tabular-nums text-bone/45">
-                      {formatEGP(entry.total, lang)}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </form>
 
       <div>
@@ -377,60 +423,139 @@ export function OrderLookup() {
 
             <div className="px-5 py-4 text-[10.5px] text-bone/40 md:px-6">
               {t("track.placed")} · {placed}
+              {!cancelled && (
+                <>
+                  {" · "}
+                  {t("track.updatedAt")} · {updatedLabel}
+                </>
+              )}
             </div>
 
             <div className="border-t border-bone/10 px-5 py-5 md:px-6">
-              <p className="mb-4 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+              <h2 className="display text-[clamp(1.35rem,3vw,1.8rem)] leading-snug">
+                {t(`track.headline.${status}` as Parameters<typeof t>[0])}
+              </h2>
+              <p className="mt-2 max-w-[52ch] text-[12px] leading-relaxed text-bone/55">
+                {t(`track.next.${status}` as Parameters<typeof t>[0])}
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2.5">
+                {!cancelled && order.status !== "delivered" && (
+                  <button
+                    type="button"
+                    onClick={() => void find(order.id, identifier)}
+                    disabled={busy}
+                    className="btn btn-outline min-w-[150px]"
+                  >
+                    <span>{busy ? t("track.finding") : t("track.refresh")}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={copyNumber}
+                  className="btn btn-outline min-w-[150px]"
+                >
+                  <span>{t("track.copyNumber")}</span>
+                </button>
+                <a
+                  href={helpUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-outline min-w-[150px]"
+                >
+                  <span>{t("track.whatsapp")}</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="border-t border-bone/10 px-5 py-5 md:px-6">
+              <p className="mb-5 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
                 {t("track.timeline")}
               </p>
-              <div className="relative">
-                <div className="absolute inset-x-0 top-[5px] h-px bg-bone/12" />
-                <div
-                  className="absolute start-0 top-[5px] h-px bg-sand transition-[width] duration-700 ease-out"
-                  style={{
-                    width: cancelled
-                      ? "0%"
-                      : `${(activeIndex / (timeline.length - 1)) * 100}%`,
-                  }}
-                />
-                <ol className="relative grid grid-cols-4 gap-1">
+              {cancelled ? (
+                <p className="text-[12px] leading-relaxed text-[#c17a63]">
+                  {t("track.next.cancelled")}
+                </p>
+              ) : (
+                <ol className="relative space-y-5">
+                  <span
+                    aria-hidden
+                    className="absolute bottom-2 start-[5px] top-2 w-px bg-bone/12"
+                  />
                   {timeline.map((step, index) => {
-                    const reached = !cancelled && index <= activeIndex;
-                    const current = !cancelled && index === activeIndex;
+                    const reached = index <= activeIndex;
+                    const current = index === activeIndex;
+                    const at = stepAt(step.key);
                     return (
-                      <li key={step.key} className="flex flex-col items-center gap-2">
+                      <li key={step.key} className="relative flex gap-4">
                         <span
                           className={cx(
-                            "h-[11px] w-[11px] rounded-full border transition-colors",
+                            "relative z-10 mt-1 h-[11px] w-[11px] shrink-0 rounded-full border transition-colors",
                             reached
                               ? "border-sand bg-sand"
                               : "border-bone/25 bg-[#0b0b0e]",
                             current && "ring-4 ring-sand/15"
                           )}
                         />
-                        <span
-                          className={cx(
-                            "text-center text-[8.5px] leading-tight tracking-[0.06em] uppercase",
-                            current
-                              ? "text-sand"
-                              : reached
-                                ? "text-bone/55"
-                                : "text-bone/25"
-                          )}
-                        >
-                          {step.label}
-                        </span>
+                        <div className="min-w-0">
+                          <p
+                            className={cx(
+                              "text-[12px] leading-snug",
+                              current
+                                ? "text-sand"
+                                : reached
+                                  ? "text-bone/75"
+                                  : "text-bone/35"
+                            )}
+                          >
+                            {t(step.descKey as Parameters<typeof t>[0])}
+                          </p>
+                          {at ? (
+                            <p className="mt-0.5 text-[10px] text-bone/35">{at}</p>
+                          ) : null}
+                        </div>
                       </li>
                     );
                   })}
                 </ol>
-              </div>
-              {cancelled && (
-                <p className="mt-4 text-[10.5px] text-[#c17a63]">
-                  {t("track.status.cancelled")}
-                </p>
               )}
             </div>
+
+            {order.shipment &&
+              (order.shipment.carrier || order.shipment.trackingNumber) &&
+              !cancelled && (
+                <div className="border-t border-bone/10 px-5 py-4 md:px-6">
+                  <p className="mb-3 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                    {t("track.shipment")}
+                  </p>
+                  {order.shipment.carrier && (
+                    <p className="text-[12px] text-bone/70">
+                      <span className="text-bone/35">{t("track.carrier")}: </span>
+                      {order.shipment.carrier}
+                    </p>
+                  )}
+                  {order.shipment.trackingNumber && (
+                    <p className="mt-1 text-[12px] text-bone/70">
+                      <span className="text-bone/35">
+                        {t("track.trackingNumber")}:{" "}
+                      </span>
+                      <span className="num tabular-nums">
+                        {order.shipment.trackingNumber}
+                      </span>
+                    </p>
+                  )}
+                  {order.shipment.trackingUrl &&
+                    /^https?:\/\//i.test(order.shipment.trackingUrl) && (
+                      <a
+                        href={order.shipment.trackingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline mt-3 min-w-[170px]"
+                      >
+                        <span>{t("track.trackLink")}</span>
+                      </a>
+                    )}
+                </div>
+              )}
 
             <ul className="border-t border-bone/10 px-5 md:px-6">
               {order.items.map((item, index) => {

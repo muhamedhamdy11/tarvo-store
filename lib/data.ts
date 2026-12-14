@@ -40,7 +40,8 @@ export const BRAND = {
   drop: "DROP 001",
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
-  whatsapp: "201281816515",
+  whatsapp: "201104436579",
+  facebook: "tarvo.egypt",
   email: "hello@tarvo.store",
   freeShippingFrom: 2500,
   shippingFlat: 60,
@@ -50,6 +51,12 @@ export const BRAND = {
 export const WHATSAPP_URL = `https://wa.me/${(
   process.env.NEXT_PUBLIC_WHATSAPP || BRAND.whatsapp
 ).replace(/\D/g, "")}`;
+
+export const FACEBOOK_URL = `https://www.facebook.com/${(
+  process.env.NEXT_PUBLIC_FACEBOOK || BRAND.facebook
+)
+  .replace(/^https?:\/\/(www\.)?facebook\.com\//, "")
+  .replace(/\/$/, "")}`;
 
 /** Placeholder hero photograph — replace /public/media/hero-editorial.jpg. */
 export const HERO_IMAGE = "/media/hero-editorial.jpg";

@@ -29,9 +29,9 @@ export async function POST(
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown };
+  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown };
   try {
-    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown };
+    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -93,13 +93,51 @@ export async function POST(
     return NextResponse.json({ ok: true, order: next, collected: true });
   }
 
+  // Shipment details (courier / tracking) shown to the customer on tracking.
+  let shipment:
+    | { carrier: string; trackingNumber: string; trackingUrl: string }
+    | undefined;
+  if (body.shipment !== undefined) {
+    const raw = body.shipment as Record<string, unknown> | null;
+    if (!raw || typeof raw !== "object") {
+      return NextResponse.json({ ok: false, code: "invalid_shipment" }, { status: 400 });
+    }
+    const cleanShip = (v: unknown, max: number) =>
+      typeof v === "string" ? v.trim().slice(0, max) : "";
+    shipment = {
+      carrier: cleanShip(raw.carrier, 80),
+      trackingNumber: cleanShip(raw.trackingNumber, 80),
+      trackingUrl: cleanShip(raw.trackingUrl, 300),
+    };
+    if (shipment.trackingUrl && !/^https?:\/\//i.test(shipment.trackingUrl)) {
+      return NextResponse.json({ ok: false, code: "invalid_shipment" }, { status: 400 });
+    }
+  }
+
+  if (shipment && !isOrderStatus(body.status)) {
+    const next = await updateOrder(order.id, { shipment });
+    if (!next) {
+      return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+    }
+    await appendAudit({
+      action: "shipment",
+      order: order.id,
+      carrier: shipment.carrier,
+      trackingNumber: shipment.trackingNumber,
+    });
+    return NextResponse.json({ ok: true, order: next });
+  }
+
   if (!isOrderStatus(body.status)) {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
 
   const status = body.status;
   const changed = status !== order.status;
-  const next = await updateOrder(order.id, { status });
+  const next = await updateOrder(order.id, {
+    status,
+    ...(shipment ? { shipment } : {}),
+  });
   if (!next) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
@@ -107,7 +145,10 @@ export async function POST(
   let emailed = false;
   if (
     changed &&
-    (status === "shipped" || status === "delivered" || status === "cancelled")
+    (status === "packed" ||
+      status === "shipped" ||
+      status === "delivered" ||
+      status === "cancelled")
   ) {
     emailed = await sendStatusUpdateEmail(next, status);
   }
@@ -115,11 +156,25 @@ export async function POST(
   await appendAudit({ action: "status", order: order.id, from: order.status, to: status, emailed });
 
   if (changed) {
+    const STATUS_AR: Record<string, string> = {
+      new: "تم استلام الطلب",
+      packed: "قيد التجهيز عندنا",
+      shipped: "مع شركة الشحن",
+      delivered: "تم التسليم",
+      cancelled: "تم الإلغاء",
+    };
+    const STATUS_EN: Record<string, string> = {
+      new: "received",
+      packed: "being prepared",
+      shipped: "with the courier",
+      delivered: "delivered",
+      cancelled: "cancelled",
+    };
     await appendNotification({
       type: "status",
       title: {
-        en: `Order ${order.id} is now ${status}`,
-        ar: `حالة الطلب ${order.id} بقت ${status}`,
+        en: `Order ${order.id} is now ${STATUS_EN[status] ?? status}`,
+        ar: `الطلب ${order.id} بقى: ${STATUS_AR[status] ?? status}`,
       },
       link: `/admin/orders/${order.id}`,
     });

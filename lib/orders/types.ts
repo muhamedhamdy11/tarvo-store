@@ -9,6 +9,15 @@ export type OrderStatus =
 
 export type PaymentStatus = "demo" | "pending" | "paid" | "cod" | "refunded";
 
+export type OrderStatusEvent = { status: OrderStatus; at: string };
+
+/** Courier details entered in the admin dashboard; shown to the customer. */
+export type OrderShipment = {
+  carrier: string;
+  trackingNumber: string;
+  trackingUrl: string;
+};
+
 export type OrderItem = {
   id: string;
   slug: string;
@@ -56,6 +65,8 @@ export type Order = {
   };
   collectedAt?: string;
   collectedAmount?: number;
+  shipment?: OrderShipment;
+  statusHistory?: OrderStatusEvent[];
 };
 
 /** Fields safe to show to the customer who proves they own the order. */

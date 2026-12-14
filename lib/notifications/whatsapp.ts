@@ -49,7 +49,7 @@ async function sendViaCallMeBot(text: string, apiKey: string, to: string): Promi
 }
 
 export async function sendOwnerWhatsApp(text: string): Promise<void> {
-  const to = (process.env.WHATSAPP_OWNER_NUMBER || "201281816515").replace(/\D/g, "");
+  const to = (process.env.WHATSAPP_OWNER_NUMBER || "201104436579").replace(/\D/g, "");
   if (!to) return;
 
   const token = process.env.WHATSAPP_TOKEN?.trim();

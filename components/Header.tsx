@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
-import { WHATSAPP_URL } from "@/lib/data";
+import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/data";
 import { Logo, WordmarkBold } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -22,7 +22,8 @@ type IconName =
   | "shield"
   | "star"
   | "instagram"
-  | "whatsapp";
+  | "whatsapp"
+  | "facebook";
 
 function Icon({
   name,
@@ -153,6 +154,13 @@ function Icon({
           strokeLinejoin="round"
         />
       </>
+    ),
+    facebook: (
+      <path
+        d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5H16V4.9c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4V11H7.5v3h2.3v7h3.7Z"
+        fill="currentColor"
+        stroke="none"
+      />
     ),
     menu: (
       <>
@@ -307,6 +315,15 @@ export function Header() {
                 className="hidden transition hover:text-bone sm:block"
               >
                 <Icon name="whatsapp" className="h-3.5 w-3.5" />
+              </a>
+              <a
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Facebook"
+                className="hidden transition hover:text-bone sm:block"
+              >
+                <Icon name="facebook" className="h-3.5 w-3.5" />
               </a>
               <span className="hidden h-3 w-px bg-bone/15 sm:block" />
               <LangToggle />

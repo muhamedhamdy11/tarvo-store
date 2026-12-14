@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ADMIN_COPY, ADMIN_STATUSES, type AdminLang } from "@/lib/admin-copy";
-import type { OrderStatus } from "@/lib/orders/types";
+import type { OrderShipment, OrderStatus } from "@/lib/orders/types";
 
 export function OrderActions({
   orderId,
@@ -15,6 +15,8 @@ export function OrderActions({
   collectedAmount,
   collectedLabel,
   accounts,
+  initialShipment,
+  statusHistory,
 }: {
   orderId: string;
   initialStatus: OrderStatus;
@@ -25,6 +27,8 @@ export function OrderActions({
   collectedAmount?: number;
   collectedLabel?: string;
   accounts: Array<{ id: string; name: string }>;
+  initialShipment?: OrderShipment;
+  statusHistory?: Array<{ status: OrderStatus; atLabel: string }>;
 }) {
   const c = ADMIN_COPY[lang];
   const router = useRouter();
@@ -38,7 +42,32 @@ export function OrderActions({
   const [collectMsg, setCollectMsg] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
-  const save = async () => {
+  const [carrier, setCarrier] = useState(initialShipment?.carrier ?? "");
+  const [trackingNumber, setTrackingNumber] = useState(
+    initialShipment?.trackingNumber ?? ""
+  );
+  const [trackingUrl, setTrackingUrl] = useState(
+    initialShipment?.trackingUrl ?? ""
+  );
+  const [busyShip, setBusyShip] = useState(false);
+
+  const FLOW: OrderStatus[] = ["new", "packed", "shipped", "delivered"];
+  const flowIdx = FLOW.indexOf(initialStatus);
+  const nextStatus =
+    flowIdx >= 0 && flowIdx < FLOW.length - 1 ? FLOW[flowIdx + 1] : null;
+  const nextLabel =
+    nextStatus === "packed"
+      ? c.nextPreparing
+      : nextStatus === "shipped"
+        ? c.nextHanded
+        : nextStatus === "delivered"
+          ? c.nextDelivered
+          : "";
+
+  const save = async (
+    targetStatus: OrderStatus = status,
+    includeShipment = false
+  ) => {
     setBusy(true);
     setMessage("");
     setError("");
@@ -46,7 +75,12 @@ export function OrderActions({
       const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status }),
+        body: JSON.stringify({
+          status: targetStatus,
+          ...(includeShipment
+            ? { shipment: { carrier, trackingNumber, trackingUrl } }
+            : {}),
+        }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok) {
@@ -59,6 +93,37 @@ export function OrderActions({
       setError(c.saveFailed);
     }
     setBusy(false);
+  };
+
+  const quickSave = () => {
+    if (!nextStatus) return;
+    setStatus(nextStatus);
+    void save(nextStatus, true);
+  };
+
+  const saveShipmentOnly = async () => {
+    setBusyShip(true);
+    setMessage("");
+    setError("");
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          shipment: { carrier, trackingNumber, trackingUrl },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setError(c.saveFailed);
+      } else {
+        setMessage(c.shipmentSaved);
+        router.refresh();
+      }
+    } catch {
+      setError(c.saveFailed);
+    }
+    setBusyShip(false);
   };
 
   const resend = async () => {
@@ -104,6 +169,52 @@ export function OrderActions({
 
   return (
     <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
+      <div className="mb-6 border-b border-bone/10 pb-6">
+        <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+          {c.shipmentTitle}
+        </p>
+        <p className="mt-2 text-[11px] leading-relaxed text-bone/40">
+          {c.shipmentHint}
+        </p>
+        <div className="mt-4 grid gap-3">
+          <input
+            className="field"
+            value={carrier}
+            onChange={(e) => setCarrier(e.target.value)}
+            placeholder={c.carrier}
+            aria-label={c.carrier}
+            autoComplete="off"
+          />
+          <input
+            className="field"
+            value={trackingNumber}
+            onChange={(e) => setTrackingNumber(e.target.value)}
+            placeholder={c.trackingNumber}
+            aria-label={c.trackingNumber}
+            autoComplete="off"
+            dir="ltr"
+          />
+          <input
+            className="field"
+            value={trackingUrl}
+            onChange={(e) => setTrackingUrl(e.target.value)}
+            placeholder={c.trackingUrl}
+            aria-label={c.trackingUrl}
+            autoComplete="off"
+            dir="ltr"
+            inputMode="url"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => void saveShipmentOnly()}
+          disabled={busyShip}
+          className="btn btn-outline mt-3 min-w-[190px]"
+        >
+          <span>{busyShip ? c.saving : c.saveShipment}</span>
+        </button>
+      </div>
+
       <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
         {c.changeStatus}
       </p>
@@ -122,18 +233,58 @@ export function OrderActions({
         </select>
         <button
           type="button"
-          onClick={save}
+          onClick={() => void save()}
           disabled={busy || status === initialStatus}
           className="btn btn-bone min-w-[150px]"
         >
           <span>{busy ? c.saving : c.saveStatus}</span>
         </button>
+        {nextStatus && (
+          <button
+            type="button"
+            onClick={quickSave}
+            disabled={busy}
+            className="btn btn-outline min-w-[170px]"
+          >
+            <span>{nextLabel}</span>
+            <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
+              <path
+                d="M5 12h14m-6-6 6 6-6 6"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </button>
+        )}
       </div>
 
       {(message || error) && (
         <p className={`mt-3 text-[11px] ${error ? "text-[#e0a08c]" : "text-sand"}`}>
           {error || message}
         </p>
+      )}
+
+      {statusHistory && statusHistory.length > 0 && (
+        <div className="mt-5 border-t border-bone/10 pt-4">
+          <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+            {c.historyTitle}
+          </p>
+          <ul className="mt-2 space-y-1">
+            {[...statusHistory].reverse().map((e, i) => (
+              <li
+                key={`${e.status}-${i}`}
+                className="flex items-baseline justify-between gap-3 text-[10.5px] text-bone/45"
+              >
+                <span>{c.statusLabels[e.status]}</span>
+                <span dir="ltr" className="tabular-nums">
+                  {e.atLabel}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       <div className="mt-6 border-t border-bone/10 pt-5">

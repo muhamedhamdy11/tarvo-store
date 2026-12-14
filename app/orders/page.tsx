@@ -9,8 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: ar ? "تابع طلبك — TARVO" : "Track your order — TARVO",
     description: ar
-      ? "دوّر على طلبك برقم الطلب والإيميل اللي استخدمته وقت الشراء."
-      : "Find your order with your order number and the email used at checkout.",
+      ? "تابع طلبك برقم الطلب ورقم الموبايل أو الإيميل اللي استخدمته وقت الشراء — أو من طلباتك على الجهاز ده."
+      : "Track your order with your order number and the mobile or email used at checkout — or from your orders on this device.",
     robots: { index: false, follow: false },
   };
 }
