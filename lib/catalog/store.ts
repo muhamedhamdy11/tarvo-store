@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import {
   CATEGORIES,
   DEFAULT_PROMOS,
@@ -338,7 +339,7 @@ async function writeRawState(state: CatalogState): Promise<CatalogState> {
   return state;
 }
 
-export async function getCatalogState(): Promise<CatalogState> {
+async function getCatalogStateUncached(): Promise<CatalogState> {
   const raw = await readRawState();
   let products: Product[];
   try {
@@ -355,6 +356,9 @@ export async function getCatalogState(): Promise<CatalogState> {
     promos: sanitizePromos(raw.promos),
   };
 }
+
+/** One catalog read per request: layout, metadata and the page itself share it. */
+export const getCatalogState = cache(getCatalogStateUncached);
 
 export async function getCatalogProducts(): Promise<Product[]> {
   return (await getCatalogState()).products;

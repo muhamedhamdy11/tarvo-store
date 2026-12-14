@@ -149,6 +149,13 @@ UGC wall (needs real customers/photos).
   the order, incrementing promo usage or sending emails; express fee is
   single-sourced from BRAND.expressFee on server and client. Still planned
   before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
-  traffic, dependency audit, and CSP starting in report-only mode. All
+  traffic, dependency audit, and CSP starting in report-only mode. Update
+  (Dec 2026): catalog reads are deduped per request (React cache), the
+  sitemap includes /size-guide, production dependencies audit clean
+  (patched sharp/tar + postcss override to 8.5.35 instead of a forced Next
+  major upgrade; one high `tar` advisory remains in dev-only tooling).
+  PDP edits from the dashboard were verified to reflect immediately. Still
+  planned: broader cache/ISR tuning if traffic demands it, and CSP in
+  report-only mode first. All
   prices, texts and seed data remain placeholders until the real products
   land.
