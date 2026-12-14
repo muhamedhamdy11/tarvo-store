@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { OrderLookup } from "@/components/orders/OrderLookup";
+import { ContactForm } from "@/components/orders/ContactForm";
 
 export async function generateMetadata(): Promise<Metadata> {
   const store = await cookies();
@@ -26,6 +27,7 @@ export default function OrdersPage() {
       />
       <div className="wrap relative">
         <OrderLookup />
+        <ContactForm />
       </div>
     </section>
   );

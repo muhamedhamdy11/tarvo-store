@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Bi, Product } from "@/lib/data";
 import { formatEGP, cx } from "@/lib/format";
 import { AdminLogout } from "./AdminLogout";
+import { NotificationsBell } from "./NotificationsBell";
 
 const C = {
   ar: {
@@ -299,6 +300,7 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
           >
             {c.store}
           </Link>
+          <NotificationsBell lang={lang} />
           <AdminLogout label={c.signOut} />
         </div>
       </div>

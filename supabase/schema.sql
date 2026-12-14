@@ -53,3 +53,15 @@ create table if not exists public.accounting (
 alter table public.accounting enable row level security;
 
 grant select, insert, update, delete on public.accounting to service_role;
+
+-- Admin notifications feed (orders, exchanges, signups, complaints).
+-- One row (id = 'main') holding { items: [...] } as JSON.
+create table if not exists public.notifications (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.notifications enable row level security;
+
+grant select, insert, update, delete on public.notifications to service_role;

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import { getAccountingState, saveAccountingState } from "@/lib/accounting/store";
+import { appendNotification } from "@/lib/notifications/store";
 import {
   appendAudit,
   getOrder,
@@ -81,6 +82,14 @@ export async function POST(
       console.error("[orders] collect treasury save failed", e)
     );
     await appendAudit({ action: "collect", order: order.id, amount: order.total, accountId });
+    await appendNotification({
+      type: "collection",
+      title: {
+        en: `Cash collected for order ${order.id} — ${order.total} EGP`,
+        ar: `تم تحصيل كاش الأوردر ${order.id} — ${order.total} ج.م`,
+      },
+      link: `/admin/orders/${order.id}`,
+    });
     return NextResponse.json({ ok: true, order: next, collected: true });
   }
 
@@ -104,6 +113,17 @@ export async function POST(
   }
 
   await appendAudit({ action: "status", order: order.id, from: order.status, to: status, emailed });
+
+  if (changed) {
+    await appendNotification({
+      type: "status",
+      title: {
+        en: `Order ${order.id} is now ${status}`,
+        ar: `حالة الطلب ${order.id} بقت ${status}`,
+      },
+      link: `/admin/orders/${order.id}`,
+    });
+  }
 
   return NextResponse.json({ ok: true, order: next, emailed });
 }

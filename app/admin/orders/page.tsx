@@ -3,6 +3,7 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminLogout } from "@/components/admin/AdminLogout";
+import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { listOrders } from "@/lib/orders/store";
@@ -109,6 +110,7 @@ export default async function AdminOrdersPage() {
             >
               {c.exportCsv}
             </a>
+            <NotificationsBell lang={lang} />
             <AdminLogout label={c.signOut} />
           </div>
         </div>

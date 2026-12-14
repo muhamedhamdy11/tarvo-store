@@ -36,6 +36,7 @@ export function Footer() {
         { label: t("footer.materials"), href: "/#standard" },
         { label: t("footer.instagram"), href: "https://instagram.com/tarvo_eg" },
         { label: t("footer.whatsapp"), href: WHATSAPP_URL },
+        { label: "0128 181 6515", href: "tel:+201281816515" },
       ],
     },
   ];

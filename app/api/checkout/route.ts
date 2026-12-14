@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { BRAND } from "@/lib/data";
 import { getCatalogProducts } from "@/lib/catalog/store";
+import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { sendOrderEmails } from "@/lib/orders/email";
 import type { Order, OrderItem } from "@/lib/orders/types";
@@ -246,6 +247,15 @@ export async function POST(request: Request) {
 
   try {
     await createOrder(order);
+    await appendNotification({
+      type: "order",
+      title: {
+        en: `New order ${id} — ${total} EGP`,
+        ar: `طلب جديد ${id} — ${total} ج.م`,
+      },
+      body: `${first} ${last} · ${phone}`,
+      link: `/admin/orders/${id}`,
+    });
   } catch (error) {
     console.error("[checkout] order store failed", error);
     return fail(

@@ -10,6 +10,7 @@ import type {
 } from "@/lib/accounting/store";
 import { formatEGP, cx } from "@/lib/format";
 import { AdminLogout } from "./AdminLogout";
+import { NotificationsBell } from "./NotificationsBell";
 import { downloadAccountingExcel } from "@/lib/accounting/excel";
 
 const C = {
@@ -360,6 +361,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
           >
             <span>{c.dlExcel}</span>
           </button>
+          <NotificationsBell lang={lang} />
           <AdminLogout label={c.signOut} />
         </div>
       </div>

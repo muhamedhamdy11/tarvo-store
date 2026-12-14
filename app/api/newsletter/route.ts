@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createHmac } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
+import { appendNotification } from "@/lib/notifications/store";
 
 export const runtime = "nodejs";
 
@@ -129,9 +130,21 @@ export async function POST(request: Request) {
   };
 
   try {
-    if (await forwardToWebhook(payload)) return json({ ok: true });
-    if (await createResendContact(email)) return json({ ok: true });
-    if (await writeDevSink(payload)) return json({ ok: true });
+    const delivered =
+      (await forwardToWebhook(payload)) ||
+      (await createResendContact(email)) ||
+      (await writeDevSink(payload));
+    if (delivered) {
+      await appendNotification({
+        type: "newsletter",
+        title: {
+          en: `New newsletter signup: ${email}`,
+          ar: `اشتراك جديد في النشرة: ${email}`,
+        },
+        link: "/admin/orders",
+      });
+      return json({ ok: true });
+    }
   } catch (error) {
     console.error("[newsletter] delivery failed", error);
     return json({ ok: false, code: "failed" }, 502);

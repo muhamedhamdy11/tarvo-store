@@ -401,15 +401,20 @@ export function CartDrawer() {
                 href={shareUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-3 block w-full text-center text-[10px] tracking-[0.16em] text-sand/80 uppercase transition hover:text-sand"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-[#25D366]/50 bg-[#25D366]/10 px-5 py-3 text-[11px] font-medium tracking-[0.08em] text-[#4ce080] uppercase transition hover:bg-[#25D366]/20"
               >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden>
+                  <path
+                    d="M20 11.6a8 8 0 1 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinejoin="round"
+                  />
+                </svg>
                 {t("cart.share")}
               </a>
-              <button
-                onClick={() => setOpen(false)}
-                className="mt-3 w-full text-center text-[10px] tracking-[0.16em] text-bone/40 uppercase transition hover:text-bone"
-              >
-                {t("cart.continue")}
+              <button onClick={() => setOpen(false)} className="btn btn-outline mt-3 w-full">
+                <span>{t("cart.continue")}</span>
               </button>
             </div>
           </>

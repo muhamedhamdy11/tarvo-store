@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appendAudit, getOrder } from "@/lib/orders/store";
+import { appendNotification } from "@/lib/notifications/store";
 
 export const runtime = "nodejs";
 
@@ -86,6 +87,16 @@ export async function POST(request: Request) {
     reason,
     note: note || undefined,
     result: "requested",
+  });
+
+  await appendNotification({
+    type: "exchange",
+    title: {
+      en: `New exchange request ${order.id} — size ${wantedSize}`,
+      ar: `طلب استبدال جديد ${order.id} — المقاس المطلوب ${wantedSize}`,
+    },
+    body: `${order.customer.first} ${order.customer.last} · ${itemId}`,
+    link: `/admin/orders/${order.id}`,
   });
 
   return NextResponse.json({ ok: true });
