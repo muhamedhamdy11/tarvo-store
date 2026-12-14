@@ -156,7 +156,7 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             {c.studio}
           </p>
           <h1 className="display mt-3 text-[clamp(2rem,5vw,3.6rem)]">{c.title}</h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/45">{c.subtitle}</p>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/70">{c.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex overflow-hidden rounded-full border border-bone/20 text-[10px] tracking-[0.12em] uppercase">
@@ -206,7 +206,7 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
         </p>
       )}
 
-      {products === null && !error && <p className="mt-10 text-[12px] text-bone/40">{c.loading}</p>}
+      {products === null && !error && <p className="mt-10 text-[12px] text-bone/65">{c.loading}</p>}
 
       {products && !draft && (
         <>
@@ -252,7 +252,7 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
           </div>
 
           {products.length === 0 ? (
-            <p className="mt-10 text-[12px] text-bone/40">{c.empty}</p>
+            <p className="mt-10 text-[12px] text-bone/65">{c.empty}</p>
           ) : (
             <div className="mt-8 grid gap-4">
               {products.map((p) => (
@@ -264,13 +264,13 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                   <img src={p.image} alt="" className="h-20 w-16 shrink-0 rounded-[2px] object-cover" />
                   <div className="min-w-0 flex-1">
                     <p className="display text-[17px] leading-tight">{lang === "ar" ? p.name.ar : p.name.en}</p>
-                    <p className="mt-0.5 text-[11px] text-bone/40">
+                    <p className="mt-0.5 text-[11px] text-bone/65">
                       {lang === "ar" ? p.name.en : p.name.ar} · {p.id} · /{p.slug}
                     </p>
                     <p className="num mt-1 text-[12px] tabular-nums text-bone/70">
                       {formatEGP(p.price, lang)}
                       {p.compareAt && (
-                        <span className="ms-2 text-bone/30 line-through">{formatEGP(p.compareAt, lang)}</span>
+                        <span className="ms-2 text-bone/55 line-through">{formatEGP(p.compareAt, lang)}</span>
                       )}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-2">

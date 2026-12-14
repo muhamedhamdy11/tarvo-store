@@ -20,13 +20,13 @@ function GuideTable({ kind }: { kind: "tops" | "bottoms" }) {
         <table className="w-full min-w-[420px] border-collapse text-start">
           <thead>
             <tr className="border-b border-bone/15">
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                 {t("common.size")}
               </th>
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                 {t(`size.${secondary}` as "size.chest")}
               </th>
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                 {t(`size.${tertiary}` as "size.length")}
               </th>
             </tr>
@@ -68,7 +68,7 @@ export function SizeGuidePageClient() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-start justify-between gap-6 border-t border-bone/10 pt-6">
-          <p className="max-w-md text-[11px] leading-relaxed text-bone/45">{t("size.note")}</p>
+          <p className="max-w-md text-[11px] leading-relaxed text-bone/70">{t("size.note")}</p>
           <a
             href={WHATSAPP_URL}
             target="_blank"

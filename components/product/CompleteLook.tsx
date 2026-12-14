@@ -52,8 +52,8 @@ export function CompleteLook({ product }: { product: Product }) {
     <div className="mt-16 border-t border-bone/10 pt-10 md:mt-20">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h2 className="display text-h3">{t("product.complete")}</h2>
-        <p className="num text-[12px] tabular-nums text-bone/40">
-          <span className="me-2 text-[9px] tracking-[0.14em] text-bone/35 uppercase">
+        <p className="num text-[12px] tabular-nums text-bone/65">
+          <span className="me-2 text-[9px] tracking-[0.14em] text-bone/60 uppercase">
             {t("look.totalLabel")}
           </span>
           {formatEGP(lookTotal, lang)}
@@ -94,7 +94,7 @@ export function CompleteLook({ product }: { product: Product }) {
       </div>
 
       <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-md text-[11px] leading-relaxed text-bone/35">
+        <p className="max-w-md text-[11px] leading-relaxed text-bone/60">
           {t("look.note")}
         </p>
         <button type="button" onClick={addAll} className="btn btn-outline shrink-0">

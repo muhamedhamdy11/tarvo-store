@@ -50,7 +50,7 @@ export default async function AdminOrdersPage() {
           </pre>
           <a
             href="/"
-            className="mt-8 inline-block text-[10px] tracking-[0.14em] text-bone/45 uppercase underline underline-offset-4 transition hover:text-bone"
+            className="mt-8 inline-block text-[10px] tracking-[0.14em] text-bone/70 uppercase underline underline-offset-4 transition hover:text-bone"
           >
             {c.back}
           </a>
@@ -88,12 +88,12 @@ export default async function AdminOrdersPage() {
             <h1 className="display mt-3 text-[clamp(2.2rem,5vw,3.6rem)]">
               {c.title}
             </h1>
-            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/45">
+            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/70">
               {c.subtitle}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <span className="num text-[11px] tabular-nums text-bone/40">
+            <span className="num text-[11px] tabular-nums text-bone/65">
               {orders.length} {c.title.toLowerCase()} · {pieces} {c.items.toLowerCase()}
             </span>
             <a
@@ -125,7 +125,7 @@ export default async function AdminOrdersPage() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-col gap-2 text-[10.5px] leading-relaxed text-bone/35 md:flex-row md:items-center md:justify-between">
+        <div className="mt-5 flex flex-col gap-2 text-[10.5px] leading-relaxed text-bone/60 md:flex-row md:items-center md:justify-between">
           <p className="max-w-2xl">{c.storageNote}</p>
           {process.env.VERCEL === "1" && !(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) && (
             <p className="max-w-md text-[#e0a08c]">{c.serverlessWarning}</p>

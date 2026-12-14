@@ -150,7 +150,7 @@ export function ProductCard({
               {bi(product.name)}
             </Link>
           </h3>
-          <p className="mt-1 text-[11px] tracking-[0.04em] text-bone/40">
+          <p className="mt-1 text-[11px] tracking-[0.04em] text-bone/65">
             {bi(product.subtitle)}
           </p>
         </div>
@@ -159,7 +159,7 @@ export function ProductCard({
             {formatEGP(product.price, lang)}
           </div>
           {product.compareAt && (
-            <div className="num mt-1 text-[11px] leading-none tabular-nums text-bone/30 line-through">
+            <div className="num mt-1 text-[11px] leading-none tabular-nums text-bone/55 line-through">
               {formatEGP(product.compareAt, lang)}
             </div>
           )}
@@ -175,7 +175,7 @@ export function ProductCard({
             style={{ background: c.hex }}
           />
         ))}
-        <span className="ms-auto text-[9px] tracking-[0.18em] text-bone/25 uppercase">
+        <span className="ms-auto text-[9px] tracking-[0.18em] text-bone/55 uppercase">
           {product.gender === "women" ? bi({ en: "Women", ar: "نسائي" }) : product.gender === "men" ? bi({ en: "Men", ar: "رجالي" }) : bi({ en: "Unisex", ar: "للجنسين" })}
         </span>
       </div>

@@ -74,7 +74,7 @@ export function Lookbook() {
             <p className="eyebrow mb-4">{t("home.lookKicker")}</p>
             <h2 className="display text-h3">{t("home.lookTitle")}</h2>
           </div>
-          <p className="pb-2 text-[10px] tracking-[0.18em] text-bone/35 uppercase">
+          <p className="pb-2 text-[10px] tracking-[0.18em] text-bone/60 uppercase">
             {t("home.lookHint")}
           </p>
         </div>

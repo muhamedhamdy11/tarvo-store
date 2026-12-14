@@ -104,7 +104,7 @@ export function Faq() {
 
           <div className="lg:col-span-8">
             <Accordion items={FAQ} />
-            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[10px] tracking-[0.14em] text-ink/40 uppercase">
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[10px] tracking-[0.14em] text-ink/65 uppercase">
               <span>{bi({ en: "Secure payments", ar: "دفع آمن" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
               <span>{bi({ en: "14-day exchanges", ar: "استبدال ١٤ يوم" })}</span>

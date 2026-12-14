@@ -44,7 +44,7 @@ export function ContactForm() {
       <h2 className="display text-[clamp(1.6rem,4vw,2.4rem)]">
         {ar ? "عندك شكوى أو استفسار؟" : "Complaint or question?"}
       </h2>
-      <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-bone/45">
+      <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-bone/70">
         {ar
           ? "اكتب رسالتك وهنرد عليك على الرقم اللي هتسيبه. أو كلمنا واتساب مباشرة في أي وقت."
           : "Write your message and we will reply on the number you leave. Or message us on WhatsApp anytime."}

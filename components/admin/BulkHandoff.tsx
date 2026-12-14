@@ -127,7 +127,7 @@ export function BulkHandoff({
       </p>
 
       {orders.length === 0 ? (
-        <p className="mt-4 text-[12px] text-bone/40">{c.handoffEmpty}</p>
+        <p className="mt-4 text-[12px] text-bone/65">{c.handoffEmpty}</p>
       ) : (
         <>
           <ul className="mt-5 divide-y divide-bone/8">
@@ -145,7 +145,7 @@ export function BulkHandoff({
                   </span>
                   <span className="min-w-0 flex-1 truncate text-[12px] text-bone/75">
                     {o.customer.first} {o.customer.last}
-                    <span className="text-bone/35">
+                    <span className="text-bone/60">
                       {" "}
                       · {o.customer.governorate} · {o.customer.phone}
                     </span>

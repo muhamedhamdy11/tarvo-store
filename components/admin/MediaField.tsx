@@ -197,7 +197,7 @@ export function MediaField({
           <p
             className={cx(
               "text-[10px] leading-relaxed",
-              error ? "text-[#e0a08c]" : message ? "text-sand" : "text-bone/30"
+              error ? "text-[#e0a08c]" : message ? "text-sand" : "text-bone/55"
             )}
             role={error ? "alert" : undefined}
           >

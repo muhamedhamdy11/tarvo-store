@@ -152,7 +152,7 @@ export function SizeGuide({
           {suggested && (
             <p className="mt-3 text-[12.5px] text-sand">
               {lang === "ar" ? `المقاس المناسب لك غالبًا: ${suggested}` : `Your likely size: ${suggested}`}
-              <span className="mt-1 block text-[10.5px] text-bone/40">
+              <span className="mt-1 block text-[10.5px] text-bone/65">
                 {lang === "ar"
                   ? "تقدير تقريبي بناءً على الطول والوزن — قارنه بجدول المقاسات بالسنتيمتر بالأسفل."
                   : "A rough estimate from height & weight — compare it with the centimetre chart below."}
@@ -165,13 +165,13 @@ export function SizeGuide({
           <table className="w-full min-w-[420px] border-collapse text-start">
             <thead>
               <tr className="border-b border-bone/15">
-                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                   {t("common.size")}
                 </th>
-                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                   {t(`size.${secondary}` as "size.chest")}
                 </th>
-                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/40 uppercase">
+                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                   {t(`size.${tertiary}` as "size.length")}
                 </th>
               </tr>
@@ -193,7 +193,7 @@ export function SizeGuide({
         </div>
 
         <div className="mt-6 flex items-start justify-between gap-6 border-t border-bone/10 pt-4">
-          <p className="text-[11px] text-bone/45">{t("size.note")}</p>
+          <p className="text-[11px] text-bone/70">{t("size.note")}</p>
           <a
             href={WHATSAPP_URL}
             target="_blank"

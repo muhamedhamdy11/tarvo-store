@@ -43,7 +43,7 @@ export function WelcomePromo() {
       <div className="wrap flex items-center justify-between gap-4 py-3">
         <p className="text-[11.5px] leading-relaxed text-bone/75">
           <span className="font-medium text-sand">{t("welcome.title")}</span>
-          <span className="mx-2 text-bone/25">·</span>
+          <span className="mx-2 text-bone/55">·</span>
           {t("welcome.copy")}{" "}
           <span
             dir="ltr"

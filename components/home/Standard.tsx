@@ -38,19 +38,19 @@ export function Standard() {
             <div className="mt-10 grid grid-cols-3 gap-4 border-y border-ink/15 py-6" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">40</div>
-                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/45 uppercase">
+                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
                   {lang === "ar" ? "كم نصف القطر" : "km radius"}
                 </div>
               </div>
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">06</div>
-                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/45 uppercase">
+                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
                   {t("home.pieces")}
                 </div>
               </div>
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">0%</div>
-                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/45 uppercase">
+                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
                   {lang === "ar" ? "بلاستيك" : "plastic"}
                 </div>
               </div>
@@ -92,12 +92,12 @@ export function Standard() {
                   <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-bone/55 uppercase">
                     Charcoal wool
                   </span>
-                  <RotatingSeal className="absolute -bottom-6 -end-6 h-24 w-24 text-bone/40" />
+                  <RotatingSeal className="absolute -bottom-6 -end-6 h-24 w-24 text-bone/65" />
                 </div>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-ink/40 uppercase">
+            <div className="mt-3 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
               <span>TARVO — The standard</span>
               <span>Cairo, EG — 30.04° N</span>
             </div>
@@ -113,7 +113,7 @@ export function Standard() {
               style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
             >
               <div className="flex items-baseline gap-3">
-                <span className="num text-[11px] text-ink/35">{p.n}</span>
+                <span className="num text-[11px] text-ink/60">{p.n}</span>
                 <h3 className="display text-[22px]">{t(p.key)}</h3>
               </div>
               <p className="mt-2.5 max-w-xs text-[12.5px] leading-relaxed text-ink/55">
@@ -124,7 +124,7 @@ export function Standard() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
-          <span className="text-[8.5px] tracking-[0.22em] text-ink/40 uppercase">
+          <span className="text-[8.5px] tracking-[0.22em] text-ink/65 uppercase">
             {lang === "ar" ? "فهرس الخامات" : "Material index"}
           </span>
           {MATERIALS.map((m) => (
@@ -134,7 +134,7 @@ export function Standard() {
                 style={{ background: m.hex }}
               />
               <span className="text-[10.5px] text-ink/65">{bi(m.name)}</span>
-              <span className="num text-[9px] text-ink/35">{m.spec}</span>
+              <span className="num text-[9px] text-ink/60">{m.spec}</span>
             </div>
           ))}
         </div>

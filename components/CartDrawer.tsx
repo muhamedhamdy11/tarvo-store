@@ -218,7 +218,7 @@ export function CartDrawer() {
                             >
                               {bi(product.name)}
                             </Link>
-                            <p className="mt-0.5 text-[9.5px] tracking-[0.14em] text-bone/40 uppercase">
+                            <p className="mt-0.5 text-[9.5px] tracking-[0.14em] text-bone/65 uppercase">
                               {bi(color.name)} · {line.size}
                             </p>
                           </div>
@@ -227,7 +227,7 @@ export function CartDrawer() {
                               remove(line.key);
                               push(t("toast.removed"));
                             }}
-                            className="text-bone/30 transition hover:text-bone"
+                            className="text-bone/55 transition hover:text-bone"
                             aria-label={t("common.remove")}
                           >
                             <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none">
@@ -290,7 +290,7 @@ export function CartDrawer() {
                           <p className="display truncate text-[12.5px] group-hover:text-sand">
                             {bi(product.name)}
                           </p>
-                          <p className="num mt-0.5 text-[9.5px] tabular-nums text-bone/35">
+                          <p className="num mt-0.5 text-[9.5px] tabular-nums text-bone/60">
                             {formatEGP(product.price, lang)}
                           </p>
                         </div>
@@ -389,7 +389,7 @@ export function CartDrawer() {
                 </span>
               </div>
 
-              <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/35">
+              <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/60">
                 <span>{lang === "ar" ? "الوصول المتوقع" : "Estimated delivery"}</span>
                 <span className="text-bone/55">{estimate}</span>
               </p>

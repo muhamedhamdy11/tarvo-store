@@ -86,7 +86,7 @@ export function ShopClient({
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
                 category === "all"
                   ? "bg-bone text-ink"
-                  : "text-bone/45 hover:text-bone"
+                  : "text-bone/70 hover:text-bone"
               }`}
             >
               {bi({ en: "All pieces", ar: "كل القطع" })}
@@ -98,7 +98,7 @@ export function ShopClient({
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
                   category === c.key
                     ? "bg-bone text-ink"
-                    : "text-bone/45 hover:text-bone"
+                    : "text-bone/70 hover:text-bone"
                 }`}
               >
                 {bi(c.label)}
@@ -107,7 +107,7 @@ export function ShopClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden text-[9.5px] tracking-[0.16em] text-bone/35 uppercase xl:block">
+            <span className="hidden text-[9.5px] tracking-[0.16em] text-bone/60 uppercase xl:block">
               {filtered.length} {t("shop.count")}
             </span>
             <div className="relative">
@@ -121,7 +121,7 @@ export function ShopClient({
                 <option value="low" className="bg-ink">{t("shop.sortLow")}</option>
                 <option value="high" className="bg-ink">{t("shop.sortHigh")}</option>
               </select>
-              <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-bone/40">
+              <span className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-bone/65">
                 <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
                   <path d="m2 4.5 4 4 4-4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                 </svg>
@@ -154,7 +154,7 @@ export function ShopClient({
         )}
 
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">
-          <p className="max-w-md text-[13px] leading-relaxed text-bone/45">
+          <p className="max-w-md text-[13px] leading-relaxed text-bone/70">
             {bi({
               en: "Drop 001 is a closed run of six pieces. When a size sells out, it does not come back.",
               ar: "تشكيلة ٠٠١ دفعة محدودة من ست قطع. عند نفاد مقاس، لا يعود توفره.",

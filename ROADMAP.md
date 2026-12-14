@@ -158,8 +158,9 @@ UGC wall (needs real customers/photos).
   major upgrade; one high `tar` advisory remains in dev-only tooling).
   PDP edits from the dashboard were verified to reflect immediately. Cart
   drawer and PDP sticky bar use `inert` when closed (no focusable elements
-  inside aria-hidden subtrees; Lighthouse a11y 93→96, only muted-label
-  color-contrast remains as a deliberate design tradeoff). Still
+  inside aria-hidden subtrees). Muted-text contrast floor raised sitewide
+  (bone/ink opacities 25–45% → 55–70%, same hues/hierarchy), taking the PDP
+  Lighthouse accessibility score to 100 with no layout or identity change. Still
   planned: broader cache/ISR tuning if traffic demands it. CSP itself
   shipped report-only (Dec 2026) and was console-scanned clean across
   home/PDP/shop/checkout/size-guide/admin; enforcing it is a later

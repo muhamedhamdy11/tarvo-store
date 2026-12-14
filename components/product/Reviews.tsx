@@ -21,7 +21,7 @@ function Stars({ value, className = "h-3.5 w-3.5" }: { value: number; className?
         <svg
           key={n}
           viewBox="0 0 24 24"
-          className={cx(className, n <= Math.round(value) ? "fill-sand text-sand" : "fill-none text-bone/25")}
+          className={cx(className, n <= Math.round(value) ? "fill-sand text-sand" : "fill-none text-bone/55")}
           aria-hidden
         >
           <path
@@ -138,7 +138,7 @@ export function Reviews({ productId }: { productId: string }) {
       </div>
 
       {reviews.length === 0 ? (
-        <p className="mt-6 max-w-md text-[12.5px] leading-relaxed text-bone/40">
+        <p className="mt-6 max-w-md text-[12.5px] leading-relaxed text-bone/65">
           {t("reviews.empty")}
         </p>
       ) : (
@@ -153,7 +153,7 @@ export function Reviews({ productId }: { productId: string }) {
                     {t("reviews.verified")}
                   </span>
                 )}
-                <span className="text-[10px] text-bone/30">{fmtDate(r.createdAt)}</span>
+                <span className="text-[10px] text-bone/55">{fmtDate(r.createdAt)}</span>
               </div>
               <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-bone/65">
                 {r.text}
@@ -180,7 +180,7 @@ export function Reviews({ productId }: { productId: string }) {
             >
               <svg
                 viewBox="0 0 24 24"
-                className={cx("h-6 w-6", n <= rating ? "fill-sand text-sand" : "fill-none text-bone/25")}
+                className={cx("h-6 w-6", n <= rating ? "fill-sand text-sand" : "fill-none text-bone/55")}
                 aria-hidden
               >
                 <path
@@ -242,7 +242,7 @@ export function Reviews({ productId }: { productId: string }) {
         <button type="submit" disabled={busy} className="btn btn-outline mt-5 min-w-[170px]">
           <span>{busy ? t("reviews.sending") : t("reviews.submit")}</span>
         </button>
-        <p className="mt-3 text-[10px] text-bone/30">{bi({ en: "Reviews with an order number and email from a delivered order appear instantly and carry a verified badge.", ar: "التقييمات المرتبطة برقم طلب تم تسليمه بتظهر فورًا وبتحمل علامة موثّق." })}</p>
+        <p className="mt-3 text-[10px] text-bone/55">{bi({ en: "Reviews with an order number and email from a delivered order appear instantly and carry a verified badge.", ar: "التقييمات المرتبطة برقم طلب تم تسليمه بتظهر فورًا وبتحمل علامة موثّق." })}</p>
       </form>
     </section>
   );

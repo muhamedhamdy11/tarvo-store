@@ -364,7 +364,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
             {c.studio}
           </p>
           <h1 className="display mt-3 text-[clamp(2rem,5vw,3.6rem)]">{c.title}</h1>
-          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/45">{c.subtitle}</p>
+          <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/70">{c.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex overflow-hidden rounded-full border border-bone/20 text-[10px] tracking-[0.12em] uppercase">
@@ -403,7 +403,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
         <p className="mt-5 rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">{error}</p>
       )}
 
-      {!state && !error && <p className="mt-10 text-[12px] text-bone/40">{c.loading}</p>}
+      {!state && !error && <p className="mt-10 text-[12px] text-bone/65">{c.loading}</p>}
 
       {state && (
         <>
@@ -495,15 +495,15 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                   { label: c.payablesTotal, value: egp(payablesTotal) },
                 ].map((kpi) => (
                   <div key={kpi.label} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-5">
-                    <p className="text-[10px] tracking-[0.16em] text-bone/40 uppercase">{kpi.label}</p>
+                    <p className="text-[10px] tracking-[0.16em] text-bone/65 uppercase">{kpi.label}</p>
                     <p className="num mt-2 text-[22px] tabular-nums">{kpi.value}</p>
                   </div>
                 ))}
               </div>
-              <p className="mt-4 text-[11px] leading-relaxed text-bone/40">
+              <p className="mt-4 text-[11px] leading-relaxed text-bone/65">
                 {c.ordersCount}: {report.profit.ordersCount} · {c.demoExcluded}: {report.profit.excludedDemoCount}
               </p>
-              <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-bone/35">{c.profitNote}</p>
+              <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-bone/60">{c.profitNote}</p>
               {report.monthly && (
                 <div className="mt-8">
                   <h3 className="display text-[20px]">{c.monthlyOps}</h3>
@@ -525,12 +525,12 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                       },
                     ].map((kpi) => (
                       <div key={kpi.label} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
-                        <p className="text-[10px] tracking-[0.14em] text-bone/40 uppercase">{kpi.label}</p>
+                        <p className="text-[10px] tracking-[0.14em] text-bone/65 uppercase">{kpi.label}</p>
                         <p className="num mt-1.5 text-[17px] tabular-nums">{kpi.value}</p>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-[11px] text-bone/35">{c.monthlyNote}</p>
+                  <p className="mt-3 text-[11px] text-bone/60">{c.monthlyNote}</p>
                 </div>
               )}
               {report.profit.missingCost.length > 0 && (
@@ -544,7 +544,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
               <div className="mt-4 overflow-x-auto rounded-[3px] border border-bone/12">
                 <table className="w-full min-w-[640px] text-start text-[12px]">
                   <thead>
-                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/45">
+                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/70">
                       <th className="px-4 py-3 font-medium">{c.product}</th>
                       <th className="px-4 py-3 font-medium">{c.soldQty}</th>
                       <th className="px-4 py-3 font-medium">{c.prodRevenue}</th>
@@ -637,7 +637,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                     <div key={s.id} className="flex flex-wrap items-center gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
                       <div className="min-w-0 flex-1">
                         <p className="display text-[17px] leading-tight">{s.name}</p>
-                        <p className="mt-0.5 text-[11px] text-bone/40" dir="ltr">
+                        <p className="mt-0.5 text-[11px] text-bone/65" dir="ltr">
                           {[s.phone, s.email].filter(Boolean).join(" · ")}
                         </p>
                         <p className="num mt-1 text-[12px] tabular-nums text-bone/70">
@@ -817,7 +817,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                       <div key={p.id} className="flex flex-wrap items-center gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
                         <div className="min-w-0 flex-1">
                           <p className="display text-[16px] leading-tight">{sup?.name ?? "—"}</p>
-                          <p className="mt-0.5 text-[11px] text-bone/40">
+                          <p className="mt-0.5 text-[11px] text-bone/65">
                             {p.date} · {p.lines.map((l) => `${l.desc} ×${l.qty}`).join("، ")}
                           </p>
                           <p className="num mt-1 text-[12px] tabular-nums text-bone/70">
@@ -855,7 +855,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {(report?.balances ?? []).map((b) => (
                   <div key={b.accountId} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-5">
-                    <p className="text-[10px] tracking-[0.16em] text-bone/40 uppercase">{b.name}</p>
+                    <p className="text-[10px] tracking-[0.16em] text-bone/65 uppercase">{b.name}</p>
                     <p className="num mt-2 text-[22px] tabular-nums">{egp(b.balance)}</p>
                   </div>
                 ))}
@@ -964,7 +964,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
               <div className="mt-8 overflow-x-auto rounded-[3px] border border-bone/12">
                 <table className="w-full min-w-[680px] text-start text-[12px]">
                   <thead>
-                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/45">
+                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/70">
                       <th className="px-4 py-3 font-medium">{c.date}</th>
                       <th className="px-4 py-3 font-medium">{c.account}</th>
                       <th className="px-4 py-3 font-medium">{c.category}</th>
@@ -990,7 +990,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                               type="button"
                               onClick={() => void persist({ ...state, entries: state.entries.filter((x) => x.id !== e.id) })}
                               disabled={saving}
-                              className="text-bone/40 underline underline-offset-4 transition hover:text-[#e0a08c]"
+                              className="text-bone/65 underline underline-offset-4 transition hover:text-[#e0a08c]"
                             >
                               {c.del}
                             </button>
@@ -1081,11 +1081,11 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                   <div key={rec.id} className="flex flex-wrap items-center gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4">
                     <div className="min-w-0 flex-1">
                       <p className="text-[13px] text-bone/80">{rec.label}</p>
-                      <p className="num mt-0.5 text-[11.5px] tabular-nums text-bone/45">
+                      <p className="num mt-0.5 text-[11.5px] tabular-nums text-bone/70">
                         {egp(rec.amount)} · {state.accounts.find((a) => a.id === rec.accountId)?.name ?? "—"} · {c.recDay}: {rec.dayOfMonth}
                       </p>
                     </div>
-                    <span className={cx("rounded-full border px-3 py-1 text-[9px] tracking-[0.12em] uppercase", rec.active ? "border-sand/40 text-sand" : "border-bone/20 text-bone/40")}>
+                    <span className={cx("rounded-full border px-3 py-1 text-[9px] tracking-[0.12em] uppercase", rec.active ? "border-sand/40 text-sand" : "border-bone/20 text-bone/65")}>
                       {rec.active ? c.active : c.inactive}
                     </span>
                     <button
@@ -1120,11 +1120,11 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
           {tab === "customers" && (
             <div className="mt-8 overflow-x-auto rounded-[3px] border border-bone/12">
               {(report?.customers.length ?? 0) === 0 ? (
-                <p className="p-6 text-[12px] text-bone/40">{c.customersEmpty}</p>
+                <p className="p-6 text-[12px] text-bone/65">{c.customersEmpty}</p>
               ) : (
                 <table className="w-full min-w-[760px] text-start text-[12px]">
                   <thead>
-                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/45">
+                    <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/70">
                       <th className="px-4 py-3 font-medium">{c.name}</th>
                       <th className="px-4 py-3 font-medium">{c.phone}</th>
                       <th className="px-4 py-3 font-medium">{c.governorate}</th>
@@ -1142,7 +1142,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                         <tr key={cu.email} className="border-b border-bone/8">
                           <td className="px-4 py-3">
                             {cu.name}
-                            <span className="block text-[10px] text-bone/35" dir="ltr">{cu.email}</span>
+                            <span className="block text-[10px] text-bone/60" dir="ltr">{cu.email}</span>
                           </td>
                           <td className="num px-4 py-3 tabular-nums" dir="ltr">{cu.phone}</td>
                           <td className="px-4 py-3">{cu.governorate}</td>

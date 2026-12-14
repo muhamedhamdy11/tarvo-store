@@ -176,7 +176,7 @@ export function ProductDetail({ product }: { product: Product }) {
     <>
       <section className="pb-28 pt-[120px] md:pt-[136px] lg:pb-24">
         <div className="wrap">
-          <nav className="flex items-center gap-2 text-[9.5px] tracking-[0.14em] text-bone/35 uppercase">
+          <nav className="flex items-center gap-2 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase">
             <Link href="/" className="transition hover:text-bone">{lang === "ar" ? "الرئيسية" : "Home"}</Link>
             <span className="text-bone/20">/</span>
             <Link href="/shop" className="transition hover:text-bone">{t("product.breadcrumb")}</Link>
@@ -236,7 +236,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </button>
               </div>
 
-              <div className="mt-4 hidden items-center justify-between text-[8.5px] tracking-[0.18em] text-bone/30 uppercase md:flex">
+              <div className="mt-4 hidden items-center justify-between text-[8.5px] tracking-[0.18em] text-bone/55 uppercase md:flex">
                 <span>{t("product.lowStock")}</span>
                 <span>{product.drop} — {new Date().getFullYear()}</span>
               </div>
@@ -249,7 +249,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <span className="dot-live" />
                   {t("home.kicker")}
                 </span>
-                <span className="text-[9px] tracking-[0.18em] text-bone/35 uppercase">
+                <span className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">
                   {lang === "ar" ? "صنع في القاهرة" : "Made in Cairo"}
                 </span>
               </div>
@@ -257,7 +257,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <h1 className="display mt-4 text-[clamp(2.1rem,4.4vw,3.5rem)]">
                 {bi(product.name)}
               </h1>
-              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/40 uppercase">
+              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
                 {bi(product.subtitle)} · {product.drop}
               </p>
 
@@ -266,7 +266,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   {formatEGP(product.price, lang)}
                 </span>
                 {product.compareAt && (
-                  <span className="num text-[13px] leading-none tabular-nums text-bone/30 line-through">
+                  <span className="num text-[13px] leading-none tabular-nums text-bone/55 line-through">
                     {formatEGP(product.compareAt, lang)}
                   </span>
                 )}
@@ -283,7 +283,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span className="field-label !mb-0">
                       {t("common.color")} — {bi(color.name)}
                     </span>
-                    <span className="text-[9px] tracking-[0.14em] text-bone/25 uppercase">
+                    <span className="text-[9px] tracking-[0.14em] text-bone/55 uppercase">
                       {lang === "ar"
                         ? product.colors.length === 1
                           ? "لون واحد"
@@ -327,7 +327,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span className="field-label !mb-0">
                       {t("common.size")}
                       {!oneSize && !size && (
-                        <span className="ms-2 normal-case tracking-normal text-bone/30">
+                        <span className="ms-2 normal-case tracking-normal text-bone/55">
                           — {t("common.selectSize")}
                         </span>
                       )}
@@ -442,7 +442,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   </button>
                 </div>
 
-                <p className="flex items-center gap-2 text-[11px] text-bone/45">
+                <p className="flex items-center gap-2 text-[11px] text-bone/70">
                   <span className="h-1 w-1 shrink-0 rounded-full bg-sand" />
                   <span>
                     {lang === "ar" ? "شحن مجاني للطلبات فوق ٢٬٥٠٠ ج.م" : "Free shipping over 2,500 EGP"} · {estimate}
@@ -459,14 +459,14 @@ export function ProductDetail({ product }: { product: Product }) {
                   <TruckIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("checkout.standard")}</p>
-                    <p className="text-[9.5px] text-bone/35">{t("checkout.standardTime")}</p>
+                    <p className="text-[9.5px] text-bone/60">{t("checkout.standardTime")}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3 text-bone/50">
                   <ReturnIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("footer.returns")}</p>
-                    <p className="text-[9.5px] text-bone/35">{lang === "ar" ? "خلال ١٤ يوم" : "Within 14 days"}</p>
+                    <p className="text-[9.5px] text-bone/60">{lang === "ar" ? "خلال ١٤ يوم" : "Within 14 days"}</p>
                   </div>
                 </div>
               </div>
@@ -475,11 +475,11 @@ export function ProductDetail({ product }: { product: Product }) {
                 <Row title={t("product.fit")} defaultOpen>
                   <p>{bi(product.fit)}</p>
                   {product.modelFit && (
-                    <p className="mt-2 text-bone/45">
+                    <p className="mt-2 text-bone/70">
                       {t("product.modelWears")} {bi(product.modelFit)}
                     </p>
                   )}
-                  <p className="mt-2 text-bone/35">{t("size.note")}</p>
+                  <p className="mt-2 text-bone/60">{t("size.note")}</p>
                 </Row>
                 <Row title={t("product.fabric")}>
                   <p>{bi(product.fabric)}</p>
@@ -500,7 +500,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </Row>
               </div>
 
-              <p className="mt-6 flex items-center gap-2 text-[9.5px] tracking-[0.12em] text-bone/30 uppercase">
+              <p className="mt-6 flex items-center gap-2 text-[9.5px] tracking-[0.12em] text-bone/55 uppercase">
                 <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
                   <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.2" />
                   <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.2" />

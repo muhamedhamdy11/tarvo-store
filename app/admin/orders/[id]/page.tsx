@@ -100,7 +100,7 @@ export default async function AdminOrderPage({
         <AdminNav />
         <Link
           href="/admin/orders"
-          className="inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/40 uppercase transition hover:text-bone"
+          className="inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/65 uppercase transition hover:text-bone"
         >
           <svg viewBox="0 0 24 24" className="h-3 w-3 rtl:rotate-180" fill="none">
             <path
@@ -116,13 +116,13 @@ export default async function AdminOrderPage({
 
         <div className="mt-6 flex flex-wrap items-start justify-between gap-5 border-b border-bone/10 pb-6">
           <div>
-            <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+            <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
               {c.order}
             </p>
             <h1 className="num mt-2 text-[clamp(1.7rem,4vw,2.4rem)] tabular-nums tracking-[0.04em] text-sand">
               {order.id}
             </h1>
-            <p className="mt-2 text-[11px] text-bone/40">
+            <p className="mt-2 text-[11px] text-bone/65">
               {c.placed} · {placed}
             </p>
           </div>
@@ -130,7 +130,7 @@ export default async function AdminOrderPage({
             <span
               className={`rounded-full border px-3 py-1.5 text-[8.5px] tracking-[0.12em] uppercase ${
                 order.status === "cancelled"
-                  ? "border-bone/15 text-bone/35"
+                  ? "border-bone/15 text-bone/60"
                   : "border-sand/35 text-sand"
               }`}
             >
@@ -147,7 +147,7 @@ export default async function AdminOrderPage({
 
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
           <div>
-            <h2 className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+            <h2 className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
               {c.summary}
             </h2>
             <ul className="mt-4 border-t border-bone/12">
@@ -171,7 +171,7 @@ export default async function AdminOrderPage({
                         />
                       ) : (
                         <span className="absolute inset-0 grid place-items-center">
-                          <Mark className="h-5 w-5 text-bone/25" hole={false} />
+                          <Mark className="h-5 w-5 text-bone/55" hole={false} />
                         </span>
                       )}
                     </div>
@@ -179,7 +179,7 @@ export default async function AdminOrderPage({
                       <p className="display truncate text-[14px]">
                         {lang === "ar" ? item.name.ar : item.name.en}
                       </p>
-                      <p className="mt-0.5 text-[9.5px] tracking-[0.08em] text-bone/35 uppercase">
+                      <p className="mt-0.5 text-[9.5px] tracking-[0.08em] text-bone/60 uppercase">
                         {item.size} ·{" "}
                         {lang === "ar" ? item.color.ar : item.color.en} · ×
                         {item.qty}
@@ -233,7 +233,7 @@ export default async function AdminOrderPage({
 
             {order.note && (
               <div className="mt-6 border border-bone/12 bg-bone/[0.02] p-4">
-                <p className="text-[9px] tracking-[0.16em] text-bone/35 uppercase">
+                <p className="text-[9px] tracking-[0.16em] text-bone/60 uppercase">
                   {c.note}
                 </p>
                 <p className="mt-2 text-[12px] leading-relaxed text-bone/65">
@@ -245,7 +245,7 @@ export default async function AdminOrderPage({
 
           <aside className="space-y-6">
             <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
-              <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+              <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                 {c.customer}
               </p>
               <p className="mt-3 text-[14px] text-bone/85">
@@ -268,7 +268,7 @@ export default async function AdminOrderPage({
                     {order.customer.phone}
                   </a>
                 </p>
-                <p className="pt-2 text-bone/40">
+                <p className="pt-2 text-bone/65">
                   {c.deliverTo}
                   <br />
                   <span className="text-bone/70">
@@ -288,16 +288,16 @@ export default async function AdminOrderPage({
               </div>
 
               <div className="mt-5 border-t border-bone/10 pt-4">
-                <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                   {c.emails}
                 </p>
-                <div className="mt-2 flex justify-between text-[10.5px] text-bone/45">
+                <div className="mt-2 flex justify-between text-[10.5px] text-bone/70">
                   <span>{c.customerEmail}</span>
                   <span className={order.emails.customer ? "text-sand" : ""}>
                     {order.emails.customer ? c.sent : c.notSent}
                   </span>
                 </div>
-                <div className="mt-1 flex justify-between text-[10.5px] text-bone/45">
+                <div className="mt-1 flex justify-between text-[10.5px] text-bone/70">
                   <span>{c.ownerEmail}</span>
                   <span className={order.emails.owner ? "text-sand" : ""}>
                     {order.emails.owner ? c.sent : c.notSent}
@@ -307,7 +307,7 @@ export default async function AdminOrderPage({
             </div>
 
             <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
-              <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+              <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                 {c.orderProfitTitle}
               </p>
               <div className="mt-4 space-y-1.5 text-[11.5px] text-bone/55">
@@ -330,7 +330,7 @@ export default async function AdminOrderPage({
                   <span className="num tabular-nums text-bone/80">−{money(profit.courierCost)}</span>
                 </div>
                 {profit.codFee > 0 && (
-                  <div className="flex justify-between text-bone/40">
+                  <div className="flex justify-between text-bone/65">
                     <span>{c.profitCod}</span>
                     <span className="num tabular-nums">{money(profit.codFee)}</span>
                   </div>
@@ -343,12 +343,12 @@ export default async function AdminOrderPage({
                     {money(profit.netProfit)}
                   </span>
                 </div>
-                <p className="pt-1 text-[10px] text-bone/35">
+                <p className="pt-1 text-[10px] text-bone/60">
                   {c.profitMargin}: {profit.marginPct}%
                 </p>
               </div>
               {profit.courierCostEstimated && (
-                <p className="mt-3 text-[10.5px] leading-relaxed text-bone/40">
+                <p className="mt-3 text-[10.5px] leading-relaxed text-bone/65">
                   {c.profitCourierEstimated}
                 </p>
               )}
@@ -358,7 +358,7 @@ export default async function AdminOrderPage({
                 </p>
               )}
               {(order.mode === "demo" || order.status === "cancelled") && (
-                <p className="mt-2 text-[10.5px] text-bone/35">{c.profitExcluded}</p>
+                <p className="mt-2 text-[10.5px] text-bone/60">{c.profitExcluded}</p>
               )}
             </div>
 

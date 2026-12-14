@@ -106,7 +106,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
         </span>
 
         <div className="wrap relative">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/30">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/55">
             <Link
               href="/policies"
               className="inline-flex items-center gap-2.5 transition hover:text-bone"
@@ -135,7 +135,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                             className={`group flex items-center gap-3 rounded-[2px] px-2 py-2 text-[11.5px] transition ${
                               isActive
                                 ? "bg-bone/[0.05] text-bone"
-                                : "text-bone/45 hover:text-bone"
+                                : "text-bone/70 hover:text-bone"
                             }`}
                           >
                             <span className="num text-[8.5px] tabular-nums text-sand/50">
@@ -162,7 +162,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                           className={`group flex gap-2.5 text-[10.5px] leading-relaxed transition ${
                             active === section.id
                               ? "text-sand"
-                              : "text-bone/35 hover:text-bone/75"
+                              : "text-bone/60 hover:text-bone/75"
                           }`}
                         >
                           <span className="num pt-[1px] text-[8px] tabular-nums opacity-60">
@@ -176,7 +176,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                 </div>
 
                 <div className="mt-8 border-t border-bone/10 pt-5">
-                  <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-bone/30">
+                  <p className="flex items-center gap-2 text-[9px] uppercase tracking-[0.16em] text-bone/55">
                     {t("policy.updated")}
                   </p>
                   <p className="mt-1.5 text-[11px] text-bone/55">
@@ -205,7 +205,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                 {bi(policy.intro)}
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[8.5px] uppercase tracking-[0.16em] text-bone/30">
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[8.5px] uppercase tracking-[0.16em] text-bone/55">
                 <span>
                   {t("policy.updated")} · {bi(POLICY_UPDATED)}
                 </span>
@@ -227,7 +227,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                       <p className="display text-[clamp(1.5rem,3.2vw,2.3rem)] leading-none text-sand">
                         {bi(stat.value)}
                       </p>
-                      <p className="mt-2.5 text-[8.5px] leading-relaxed uppercase tracking-[0.12em] text-bone/35">
+                      <p className="mt-2.5 text-[8.5px] leading-relaxed uppercase tracking-[0.12em] text-bone/60">
                         {bi(stat.label)}
                       </p>
                     </div>
@@ -239,7 +239,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                 <summary className="cursor-pointer list-none text-[9.5px] uppercase tracking-[0.16em] text-bone/55 marker:hidden">
                   <span className="inline-flex w-full items-center justify-between gap-3">
                     {t("policy.onThisPage")}
-                    <span className="text-[14px] text-bone/30">+</span>
+                    <span className="text-[14px] text-bone/55">+</span>
                   </span>
                 </summary>
                 <ul className="mt-4 grid gap-2 border-t border-bone/10 pt-4">
@@ -247,7 +247,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
-                        className="flex gap-2.5 text-[11.5px] text-bone/45 transition hover:text-bone"
+                        className="flex gap-2.5 text-[11.5px] text-bone/70 transition hover:text-bone"
                       >
                         <span className="num text-[9px] text-sand/50">
                           {String(i + 1).padStart(2, "0")}
@@ -309,7 +309,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <p className="eyebrow">{t("policy.helpTitle")}</p>
-                    <p className="mt-3 max-w-[36ch] text-[12.5px] leading-relaxed text-bone/45">
+                    <p className="mt-3 max-w-[36ch] text-[12.5px] leading-relaxed text-bone/70">
                       {t("policy.helpCopy")}
                     </p>
                   </div>
@@ -340,9 +340,9 @@ export function PolicyView({ policy }: { policy: Policy }) {
                   href={`/policies/${prev.slug}`}
                   className="group flex items-center gap-4 border border-bone/10 p-5 transition hover:border-bone/30"
                 >
-                  <Arrow className="h-4 w-4 rotate-180 text-bone/25 transition group-hover:-translate-x-1 group-hover:text-sand rtl:rotate-0 rtl:group-hover:translate-x-1" />
+                  <Arrow className="h-4 w-4 rotate-180 text-bone/55 transition group-hover:-translate-x-1 group-hover:text-sand rtl:rotate-0 rtl:group-hover:translate-x-1" />
                   <span className="min-w-0">
-                    <span className="block text-[8px] uppercase tracking-[0.18em] text-bone/30">
+                    <span className="block text-[8px] uppercase tracking-[0.18em] text-bone/55">
                       {t("policy.prev")} — {String(((idx - 1 + POLICIES.length) % POLICIES.length) + 1).padStart(2, "0")}
                     </span>
                     <span className="display mt-1 block truncate text-[17px]">
@@ -355,14 +355,14 @@ export function PolicyView({ policy }: { policy: Policy }) {
                   className="group flex items-center justify-between gap-4 border border-bone/10 p-5 text-end transition hover:border-bone/30"
                 >
                   <span className="min-w-0">
-                    <span className="block text-[8px] uppercase tracking-[0.18em] text-bone/30">
+                    <span className="block text-[8px] uppercase tracking-[0.18em] text-bone/55">
                       {t("policy.next")} — {String(((idx + 1) % POLICIES.length) + 1).padStart(2, "0")}
                     </span>
                     <span className="display mt-1 block truncate text-[17px]">
                       {bi(next.label)}
                     </span>
                   </span>
-                  <Arrow className="h-4 w-4 text-bone/25 transition group-hover:translate-x-1 group-hover:text-sand rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+                  <Arrow className="h-4 w-4 text-bone/55 transition group-hover:translate-x-1 group-hover:text-sand rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                 </Link>
               </nav>
 

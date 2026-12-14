@@ -71,7 +71,7 @@ export function Preloader() {
               TARVO
             </span>
           </div>
-          <p className="mt-3 text-[9px] tracking-[0.32em] text-bone/40 uppercase">
+          <p className="mt-3 text-[9px] tracking-[0.32em] text-bone/65 uppercase">
             Wear your everyday
           </p>
         </div>
@@ -80,7 +80,7 @@ export function Preloader() {
           <div className="pl-bar">
             <span style={{ transform: `scaleX(${pct / 100})` }} />
           </div>
-          <div className="mt-4 flex items-center justify-between text-[10px] tracking-[0.2em] text-bone/45 uppercase">
+          <div className="mt-4 flex items-center justify-between text-[10px] tracking-[0.2em] text-bone/70 uppercase">
             <span>Drop 001</span>
             <span className="num tabular-nums text-bone/80">{pct}%</span>
           </div>

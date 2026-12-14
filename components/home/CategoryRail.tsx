@@ -143,7 +143,7 @@ export function CategoryRail() {
             type="button"
             onClick={() => scroll(-1)}
             aria-label="Scroll categories"
-            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-bone/45 transition hover:bg-bone/10 hover:text-bone sm:grid"
+            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-bone/70 transition hover:bg-bone/10 hover:text-bone sm:grid"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:rotate-180" fill="none">
               <path
@@ -180,7 +180,7 @@ export function CategoryRail() {
             type="button"
             onClick={() => scroll(1)}
             aria-label="Scroll categories"
-            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-bone/45 transition hover:bg-bone/10 hover:text-bone sm:grid"
+            className="hidden h-10 w-10 shrink-0 place-items-center rounded-full text-bone/70 transition hover:bg-bone/10 hover:text-bone sm:grid"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:rotate-180" fill="none">
               <path

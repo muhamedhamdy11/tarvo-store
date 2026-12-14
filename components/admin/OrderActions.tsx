@@ -173,10 +173,10 @@ export function OrderActions({
   return (
     <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
       <div className="mb-6 border-b border-bone/10 pb-6">
-        <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+        <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
           {c.shipmentTitle}
         </p>
-        <p className="mt-2 text-[11px] leading-relaxed text-bone/40">
+        <p className="mt-2 text-[11px] leading-relaxed text-bone/65">
           {c.shipmentHint}
         </p>
         <div className="mt-4 grid gap-3">
@@ -231,7 +231,7 @@ export function OrderActions({
         </button>
       </div>
 
-      <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+      <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
         {c.changeStatus}
       </p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -284,14 +284,14 @@ export function OrderActions({
 
       {statusHistory && statusHistory.length > 0 && (
         <div className="mt-5 border-t border-bone/10 pt-4">
-          <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+          <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
             {c.historyTitle}
           </p>
           <ul className="mt-2 space-y-1">
             {[...statusHistory].reverse().map((e, i) => (
               <li
                 key={`${e.status}-${i}`}
-                className="flex items-baseline justify-between gap-3 text-[10.5px] text-bone/45"
+                className="flex items-baseline justify-between gap-3 text-[10.5px] text-bone/70"
               >
                 <span>{c.statusLabels[e.status]}</span>
                 <span dir="ltr" className="tabular-nums">
@@ -304,7 +304,7 @@ export function OrderActions({
       )}
 
       <div className="mt-6 border-t border-bone/10 pt-5">
-        <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+        <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
           {c.emails}
         </p>
         {emailConfigured ? (
@@ -322,7 +322,7 @@ export function OrderActions({
             )}
           </>
         ) : (
-          <p className="mt-3 text-[11px] leading-relaxed text-bone/40">
+          <p className="mt-3 text-[11px] leading-relaxed text-bone/65">
             {c.emailDisabled}
           </p>
         )}
@@ -330,7 +330,7 @@ export function OrderActions({
 
       {payment === "cod" && (
         <div className="mt-6 border-t border-bone/10 pt-5">
-          <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+          <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
             {c.collectTitle}
           </p>
           {collectedAt ? (
@@ -368,7 +368,7 @@ export function OrderActions({
               )}
             </>
           ) : (
-            <p className="mt-3 text-[11px] leading-relaxed text-bone/40">{c.collectHint}</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-bone/65">{c.collectHint}</p>
           )}
         </div>
       )}

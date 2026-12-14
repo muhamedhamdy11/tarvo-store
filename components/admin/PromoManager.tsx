@@ -222,15 +222,15 @@ export function PromoManager({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="display text-[22px]">{c.title}</h2>
-          <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/45">{c.hint}</p>
+          <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/70">{c.hint}</p>
         </div>
-        <span className="rounded-full border border-bone/15 px-3 py-1.5 text-[9px] tracking-[0.1em] text-bone/35 uppercase">
+        <span className="rounded-full border border-bone/15 px-3 py-1.5 text-[9px] tracking-[0.1em] text-bone/60 uppercase">
           {c.savedLive}
         </span>
       </div>
 
       {rows.length === 0 ? (
-        <p className="mt-6 text-[12px] text-bone/40">{c.noCodes}</p>
+        <p className="mt-6 text-[12px] text-bone/65">{c.noCodes}</p>
       ) : (
         <ul className="mt-5 grid gap-3">
           {rows.map((p) => {
@@ -264,7 +264,7 @@ export function PromoManager({
                       "ms-auto rounded-full border px-3 py-1 text-[9px] tracking-[0.1em] uppercase",
                       p.active && !dead
                         ? "border-sand/50 text-sand"
-                        : "border-bone/20 text-bone/45"
+                        : "border-bone/20 text-bone/70"
                     )}
                   >
                     {status}
@@ -294,13 +294,13 @@ export function PromoManager({
                         }}
                         onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
                       />
-                      <span className="text-[13px] text-bone/40">%</span>
+                      <span className="text-[13px] text-bone/65">%</span>
                     </div>
                   </label>
                   <p className="min-w-0 flex-1 pb-2 text-[11.5px] leading-relaxed text-bone/55">
                     {describe(p, c)}
                     {(p.usedCount ?? 0) > 0 && (
-                      <span className="ms-1 text-bone/30">{c.used.replace("{n}", String(p.usedCount))}</span>
+                      <span className="ms-1 text-bone/55">{c.used.replace("{n}", String(p.usedCount))}</span>
                     )}
                   </p>
                 </div>
@@ -309,7 +309,7 @@ export function PromoManager({
                 )}
 
                 <details className="mt-3">
-                  <summary className="cursor-pointer list-none text-[9.5px] tracking-[0.1em] text-bone/35 uppercase transition hover:text-bone/60">
+                  <summary className="cursor-pointer list-none text-[9.5px] tracking-[0.1em] text-bone/60 uppercase transition hover:text-bone/60">
                     {c.advanced}
                   </summary>
                   <div className="mt-3 grid gap-3 sm:grid-cols-3">
@@ -461,7 +461,7 @@ export function PromoManager({
                   }
                 }}
               />
-              <span className="text-[13px] text-bone/40">%</span>
+              <span className="text-[13px] text-bone/65">%</span>
             </div>
           </label>
           <button type="button" disabled={saving} onClick={addPromo} className="btn btn-bone">
@@ -479,7 +479,7 @@ export function PromoManager({
           >
             {c.suggest}
           </button>
-          <p className="text-[10px] leading-relaxed text-bone/35">{c.addHint}</p>
+          <p className="text-[10px] leading-relaxed text-bone/60">{c.addHint}</p>
         </div>
         {formError && <p className="mt-2 text-[11px] text-[#e0a08c]">{formError}</p>}
       </div>

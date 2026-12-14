@@ -99,7 +99,7 @@ export function ConsentAnalytics() {
               {t("consent.copy")}
             </p>
             {!configured && (
-              <p className="mt-2 max-w-[58ch] text-[10.5px] leading-relaxed text-bone/35">
+              <p className="mt-2 max-w-[58ch] text-[10.5px] leading-relaxed text-bone/60">
                 {t("consent.preview")}
               </p>
             )}
@@ -120,7 +120,7 @@ export function ConsentAnalytics() {
               </button>
               <Link
                 href="/policies/privacy"
-                className="text-[9.5px] tracking-[0.12em] text-bone/35 underline decoration-bone/15 underline-offset-4 transition hover:text-bone/80"
+                className="text-[9.5px] tracking-[0.12em] text-bone/60 underline decoration-bone/15 underline-offset-4 transition hover:text-bone/80"
               >
                 {t("consent.learn")}
               </Link>

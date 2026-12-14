@@ -50,10 +50,10 @@ export function Footer() {
         <div className="grid gap-14 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <Wordmark className="text-[30px] text-bone" />
-            <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-bone/45">
+            <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-bone/70">
               {t("footer.note")}
             </p>
-            <div className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.18em] text-bone/40 uppercase">
+            <div className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.18em] text-bone/65 uppercase">
               <span className="dot-live" />
               {t("home.kicker")}
             </div>
@@ -62,7 +62,7 @@ export function Footer() {
           <div className="grid grid-cols-3 gap-x-5 gap-y-10 sm:gap-10">
             {columns.map((col) => (
               <div key={col.title}>
-                <h4 className="mb-5 text-[9px] tracking-[0.22em] text-bone/35 uppercase">
+                <h4 className="mb-5 text-[9px] tracking-[0.22em] text-bone/60 uppercase">
                   {col.title}
                 </h4>
                 <ul className="space-y-2.5">
@@ -95,7 +95,7 @@ export function Footer() {
 
         <div className="mt-16 border-t border-bone/10 pt-6">
           <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[9.5px] tracking-[0.16em] text-bone/30 uppercase">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[9.5px] tracking-[0.16em] text-bone/55 uppercase">
               <span>{t("common.copy")}</span>
               <span className="hidden text-bone/20 md:inline">·</span>
               <span>{t("common.madeIn")}</span>
@@ -103,7 +103,7 @@ export function Footer() {
 
             <nav
               aria-label={t("footer.legal")}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] tracking-[0.14em] text-bone/35 uppercase"
+              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase"
             >
               <Link
                 href="/policies/privacy"
@@ -137,7 +137,7 @@ export function Footer() {
               {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY", "CASH"].map((m) => (
                 <span
                   key={m}
-                  className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/30"
+                  className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/55"
                 >
                   {m}
                 </span>
@@ -145,7 +145,7 @@ export function Footer() {
             </div>
             <button
               onClick={scrollTop}
-              className="flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/45 uppercase transition hover:text-bone"
+              className="flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/70 uppercase transition hover:text-bone"
             >
               {t("footer.top")}
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">

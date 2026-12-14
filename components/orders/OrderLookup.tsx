@@ -295,12 +295,12 @@ export function OrderLookup() {
                   clearRecentOrders();
                   setRecent([]);
                 }}
-                className="text-[9px] tracking-[0.12em] text-bone/35 uppercase underline underline-offset-4 transition hover:text-bone"
+                className="text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
               >
                 {t("track.clear")}
               </button>
             </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-bone/45">
+            <p className="mt-2 text-[11px] leading-relaxed text-bone/70">
               {t("track.recentHint")}
             </p>
             <ul className="mt-3 divide-y divide-bone/8">
@@ -315,7 +315,7 @@ export function OrderLookup() {
                       <span className="num block text-[11px] tabular-nums tracking-[0.05em] text-bone/70 transition group-hover:text-sand">
                         {entry.id}
                       </span>
-                      <span className="mt-0.5 block text-[9.5px] text-bone/30">
+                      <span className="mt-0.5 block text-[9.5px] text-bone/55">
                         {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
                           day: "numeric",
                           month: "short",
@@ -325,7 +325,7 @@ export function OrderLookup() {
                         {itemCount(entry.items, lang)}
                       </span>
                     </span>
-                    <span className="num shrink-0 text-[10.5px] tabular-nums text-bone/45">
+                    <span className="num shrink-0 text-[10.5px] tabular-nums text-bone/70">
                       {formatEGP(entry.total, lang)}
                     </span>
                   </button>
@@ -363,7 +363,7 @@ export function OrderLookup() {
               autoComplete="tel"
               spellCheck={false}
             />
-            <p className="mt-2 text-[10px] text-bone/35">
+            <p className="mt-2 text-[10px] text-bone/60">
               {t("track.identifierHint")}
             </p>
           </div>
@@ -392,7 +392,7 @@ export function OrderLookup() {
           </svg>
         </button>
 
-        <p className="mt-6 text-[11px] leading-relaxed text-bone/35">
+        <p className="mt-6 text-[11px] leading-relaxed text-bone/60">
           {t("track.help")}{" "}
           <a
             href={WHATSAPP_URL}
@@ -410,7 +410,7 @@ export function OrderLookup() {
         {!order ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
             <span className="font-brand text-[28px] text-bone/15">TARVO</span>
-            <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/30">
+            <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/55">
               {t("track.emptyOrder")}
             </p>
           </div>
@@ -418,7 +418,7 @@ export function OrderLookup() {
           <div ref={resultRef} className="scroll-mt-[132px] border border-bone/12 bg-[#0b0b0e]">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 px-5 py-4 md:px-6">
               <div>
-                <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+                <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                   {t("track.result")}
                 </p>
                 <p className="num mt-1 text-[13px] tabular-nums tracking-[0.06em] text-sand">
@@ -430,7 +430,7 @@ export function OrderLookup() {
               </span>
             </div>
 
-            <div className="px-5 py-4 text-[10.5px] text-bone/40 md:px-6">
+            <div className="px-5 py-4 text-[10.5px] text-bone/65 md:px-6">
               {t("track.placed")} · {placed}
               {!cancelled && (
                 <>
@@ -477,7 +477,7 @@ export function OrderLookup() {
             </div>
 
             <div className="border-t border-bone/10 px-5 py-5 md:px-6">
-              <p className="mb-5 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+              <p className="mb-5 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                 {t("track.timeline")}
               </p>
               {cancelled ? (
@@ -513,13 +513,13 @@ export function OrderLookup() {
                                 ? "text-sand"
                                 : reached
                                   ? "text-bone/75"
-                                  : "text-bone/35"
+                                  : "text-bone/60"
                             )}
                           >
                             {t(step.descKey as Parameters<typeof t>[0])}
                           </p>
                           {at ? (
-                            <p className="mt-0.5 text-[10px] text-bone/35">{at}</p>
+                            <p className="mt-0.5 text-[10px] text-bone/60">{at}</p>
                           ) : null}
                         </div>
                       </li>
@@ -533,18 +533,18 @@ export function OrderLookup() {
               (order.shipment.carrier || order.shipment.trackingNumber) &&
               !cancelled && (
                 <div className="border-t border-bone/10 px-5 py-4 md:px-6">
-                  <p className="mb-3 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                  <p className="mb-3 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                     {t("track.shipment")}
                   </p>
                   {order.shipment.carrier && (
                     <p className="text-[12px] text-bone/70">
-                      <span className="text-bone/35">{t("track.carrier")}: </span>
+                      <span className="text-bone/60">{t("track.carrier")}: </span>
                       {order.shipment.carrier}
                     </p>
                   )}
                   {order.shipment.trackingNumber && (
                     <p className="mt-1 text-[12px] text-bone/70">
-                      <span className="text-bone/35">
+                      <span className="text-bone/60">
                         {t("track.trackingNumber")}:{" "}
                       </span>
                       <span className="num tabular-nums">
@@ -568,13 +568,13 @@ export function OrderLookup() {
 
             {order.status === "delivered" && (
               <div className="border-t border-bone/10 px-5 py-5 md:px-6">
-                <p className="text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                <p className="text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                   {t("track.careTitle")}
                 </p>
                 <p className="mt-2 max-w-[56ch] text-[12px] leading-relaxed text-bone/60">
                   {t("track.careText")}
                 </p>
-                <p className="mt-2 max-w-[56ch] text-[12px] leading-relaxed text-bone/45">
+                <p className="mt-2 max-w-[56ch] text-[12px] leading-relaxed text-bone/70">
                   {t("track.repairText")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
@@ -622,7 +622,7 @@ export function OrderLookup() {
                       <p className="display truncate text-[13px]">
                         {bi(item.name)}
                       </p>
-                      <p className="text-[9px] tracking-[0.08em] text-bone/35 uppercase">
+                      <p className="text-[9px] tracking-[0.08em] text-bone/60 uppercase">
                         {item.size} · {bi(item.color)}
                       </p>
                     </div>
@@ -630,7 +630,7 @@ export function OrderLookup() {
                       <p className="num text-[10.5px] tabular-nums text-bone/70">
                         ×{item.qty}
                       </p>
-                      <p className="num text-[10px] tabular-nums text-bone/35">
+                      <p className="num text-[10px] tabular-nums text-bone/60">
                         {formatEGP(item.price * item.qty, lang)}
                       </p>
                     </div>
@@ -681,9 +681,9 @@ export function OrderLookup() {
               </span>
             </div>
 
-            <div className="grid gap-4 border-t border-bone/10 px-5 py-4 text-[11px] leading-relaxed text-bone/45 md:grid-cols-2 md:px-6">
+            <div className="grid gap-4 border-t border-bone/10 px-5 py-4 text-[11px] leading-relaxed text-bone/70 md:grid-cols-2 md:px-6">
               <div>
-                <p className="mb-1 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                <p className="mb-1 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                   {t("track.shippingTo")}
                 </p>
                 <p className="text-bone/65">
@@ -698,18 +698,18 @@ export function OrderLookup() {
               </div>
               <div className="space-y-2">
                 <p>
-                  <span className="text-bone/30">{t("track.payment")}: </span>
+                  <span className="text-bone/55">{t("track.payment")}: </span>
                   {paymentLabel}
                 </p>
                 <p>
-                  <span className="text-bone/30">{t("track.delivery")}: </span>
+                  <span className="text-bone/55">{t("track.delivery")}: </span>
                   {order.delivery === "express"
                     ? t("checkout.express")
                     : t("checkout.standard")}
                 </p>
                 {!cancelled && order.status !== "delivered" && (
                   <p>
-                    <span className="text-bone/30">{t("track.estimate")}: </span>
+                    <span className="text-bone/55">{t("track.estimate")}: </span>
                     <span className="text-bone/65">{estimate}</span>
                   </p>
                 )}
@@ -749,7 +749,7 @@ export function OrderLookup() {
                       <p className="text-[11px] font-medium text-bone/80">
                         {t("exchange.title")}
                       </p>
-                      <p className="mt-1 text-[10.5px] leading-relaxed text-bone/40">
+                      <p className="mt-1 text-[10.5px] leading-relaxed text-bone/65">
                         {t("exchange.copy")}
                       </p>
                     </div>
@@ -830,14 +830,14 @@ export function OrderLookup() {
             )}
 
             {order.paymentStatus === "demo" && (
-              <p className="border-t border-bone/10 px-5 py-3 text-[10px] text-bone/30 md:px-6">
+              <p className="border-t border-bone/10 px-5 py-3 text-[10px] text-bone/55 md:px-6">
                 {t("track.demo")}
               </p>
             )}
           </div>
         )}
 
-        <p className="mt-5 text-[10px] text-bone/30">
+        <p className="mt-5 text-[10px] text-bone/55">
           <Link
             href="/policies/returns"
             className="underline underline-offset-4 transition hover:text-bone"

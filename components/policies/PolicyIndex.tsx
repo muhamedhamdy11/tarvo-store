@@ -44,7 +44,7 @@ export function PolicyIndex() {
       </span>
 
       <div className="wrap relative">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/30">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/55">
           <span>
             {lang === "ar" ? "تارفو" : "TARVO"} / {t("footer.legal")}
           </span>
@@ -74,7 +74,7 @@ export function PolicyIndex() {
                 <Mark className="h-7 w-7" hole={false} strokeWidth={2.2} />
               </span>
               <span className="h-px flex-1 bg-bone/12" />
-              <span className="text-[8.5px] uppercase tracking-[0.18em] text-bone/30">
+              <span className="text-[8.5px] uppercase tracking-[0.18em] text-bone/55">
                 {t("policy.documents")}
               </span>
             </div>
@@ -92,16 +92,16 @@ export function PolicyIndex() {
                       {String(i + 1).padStart(2, "0")}
                     </span>
                     <span className="min-w-0">
-                      <span className="block text-[8.5px] uppercase tracking-[0.18em] text-bone/30">
+                      <span className="block text-[8.5px] uppercase tracking-[0.18em] text-bone/55">
                         {bi(policy.label)}
                       </span>
                       <span className="display mt-2 block text-[clamp(1.45rem,2.6vw,2.05rem)] leading-[1.08] transition-colors duration-300 group-hover:text-sand">
                         {bi(policy.title)}
                       </span>
-                      <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-bone/40 md:text-[12px]">
+                      <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-bone/65 md:text-[12px]">
                         {bi(policy.intro)}
                       </span>
-                      <span className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[8px] uppercase tracking-[0.14em] text-bone/25">
+                      <span className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[8px] uppercase tracking-[0.14em] text-bone/55">
                         <span>{bi(policy.reading)}</span>
                         <span className="h-1 w-1 rounded-full bg-bone/20" />
                         <span>
@@ -109,7 +109,7 @@ export function PolicyIndex() {
                         </span>
                       </span>
                     </span>
-                    <span className="mt-2 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/15 text-bone/45 transition duration-500 group-hover:border-sand group-hover:bg-sand group-hover:text-ink md:mt-4 md:h-11 md:w-11">
+                    <span className="mt-2 grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/15 text-bone/70 transition duration-500 group-hover:border-sand group-hover:bg-sand group-hover:text-ink md:mt-4 md:h-11 md:w-11">
                       <Arrow className="h-3.5 w-3.5 rtl:rotate-180" />
                     </span>
                   </Link>
@@ -124,7 +124,7 @@ export function PolicyIndex() {
           <div className="grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
             <div>
               <p className="eyebrow">{t("policy.helpTitle")}</p>
-              <p className="mt-4 max-w-[44ch] text-[13px] leading-relaxed text-bone/45">
+              <p className="mt-4 max-w-[44ch] text-[13px] leading-relaxed text-bone/70">
                 {t("policy.helpCopy")}
               </p>
             </div>

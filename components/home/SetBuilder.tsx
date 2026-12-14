@@ -75,14 +75,14 @@ export function SetBuilder() {
                     className={`grid h-7 w-7 place-items-center rounded-full border text-[9px] transition ${
                       i < picked.length
                         ? "border-sand bg-sand text-ink"
-                        : "border-bone/20 bg-ink text-bone/35"
+                        : "border-bone/20 bg-ink text-bone/60"
                     }`}
                   >
                     {i + 1}
                   </span>
                 ))}
               </div>
-              <span className="text-[10px] tracking-[0.14em] text-bone/40 uppercase">
+              <span className="text-[10px] tracking-[0.14em] text-bone/65 uppercase">
                 {picked.length} {t("home.setPicked")}
               </span>
             </div>
@@ -116,7 +116,7 @@ export function SetBuilder() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="display block truncate text-[17px]">{bi(p.name)}</span>
-                    <span className="mt-0.5 block text-[10px] tracking-[0.1em] text-bone/40 uppercase">
+                    <span className="mt-0.5 block text-[10px] tracking-[0.1em] text-bone/65 uppercase">
                       {bi(p.subtitle)}
                     </span>
                   </span>
@@ -127,7 +127,7 @@ export function SetBuilder() {
                     className={`grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] transition ${
                       active
                         ? "border-sand bg-sand text-ink"
-                        : "border-bone/20 text-bone/40 group-hover:border-bone/50"
+                        : "border-bone/20 text-bone/65 group-hover:border-bone/50"
                     }`}
                     aria-hidden
                   >
@@ -136,7 +136,7 @@ export function SetBuilder() {
                 </button>
               );
             })}
-            <p className="mt-4 text-[10.5px] leading-relaxed text-bone/30">
+            <p className="mt-4 text-[10.5px] leading-relaxed text-bone/55">
               {lang === "ar"
                 ? "اختر مقاس كل قطعة من القائمة بجوارها."
                 : "Pick a size for each piece from its list."}
@@ -197,7 +197,7 @@ export function SetBuilder() {
                             </select>
                           </>
                         ) : (
-                          <span className="text-[10.5px] text-bone/25">{t("home.setPick")}</span>
+                          <span className="text-[10.5px] text-bone/55">{t("home.setPick")}</span>
                         )}
                       </div>
                       <span className="num text-[11px] tabular-nums text-bone/50">
@@ -217,7 +217,7 @@ export function SetBuilder() {
                   <span>{t("common.discount")} (15%)</span>
                   <span className="num tabular-nums">−{formatEGP(discount, lang)}</span>
                 </div>
-                <div className="flex justify-between text-[10px] text-bone/30">
+                <div className="flex justify-between text-[10px] text-bone/55">
                   <span>{t("common.shipping")}</span>
                   <span>{lang === "ar" ? "يُحسب عند الدفع" : "Calculated at checkout"}</span>
                 </div>

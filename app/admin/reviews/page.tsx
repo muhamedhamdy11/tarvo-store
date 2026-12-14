@@ -55,7 +55,7 @@ export default async function AdminReviewsPage() {
             <h1 className="display mt-3 text-[clamp(2rem,5vw,3.4rem)]">
               {c.reviewsTitle}
             </h1>
-            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/45">
+            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/70">
               {c.reviewsHint}
             </p>
           </div>

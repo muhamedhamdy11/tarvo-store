@@ -386,7 +386,7 @@ export function Header() {
 
             <button
               onClick={() => setSearch(true)}
-              className="ms-auto hidden h-10 w-full max-w-[270px] items-center gap-2.5 rounded-full border border-ink/15 px-4 text-start text-[11px] text-ink/40 transition hover:border-ink/35 hover:text-ink/60 md:flex"
+              className="ms-auto hidden h-10 w-full max-w-[270px] items-center gap-2.5 rounded-full border border-ink/15 px-4 text-start text-[11px] text-ink/65 transition hover:border-ink/35 hover:text-ink/60 md:flex"
             >
               <Icon name="search" className="h-4 w-4 shrink-0" />
               <span className="truncate">
@@ -520,7 +520,7 @@ export function Header() {
                     onClick={() => setLang("en")}
                     className={cx(
                       "rounded-full px-2.5 py-1 text-[10px] tracking-[0.14em]",
-                      lang === "en" ? "bg-bone text-ink" : "text-bone/45"
+                      lang === "en" ? "bg-bone text-ink" : "text-bone/70"
                     )}
                   >
                     EN
@@ -529,7 +529,7 @@ export function Header() {
                     onClick={() => setLang("ar")}
                     className={cx(
                       "rounded-full px-2.5 py-1 text-[11px]",
-                      lang === "ar" ? "bg-bone text-ink" : "text-bone/45"
+                      lang === "ar" ? "bg-bone text-ink" : "text-bone/70"
                     )}
                   >
                     ع
@@ -537,7 +537,7 @@ export function Header() {
                 </div>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                 <Link
                   href="/policies/shipping"
                   onClick={() => setMenu(false)}
@@ -568,7 +568,7 @@ export function Header() {
                 </Link>
               </div>
 
-              <p className="mt-8 whitespace-pre-line text-[11px] leading-relaxed tracking-[0.14em] text-bone/30 uppercase">
+              <p className="mt-8 whitespace-pre-line text-[11px] leading-relaxed tracking-[0.14em] text-bone/55 uppercase">
                 {t("menu.tagline")}
               </p>
             </div>

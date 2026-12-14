@@ -45,7 +45,7 @@ export function DropCountdown() {
           <h2 className="display mt-2 text-[clamp(1.5rem,3.5vw,2.2rem)] leading-tight">
             {t("drop.title")}
           </h2>
-          <p className="mt-2 max-w-[46ch] text-[12px] leading-relaxed text-bone/45">
+          <p className="mt-2 max-w-[46ch] text-[12px] leading-relaxed text-bone/70">
             {t("drop.copy")}
           </p>
         </div>
@@ -55,13 +55,13 @@ export function DropCountdown() {
               <div className="grid h-[68px] w-[60px] place-items-center rounded-[3px] border border-bone/15 bg-bone/[0.03]">
                 <div>
                   <div className="num text-[22px] leading-none tabular-nums">{cell.v}</div>
-                  <div className="mt-1 text-[8px] tracking-[0.14em] text-bone/35 uppercase">
+                  <div className="mt-1 text-[8px] tracking-[0.14em] text-bone/60 uppercase">
                     {cell.label}
                   </div>
                 </div>
               </div>
               {i < cells.length - 1 && (
-                <span className="num text-bone/25">:</span>
+                <span className="num text-bone/55">:</span>
               )}
             </div>
           ))}

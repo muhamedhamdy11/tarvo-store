@@ -67,10 +67,10 @@ export function ReviewsManager({ lang }: { lang: AdminLang }) {
     return <p className="mt-10 text-[12px] text-[#e0a08c]">{c.saveFailed}</p>;
   }
   if (!reviews) {
-    return <p className="mt-10 text-[12px] text-bone/40">{c.saving}</p>;
+    return <p className="mt-10 text-[12px] text-bone/65">{c.saving}</p>;
   }
   if (reviews.length === 0) {
-    return <p className="mt-10 text-[12px] text-bone/40">{c.reviewsEmpty}</p>;
+    return <p className="mt-10 text-[12px] text-bone/65">{c.reviewsEmpty}</p>;
   }
 
   const pending = reviews.filter((r) => !r.approved);
@@ -81,13 +81,13 @@ export function ReviewsManager({ lang }: { lang: AdminLang }) {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="text-[12.5px] text-bone/85">{r.name}</span>
         <span className="num text-[11px] tabular-nums text-sand">{r.rating}/5</span>
-        <span className="num text-[10px] tabular-nums text-bone/35">{r.productId}</span>
+        <span className="num text-[10px] tabular-nums text-bone/60">{r.productId}</span>
         {r.verified && (
           <span className="rounded-full border border-sand/40 px-2 py-0.5 text-[8.5px] tracking-[0.1em] text-sand uppercase">
             {c.reviewsVerified}
           </span>
         )}
-        <span className="text-[10px] text-bone/30" dir="ltr">
+        <span className="text-[10px] text-bone/55" dir="ltr">
           {r.createdAt.slice(0, 10)}
         </span>
       </div>

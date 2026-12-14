@@ -429,7 +429,7 @@ export function CheckoutClient() {
   if (!hydrated) {
     return (
       <div className="wrap flex min-h-[70vh] items-center justify-center pt-[132px]">
-        <span className="text-[10px] tracking-[0.2em] text-bone/40 uppercase">
+        <span className="text-[10px] tracking-[0.2em] text-bone/65 uppercase">
           {t("common.loading")}…
         </span>
       </div>
@@ -441,7 +441,7 @@ export function CheckoutClient() {
       <div className="grid min-h-[80vh] place-items-center pt-[132px]">
         <div className="flex flex-col items-center">
           <Mark className="h-12 w-12 text-sand" />
-          <p className="mt-6 text-[10px] tracking-[0.22em] text-bone/40 uppercase">
+          <p className="mt-6 text-[10px] tracking-[0.22em] text-bone/65 uppercase">
             {t("checkout.placing")}
           </p>
         </div>
@@ -454,7 +454,7 @@ export function CheckoutClient() {
       <section className="wrap flex min-h-[78vh] flex-col items-center justify-center pt-[132px] text-center">
         <Mark className="h-14 w-14 text-sand/50" />
         <h1 className="display mt-6 text-[clamp(2rem,5vw,3.4rem)]">{t("cart.empty")}</h1>
-        <p className="mt-3 max-w-sm text-[13px] text-bone/45">
+        <p className="mt-3 max-w-sm text-[13px] text-bone/70">
           {bi({ en: "Add a piece to begin checkout.", ar: "أضف قطعة لبدء إتمام الشراء." })}
         </p>
         <Link href="/shop" className="btn btn-bone mt-8">
@@ -471,7 +471,7 @@ export function CheckoutClient() {
           <div>
             <Link
               href="/shop"
-              className="mb-4 inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/40 uppercase transition hover:text-bone"
+              className="mb-4 inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/65 uppercase transition hover:text-bone"
             >
               <svg viewBox="0 0 24 24" className="h-3 w-3 rtl:rotate-180" fill="none">
                 <path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -480,7 +480,7 @@ export function CheckoutClient() {
             </Link>
             <h1 className="display text-[clamp(2.2rem,5vw,3.6rem)]">{t("checkout.title")}</h1>
           </div>
-          <div className="flex items-center gap-2 text-[9px] tracking-[0.16em] text-bone/40 uppercase">
+          <div className="flex items-center gap-2 text-[9px] tracking-[0.16em] text-bone/65 uppercase">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
               <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.2" />
@@ -506,7 +506,7 @@ export function CheckoutClient() {
                 <span
                   className={cx(
                     "hidden text-[9.5px] tracking-[0.16em] uppercase sm:block",
-                    step === s.n ? "text-bone" : step > s.n ? "text-sand" : "text-bone/30"
+                    step === s.n ? "text-bone" : step > s.n ? "text-sand" : "text-bone/55"
                   )}
                 >
                   {s.label}
@@ -519,10 +519,10 @@ export function CheckoutClient() {
 
         <div className="mt-5 flex items-center justify-between gap-4 border-y border-bone/10 py-3 lg:hidden">
           <div>
-            <p className="text-[9px] tracking-[0.14em] text-bone/35 uppercase">
+            <p className="text-[9px] tracking-[0.14em] text-bone/60 uppercase">
               {itemCount(totals.count, lang)}
             </p>
-            <p className="mt-1 text-[9.5px] text-bone/40">{estimate}</p>
+            <p className="mt-1 text-[9.5px] text-bone/65">{estimate}</p>
           </div>
           <span className="num text-[16px] tabular-nums">
             {formatEGP(grandTotal, lang)}
@@ -540,7 +540,7 @@ export function CheckoutClient() {
             {step === 1 && (
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.contactTitle")}</h2>
-                <p className="mt-2 text-[12px] text-bone/40">{t("checkout.contactCopy")}</p>
+                <p className="mt-2 text-[12px] text-bone/65">{t("checkout.contactCopy")}</p>
 
                 {savedBanner && (
                   <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[3px] border border-sand/25 bg-sand/[0.05] px-4 py-3">
@@ -624,7 +624,7 @@ export function CheckoutClient() {
                     {errors.phone ? (
                       <p className="mt-1 text-[10.5px] text-[#c17a63]">{errors.phone}</p>
                     ) : (
-                      <p className="mt-1 text-[10px] text-bone/25">{t("checkout.phoneHint")}</p>
+                      <p className="mt-1 text-[10px] text-bone/55">{t("checkout.phoneHint")}</p>
                     )}
                   </div>
                   <div className="sm:col-span-2">
@@ -667,7 +667,7 @@ export function CheckoutClient() {
                           </option>
                         ))}
                       </select>
-                      <span className="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-bone/30">
+                      <span className="pointer-events-none absolute end-0 top-1/2 -translate-y-1/2 text-bone/55">
                         <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none">
                           <path d="m2 4.5 4 4 4-4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
                         </svg>
@@ -710,7 +710,7 @@ export function CheckoutClient() {
             {step === 2 && (
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
-                <p className="mt-2 text-[12px] text-bone/40">
+                <p className="mt-2 text-[12px] text-bone/65">
                   {bi({ en: "Packed the same day for orders before 2pm (Sunday to Thursday); Friday and Saturday orders leave on Sunday morning.", ar: "بنجهّز طلبك في نفس اليوم للطلبات قبل 2 الظهر (الأحد–الخميس)، وطلبات الجمعة والسبت بتطلع صباح الأحد." })}
                 </p>
 
@@ -752,7 +752,7 @@ export function CheckoutClient() {
                         </span>
                         <span className="flex-1">
                           <span className="block text-[13px]">{opt.title}</span>
-                          <span className="mt-0.5 block text-[10px] tracking-[0.04em] text-bone/40">
+                          <span className="mt-0.5 block text-[10px] tracking-[0.04em] text-bone/65">
                             {opt.sub}
                           </span>
                         </span>
@@ -764,7 +764,7 @@ export function CheckoutClient() {
                   })}
                 </div>
 
-                <p className="mt-4 flex items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-bone/40">
+                <p className="mt-4 flex items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-bone/65">
                   <span>{bi({ en: "Estimated arrival", ar: "الوصول المتوقع" })}</span>
                   <span className="text-bone/70">{estimate}</span>
                 </p>
@@ -782,7 +782,7 @@ export function CheckoutClient() {
                     placeholder={t("cart.notesPlaceholder")}
                     className="field resize-none !py-3 text-[12.5px]"
                   />
-                  <p className="mt-1 text-end text-[9px] text-bone/25">{note.length}/500</p>
+                  <p className="mt-1 text-end text-[9px] text-bone/55">{note.length}/500</p>
                 </div>
 
                 <label className="mt-4 flex cursor-pointer items-start gap-3 text-[11.5px] leading-relaxed text-bone/55">
@@ -797,7 +797,7 @@ export function CheckoutClient() {
 
                 <div className="mt-6 flex items-start gap-3 rounded-[4px] border border-bone/10 bg-bone/[0.02] p-4">
                   <span className="dot-live mt-1.5" />
-                  <p className="text-[11.5px] leading-relaxed text-bone/45">
+                  <p className="text-[11.5px] leading-relaxed text-bone/70">
                     {bi({
                       en: "You'll get an SMS and an email with a tracking link as soon as the courier collects your order.",
                       ar: "ستصلك رسالة وبريد إلكتروني برابط التتبع بمجرد استلام المندوب للطلب.",
@@ -810,7 +810,7 @@ export function CheckoutClient() {
             {step === 3 && (
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.paymentTitle")}</h2>
-                <p className="mt-2 text-[12px] text-bone/40">
+                <p className="mt-2 text-[12px] text-bone/65">
                   {bi({ en: "Choose how you'd like to pay.", ar: "اختر طريقة الدفع." })}
                 </p>
 
@@ -933,7 +933,7 @@ export function CheckoutClient() {
                     </div>
 
                     {DEMO && (
-                      <p className="mt-5 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/40">
+                      <p className="mt-5 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/65">
                         {t("checkout.demoNote")}
                       </p>
                     )}
@@ -960,11 +960,11 @@ export function CheckoutClient() {
                         </button>
                       ))}
                     </div>
-                    <p className="mt-4 text-[11.5px] leading-relaxed text-bone/45">
+                    <p className="mt-4 text-[11.5px] leading-relaxed text-bone/70">
                       {t("checkout.walletCopy")}
                     </p>
                     {DEMO && (
-                      <p className="mt-3 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/40">
+                      <p className="mt-3 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/65">
                         {bi({
                           en: "Demo mode — wallet payment is simulated, no charge is made.",
                           ar: "وضع تجريبي — محفظة المحاكاة لا تخصم أي مبلغ.",
@@ -981,7 +981,7 @@ export function CheckoutClient() {
                 )}
 
                 <div className="mt-6">
-                  <label className="flex cursor-pointer items-start gap-3 text-[11px] leading-relaxed text-bone/45">
+                  <label className="flex cursor-pointer items-start gap-3 text-[11px] leading-relaxed text-bone/70">
                     <input
                       id="agree"
                       type="checkbox"
@@ -1019,7 +1019,7 @@ export function CheckoutClient() {
             )}
 
             {step === 3 && (
-              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-bone/35">
+              <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-bone/60">
                 <span>{t("product.secure")}</span>
                 <span className="text-bone/15">·</span>
                 <a
@@ -1064,7 +1064,7 @@ export function CheckoutClient() {
               <div className="flex items-center justify-between gap-3 border-b border-bone/10 pb-4">
                 <h2 className="text-[10px] tracking-[0.18em] uppercase">{t("checkout.summary")}</h2>
                 <div className="flex items-center gap-3">
-                  <span className="text-[9.5px] tracking-[0.1em] text-bone/40 uppercase">
+                  <span className="text-[9.5px] tracking-[0.1em] text-bone/65 uppercase">
                     {itemCount(totals.count, lang)}
                   </span>
                   <button
@@ -1090,7 +1090,7 @@ export function CheckoutClient() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="display truncate text-[13.5px]">{bi(product.name)}</p>
-                        <p className="text-[9px] tracking-[0.1em] text-bone/35 uppercase">
+                        <p className="text-[9px] tracking-[0.1em] text-bone/60 uppercase">
                           {line.size} · {bi(color.name)}
                         </p>
                       </div>
@@ -1105,7 +1105,7 @@ export function CheckoutClient() {
               <div className="border-t border-bone/10 py-3">
                 {totals.freeShipLeft > 0 ? (
                   <>
-                    <p className="flex items-center justify-between gap-3 text-[10px] text-bone/45">
+                    <p className="flex items-center justify-between gap-3 text-[10px] text-bone/70">
                       <span>{bi({ en: "Free delivery from", ar: "شحن مجاني من" })} {formatEGP(BRAND.freeShippingFrom, lang)}</span>
                       <span className="text-sand">
                         {formatEGP(totals.freeShipLeft, lang)} {bi({ en: "to go", ar: "باقي" })}
@@ -1144,7 +1144,7 @@ export function CheckoutClient() {
                         removePromo();
                         setPromoMessage("");
                       }}
-                      className="text-[9px] tracking-[0.1em] text-bone/40 uppercase underline underline-offset-4 hover:text-bone"
+                      className="text-[9px] tracking-[0.1em] text-bone/65 uppercase underline underline-offset-4 hover:text-bone"
                     >
                       {t("common.remove")}
                     </button>
@@ -1189,7 +1189,7 @@ export function CheckoutClient() {
 
               {note.trim() && (
                 <div className="border-t border-bone/10 py-3">
-                  <p className="text-[9px] tracking-[0.14em] text-bone/30 uppercase">
+                  <p className="text-[9px] tracking-[0.14em] text-bone/55 uppercase">
                     {t("cart.notes")}
                   </p>
                   <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-bone/50">
@@ -1228,21 +1228,21 @@ export function CheckoutClient() {
                 <span className="num text-[22px] tabular-nums">{formatEGP(grandTotal, lang)}</span>
               </div>
 
-              <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/35">
+              <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/60">
                 <span>{bi({ en: "Estimated arrival", ar: "الوصول المتوقع" })}</span>
                 <span className="text-bone/55">{estimate}</span>
               </p>
 
               <div className="mt-5 flex flex-wrap items-center gap-1.5">
                 {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY"].map((m) => (
-                  <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/30">
+                  <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
                     {m}
                   </span>
                 ))}
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between px-1 text-[10px] text-bone/35">
+            <div className="mt-4 flex items-center justify-between px-1 text-[10px] text-bone/60">
               <span>{t("product.secure")}</span>
               <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-bone">
                 {t("success.contact")}

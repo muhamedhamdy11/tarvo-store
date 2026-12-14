@@ -69,7 +69,7 @@ function Field({
         {required && <span className="ms-1 text-[#e0a08c]">*</span>}
       </span>
       {children}
-      {hint && <span className="mt-1.5 block text-[10px] leading-relaxed text-bone/35">{hint}</span>}
+      {hint && <span className="mt-1.5 block text-[10px] leading-relaxed text-bone/60">{hint}</span>}
       {error && <span className="mt-1.5 block text-[10.5px] text-[#e0a08c]">{error}</span>}
     </label>
   );
@@ -250,7 +250,7 @@ export function ProductEditor({
             <h2 className="display mt-1.5 truncate text-[clamp(1.3rem,3vw,1.9rem)]">
               {draft.name.ar || draft.name.en || c.newTitle}
             </h2>
-            <p className="num mt-1 text-[11px] tabular-nums text-bone/45">
+            <p className="num mt-1 text-[11px] tabular-nums text-bone/70">
               {draft.price > 0 ? formatEGP(draft.price, lang) : c.priceEmpty}
               {" · "}
               {categoryLabel}
@@ -271,7 +271,7 @@ export function ProductEditor({
           <span
             className={cx(
               "rounded-full border px-3 py-1.5 text-[9px] tracking-[0.1em] uppercase",
-              dirty ? "border-sand/40 text-sand" : "border-bone/15 text-bone/40"
+              dirty ? "border-sand/40 text-sand" : "border-bone/15 text-bone/65"
             )}
           >
             {dirty ? c.unsaved : c.savedLatest}
@@ -334,7 +334,7 @@ export function ProductEditor({
           <h3 className="text-[13px] font-medium text-bone/85">
             {lang === "ar" ? STEPS[step].ar : STEPS[step].en}
           </h3>
-          <p className="mt-1 text-[10.5px] leading-relaxed text-bone/40">
+          <p className="mt-1 text-[10.5px] leading-relaxed text-bone/65">
             {lang === "ar" ? STEPS[step].hintAr : STEPS[step].hintEn}
           </p>
         </div>
@@ -495,7 +495,7 @@ export function ProductEditor({
               }}
             />
             {errors.image && <p className="mt-2 text-[10.5px] text-[#e0a08c]">{errors.image}</p>}
-            <p className="mt-5 text-[11px] leading-relaxed text-bone/40">{c.photosOtherColours}</p>
+            <p className="mt-5 text-[11px] leading-relaxed text-bone/65">{c.photosOtherColours}</p>
           </div>
         )}
 
@@ -510,11 +510,11 @@ export function ProductEditor({
                         className="h-5 w-5 shrink-0 rounded-full ring-1 ring-bone/25"
                         style={{ background: /^#[0-9a-f]{6}$/i.test(col.hex) ? col.hex : "#cccccc" }}
                       />
-                      <span className="text-[10px] tracking-[0.12em] text-bone/45 uppercase">
+                      <span className="text-[10px] tracking-[0.12em] text-bone/70 uppercase">
                         {c.colorCard} {i + 1}
                       </span>
                       {i === 0 && (
-                        <span className="rounded-full border border-bone/15 px-2 py-0.5 text-[8.5px] text-bone/35">
+                        <span className="rounded-full border border-bone/15 px-2 py-0.5 text-[8.5px] text-bone/60">
                           {c.mainColor}
                         </span>
                       )}
@@ -552,7 +552,7 @@ export function ProductEditor({
                         className="h-12 w-16 shrink-0 cursor-pointer rounded-[3px] border border-bone/20 bg-transparent"
                         aria-label={c.colorHex}
                       />
-                      <span className="num text-[9px] tabular-nums text-bone/30" dir="ltr">
+                      <span className="num text-[9px] tabular-nums text-bone/55" dir="ltr">
                         {col.hex}
                       </span>
                     </div>
@@ -588,7 +588,7 @@ export function ProductEditor({
                     </Field>
                   </div>
                   <details className="mt-2">
-                    <summary className="cursor-pointer text-[9px] tracking-[0.1em] text-bone/30 uppercase transition hover:text-bone/55">
+                    <summary className="cursor-pointer text-[9px] tracking-[0.1em] text-bone/55 uppercase transition hover:text-bone/55">
                       {c.colorCodeAdvanced}
                     </summary>
                     <div className="mt-2 max-w-[12rem]">
@@ -632,7 +632,7 @@ export function ProductEditor({
                       onChange={(url) => setColorPhoto(i, 1, url)}
                     />
                   </div>
-                  <p className="mt-2 text-[10px] leading-relaxed text-bone/35">{c.colorHint}</p>
+                  <p className="mt-2 text-[10px] leading-relaxed text-bone/60">{c.colorHint}</p>
                   {draft.sizes.filter(Boolean).length > 0 && (
                     <div className="mt-4">
                       <p className="field-label">{c.stockTitle}</p>
@@ -679,7 +679,7 @@ export function ProductEditor({
                           </label>
                         ))}
                       </div>
-                      <p className="mt-2 text-[10px] leading-relaxed text-bone/35">{c.stockHint}</p>
+                      <p className="mt-2 text-[10px] leading-relaxed text-bone/60">{c.stockHint}</p>
                     </div>
                   )}
                 </div>
@@ -756,7 +756,7 @@ export function ProductEditor({
 
         {step === 3 && (
           <div>
-            <p className="mb-5 text-[10.5px] leading-relaxed text-bone/40">{c.descriptionOptional}</p>
+            <p className="mb-5 text-[10.5px] leading-relaxed text-bone/65">{c.descriptionOptional}</p>
             <div className="grid gap-4 md:grid-cols-2">
               <Field label={c.storyAr}>
                 <textarea
@@ -877,7 +877,7 @@ export function ProductEditor({
               </button>
             </div>
 
-            <p className="mt-6 text-[11px] leading-relaxed text-bone/40">{c.finishHint}</p>
+            <p className="mt-6 text-[11px] leading-relaxed text-bone/65">{c.finishHint}</p>
           </div>
         )}
       </div>
@@ -888,7 +888,7 @@ export function ProductEditor({
           {c.advance}
         </summary>
         <div className="border-t border-bone/10 p-4">
-          <p className="mb-4 text-[10px] leading-relaxed text-bone/35">{c.advanceHint}</p>
+          <p className="mb-4 text-[10px] leading-relaxed text-bone/60">{c.advanceHint}</p>
           <div className="grid gap-4 md:grid-cols-2">
             <Field label={c.slug} hint={isNew ? c.slugHint : c.slugWarn}>
               <input
@@ -1004,7 +1004,7 @@ export function ProductEditor({
                 <button
                   type="button"
                   onClick={() => setConfirmDelete(true)}
-                  className="rounded-full border border-bone/15 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/45 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
+                  className="rounded-full border border-bone/15 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/70 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
                 >
                   {c.deleteProduct}
                 </button>

@@ -150,7 +150,7 @@ export function CategoryManager({
   return (
     <section className="mt-12 border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
       <h2 className="display text-[22px]">{c.title}</h2>
-      <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/45">{c.hint}</p>
+      <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-bone/70">{c.hint}</p>
 
       <ul className="mt-5 space-y-3">
         {rows.map((r, idx) => {
@@ -158,7 +158,7 @@ export function CategoryManager({
           return (
             <li key={r.key} className="rounded-[3px] border border-bone/10 p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-bone/45">
+                <span className="text-[11px] text-bone/70">
                   {count} {c.products}
                 </span>
                 {r.hidden && (
@@ -297,7 +297,7 @@ export function CategoryManager({
             <span>+ {c.add}</span>
           </button>
         </div>
-        <p className="mt-1.5 text-[10px] leading-relaxed text-bone/35">{c.nameEnHint}</p>
+        <p className="mt-1.5 text-[10px] leading-relaxed text-bone/60">{c.nameEnHint}</p>
         {formError && <p className="mt-2 text-[11px] text-[#e0a08c]">{formError}</p>}
       </div>
     </section>

@@ -15,12 +15,12 @@ export default function NotFound() {
         style={{ background: "radial-gradient(circle, #c9ad8b 0%, transparent 65%)" }}
       />
       <div className="wrap relative">
-        <span className="num text-[10px] tracking-[0.32em] text-bone/30">404 — TARVO</span>
+        <span className="num text-[10px] tracking-[0.32em] text-bone/55">404 — TARVO</span>
         <Mark className="mx-auto mt-8 h-16 w-16 text-sand/80" />
         <h1 className="display mt-7 whitespace-pre-line text-[clamp(2.4rem,7vw,5rem)]">
           {t("notfound.title")}
         </h1>
-        <p className="mx-auto mt-5 max-w-sm text-[13px] leading-relaxed text-bone/45">
+        <p className="mx-auto mt-5 max-w-sm text-[13px] leading-relaxed text-bone/70">
           {t("notfound.copy")}
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">

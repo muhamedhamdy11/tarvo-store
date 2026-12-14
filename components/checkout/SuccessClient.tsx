@@ -174,7 +174,7 @@ export function SuccessClient() {
 
           {ref && (
             <div className="mx-auto mt-8 inline-flex items-center gap-3 rounded-full border border-bone/15 px-5 py-2.5">
-              <span className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+              <span className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                 {t("success.order")}
               </span>
               <span className="num text-[12px] tabular-nums tracking-[0.08em] text-sand">{ref}</span>
@@ -182,7 +182,7 @@ export function SuccessClient() {
                 type="button"
                 onClick={copyOrder}
                 aria-label={bi({ en: "Copy order number", ar: "انسخ رقم الأوردر" })}
-                className="grid h-7 w-7 place-items-center rounded-full border border-bone/15 text-bone/45 transition hover:border-sand/60 hover:text-sand"
+                className="grid h-7 w-7 place-items-center rounded-full border border-bone/15 text-bone/70 transition hover:border-sand/60 hover:text-sand"
               >
                 <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden>
                   <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.1" />
@@ -204,7 +204,7 @@ export function SuccessClient() {
           )}
 
           {(demo || snap?.mode === "demo") && (
-            <p className="mx-auto mt-5 max-w-md rounded-[3px] border border-dashed border-bone/20 px-4 py-2.5 text-[10.5px] leading-relaxed text-bone/40">
+            <p className="mx-auto mt-5 max-w-md rounded-[3px] border border-dashed border-bone/20 px-4 py-2.5 text-[10.5px] leading-relaxed text-bone/65">
               {t("success.demo")}
             </p>
           )}
@@ -212,7 +212,7 @@ export function SuccessClient() {
 
         <div className="mx-auto mt-14 grid max-w-5xl gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
           <div className="order-2 lg:order-1">
-            <h2 className="text-[10px] tracking-[0.2em] text-bone/40 uppercase">{t("success.what")}</h2>
+            <h2 className="text-[10px] tracking-[0.2em] text-bone/65 uppercase">{t("success.what")}</h2>
             <ol className="mt-5 space-y-0 border-t border-bone/12">
               {steps.map((s, i) => (
                 <li key={s.t} className="flex gap-5 border-b border-bone/12 py-5">
@@ -221,7 +221,7 @@ export function SuccessClient() {
                   </span>
                   <div>
                     <p className="text-[13px] text-bone/85">{s.t}</p>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-bone/40">{s.c}</p>
+                    <p className="mt-1 text-[11.5px] leading-relaxed text-bone/65">{s.c}</p>
                   </div>
                 </li>
               ))}
@@ -264,13 +264,13 @@ export function SuccessClient() {
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 inline-block text-[10.5px] text-bone/35 underline underline-offset-4 transition hover:text-bone"
+              className="mt-4 inline-block text-[10.5px] text-bone/60 underline underline-offset-4 transition hover:text-bone"
             >
               {t("success.contact")}
             </a>
 
             {snap?.email && (
-              <p className="mt-4 text-[10.5px] text-bone/30">
+              <p className="mt-4 text-[10.5px] text-bone/55">
                 {snap.emailed
                   ? lang === "ar"
                     ? "أرسلنا التأكيد إلى "
@@ -288,7 +288,7 @@ export function SuccessClient() {
                   {t("checkout.summary")}
                 </h2>
                 {snap && (
-                  <span className="num text-[9.5px] tabular-nums tracking-[0.1em] text-bone/35">
+                  <span className="num text-[9.5px] tabular-nums tracking-[0.1em] text-bone/60">
                     {itemCount(
                       snap.items.reduce((n, i) => n + i.qty, 0),
                       lang
@@ -298,7 +298,7 @@ export function SuccessClient() {
               </div>
 
               {!ready ? (
-                <div className="py-10 text-center text-[10px] tracking-[0.16em] text-bone/30 uppercase">
+                <div className="py-10 text-center text-[10px] tracking-[0.16em] text-bone/55 uppercase">
                   {t("common.loading")}…
                 </div>
               ) : snap ? (
@@ -322,7 +322,7 @@ export function SuccessClient() {
                           ) : (
                             <span className="absolute inset-0 grid place-items-center">
                               <Mark
-                                className="h-5 w-5 text-bone/30"
+                                className="h-5 w-5 text-bone/55"
                                 strokeWidth={1.4}
                                 hole={false}
                               />
@@ -331,7 +331,7 @@ export function SuccessClient() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="display truncate text-[13px]">{bi(item.name)}</p>
-                          <p className="text-[9px] tracking-[0.08em] text-bone/35 uppercase">
+                          <p className="text-[9px] tracking-[0.08em] text-bone/60 uppercase">
                             {item.size} · {bi(item.color)}
                           </p>
                         </div>
@@ -339,7 +339,7 @@ export function SuccessClient() {
                           <p className="num text-[10.5px] tabular-nums text-bone/70">
                             ×{item.qty}
                           </p>
-                          <p className="num text-[10px] tabular-nums text-bone/35">
+                          <p className="num text-[10px] tabular-nums text-bone/60">
                             {formatEGP(item.price * item.qty, lang)}
                           </p>
                         </div>
@@ -382,7 +382,7 @@ export function SuccessClient() {
                     </span>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-bone/10 pt-4 text-[9px] tracking-[0.12em] text-bone/30 uppercase">
+                  <div className="mt-4 flex items-center justify-between border-t border-bone/10 pt-4 text-[9px] tracking-[0.12em] text-bone/55 uppercase">
                     <span>
                       {snap.payment === "cod"
                         ? t("checkout.codTab")
@@ -397,7 +397,7 @@ export function SuccessClient() {
                 </>
               ) : (
                 <div className="py-8 text-center">
-                  <p className="text-[12px] leading-relaxed text-bone/40">
+                  <p className="text-[12px] leading-relaxed text-bone/65">
                     {bi({
                       en: "Order details are not stored on this device. Track your order with your number and email.",
                       ar: "تفاصيل الأوردر مش محفوظة على الجهاز ده. تابع طلبك برقم الأوردر والإيميل.",
@@ -415,7 +415,7 @@ export function SuccessClient() {
               )}
             </div>
 
-            <p className={cx("mt-4 px-1 text-center text-[10px] text-bone/30")}>
+            <p className={cx("mt-4 px-1 text-center text-[10px] text-bone/55")}>
               {t("common.madeIn")}
             </p>
           </aside>

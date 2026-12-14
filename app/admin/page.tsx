@@ -97,14 +97,14 @@ function DashCard({ href, icon, title, hint, stat, sub, action, accent }: CardPr
           : "border-bone/12 bg-[#0b0b0e] hover:border-bone/40"
       }`}
     >
-      <div className="flex items-center gap-2.5 text-bone/45">
+      <div className="flex items-center gap-2.5 text-bone/70">
         <Icon kind={icon} />
         <span className="text-[9.5px] tracking-[0.16em] uppercase">{title}</span>
       </div>
       <p className="num mt-5 text-[clamp(1.7rem,4vw,2.5rem)] leading-none tabular-nums text-bone">
         {stat}
       </p>
-      <p className="mt-2 text-[11px] text-bone/45">{sub}</p>
+      <p className="mt-2 text-[11px] text-bone/70">{sub}</p>
       <p className="mt-4 flex-1 text-[12px] leading-relaxed text-bone/55">{hint}</p>
       <span className="mt-5 inline-flex items-center gap-2 text-[9.5px] tracking-[0.14em] text-sand uppercase">
         {action}
@@ -229,7 +229,7 @@ export default async function AdminHomePage() {
               {t.eyebrow}
             </p>
             <h1 className="display mt-3 text-[clamp(2.1rem,5vw,3.4rem)]">{t.title}</h1>
-            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/45">
+            <p className="mt-2 max-w-xl text-[12px] leading-relaxed text-bone/70">
               {t.subtitle}
             </p>
           </div>
@@ -306,7 +306,7 @@ export default async function AdminHomePage() {
         </div>
 
         <div className="mt-10 border-t border-bone/10 pt-6">
-          <p className="text-[9px] tracking-[0.18em] text-bone/35 uppercase">{t.shortcuts}</p>
+          <p className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">{t.shortcuts}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link
               href="/admin/catalog"

@@ -35,7 +35,7 @@ export default async function AdminCatalogPage() {
           </p>
           <a
             href="/admin/orders"
-            className="mt-8 inline-block text-[10px] tracking-[0.14em] text-bone/45 uppercase underline underline-offset-4 transition hover:text-bone"
+            className="mt-8 inline-block text-[10px] tracking-[0.14em] text-bone/70 uppercase underline underline-offset-4 transition hover:text-bone"
           >
             {lang === "ar" ? "العودة للأوردرات" : "Back to orders"}
           </a>

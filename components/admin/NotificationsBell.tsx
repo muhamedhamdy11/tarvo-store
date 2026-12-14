@@ -125,7 +125,7 @@ export function NotificationsBell({ lang }: { lang: AdminLang }) {
             </div>
             <div className="max-h-[380px] overflow-y-auto">
               {items.length === 0 ? (
-                <p className="px-4 py-6 text-center text-[11.5px] text-bone/40">
+                <p className="px-4 py-6 text-center text-[11.5px] text-bone/65">
                   {lang === "ar" ? "لا توجد إشعارات بعد." : "No notifications yet."}
                 </p>
               ) : (
@@ -145,9 +145,9 @@ export function NotificationsBell({ lang }: { lang: AdminLang }) {
                         {lang === "ar" ? item.title.ar : item.title.en}
                       </span>
                       {item.body && (
-                        <span className="mt-0.5 block truncate text-[11px] text-bone/40">{item.body}</span>
+                        <span className="mt-0.5 block truncate text-[11px] text-bone/65">{item.body}</span>
                       )}
-                      <span className="num mt-1 block text-[10px] tabular-nums text-bone/30">
+                      <span className="num mt-1 block text-[10px] tabular-nums text-bone/55">
                         {fmt(item.createdAt)}
                       </span>
                     </span>

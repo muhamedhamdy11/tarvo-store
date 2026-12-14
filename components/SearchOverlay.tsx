@@ -112,7 +112,7 @@ export function SearchOverlay({
                 className="w-full bg-transparent text-[clamp(1.5rem,4vw,2.6rem)] font-light text-bone placeholder:text-bone/20 focus:outline-none"
                 aria-label={t("search.title")}
               />
-              <kbd className="hidden shrink-0 rounded border border-bone/20 px-2 py-1 text-[9px] tracking-[0.2em] text-bone/40 uppercase md:block">
+              <kbd className="hidden shrink-0 rounded border border-bone/20 px-2 py-1 text-[9px] tracking-[0.2em] text-bone/65 uppercase md:block">
                 Esc
               </kbd>
             </div>
@@ -131,7 +131,7 @@ export function SearchOverlay({
                     </button>
                   ))}
                 </div>
-                <p className="mt-10 text-[10px] tracking-[0.18em] text-bone/25 uppercase">
+                <p className="mt-10 text-[10px] tracking-[0.18em] text-bone/55 uppercase">
                   {t("search.hint")}
                 </p>
               </div>
@@ -158,11 +158,11 @@ export function SearchOverlay({
                             {formatEGP(p.price, lang)}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[10.5px] tracking-[0.14em] text-bone/35 uppercase">
+                        <p className="mt-0.5 text-[10.5px] tracking-[0.14em] text-bone/60 uppercase">
                           {bi(p.subtitle)} · {p.drop}
                         </p>
                       </div>
-                      <span className="shrink-0 text-bone/30 transition group-hover:translate-x-1 group-hover:text-sand rtl:group-hover:-translate-x-1">
+                      <span className="shrink-0 text-bone/55 transition group-hover:translate-x-1 group-hover:text-sand rtl:group-hover:-translate-x-1">
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
                           <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>

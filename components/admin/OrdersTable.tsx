@@ -76,7 +76,7 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
       <div className="mt-14 flex min-h-[240px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
         <span className="font-brand text-[30px] text-bone/15">TARVO</span>
         <p className="mt-4 text-[13px] text-bone/55">{l.empty}</p>
-        <p className="mt-1 text-[11px] text-bone/30">{l.emptyCopy}</p>
+        <p className="mt-1 text-[11px] text-bone/55">{l.emptyCopy}</p>
       </div>
     );
   }
@@ -112,10 +112,10 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
       </div>
 
       {filtered.length === 0 ? (
-        <p className="mt-10 text-[12px] text-bone/40">{l.noResults}</p>
+        <p className="mt-10 text-[12px] text-bone/65">{l.noResults}</p>
       ) : (
         <div className="mt-6 border-t border-bone/12">
-          <div className="hidden grid-cols-[120px_1fr_150px_110px_130px_72px] gap-4 border-b border-bone/10 py-3 text-[8.5px] tracking-[0.16em] text-bone/30 uppercase md:grid">
+          <div className="hidden grid-cols-[120px_1fr_150px_110px_130px_72px] gap-4 border-b border-bone/10 py-3 text-[8.5px] tracking-[0.16em] text-bone/55 uppercase md:grid">
             <span>{c.order}</span>
             <span>{c.customer}</span>
             <span>{c.date}</span>
@@ -135,15 +135,15 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                     <span className="block truncate text-[12.5px] text-bone/80">
                       {order.customer.first} {order.customer.last}
                     </span>
-                    <span className="block truncate text-[10px] text-bone/30">
+                    <span className="block truncate text-[10px] text-bone/55">
                       {order.customer.governorate} · {order.itemsCount}{" "}
                       {c.items.toLowerCase()}
                     </span>
                   </span>
-                  <span className="num hidden text-[10.5px] tabular-nums text-bone/40 md:block">
+                  <span className="num hidden text-[10.5px] tabular-nums text-bone/65 md:block">
                     {dateLabel(order.createdAt)}
                   </span>
-                  <span className="hidden text-[9px] tracking-[0.1em] text-bone/40 uppercase md:block">
+                  <span className="hidden text-[9px] tracking-[0.1em] text-bone/65 uppercase md:block">
                     {c.paymentLabels[order.payment as keyof typeof c.paymentLabels] ??
                       order.payment}
                   </span>
@@ -154,7 +154,7 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                     <span
                       className={`inline-block rounded-full border px-2 py-1 text-[8px] tracking-[0.1em] uppercase ${
                         order.status === "cancelled"
-                          ? "border-bone/15 text-bone/30"
+                          ? "border-bone/15 text-bone/55"
                           : order.status === "delivered" || order.status === "shipped"
                             ? "border-sand/35 text-sand"
                             : "border-bone/20 text-bone/60"

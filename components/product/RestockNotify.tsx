@@ -59,7 +59,7 @@ export function RestockNotify({
   return (
     <div className="mt-5 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4">
       <p className="text-[11px] font-medium text-bone/80">{t("product.notifyTitle")}</p>
-      <p className="mt-1 text-[11px] leading-relaxed text-bone/45">{t("product.notifyText")}</p>
+      <p className="mt-1 text-[11px] leading-relaxed text-bone/70">{t("product.notifyText")}</p>
       {done ? (
         <p className="mt-3 text-[11.5px] text-sand">{t("product.notifyDone")}</p>
       ) : (

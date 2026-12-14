@@ -95,7 +95,7 @@ export function Newsletter() {
                         if (state === "error") setState("idle");
                       }}
                       placeholder={t("home.newsPlaceholder")}
-                      className="w-full bg-transparent py-4 pe-16 text-[15px] text-ink placeholder:text-ink/35 focus:outline-none"
+                      className="w-full bg-transparent py-4 pe-16 text-[15px] text-ink placeholder:text-ink/60 focus:outline-none"
                       aria-invalid={state === "error"}
                       aria-describedby="newsletter-status"
                       disabled={state === "sending"}
@@ -133,15 +133,15 @@ export function Newsletter() {
                       </span>
                     )}
                     {state === "sending" && (
-                      <span className="mt-2 block text-[10px] tracking-[0.12em] text-ink/40 uppercase">
+                      <span className="mt-2 block text-[10px] tracking-[0.12em] text-ink/65 uppercase">
                         {t("home.newsSending")}
                       </span>
                     )}
                   </p>
-                  <p className="mt-3 text-[10px] tracking-[0.12em] text-ink/40 uppercase">
+                  <p className="mt-3 text-[10px] tracking-[0.12em] text-ink/65 uppercase">
                     {t("home.newsSmall")}
                   </p>
-                  <p className="mt-1.5 text-[10px] text-ink/40">
+                  <p className="mt-1.5 text-[10px] text-ink/65">
                     <Link
                       href="/policies/privacy"
                       className="underline decoration-ink/20 underline-offset-3 transition hover:decoration-ink/60"

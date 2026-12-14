@@ -17,7 +17,7 @@ export function AdminLogout({ label }: { label: string }) {
         setBusy(false);
       }}
       disabled={busy}
-      className="text-[10px] tracking-[0.14em] text-bone/40 uppercase underline underline-offset-4 transition hover:text-bone"
+      className="text-[10px] tracking-[0.14em] text-bone/65 uppercase underline underline-offset-4 transition hover:text-bone"
     >
       {label}
     </button>

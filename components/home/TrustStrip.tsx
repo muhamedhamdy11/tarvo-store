@@ -62,7 +62,7 @@ export function TrustStrip() {
             </span>
             <div>
               <p className="text-[12px] font-semibold leading-tight text-bone/90">{t(item.title)}</p>
-              <p className="mt-1 text-[10px] leading-snug text-bone/40">{t(item.copy)}</p>
+              <p className="mt-1 text-[10px] leading-snug text-bone/65">{t(item.copy)}</p>
             </div>
           </div>
         ))}
@@ -78,7 +78,7 @@ export function TrustStrip() {
             </span>
             <div>
               <p className="text-[12px] font-semibold leading-tight text-bone/90">{t(item.title)}</p>
-              <p className="mt-1 text-[10px] leading-snug text-bone/40">{t(item.copy)}</p>
+              <p className="mt-1 text-[10px] leading-snug text-bone/65">{t(item.copy)}</p>
             </div>
           </div>
         ))}

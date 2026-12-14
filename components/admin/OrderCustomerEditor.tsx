@@ -56,7 +56,7 @@ export function OrderCustomerEditor({
   return (
     <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[9px] tracking-[0.2em] text-bone/35 uppercase">
+        <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
           {c.editCustomer}
         </p>
         <button
@@ -70,7 +70,7 @@ export function OrderCustomerEditor({
           {open ? c.cancel : c.edit}
         </button>
       </div>
-      <p className="mt-2 text-[11px] leading-relaxed text-bone/40">
+      <p className="mt-2 text-[11px] leading-relaxed text-bone/65">
         {c.editCustomerHint}
       </p>
       {done && <p className="mt-2 text-[11px] text-sand">{c.customerSaved}</p>}
