@@ -71,6 +71,7 @@ export const BRAND = {
   freeShippingFrom: 2500,
   shippingFlat: 60,
   codFee: 25,
+  expressFee: 120,
 };
 
 export const WHATSAPP_URL = `https://wa.me/${(
@@ -129,7 +130,6 @@ export const PRODUCTS: Product[] = [
     name: { en: "The Everyday Overshirt", ar: "الأوفرشيرت اليومي" },
     subtitle: { en: "Sand twill", ar: "تويل رملي" },
     price: 2100,
-    compareAt: 2600,
     category: "outerwear",
     gender: "unisex",
     colors: [
@@ -145,7 +145,7 @@ export const PRODUCTS: Product[] = [
       en: "The piece the whole drop was built around. Cut from a dry, structured cotton twill that softens with every wear — thrown over a tee in the morning, buttoned up for the evening.",
       ar: "القطعة الأساسية في هذه التشكيلة. من تويل قطني جاف ومتماسك بيلين مع كل لبسة — ارتده فوق التيشيرت نهارًا، وأغلقه في المساء.",
     },
-    fit: { en: "Relaxed, drop shoulder. Size down for a cleaner line.", ar: "قصة واسعة وكتف منزّل. اطلب مقاس أصغر لو عايز شكل أنضف." },
+    fit: { en: "Relaxed, drop shoulder. Take your usual size — go up for a more oversized look.", ar: "قصة واسعة وكتف منزّل. خد مقاسك العادي — والأكبر لو عايز شكل أوسع." },
     modelFit: { en: "is 180 cm and wears M", ar: "طوله ١٨٠ سم ولابس M" },
     fabric: { en: "100% long-staple Egyptian cotton twill · 240 gsm", ar: "تويل قطن مصري طويل التيلة ١٠٠٪ · ٢٤٠ جرام" },
     care: { en: "Cold wash, inside out. Line dry in shade. Warm iron.", ar: "غسيل بارد ومقلوب. نشّر في الظل. كوي بحرارة متوسطة." },

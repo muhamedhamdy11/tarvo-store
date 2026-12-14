@@ -103,3 +103,37 @@ UGC wall (needs real customers/photos).
   mode. Verified present in the build before those changes; needs its own
   dedicated fix.
 - Still later: inventory counts per size, sales-based bestseller badges.
+
+## 6) Launch order (owner plan, Dec 2026)
+1. Paperwork & suppliers first (owner), with lawyer review of the 60 EGP
+   return-shipping deduction and accountant confirmation of the online-sale
+   registration timeline.
+2. Site error fixes (done Dec 2026): refund wording now "within 7 days at
+   the latest" (Law 181 per owner note) in policies + FAQ + success page;
+   first-exchange-free wording unified everywhere; packing/delivery
+   sentences unified (same-day before 2pm Sun–Thu, Fri/Sat → Sunday morning,
+   delivery 2–4 working days); express fee single-sourced as
+   `BRAND.expressFee` (120 EGP) and published in policy cost + FAQ; support
+   hours aligned (WhatsApp Sun–Thu 10–18); overshirt fit advice aligned with
+   the FAQ rule; colour-count grammar fixed (لون واحد/لونان/ألوان);
+   positional index removed from product visual meta (stable D-001 code);
+   footer "Size guide" now opens a real /size-guide page; orders page title
+   de-duplicated; home category rail mirrors the real dashboard categories
+   (no duplicate targets); seed fake discount (compareAt) and the month-end
+   countdown removed until real drop dates/prices exist. Complete-look
+   pricing was already clarified in the previous commit.
+3. Real products intake per piece (owner supplies): stable code, price,
+   cost, stock counts per size + colour (needs the inventory-counts feature
+   in the product editor — currently sold-out toggles only), 4–6 real
+   photos, centimetre measurements taken from the garment itself, and
+   supplier-confirmed fabric/care. Start with a few pieces that can really
+   be supplied. Fabric claims stay placeholder until then.
+4. Payment gateway (owner to confirm Paymob vs Kashier onboarding —
+   commercial registry / tax card / bank account requirements differ by
+   source; ask sales directly): secret keys server-only, prices/discount/
+   shipping recomputed server-side, "paid" only after a signature-verified
+   webhook, test matrix (success/decline/duplicate/interrupted/refund/
+   last-piece race) before go-live. Dashboard currently single-password;
+   role permissions later.
+5. Finally 10 test orders from a real phone (cart, checkout, search,
+   wishlist, EN version, mobile layout still to be re-checked then).

@@ -1,15 +1,15 @@
 "use client";
 
 import { useLang } from "@/lib/i18n";
-import { WHATSAPP_URL } from "@/lib/data";
+import { BRAND, WHATSAPP_URL } from "@/lib/data";
 import { Accordion } from "../Accordion";
 
 const FAQ = [
   {
     q: { en: "When will my order arrive?", ar: "متى يصل طلبي؟" },
     a: {
-      en: "Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout.",
-      ar: "الطلبات قبل 2 الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، والتوصيل السريع في اليوم التالي متاح في القاهرة والجيزة من صفحة إتمام الشراء.",
+      en: `Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout for ${BRAND.expressFee} EGP.`,
+      ar: `الطلبات قبل 2 الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، والتوصيل السريع في اليوم التالي متاح في القاهرة والجيزة من صفحة إتمام الشراء بـ${BRAND.expressFee} ج.م.`,
     },
   },
   {
@@ -22,8 +22,8 @@ const FAQ = [
   {
     q: { en: "Can I return or exchange?", ar: "هل يمكنني الإرجاع أو الاستبدال؟" },
     a: {
-      en: "Yes — 14 days from delivery, unworn with the tags attached. Exchanges are free; refunds are processed within 7–14 working days of us receiving the piece.",
-      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. الاستبدال مجاني، ويتم ردّ المبلغ خلال ٧–١٤ يوم عمل من استلامنا القطعة.",
+      en: "Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free (additional exchanges are 60 EGP); refunds are sent within 7 days of us receiving the piece, at the latest.",
+      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. أول استبدال مجاني (والاستبدالات اللي بعد كده بـ٦٠ ج.م)؛ وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.",
     },
   },
   {
@@ -43,8 +43,8 @@ const FAQ = [
   {
     q: { en: "Can I change the size?", ar: "هل يمكنني تغيير المقاس؟" },
     a: {
-      en: "Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size free of charge.",
-      ar: "نعم — راسلنا على واتساب خلال ١٤ يومًا وسنستبدل القطع غير المستخدمة بمقاس آخر مجانًا.",
+      en: "Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; additional exchanges are 60 EGP.",
+      ar: "نعم — راسلنا على واتساب خلال ١٤ يومًا وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، والاستبدالات اللي بعد كده بـ٦٠ ج.م.",
     },
   },
   {

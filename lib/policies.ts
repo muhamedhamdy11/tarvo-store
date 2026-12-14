@@ -31,8 +31,8 @@ export const POLICIES: Policy[] = [
     label: { en: "Shipping", ar: "الشحن" },
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
-      en: "Made in Cairo, delivered across Egypt. Every order is wrapped by hand and leaves the studio within one working day.",
-      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. يُغلّف كل طلب يدويًا ويغادر الاستوديو خلال يوم عمل واحد.",
+      en: "Made in Cairo, delivered across Egypt. Orders before 2pm Sunday to Thursday leave the studio the same day; Friday and Saturday orders leave on Sunday morning.",
+      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. الطلبات قبل الثانية ظهرًا من الأحد إلى الخميس تغادر الاستوديو في اليوم نفسه، وطلبات الجمعة والسبت تغادر صباح الأحد.",
     },
     reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
     stats: [
@@ -96,6 +96,10 @@ export const POLICIES: Policy[] = [
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
             ar: "يظهر المبلغ الدقيق دائمًا عند إتمام الشراء قبل الدفع. لا نضيف رسوم تغليف أو رسومًا خفية.",
           },
+          {
+            en: `Express delivery in Cairo and Giza is ${BRAND.expressFee} EGP.`,
+            ar: `التوصيل السريع في القاهرة والجيزة بـ${BRAND.expressFee} ج.م.`,
+          },
         ],
       },
       {
@@ -153,8 +157,8 @@ export const POLICIES: Policy[] = [
         label: { en: "exchange is free", ar: "استبدال مجاني" },
       },
       {
-        value: { en: "7–14", ar: "٧–١٤" },
-        label: { en: "days for refunds", ar: "يوم لاسترداد المبلغ" },
+        value: { en: "7", ar: "٧" },
+        label: { en: "days max for refunds", ar: "أيام كحد أقصى لاسترداد المبلغ" },
       },
     ],
     sections: [
@@ -201,8 +205,8 @@ export const POLICIES: Policy[] = [
         title: { en: "Refunds", ar: "استرداد المبلغ" },
         body: [
           {
-            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7–14 working days. Card and wallet refunds go back to the original payment method. Cash-on-delivery orders are refunded by bank transfer or wallet — we will ask which you prefer.",
-            ar: "بعد وصول القطعة إلى الاستوديو واجتيازها فحصًا سريعًا، نعيد المبلغ خلال ٧–١٤ يوم عمل. تصل المبالغ المستردة بالبطاقة أو المحفظة إلى وسيلة الدفع الأصلية. أما طلبات الدفع عند الاستلام فتُسترد بتحويل بنكي أو عبر المحفظة — وسنسألك عن وسيلة التفضيل لديك.",
+            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7 days at the latest. Card and wallet refunds go back to the original payment method. Cash-on-delivery orders are refunded by bank transfer or wallet — we will ask which you prefer.",
+            ar: "بعد وصول القطعة إلى الاستوديو واجتيازها فحصًا سريعًا، نعيد المبلغ خلال ٧ أيام كحد أقصى. تصل المبالغ المستردة بالبطاقة أو المحفظة إلى وسيلة الدفع الأصلية. أما طلبات الدفع عند الاستلام فتُسترد بتحويل بنكي أو عبر المحفظة — وسنسألك عن وسيلة التفضيل لديك.",
           },
         ],
       },

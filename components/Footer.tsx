@@ -25,7 +25,7 @@ export function Footer() {
         { label: t("footer.shipping"), href: "/policies/shipping" },
         { label: t("footer.returns"), href: "/policies/returns" },
         { label: t("footer.track"), href: "/orders" },
-        { label: t("footer.size"), href: "/#faq" },
+        { label: t("footer.size"), href: "/size-guide" },
         { label: t("footer.contact"), href: "mailto:hello@tarvo.store" },
       ],
     },

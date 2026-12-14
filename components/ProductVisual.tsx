@@ -138,7 +138,6 @@ export function ProductVisual({
   color,
   src,
   className,
-  index,
   showMeta = true,
   artScale = 1,
   label,
@@ -232,11 +231,6 @@ export function ProductVisual({
           <span className={photo ? "art-meta !text-bone/70" : "art-meta"}>
             TARVO — D-001
           </span>
-          {typeof index === "number" && (
-            <span className={photo ? "art-meta !text-bone/70" : "art-meta"}>
-              {String(index + 1).padStart(2, "0")}
-            </span>
-          )}
         </div>
       )}
 

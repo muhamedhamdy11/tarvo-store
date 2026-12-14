@@ -262,7 +262,15 @@ export function ProductDetail({ product }: { product: Product }) {
                       {t("common.color")} — {bi(color.name)}
                     </span>
                     <span className="text-[9px] tracking-[0.14em] text-bone/25 uppercase">
-                      {product.colors.length} {lang === "ar" ? "ألوان" : "colours"}
+                      {lang === "ar"
+                        ? product.colors.length === 1
+                          ? "لون واحد"
+                          : product.colors.length === 2
+                            ? "لونان"
+                            : `${product.colors.length} ألوان`
+                        : product.colors.length === 1
+                          ? "1 colour"
+                          : `${product.colors.length} colours`}
                     </span>
                   </div>
                   <div className="flex items-center gap-2.5">

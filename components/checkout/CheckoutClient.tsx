@@ -111,7 +111,7 @@ export function CheckoutClient() {
     });
   };
 
-  const deliveryFee = form.delivery === "express" ? 120 : totals.shipping;
+  const deliveryFee = form.delivery === "express" ? BRAND.expressFee : totals.shipping;
   const codFee = form.payment === "cod" ? 25 : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
   const estimate = deliveryEstimate(form.delivery, form.governorate, lang).label;
@@ -684,7 +684,7 @@ export function CheckoutClient() {
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/40">
-                  {bi({ en: "Orders are packed by hand within 24 hours.", ar: "نجهّز الطلبات يدويًا خلال ٢٤ ساعة." })}
+                  {bi({ en: "Packed the same day for orders before 2pm (Sunday to Thursday); Friday and Saturday orders leave on Sunday morning.", ar: "بنجهّز طلبك في نفس اليوم للطلبات قبل 2 الظهر (الأحد–الخميس)، وطلبات الجمعة والسبت بتطلع صباح الأحد." })}
                 </p>
 
                 <div className="mt-8 space-y-3">
@@ -700,7 +700,7 @@ export function CheckoutClient() {
                         key: "express",
                         title: t("checkout.express"),
                         sub: t("checkout.expressTime"),
-                        price: 120,
+                        price: BRAND.expressFee,
                       },
                     ] as const
                   ).map((opt) => {

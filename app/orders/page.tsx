@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await cookies();
   const ar = store.get("tarvo_lang")?.value !== "en";
   return {
-    title: ar ? "تابع طلبك — TARVO" : "Track your order — TARVO",
+    title: ar ? "تابع طلبك" : "Track your order",
     description: ar
       ? "تابع طلبك برقم الطلب ورقم الموبايل أو الإيميل اللي استخدمته وقت الشراء — أو من طلباتك على الجهاز ده."
       : "Track your order with your order number and the mobile or email used at checkout — or from your orders on this device.",

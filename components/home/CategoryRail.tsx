@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 
 type CatIcon =
   | "tee"
@@ -101,17 +102,33 @@ function Icon({ name }: { name: CatIcon }) {
 }
 
 export function CategoryRail() {
-  const { t } = useLang();
+  const { t, bi } = useLang();
+  const { categories } = useCatalogMeta();
   const trackRef = useRef<HTMLDivElement>(null);
 
-  const items: Array<{ icon: CatIcon; label: string; href: string }> = [
-    { icon: "tee", label: t("cat.tees"), href: "/shop?c=tops" },
-    { icon: "overshirt", label: t("cat.overshirts"), href: "/shop?c=outerwear" },
-    { icon: "trouser", label: t("cat.trousers"), href: "/shop?c=bottoms" },
-    { icon: "coat", label: t("cat.outerwear"), href: "/shop?c=outerwear" },
-    { icon: "knit", label: t("cat.knitwear"), href: "/shop?c=tops" },
-    { icon: "tote", label: t("cat.bags"), href: "/shop?c=accessories" },
-    { icon: "all", label: t("cat.all"), href: "/shop" },
+  // Mirror the real shop categories (dashboard-managed) so no two rail items
+  // open the same filtered page.
+  const iconFor = (key: string): CatIcon =>
+    key === "tops"
+      ? "tee"
+      : key === "outerwear"
+        ? "overshirt"
+        : key === "bottoms"
+          ? "trouser"
+          : key === "accessories"
+            ? "tote"
+            : "all";
+
+  const items: Array<{ key: string; icon: CatIcon; label: string; href: string }> = [
+    ...categories
+      .filter((c) => !c.hidden && c.key !== "all")
+      .map((c) => ({
+        key: c.key,
+        icon: iconFor(c.key),
+        label: bi(c.label),
+        href: `/shop?c=${c.key}`,
+      })),
+    { key: "all", icon: "all", label: t("cat.all"), href: "/shop" },
   ];
 
   const scroll = (dir: number) => {
@@ -145,7 +162,7 @@ export function CategoryRail() {
           >
             {items.map((item) => (
               <Link
-                key={`${item.label}-${item.href}`}
+                key={item.key}
                 href={item.href}
                 className="group flex min-w-[86px] flex-1 flex-col items-center justify-center gap-2 border-e border-bone/10 px-3 py-3 text-center transition last:border-e-0 hover:bg-bone/[0.04] md:min-w-[92px] md:py-3.5"
               >
