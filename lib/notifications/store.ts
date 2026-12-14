@@ -133,10 +133,10 @@ export async function appendNotification(input: {
       createdAt: new Date().toISOString(),
     });
     state.items = state.items.slice(0, MAX_ITEMS);
-    await writeState(state);
     const alertText = [input.title.ar, input.body].filter(Boolean).join("\n");
     await sendOwnerWhatsApp(alertText);
     await sendOwnerTelegram(alertText);
+    await writeState(state);
   } catch (error) {
     console.error("[notifications] append failed", error);
   }
