@@ -10,6 +10,7 @@ import type {
 } from "@/lib/accounting/store";
 import { formatEGP, cx } from "@/lib/format";
 import { AdminLogout } from "./AdminLogout";
+import { downloadAccountingExcel } from "@/lib/accounting/excel";
 
 const C = {
   ar: {
@@ -29,6 +30,7 @@ const C = {
     loadError: "تعذّر تحميل بيانات المحاسبة.",
     saveError: "تعذّر الحفظ. تأكد من إنشاء جدول accounting في Supabase (شغّل supabase/schema.sql المحدث) ثم حاول مرة أخرى.",
     saved: "تم الحفظ.",
+    dlExcel: "تنزيل Excel",
     saving: "جارٍ الحفظ…",
     add: "إضافة",
     edit: "تعديل",
@@ -109,6 +111,7 @@ const C = {
     loadError: "Could not load accounting data.",
     saveError: "Could not save. Make sure the accounting table exists in Supabase (run the updated supabase/schema.sql), then try again.",
     saved: "Saved.",
+    dlExcel: "Download Excel",
     saving: "Saving…",
     add: "Add",
     edit: "Edit",
@@ -315,6 +318,14 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
           <Link href="/admin/catalog" className={`${smallBtn} inline-block`}>{c.catalog}</Link>
           <Link href="/admin/orders" className={`${smallBtn} inline-block`}>{c.orders}</Link>
           <Link href="/" className={`${smallBtn} inline-block`}>{c.store}</Link>
+          <button
+            type="button"
+            disabled={!state || !report}
+            onClick={() => state && report && downloadAccountingExcel(state, report, lang)}
+            className="btn btn-bone"
+          >
+            <span>{c.dlExcel}</span>
+          </button>
           <AdminLogout label={c.signOut} />
         </div>
       </div>
