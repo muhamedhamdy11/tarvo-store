@@ -36,6 +36,11 @@
   customer contact/address/note editing exists in the admin order page.
 
 ## 4) Professional polish backlog (wow + repeat purchase) — prioritized
+Status (Dec 2026): wishlist, recently viewed, restock alerts, model-fit
+info, drop countdown, verified reviews + admin moderation, delivered care
+journey and WhatsApp opt-in are implemented. Remaining in A: customer-photo
+UGC wall (needs real customers/photos).
+
 ### Phase A — trust & conversion polish
 - Customer photos wall (UGC try-on) + verified reviews with photos/ratings.
 - Model fit info per product (height/size worn) + real garment measurements.

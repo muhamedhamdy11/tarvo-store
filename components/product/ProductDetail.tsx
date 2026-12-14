@@ -14,6 +14,10 @@ import { deliveryEstimate } from "@/lib/delivery";
 import { ProductVisual } from "../ProductVisual";
 import { ProductCard } from "../ProductCard";
 import { CompleteLook } from "./CompleteLook";
+import { Reviews } from "./Reviews";
+import { RestockNotify } from "./RestockNotify";
+import { useWishlist } from "@/lib/wishlist";
+import { pushRecentlyViewed } from "@/lib/recently-viewed";
 import { SizeGuide } from "./SizeGuide";
 
 function Row({
@@ -96,6 +100,13 @@ export function ProductDetail({ product }: { product: Product }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  const { has: wishlistHas, toggle: wishlistToggle } = useWishlist();
+  const wished = wishlistHas(product.id);
+
+  useEffect(() => {
+    pushRecentlyViewed(product.id);
+  }, [product.id]);
 
   useEffect(() => {
     track("view_item", {
@@ -316,6 +327,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   {err && (
                     <p className="mt-2 text-[11px] text-[#c17a63]">{t("common.selectSize")}</p>
                   )}
+                  <RestockNotify product={product} />
                 </div>
 
                 <div className="flex flex-col gap-3 sm:flex-row">
@@ -342,6 +354,22 @@ export function ProductDetail({ product }: { product: Product }) {
                   </button>
                   <button onClick={doBuyNow} className="btn btn-outline flex-1">
                     <span>{t("common.buyNow")}</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="wishlist-toggle"
+                    onClick={() => wishlistToggle(product.id)}
+                    aria-pressed={wished}
+                    aria-label={t("wishlist.toggle")}
+                    className={`grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border transition ${
+                      wished
+                        ? "border-sand bg-sand text-ink"
+                        : "border-bone/25 text-bone/70 hover:border-bone hover:text-bone"
+                    }`}
+                  >
+                    <svg viewBox="0 0 24 24" className="h-5 w-5" fill={wished ? "currentColor" : "none"} aria-hidden>
+                      <path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.5C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
                   </button>
                 </div>
 
@@ -414,6 +442,8 @@ export function ProductDetail({ product }: { product: Product }) {
           </div>
 
           <CompleteLook product={product} />
+
+          <Reviews productId={product.id} />
 
           <div className="mt-20 border-t border-bone/10 pt-12 md:mt-28">
             <div className="mb-8 flex items-end justify-between">

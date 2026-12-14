@@ -28,6 +28,7 @@ type Body = {
   note?: string;
   cardLast4?: string;
   lang?: "ar" | "en";
+  whatsappOptIn?: boolean;
 };
 
 const PROMOS: Record<string, { percent: number; minItems?: number }> = {
@@ -237,6 +238,7 @@ export async function POST(request: Request) {
     payment,
     promo,
     note: clean(body.note, 500),
+    whatsappOptIn: body.whatsappOptIn === true,
     subtotal,
     discount,
     deliveryFee,

@@ -166,6 +166,15 @@ export function OrderLookup() {
     }
   };
 
+  const copyCode = async (code: string) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      push(t("toast.copied"));
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   useEffect(() => {
     setExOpen(false);
     setExSent(false);
@@ -556,6 +565,37 @@ export function OrderLookup() {
                     )}
                 </div>
               )}
+
+            {order.status === "delivered" && (
+              <div className="border-t border-bone/10 px-5 py-5 md:px-6">
+                <p className="text-[9px] tracking-[0.16em] text-bone/30 uppercase">
+                  {t("track.careTitle")}
+                </p>
+                <p className="mt-2 max-w-[56ch] text-[12px] leading-relaxed text-bone/60">
+                  {t("track.careText")}
+                </p>
+                <p className="mt-2 max-w-[56ch] text-[12px] leading-relaxed text-bone/45">
+                  {t("track.repairText")}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void copyCode("FIRSTTIME")}
+                    className="btn btn-outline min-w-[190px]"
+                  >
+                    <span>{t("track.nextCode")}: FIRSTTIME</span>
+                  </button>
+                  {order.items[0] && (
+                    <Link
+                      href={`/product/${order.items[0].slug}#reviews`}
+                      className="btn btn-outline min-w-[160px]"
+                    >
+                      <span>{t("track.reviewPiece")}</span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
 
             <ul className="border-t border-bone/10 px-5 md:px-6">
               {order.items.map((item, index) => {

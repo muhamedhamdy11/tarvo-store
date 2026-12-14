@@ -98,6 +98,7 @@ export function CheckoutClient() {
     exp: "",
     cvc: "",
     agree: false,
+    whatsappOptIn: false,
   });
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => {
@@ -302,6 +303,7 @@ export function CheckoutClient() {
           promo,
           note,
           lang,
+          whatsappOptIn: form.whatsappOptIn,
           cardLast4: form.cardNumber.replace(/\D/g, "").slice(-4) || undefined,
         }),
       });
@@ -755,6 +757,16 @@ export function CheckoutClient() {
                   />
                   <p className="mt-1 text-end text-[9px] text-bone/25">{note.length}/500</p>
                 </div>
+
+                <label className="mt-4 flex cursor-pointer items-start gap-3 text-[11.5px] leading-relaxed text-bone/55">
+                  <input
+                    type="checkbox"
+                    checked={form.whatsappOptIn}
+                    onChange={(e) => set("whatsappOptIn", e.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#c9ad8b]"
+                  />
+                  <span>{t("checkout.waOptIn")}</span>
+                </label>
 
                 <div className="mt-6 flex items-start gap-3 rounded-[4px] border border-bone/10 bg-bone/[0.02] p-4">
                   <span className="dot-live mt-1.5" />

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ShopClient } from "@/components/shop/ShopClient";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 
 export const metadata: Metadata = {
   title: "The drop",
@@ -13,5 +14,10 @@ export default async function ShopPage({
   searchParams: Promise<{ g?: string; c?: string }>;
 }) {
   const sp = await searchParams;
-  return <ShopClient initialGender={sp.g} initialCategory={sp.c} />;
+  return (
+    <>
+      <ShopClient initialGender={sp.g} initialCategory={sp.c} />
+      <RecentlyViewed />
+    </>
+  );
 }

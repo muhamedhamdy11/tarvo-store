@@ -5,6 +5,7 @@ import { LangProvider, type Lang } from "@/lib/i18n";
 import { CatalogProvider } from "@/lib/catalog/context";
 import { PRODUCTS, type Product } from "@/lib/data";
 import { CartProvider } from "@/lib/cart";
+import { WishlistProvider } from "@/lib/wishlist";
 import { ToastProvider } from "@/lib/toast";
 
 export function Providers({
@@ -20,7 +21,9 @@ export function Providers({
     <LangProvider initial={initialLang}>
       <CatalogProvider value={initialProducts ?? PRODUCTS}>
         <ToastProvider>
-          <CartProvider>{children}</CartProvider>
+          <CartProvider>
+            <WishlistProvider>{children}</WishlistProvider>
+          </CartProvider>
         </ToastProvider>
       </CatalogProvider>
     </LangProvider>

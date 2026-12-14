@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Product } from "@/lib/data";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP } from "@/lib/format";
@@ -20,6 +21,8 @@ export function ProductCard({
 }) {
   const { bi, t, lang } = useLang();
   const { add } = useCart();
+  const { has, toggle } = useWishlist();
+  const wished = has(product.id);
   const { push } = useToast();
   const [pickSize, setPickSize] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -67,6 +70,26 @@ export function ProductCard({
             </div>
           </Link>
         </div>
+
+        <button
+          type="button"
+          data-testid="wishlist-toggle"
+          onClick={(e) => {
+            e.preventDefault();
+            toggle(product.id);
+          }}
+          aria-pressed={wished}
+          aria-label={t("wishlist.toggle")}
+          className={`absolute start-3 top-3 z-20 grid h-9 w-9 place-items-center rounded-full border backdrop-blur-md transition md:start-4 md:top-4 ${
+            wished
+              ? "border-[#9a6b45]/50 bg-[#9a6b45]/90 text-[#f6f2ea]"
+              : "border-ink/10 bg-[#f6f2ea]/75 text-ink hover:bg-[#f6f2ea]"
+          }`}
+        >
+          <svg viewBox="0 0 24 24" className="h-4 w-4" fill={wished ? "currentColor" : "none"} aria-hidden>
+            <path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.5C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          </svg>
+        </button>
 
         {product.badge && (
           <div className="pointer-events-none absolute top-4 end-4 z-10 md:top-5 md:end-5">

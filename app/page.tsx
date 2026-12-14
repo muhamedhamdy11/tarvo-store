@@ -1,5 +1,6 @@
 import { Hero } from "@/components/home/Hero";
 import { WelcomePromo } from "@/components/WelcomePromo";
+import { DropCountdown } from "@/components/home/DropCountdown";
 import { CategoryRail } from "@/components/home/CategoryRail";
 import { Collections } from "@/components/home/Collections";
 import { EditSection } from "@/components/home/EditSection";
@@ -15,6 +16,7 @@ export default function HomePage() {
     <>
       <Hero />
       <WelcomePromo />
+      <DropCountdown />
       <CategoryRail />
       <Collections />
       <EditSection />

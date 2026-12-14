@@ -60,6 +60,7 @@ export type Order = {
   payment: "card" | "wallet" | "cod";
   promo: string;
   note: string;
+  whatsappOptIn?: boolean;
   subtotal: number;
   discount: number;
   deliveryFee: number;

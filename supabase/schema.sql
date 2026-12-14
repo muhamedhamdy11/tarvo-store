@@ -65,3 +65,15 @@ create table if not exists public.notifications (
 alter table public.notifications enable row level security;
 
 grant select, insert, update, delete on public.notifications to service_role;
+
+-- Product reviews (verified ones auto-publish). One row (id = 'main')
+-- holding { items: [...] } as JSON.
+create table if not exists public.reviews (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.reviews enable row level security;
+
+grant select, insert, update, delete on public.reviews to service_role;

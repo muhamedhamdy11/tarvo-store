@@ -280,6 +280,9 @@ export default async function AdminOrderPage({
                   {c.deliveryLabel}:{" "}
                   {c.deliveryLabels[order.delivery]}
                 </p>
+                {order.whatsappOptIn && (
+                  <p className="pt-1 text-sand/80">{c.waOptIn}</p>
+                )}
               </div>
 
               <div className="mt-5 border-t border-bone/10 pt-4">

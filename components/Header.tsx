@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
+import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
 import { FACEBOOK_URL, WHATSAPP_URL } from "@/lib/data";
@@ -23,7 +24,8 @@ type IconName =
   | "star"
   | "instagram"
   | "whatsapp"
-  | "facebook";
+  | "facebook"
+  | "heart";
 
 function Icon({
   name,
@@ -58,6 +60,14 @@ function Icon({
           strokeLinecap="round"
         />
       </>
+    ),
+    heart: (
+      <path
+        d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.5C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
     ),
     user: (
       <>
@@ -234,6 +244,8 @@ export function Header() {
   const { t, lang, setLang } = useLang();
   const { totals, setOpen } = useCart();
   const count = totals.count;
+  const { ids: wishlistIds } = useWishlist();
+  const wishlistCount = wishlistIds.length;
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -390,6 +402,19 @@ export function Header() {
               >
                 <Icon name="search" className="h-[19px] w-[19px]" />
               </button>
+
+              <Link
+                href="/wishlist"
+                aria-label={`${t("wishlist.title")} (${wishlistCount})`}
+                className="relative grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/[0.05]"
+              >
+                <Icon name="heart" className="h-[19px] w-[19px]" />
+                {wishlistCount > 0 && (
+                  <span className="absolute end-0.5 top-0.5 grid h-[17px] min-w-[17px] place-items-center rounded-full bg-ink px-1 text-[9px] font-semibold text-paper">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
 
               <Link
                 href="/orders"
