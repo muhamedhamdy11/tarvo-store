@@ -69,5 +69,9 @@ UGC wall (needs real customers/photos).
   usage counter, pause/resume; cart + checkout read live values.
 - Per-colour image URLs per product (PDP + thumbs) with preview.
 - Orders search + status filter chips with counts in /admin/orders.
-- Still later: direct file upload from the browser (needs a Supabase
-  Storage bucket), inventory counts per size, sales-based bestseller badges.
+- Product + per-colour photo upload from the browser (Dec 2026): server-side
+  size/type guards, browser-side resize to 1600px WebP (~300 KB), storage in a
+  public Supabase Storage bucket (`media`, auto-created on first upload). No SQL
+  needed. Local dev falls back to public/media/uploads.
+- Still later: a multi-photo gallery per colour (front/back/detail), inventory
+  counts per size, sales-based bestseller badges.

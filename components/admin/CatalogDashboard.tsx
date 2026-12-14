@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { Bi, CategoryDef, Product, PromoDef } from "@/lib/data";
 import { CategoryManager } from "./CategoryManager";
+import { MediaField } from "./MediaField";
 import { PromoManager } from "./PromoManager";
 import { formatEGP, cx } from "@/lib/format";
 import { AdminLogout } from "./AdminLogout";
@@ -46,7 +47,8 @@ const C = {
     category: "التصنيف",
     gender: "الفئة",
     drop: "التشكيلة",
-    image: "مسار الصورة",
+    image: "صورة المنتج",
+    imageHint: "الصورة الأساسية اللي تظهر في المتجر وصفحة المنتج.",
     badgeEn: "شارة (EN) — اختياري",
     badgeAr: "شارة (عربي) — اختياري",
     storyEn: "القصة (EN)",
@@ -64,7 +66,7 @@ const C = {
     colorEn: "الاسم EN",
     colorAr: "الاسم عربي",
     addColor: "إضافة لون",
-    colorImage: "صورة اللون (مسار أو رابط)",
+    colorImage: "صورة اللون (اختياري)",
     sizes: "المقاسات (افصل بفاصلة)",
     soldOut: "نافد",
     soldOutHint: "علّم على المقاسات النافذة من المخزون — هتتعطل في صفحة المنتج والشيك أوت.",
@@ -116,7 +118,8 @@ const C = {
     category: "Category",
     gender: "Gender",
     drop: "Drop",
-    image: "Image path",
+    image: "Product image",
+    imageHint: "The main photo shown on the shop and the product page.",
     badgeEn: "Badge (EN) — optional",
     badgeAr: "Badge (AR) — optional",
     storyEn: "Story (EN)",
@@ -134,7 +137,7 @@ const C = {
     colorEn: "Name EN",
     colorAr: "Name AR",
     addColor: "Add colour",
-    colorImage: "Colour image (path or URL)",
+    colorImage: "Colour image (optional)",
     sizes: "Sizes (comma separated)",
     soldOut: "Sold out",
     soldOutHint: "Mark sizes that are out of stock — they will be disabled on the product page and at checkout.",
@@ -243,6 +246,16 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
       if (!d) return d;
       const cur = (d[field] as Bi | undefined) ?? { en: "", ar: "" };
       return { ...d, [field]: { ...cur, [lk]: v } };
+    });
+
+  const setImage = (url: string) => setDraft((d) => (d ? { ...d, image: url } : d));
+
+  const setColorImage = (index: number, url: string) =>
+    setDraft((d) => {
+      if (!d) return d;
+      const next = [...(d.colorImages ?? [])];
+      next[index] = url;
+      return { ...d, colorImages: next };
     });
 
   const saveCategories = (next: CategoryDef[]) => {
@@ -574,18 +587,18 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
             <Field label={c.drop}>
               <input className="field" value={draft.drop} onChange={(e) => setDraft({ ...draft, drop: e.target.value })} dir="ltr" />
             </Field>
-            <Field label={c.image}>
-              <input className="field" value={draft.image} onChange={(e) => setDraft({ ...draft, image: e.target.value })} dir="ltr" />
-            </Field>
           </div>
 
-          {draft.image && (
-            <div className="mt-4 flex items-center gap-4">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={draft.image} alt="" className="h-28 w-24 rounded-[2px] object-cover" />
-              <p className="text-[11px] text-bone/40" dir="ltr">{draft.image}</p>
-            </div>
-          )}
+          <div className="mt-5">
+            <MediaField
+              lang={lang}
+              label={c.image}
+              hint={c.imageHint}
+              value={draft.image}
+              folder={`products/${draft.id}`}
+              onChange={setImage}
+            />
+          </div>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <Field label={c.badgeAr}>
@@ -685,23 +698,14 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                       }
                     />
                   </Field>
-                  <Field label={c.colorImage}>
-                    <input
-                      className="field w-56"
-                      dir="ltr"
-                      value={draft.colorImages?.[i] ?? ""}
-                      placeholder="/media/colors/…"
-                      onChange={(e) => {
-                        const arr = [...(draft.colorImages ?? [])];
-                        arr[i] = e.target.value;
-                        setDraft({ ...draft, colorImages: arr });
-                      }}
-                    />
-                  </Field>
-                  {draft.colorImages?.[i] && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={draft.colorImages[i]} alt="" className="h-14 w-11 shrink-0 rounded-[2px] object-cover" />
-                  )}
+                  <MediaField
+                    compact
+                    lang={lang}
+                    label={c.colorImage}
+                    value={draft.colorImages?.[i] ?? ""}
+                    folder={`products/${draft.id}`}
+                    onChange={(url) => setColorImage(i, url)}
+                  />
                   <button
                     type="button"
                     disabled={draft.colors.length <= 1}

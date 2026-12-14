@@ -1,7 +1,35 @@
 import type { NextConfig } from "next";
 
+/**
+ * Uploaded product photos live in Supabase Storage and are served from the
+ * project's public URL, so next/image needs that host whitelisted.
+ */
+function supabaseHost(): string {
+  for (const raw of [
+    process.env.SUPABASE_URL,
+    process.env.NEXT_PUBLIC_SUPABASE_URL,
+  ]) {
+    if (!raw) continue;
+    try {
+      return new URL(raw).hostname;
+    } catch {
+      // ignore malformed values
+    }
+  }
+  return "";
+}
+
+const host = supabaseHost();
+
 const nextConfig: NextConfig = {
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "https", hostname: "**.supabase.in" },
+      ...(host ? [{ protocol: "https" as const, hostname: host }] : []),
+    ],
+  },
   poweredByHeader: false,
   outputFileTracingRoot: process.cwd(),
   devIndicators: false,
