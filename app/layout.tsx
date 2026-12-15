@@ -17,7 +17,7 @@ import { Preloader } from "@/components/Preloader";
 import { MotionInit } from "@/components/MotionInit";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
-import { HelpPill } from "@/components/HelpPill";
+import { SocialStack } from "@/components/SocialStack";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
@@ -165,7 +165,7 @@ export default async function RootLayout({
           <main id="main">{children}</main>
           <Footer />
           <CartDrawer />
-          <HelpPill />
+          <SocialStack />
           <AssistantWidget />
           <ConsentAnalytics />
         </Providers>

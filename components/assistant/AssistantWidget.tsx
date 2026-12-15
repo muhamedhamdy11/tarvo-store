@@ -218,7 +218,7 @@ export function AssistantWidget() {
     <div
       className={cx(
         "fixed end-4 z-[215] flex flex-col items-end gap-3 md:end-7",
-        clearMobileCta ? "bottom-[10.5rem] md:bottom-[9.5rem]" : "bottom-[4.9rem] md:bottom-[5.9rem]"
+        clearMobileCta ? "bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
       )}
     >
       {/* Welcome teaser (once per session) */}
