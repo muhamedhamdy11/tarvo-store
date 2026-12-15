@@ -1,4 +1,5 @@
 import { Hero } from "@/components/home/Hero";
+import { RecentOrder } from "@/components/home/RecentOrder";
 import { WelcomePromo } from "@/components/WelcomePromo";
 import { CategoryRail } from "@/components/home/CategoryRail";
 import { Collections } from "@/components/home/Collections";
@@ -15,6 +16,7 @@ export default function HomePage() {
     <>
       <Hero />
       <WelcomePromo />
+      <RecentOrder />
       <CategoryRail />
       <Collections />
       <EditSection />

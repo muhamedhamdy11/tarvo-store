@@ -1158,3 +1158,29 @@ html[lang="ar"] .art-meta {
     opacity: 1;
   }
 }
+
+/* ───────────────────────── Print (packing slip / receipt) ───────────────────────── */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute !important;
+    inset-block-start: 0 !important;
+    inset-inline-start: 0 !important;
+    width: 100% !important;
+    color: #111 !important;
+    background: #fff !important;
+  }
+}

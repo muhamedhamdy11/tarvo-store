@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
+import { AdminSearch } from "./AdminSearch";
 
 const ITEMS = [
   { href: "/admin", ar: "الرئيسية", en: "Home" },
@@ -24,10 +25,14 @@ export function AdminNav() {
   const { lang } = useLang();
 
   return (
-    <nav
-      aria-label={lang === "ar" ? "أقسام لوحة التحكم" : "Dashboard sections"}
-      className="-mx-1 mb-7 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
+    <>
+      <div className="mb-4">
+        <AdminSearch />
+      </div>
+      <nav
+        aria-label={lang === "ar" ? "أقسام لوحة التحكم" : "Dashboard sections"}
+        className="-mx-1 mb-7 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
       {ITEMS.map((item) => {
         const active =
           item.href === "/admin"
@@ -49,6 +54,7 @@ export function AdminNav() {
           </Link>
         );
       })}
-    </nav>
+      </nav>
+    </>
   );
 }

@@ -33,6 +33,9 @@ export const ADMIN_COPY = {
     serverlessWarning:
       "Supabase is not configured on this serverless deployment: orders will not persist. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY first.",
     detailBack: "All orders",
+    printSlip: "Print packing slip",
+    packingSlip: "Packing slip",
+    collectOnDelivery: "Collect on delivery (EGP)",
     placed: "Placed",
     deliverTo: "Deliver to",
     summary: "Order summary",
@@ -185,6 +188,9 @@ export const ADMIN_COPY = {
     serverlessWarning:
       "Supabase مش مضبوط في النسخة دي: الطلبات مش هتتحفظ. اضبط SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY الأول.",
     detailBack: "كل الطلبات",
+    printSlip: "طباعة ورقة التوكيد",
+    packingSlip: "ورقة توكيد",
+    collectOnDelivery: "المبلغ المطلوب عند الاستلام (ج.م)",
     placed: "التاريخ",
     deliverTo: "التوصيل إلى",
     summary: "ملخص الطلب",

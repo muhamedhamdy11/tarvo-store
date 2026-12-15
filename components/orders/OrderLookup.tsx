@@ -476,6 +476,13 @@ export function OrderLookup() {
                 >
                   <span>{t("track.whatsapp")}</span>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="btn btn-outline min-w-[150px]"
+                >
+                  <span>{t("track.print")}</span>
+                </button>
               </div>
             </div>
 
@@ -857,6 +864,89 @@ export function OrderLookup() {
                 {t("track.demo")}
               </p>
             )}
+
+            <div
+              className="print-area hidden print:block"
+              style={{ color: "#111111", background: "#ffffff", fontSize: 14, lineHeight: 1.7, padding: 4 }}
+            >
+              <div style={{ borderBottom: "2px solid #111111", paddingBottom: 10, marginBottom: 14 }}>
+                <div style={{ fontSize: 11, letterSpacing: 2 }}>TARVO</div>
+                <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{t("track.receipt")}</div>
+                <div dir="ltr" style={{ fontWeight: 600 }}>
+                  {order.id}
+                </div>
+                <div style={{ fontSize: 12, color: "#444444" }}>
+                  {t("track.placed")} · {placed}
+                </div>
+              </div>
+              <div style={{ marginBottom: 14 }}>
+                <div style={{ fontWeight: 700 }}>
+                  {order.customer.first} {order.customer.last}
+                </div>
+                <div>
+                  {order.customer.address}, {order.customer.city}, {order.customer.governorate}
+                  {order.customer.postal ? ` ${order.customer.postal}` : ""}
+                </div>
+                <div dir="ltr" style={{ textAlign: "left" }}>
+                  {order.customer.phone}
+                </div>
+              </div>
+              <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 14 }}>
+                <tbody>
+                  {order.items.map((item, index) => (
+                    <tr key={`${item.id}-${item.size}-${index}`}>
+                      <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px" }}>
+                        <div style={{ fontWeight: 600 }}>{bi(item.name)}</div>
+                        <div style={{ fontSize: 12, color: "#555555" }}>
+                          {item.size} · {bi(item.color)} · ×{item.qty}
+                        </div>
+                      </td>
+                      <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px", textAlign: "end" }}>
+                        {formatEGP(item.price * item.qty, lang)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <div style={{ fontSize: 13 }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>{t("common.subtotal")}</span>
+                  <span>{formatEGP(order.subtotal, lang)}</span>
+                </div>
+                {order.discount > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>{t("common.discount")}</span>
+                    <span>−{formatEGP(order.discount, lang)}</span>
+                  </div>
+                )}
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>{t("common.shipping")}</span>
+                  <span>
+                    {order.deliveryFee === 0 ? t("common.free") : formatEGP(order.deliveryFee, lang)}
+                  </span>
+                </div>
+                {order.codFee > 0 && (
+                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <span>{t("checkout.cod")}</span>
+                    <span>{formatEGP(order.codFee, lang)}</span>
+                  </div>
+                )}
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    fontWeight: 700,
+                    fontSize: 16,
+                    borderTop: "1px solid #111111",
+                    marginTop: 6,
+                    paddingTop: 6,
+                  }}
+                >
+                  <span>{t("common.total")}</span>
+                  <span>{formatEGP(order.total, lang)}</span>
+                </div>
+              </div>
+            </div>
           </div>
         )}
 

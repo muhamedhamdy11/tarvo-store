@@ -5,6 +5,7 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminLogout } from "@/components/admin/AdminLogout";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
+import { HealthTile } from "@/components/admin/HealthTile";
 import { formatEGP } from "@/lib/format";
 import { lowStockEntries } from "@/lib/data";
 import { getCatalogState } from "@/lib/catalog/store";
@@ -395,6 +396,8 @@ export default async function AdminHomePage() {
             accent={pendingReviews > 0}
           />
         </div>
+
+        <HealthTile />
 
         {lowStock.length > 0 && (
           <section className="mt-6 rounded-[3px] border border-sand/40 bg-sand/[0.07] p-5 md:p-6">

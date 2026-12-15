@@ -24,6 +24,7 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
   const [draft, setDraft] = useState<Product | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [stockFilter, setStockFilter] = useState<"all" | "available" | "low" | "out">("all");
   const [confirmReset, setConfirmReset] = useState(false);
   const [restoreData, setRestoreData] = useState<{
     products: unknown;
@@ -106,6 +107,23 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
     {}
   );
 
+  const stockBucket = (p: Product): "available" | "low" | "out" => {
+    const entries = lowStockEntries(p);
+    if (entries.some((e) => e.qty === 0)) return "out";
+    if (entries.length > 0) return "low";
+    return "available";
+  };
+  const stockCounts = {
+    all: products?.length ?? 0,
+    available: (products ?? []).filter((p) => stockBucket(p) === "available").length,
+    low: (products ?? []).filter((p) => stockBucket(p) === "low").length,
+    out: (products ?? []).filter((p) => stockBucket(p) === "out").length,
+  };
+  const visibleProducts =
+    stockFilter === "all"
+      ? products ?? []
+      : (products ?? []).filter((p) => stockBucket(p) === stockFilter);
+
   const saveDraft = (next: Product) => {
     if (!products) return;
     const list = isNew ? [...products, next] : products.map((p) => (p.id === next.id ? next : p));
@@ -124,6 +142,11 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
       a.download = `tarvo-catalog-backup-${stamp}.json`;
       a.click();
       URL.revokeObjectURL(url);
+      try {
+        window.localStorage.setItem("tarvo_last_backup_at", new Date().toISOString());
+      } catch {
+        /* ignore */
+      }
     } catch {
       setError(c.backupError);
     }
@@ -343,8 +366,37 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
           {products.length === 0 ? (
             <p className="mt-10 text-[12px] text-bone/65">{c.empty}</p>
           ) : (
-            <div className="mt-8 grid gap-4">
-              {products.map((p) => (
+            <>
+              <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Stock filter">
+                {(
+                  [
+                    ["all", c.stockFilterAll],
+                    ["available", c.stockFilterAvailable],
+                    ["low", c.stockFilterLow],
+                    ["out", c.stockFilterOut],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={stockFilter === key}
+                    onClick={() => setStockFilter(key)}
+                    className={cx(
+                      "rounded-full border px-4 py-2 text-[10px] tracking-[0.1em] uppercase transition",
+                      stockFilter === key
+                        ? "border-bone bg-bone text-ink"
+                        : "border-bone/20 text-bone/60 hover:border-bone/60 hover:text-bone"
+                    )}
+                  >
+                    {label} · {stockCounts[key]}
+                  </button>
+                ))}
+              </div>
+              {visibleProducts.length === 0 ? (
+                <p className="mt-6 text-[12px] text-bone/65">{c.stockFilterEmpty}</p>
+              ) : (
+            <div className="mt-6 grid gap-4">
+              {visibleProducts.map((p) => (
                 <div
                   key={p.id}
                   className="flex flex-wrap items-center gap-4 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-4"
@@ -425,6 +477,8 @@ export function CatalogDashboard({ initialLang }: { initialLang: Lang }) {
                 </div>
               ))}
             </div>
+              )}
+            </>
           )}
         </>
       )}

@@ -5,6 +5,7 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { OrderActions } from "@/components/admin/OrderActions";
 import { OrderCustomerEditor } from "@/components/admin/OrderCustomerEditor";
+import { PrintButton } from "@/components/admin/PrintButton";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { computeOrderProfit } from "@/lib/orders/profit";
 import { Mark } from "@/components/Logo";
@@ -142,6 +143,7 @@ export default async function AdminOrderPage({
             <span className="rounded-full border border-bone/20 px-3 py-1.5 text-[8.5px] tracking-[0.12em] text-bone/55 uppercase">
               {c.paymentLabels[order.payment]}
             </span>
+            <PrintButton label={c.printSlip} />
           </div>
         </div>
 
@@ -385,6 +387,132 @@ export default async function AdminOrderPage({
               ]).map((e) => ({ status: e.status, atLabel: fmtWhen(e.at) }))}
             />
           </aside>
+        </div>
+
+        <div
+          className="print-area hidden print:block"
+          style={{ color: "#111111", background: "#ffffff", fontSize: 14, lineHeight: 1.7 }}
+        >
+          <div style={{ borderBottom: "2px solid #111111", paddingBottom: 10, marginBottom: 16 }}>
+            <div style={{ fontSize: 11, letterSpacing: 2 }}>TARVO</div>
+            <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{c.packingSlip}</div>
+            <div dir="ltr" style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>
+              {order.id}
+            </div>
+            <div style={{ fontSize: 12, color: "#444444" }}>
+              {c.placed} · {placed}
+            </div>
+          </div>
+
+          <div style={{ marginBottom: 16 }}>
+            <div style={{ fontSize: 11, letterSpacing: 1, color: "#555555" }}>{c.customer}</div>
+            <div style={{ fontWeight: 700 }}>
+              {order.customer.first} {order.customer.last}
+            </div>
+            <div dir="ltr" style={{ textAlign: "left" }}>
+              {order.customer.phone}
+            </div>
+            <div>{order.customer.address}</div>
+            <div>
+              {order.customer.city}, {order.customer.governorate}
+              {order.customer.postal ? ` ${order.customer.postal}` : ""}
+            </div>
+          </div>
+
+          <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 16 }}>
+            <thead>
+              <tr>
+                <th style={{ borderBottom: "1px solid #999999", textAlign: "start", padding: "6px 4px" }}>
+                  {c.summary}
+                </th>
+                <th style={{ borderBottom: "1px solid #999999", textAlign: "center", padding: "6px 4px" }}>
+                  {c.qty}
+                </th>
+                <th style={{ borderBottom: "1px solid #999999", textAlign: "end", padding: "6px 4px" }}>
+                  {c.total}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {order.items.map((item, index) => (
+                <tr key={`${item.id}-${item.size}-${index}`}>
+                  <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px" }}>
+                    <div style={{ fontWeight: 600 }}>{lang === "ar" ? item.name.ar : item.name.en}</div>
+                    <div style={{ fontSize: 12, color: "#555555" }}>
+                      {item.size} · {lang === "ar" ? item.color.ar : item.color.en}
+                    </div>
+                  </td>
+                  <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px", textAlign: "center" }}>
+                    ×{item.qty}
+                  </td>
+                  <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px", textAlign: "end" }}>
+                    {money(item.price * item.qty)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div style={{ fontSize: 13, marginBottom: 16 }}>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>{c.subtotal}</span>
+              <span>{money(order.subtotal)}</span>
+            </div>
+            {order.discount > 0 && (
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>{c.discount}</span>
+                <span>−{money(order.discount)}</span>
+              </div>
+            )}
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span>{c.shipping}</span>
+              <span>{order.deliveryFee === 0 ? "—" : money(order.deliveryFee)}</span>
+            </div>
+            {order.codFee > 0 && (
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span>{c.cod}</span>
+                <span>{money(order.codFee)}</span>
+              </div>
+            )}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                fontWeight: 700,
+                fontSize: 16,
+                borderTop: "1px solid #111111",
+                marginTop: 6,
+                paddingTop: 6,
+              }}
+            >
+              <span>{c.total}</span>
+              <span>{money(order.total)}</span>
+            </div>
+          </div>
+
+          {order.payment === "cod" && (
+            <div
+              style={{
+                border: "2px solid #111111",
+                padding: "10px 12px",
+                fontWeight: 700,
+                fontSize: 16,
+                marginBottom: 12,
+              }}
+            >
+              {c.collectOnDelivery}: {money(order.total)}
+            </div>
+          )}
+
+          {order.shipment?.trackingNumber && (
+            <div style={{ fontSize: 13 }}>
+              {c.trackingNumber}:{" "}
+              <span dir="ltr" style={{ fontWeight: 600 }}>
+                {order.shipment.trackingNumber}
+              </span>
+              {order.shipment.carrier ? ` · ${order.shipment.carrier}` : ""}
+            </div>
+          )}
         </div>
       </div>
     </section>
