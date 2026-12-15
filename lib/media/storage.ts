@@ -175,12 +175,13 @@ async function storeLocally(objectPath: string, bytes: Buffer): Promise<StoredIm
 }
 
 /**
- * Shrink uploads before storage: cap the longest side at 1600px (plenty for
- * product pages and retina) and re-encode JPEG/WebP at quality 80. A typical
- * 4 MB phone photo lands around 300–500 KB. PNG/AVIF keep their format
- * (resize only — transparency preserved); GIFs pass through untouched so
- * animation survives. Any processing failure falls back to the original
- * bytes — compression must never break an upload.
+ * Shrink uploads before storage: cap the longest side at 1920px (well above
+ * the ~700px the storefront ever displays, so images are never upscaled or
+ * pixelated) and re-encode JPEG/WebP at quality 85. A typical 4 MB phone
+ * photo lands around 300–600 KB. PNG/AVIF keep their format (resize only —
+ * transparency preserved); GIFs pass through untouched so animation
+ * survives. Any processing failure falls back to the original bytes —
+ * compression must never break an upload.
  */
 async function optimizeImage(
   bytes: Buffer,
@@ -191,13 +192,13 @@ async function optimizeImage(
     if (contentType === "image/gif") return { bytes, contentType, ext };
     const pipeline = sharp(bytes, { failOn: "none" })
       .rotate()
-      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
+      .resize({ width: 1920, height: 1920, fit: "inside", withoutEnlargement: true });
     if (contentType === "image/jpeg") {
-      const out = await pipeline.jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+      const out = await pipeline.jpeg({ quality: 85, mozjpeg: true }).toBuffer();
       return { bytes: out, contentType: "image/jpeg", ext: "jpg" };
     }
     if (contentType === "image/webp") {
-      const out = await pipeline.webp({ quality: 80 }).toBuffer();
+      const out = await pipeline.webp({ quality: 85 }).toBuffer();
       return { bytes: out, contentType: "image/webp", ext: "webp" };
     }
     const out = await pipeline.toBuffer();

@@ -215,9 +215,11 @@ UGC wall (needs real customers/photos).
   brain split is designed for it — prices/sizes/stock always from data, never
   invented), consented preference memory, and an admin conversations/
   analytics section. Upload auto-compression (Dec 2026): dashboard images are
-  capped at 1600px and re-encoded (JPEG/WebP q80; PNG/AVIF resize-only, GIF
+  capped at 1920px and re-encoded (JPEG/WebP q85; PNG/AVIF resize-only, GIF
   untouched, graceful fallback) server-side via sharp before storage — drill
-  measured a 2400px JPEG 753KB → 120KB (−84%) and a noisy PNG 4.36MB → 2.07MB;
+  measured a 2400px JPEG 753KB → 120KB (−84% at the initial 1600px/q80;
+  raised to 1920px/q85 so stored images stay ~2.7× the largest storefront
+  display size and never upscale/pixelate) and a noisy PNG 4.36MB → 2.07MB;
   sharp promoted to a direct dependency, production audit still 0. Still
   planned before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
