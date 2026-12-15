@@ -365,6 +365,18 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     const a = cleanBi(io.a, 1500);
     if (q && a) faqOut.push({ q, a });
   }
+  const matRaw = Array.isArray(o.materials) ? o.materials.slice(0, 12) : [];
+  const matOut: NonNullable<StoreSettings["materials"]> = [];
+  for (const item of matRaw) {
+    if (!item || typeof item !== "object") continue;
+    const io = item as Record<string, unknown>;
+    const name = cleanBi(io.name, 60);
+    if (!name) continue;
+    const spec = typeof io.spec === "string" ? io.spec.trim().slice(0, 20) : "";
+    const hexRaw = typeof io.hex === "string" ? io.hex.trim() : "";
+    const hex = /^#[0-9a-fA-F]{6}$/.test(hexRaw) ? hexRaw : "#c9ad8b";
+    matOut.push({ name, spec, hex });
+  }
   const sgRaw =
     o.sizeGuide && typeof o.sizeGuide === "object"
       ? (o.sizeGuide as Record<string, unknown>)
@@ -427,6 +439,7 @@ export function sanitizeSettings(input: unknown): StoreSettings {
       : {}),
     ...(Object.keys(polOut).length ? { policies: polOut } : {}),
     ...(faqOut.length ? { faq: faqOut } : {}),
+    ...(matOut.length ? { materials: matOut } : {}),
   };
 }
 

@@ -121,6 +121,7 @@ export type StoreSettings = {
     >
   >;
   faq?: Array<{ q: { ar: string; en: string }; a: { ar: string; en: string } }>;
+  materials?: Array<{ name: { ar: string; en: string }; spec: string; hex: string }>;
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {

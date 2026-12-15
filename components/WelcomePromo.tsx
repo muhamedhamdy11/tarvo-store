@@ -39,7 +39,7 @@ export function WelcomePromo() {
   };
 
   return (
-    <section className="border-b border-sand/25 bg-sand/10">
+    <section className="relative z-30 border-b border-sand/25 bg-[#171310]">
       <div className="wrap flex items-center justify-between gap-4 py-3">
         <p className="text-[11.5px] leading-relaxed text-bone/75">
           <span className="font-medium text-sand">{t("welcome.title")}</span>

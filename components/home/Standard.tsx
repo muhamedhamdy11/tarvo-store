@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { Mark } from "../Logo";
 import { RotatingSeal } from "../Seal";
 
@@ -11,16 +12,11 @@ const PILLARS = [
   { n: "03", key: "home.pillar3", copy: "home.pillar3c" },
 ] as const;
 
-const MATERIALS = [
-  { name: { en: "Egyptian cotton twill", ar: "قطن مصري" }, spec: "240 GSM", hex: "#c9ad8b" },
-  { name: { en: "Combed jersey", ar: "جيرسي ممشط" }, spec: "260 GSM", hex: "#ece5d9" },
-  { name: { en: "Extra-fine merino", ar: "صوف ميرينو فاخر" }, spec: "12 GG", hex: "#e0d3bf" },
-  { name: { en: "Vegetable-tanned leather", ar: "جلد مدبوغ نباتي" }, spec: "3 MM", hex: "#8a5f3d" },
-  { name: { en: "Italian wool", ar: "صوف إيطالي" }, spec: "320 GSM", hex: "#2a2a2e" },
-];
 
 export function Standard() {
   const { t, bi, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const materials = settings?.materials;
 
   return (
     <section id="standard" className="section section-bone relative overflow-hidden">
@@ -123,21 +119,23 @@ export function Standard() {
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
-          <span className="text-[8.5px] tracking-[0.22em] text-ink/65 uppercase">
-            {lang === "ar" ? "فهرس الخامات" : "Material index"}
-          </span>
-          {MATERIALS.map((m) => (
-            <div key={m.name.en} className="flex items-center gap-2.5">
-              <span
-                className="h-3 w-3 rounded-full ring-1 ring-ink/20 ring-offset-2 ring-offset-paper"
-                style={{ background: m.hex }}
-              />
-              <span className="text-[10.5px] text-ink/65">{bi(m.name)}</span>
-              <span className="num text-[9px] text-ink/60">{m.spec}</span>
-            </div>
-          ))}
-        </div>
+        {materials && materials.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
+            <span className="text-[8.5px] tracking-[0.22em] text-ink/65 uppercase">
+              {lang === "ar" ? "فهرس الخامات" : "Material index"}
+            </span>
+            {materials.map((m) => (
+              <div key={m.name.en + m.spec} className="flex items-center gap-2.5">
+                <span
+                  className="h-3 w-3 rounded-full ring-1 ring-ink/20 ring-offset-2 ring-offset-paper"
+                  style={{ background: m.hex }}
+                />
+                <span className="text-[10.5px] text-ink/65">{bi(m.name)}</span>
+                <span className="num text-[9px] text-ink/60">{m.spec}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -50,6 +50,10 @@ const C = {
     collImg: "صورة المجموعات",
     lookImg: "صورة الإطلالات",
     imagesInvalid: "كل رابط صورة لازم يبدأ بـ / أو http، أو سيبه فاضي.",
+    materialsTitle: "خامات المنتجات (فهرس الخامات)",
+    materialsHint: "القايمة اللي بتظهر تحت قسم «معاييرنا» في الصفحة الرئيسية. سيبها فاضية عشان الفهرس يختفي — لما تبدأ بمنتجات حقيقية ضيف خاماتها هنا وهتظهر فورًا.",
+    matSpec: "المواصفة",
+    matColor: "اللون",
     policiesTitle: "نصوص السياسات",
     policiesHint: "المقدمة وأقسام كل سياسة من الأربعة. اكتب كل فقرة لوحدها وافصل بين الفقرات بسطر فاضي، وكل نقطة في سطر لوحدها. امسح عنوان القسم ونصه عشان يرجع للأصلي.",
     faqTitle: "الأسئلة الشائعة",
@@ -108,6 +112,10 @@ const C = {
     collImg: "Collection card",
     lookImg: "Lookbook image",
     imagesInvalid: "Every image link must start with / or http, or be left empty.",
+    materialsTitle: "Product materials (materials index)",
+    materialsHint: "The list shown under the Standards section on the homepage. Leave it empty to hide the index — add your real materials here when products launch and they appear instantly.",
+    matSpec: "Spec",
+    matColor: "Colour",
     policiesTitle: "Policy texts",
     policiesHint: "Intro and sections of all four policies. One paragraph per block (blank line between paragraphs), one bullet per line. Clear a section to restore the original.",
     faqTitle: "FAQ",
@@ -228,6 +236,14 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
             expressFee: initial.expressFee,
           })
     ).map((f) => ({ qAr: f.q.ar, qEn: f.q.en, aAr: f.a.ar, aEn: f.a.en }))
+  );
+  const [matDraft, setMatDraft] = useState(() =>
+    (initial.materials ?? []).map((m) => ({
+      nameAr: m.name.ar,
+      nameEn: m.name.en,
+      spec: m.spec,
+      hex: m.hex,
+    }))
   );
   const [saving, setSaving] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
@@ -362,6 +378,21 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       .filter((f) => (f.q.ar || f.q.en) && (f.a.ar || f.a.en))
       .slice(0, 12);
     void save("faq", { ...current, ...(faq.length ? { faq } : { faq: undefined }) });
+  };
+
+  const saveMaterials = () => {
+    const materials = matDraft
+      .map((r) => ({
+        name: { ar: r.nameAr.trim().slice(0, 60), en: r.nameEn.trim().slice(0, 60) },
+        spec: r.spec.trim().slice(0, 20),
+        hex: /^#[0-9a-fA-F]{6}$/.test(r.hex) ? r.hex : "#c9ad8b",
+      }))
+      .filter((m) => m.name.ar || m.name.en)
+      .slice(0, 12);
+    void save("materials", {
+      ...current,
+      ...(materials.length ? { materials } : { materials: undefined }),
+    });
   };
 
   const saveSizes = () => {
@@ -899,6 +930,80 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
             className={smallBtn}
           >
             + {c.addFaq}
+          </button>
+        </div>
+      ))}
+
+      {sectionCard("materials", c.materialsTitle, c.materialsHint, saveMaterials, (
+        <div className="space-y-3">
+          {matDraft.map((row, ri) => (
+            <div key={ri} className="flex flex-wrap items-end gap-2">
+              <label className="block min-w-[140px] flex-1">
+                <span className="field-label">{c.langAr}</span>
+                <input
+                  type="text"
+                  value={row.nameAr}
+                  onChange={(e) =>
+                    setMatDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, nameAr: e.target.value } : r)))
+                  }
+                  className="field"
+                />
+              </label>
+              <label className="block min-w-[140px] flex-1">
+                <span className="field-label">{c.langEn}</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={row.nameEn}
+                  onChange={(e) =>
+                    setMatDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, nameEn: e.target.value } : r)))
+                  }
+                  className="field text-left"
+                />
+              </label>
+              <label className="block w-28">
+                <span className="field-label">{c.matSpec}</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={row.spec}
+                  onChange={(e) =>
+                    setMatDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, spec: e.target.value } : r)))
+                  }
+                  className="field text-left"
+                />
+              </label>
+              <label className="block w-24">
+                <span className="field-label">{c.matColor}</span>
+                <input
+                  type="color"
+                  value={row.hex}
+                  onChange={(e) =>
+                    setMatDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, hex: e.target.value } : r)))
+                  }
+                  className="field h-[44px] w-full cursor-pointer p-1"
+                />
+              </label>
+              <button
+                type="button"
+                aria-label={c.removeRow}
+                onClick={() => setMatDraft((rows) => rows.filter((_, i) => i !== ri))}
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-[#b4543e] hover:text-[#e0a08c]"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              setMatDraft((rows) => [...rows, { nameAr: "", nameEn: "", spec: "", hex: "#c9ad8b" }])
+            }
+            className={smallBtn}
+          >
+            + {c.addRow}
           </button>
         </div>
       ))}
