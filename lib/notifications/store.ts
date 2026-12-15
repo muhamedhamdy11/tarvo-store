@@ -144,6 +144,20 @@ export async function appendNotification(input: {
   }
 }
 
+/** Remove notifications pointing at any of the given links. Returns count removed. */
+export async function removeNotificationsByLinks(links: string[]): Promise<number> {
+  if (!links.length) return 0;
+  const drop = new Set(links);
+  const state = await readState();
+  const next = state.items.filter((it) => !it.link || !drop.has(it.link));
+  const removed = state.items.length - next.length;
+  if (removed > 0) {
+    state.items = next;
+    await writeState(state);
+  }
+  return removed;
+}
+
 export async function markNotificationsRead(id?: string): Promise<void> {
   const state = await readState();
   state.items = state.items.map((it) =>

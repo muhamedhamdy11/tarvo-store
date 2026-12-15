@@ -6,6 +6,7 @@ import { AdminLogout } from "@/components/admin/AdminLogout";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { BulkHandoff } from "@/components/admin/BulkHandoff";
+import { PurgeDemoButton } from "@/components/admin/PurgeDemoButton";
 import { OrdersTable } from "@/components/admin/OrdersTable";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
@@ -120,6 +121,10 @@ export default async function AdminOrdersPage() {
             >
               {c.exportCsv}
             </a>
+            <PurgeDemoButton
+              lang={lang}
+              demoCount={orders.filter((o) => o.mode === "demo").length}
+            />
             <NotificationsBell lang={lang} />
             <AdminLogout label={c.signOut} />
           </div>

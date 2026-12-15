@@ -96,6 +96,18 @@ async function fileCreateOrder(order: Order): Promise<Order> {
   });
 }
 
+async function fileDeleteOrder(id: string): Promise<boolean> {
+  return serial(async () => {
+    const orders = await readAll();
+    const next = orders.filter(
+      (order) => order.id.toUpperCase() !== id.trim().toUpperCase()
+    );
+    if (next.length === orders.length) return false;
+    await writeAll(next);
+    return true;
+  });
+}
+
 async function fileUpdateOrder(
   id: string,
   patch: OrderPatch
@@ -163,6 +175,14 @@ async function sbUpdateOrder(
     .eq("id", current.id);
   if (error) throw error;
   return next;
+}
+
+async function sbDeleteOrder(id: string): Promise<boolean> {
+  const current = await sbGetOrder(id);
+  if (!current) return false;
+  const { error } = await db().from("orders").delete().eq("id", current.id);
+  if (error) throw error;
+  return true;
 }
 
 function mergePatch(order: Order, patch: OrderPatch): Order {
@@ -242,6 +262,10 @@ export async function updateOrder(
   patch: OrderPatch
 ): Promise<Order | null> {
   return useSupabase ? sbUpdateOrder(id, patch) : fileUpdateOrder(id, patch);
+}
+
+export async function deleteOrder(id: string): Promise<boolean> {
+  return useSupabase ? sbDeleteOrder(id) : fileDeleteOrder(id);
 }
 
 export async function appendAudit(line: Record<string, unknown>) {
