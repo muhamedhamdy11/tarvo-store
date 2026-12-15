@@ -1,0 +1,456 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useLang } from "@/lib/i18n";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
+import { useCart } from "@/lib/cart";
+import { recommendedSize, type Product } from "@/lib/data";
+import { cx, formatEGP } from "@/lib/format";
+import { Mark } from "@/components/Logo";
+import {
+  answerQuestion,
+  formatOrderSummary,
+  greeting,
+  parseOrderId,
+  trackAskIdentifier,
+  trackBadId,
+  trackLookupError,
+  trackNotFound,
+  type AssistantReply,
+  type AssistantState,
+} from "@/lib/assistant/brain";
+
+type Msg = {
+  role: "user" | "assistant";
+  text: string;
+  links?: AssistantReply["links"];
+  suggestions?: string[];
+  products?: Product[];
+  addAll?: boolean;
+};
+
+const WELCOME_KEY = "tarvo_tavi_welcomed";
+
+export function AssistantWidget() {
+  const { lang } = useLang();
+  const pathname = usePathname();
+  const products = useCatalog();
+  const { promos, categories } = useCatalogMeta();
+  const { add, addMany } = useCart();
+
+  const [open, setOpen] = useState(false);
+  const [teaser, setTeaser] = useState(false);
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [input, setInput] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [aState, setAState] = useState<AssistantState>({ flow: "idle" });
+  const [added, setAdded] = useState<Record<string, boolean>>({});
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const seeded = useRef(false);
+
+  const hidden = pathname.startsWith("/admin") || pathname.startsWith("/checkout");
+  const clearMobileCta = pathname.startsWith("/product/");
+  const ar = lang === "ar";
+
+  // One soft welcome teaser per session (spec: welcome + floating chat).
+  useEffect(() => {
+    if (hidden) return;
+    let seen = false;
+    try {
+      seen = window.sessionStorage.getItem(WELCOME_KEY) === "1";
+    } catch {
+      /* storage unavailable — teaser still fine */
+    }
+    if (seen) return;
+    const id = window.setTimeout(() => setTeaser(true), 1200);
+    return () => window.clearTimeout(id);
+  }, [hidden]);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, typing, open]);
+
+  useEffect(() => {
+    if (open) {
+      const id = window.setTimeout(() => inputRef.current?.focus(), 180);
+      return () => window.clearTimeout(id);
+    }
+  }, [open]);
+
+  const markWelcomed = () => {
+    try {
+      window.sessionStorage.setItem(WELCOME_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const pushAssistant = (r: AssistantReply) =>
+    setMessages((m) => [
+      ...m,
+      {
+        role: "assistant",
+        text: r.text,
+        links: r.links,
+        suggestions: r.suggestions,
+        products: r.products,
+        addAll: r.addAll,
+      },
+    ]);
+
+  const openPanel = () => {
+    setOpen(true);
+    setTeaser(false);
+    markWelcomed();
+    if (!seeded.current) {
+      seeded.current = true;
+      const g = greeting(lang);
+      setMessages([{ role: "assistant", text: g.text, suggestions: g.suggestions }]);
+    }
+  };
+
+  const send = (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || typing) return;
+    setInput("");
+    setMessages((m) => [...m, { role: "user", text }]);
+
+    if (aState.flow === "track_order") {
+      const id = parseOrderId(text);
+      setTyping(true);
+      window.setTimeout(() => {
+        setTyping(false);
+        if (id) {
+          setAState({ flow: "track_id", orderId: id });
+          pushAssistant({ text: trackAskIdentifier(lang) });
+        } else {
+          pushAssistant({ text: trackBadId(lang) });
+        }
+      }, 450);
+      return;
+    }
+
+    if (aState.flow === "track_id") {
+      const orderId = aState.orderId;
+      setAState({ flow: "idle" });
+      setTyping(true);
+      void (async () => {
+        try {
+          const ident = text.trim();
+          const isEmail = ident.includes("@");
+          const res = await fetch("/api/orders/lookup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(
+              isEmail ? { order: orderId, email: ident } : { order: orderId, phone: ident }
+            ),
+          });
+          const data = (await res.json().catch(() => null)) as
+            | { ok?: boolean; order?: Parameters<typeof formatOrderSummary>[0] }
+            | null;
+          setTyping(false);
+          if (res.ok && data?.ok && data.order) {
+            pushAssistant(formatOrderSummary(data.order, lang));
+          } else {
+            pushAssistant({ text: trackNotFound(lang) });
+          }
+        } catch {
+          setTyping(false);
+          pushAssistant({ text: trackLookupError(lang) });
+        }
+      })();
+      return;
+    }
+
+    setTyping(true);
+    window.setTimeout(() => {
+      const ans = answerQuestion(text, { lang, products, promos, categories }, aState);
+      setTyping(false);
+      setAState(ans.nextState);
+      pushAssistant(ans.reply);
+    }, 550);
+  };
+
+  const flagAdded = (ids: string[]) => {
+    setAdded((prev) => {
+      const next = { ...prev };
+      for (const id of ids) next[id] = true;
+      return next;
+    });
+    window.setTimeout(() => {
+      setAdded((prev) => {
+        const next = { ...prev };
+        for (const id of ids) next[id] = false;
+        return next;
+      });
+    }, 1800);
+  };
+
+  const quickAdd = (p: Product) => {
+    add(p.id, recommendedSize(p), p.colors[0]?.name.en ?? "", 1);
+    flagAdded([p.id]);
+  };
+
+  const quickAddAll = (set: Product[]) => {
+    addMany(
+      set.map((p) => ({
+        id: p.id,
+        size: recommendedSize(p),
+        color: p.colors[0]?.name.en ?? "",
+      }))
+    );
+    flagAdded(set.map((p) => p.id));
+  };
+
+  if (hidden) return null;
+
+  const lastSuggestions =
+    [...messages].reverse().find((m) => m.role === "assistant" && m.suggestions)?.suggestions ??
+    greeting(lang).suggestions ??
+    [];
+
+  return (
+    <div
+      className={cx(
+        "fixed end-4 z-[215] flex flex-col items-end gap-3 md:end-7",
+        clearMobileCta ? "bottom-[10.5rem] md:bottom-[9.5rem]" : "bottom-[4.9rem] md:bottom-[5.9rem]"
+      )}
+    >
+      {/* Welcome teaser (once per session) */}
+      {teaser && !open && (
+        <button
+          type="button"
+          onClick={openPanel}
+          className="group flex items-center gap-2.5 rounded-full border border-bone/15 bg-ink/95 py-2 pe-2 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md transition hover:border-sand/50"
+        >
+          <span className="text-[11.5px] leading-snug">
+            {ar ? "أنا TAVI — محتاج مساعدة في الستايل؟" : "I'm TAVI — need style help?"}
+          </span>
+          <span
+            role="button"
+            aria-label={ar ? "إغلاق" : "Dismiss"}
+            onClick={(e) => {
+              e.stopPropagation();
+              setTeaser(false);
+              markWelcomed();
+            }}
+            className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
+          >
+            <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+          </span>
+        </button>
+      )}
+
+      {/* Chat panel */}
+      {open && (
+        <div
+          role="dialog"
+          aria-label={ar ? "محادثة TAVI" : "Chat with TAVI"}
+          className="flex h-[min(66vh,540px)] w-[min(92vw,360px)] flex-col overflow-hidden rounded-[6px] border border-bone/15 bg-[#0b0b0e] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75)]"
+        >
+          <div className="flex items-center gap-3 border-b border-bone/10 bg-ink px-4 py-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-sand/40 bg-bone/[0.06]">
+              <Mark className="h-5 w-5 text-sand" strokeWidth={2.6} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="num text-[13px] font-semibold tracking-[0.22em] text-bone" dir="ltr">
+                TAVI
+              </p>
+              <p className="flex items-center gap-1.5 text-[10px] text-bone/60">
+                <span className="dot-live" />
+                {ar ? "متصل · مساعد تارفو الذكي" : "Online · TARVO AI"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label={ar ? "إغلاق المحادثة" : "Close chat"}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+
+          <div ref={scrollRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+            {messages.map((msg, i) => (
+              <div key={i} className="flex flex-col gap-2">
+                <div
+                  className={cx(
+                    "max-w-[88%] whitespace-pre-line px-3.5 py-2.5 text-[12.5px] leading-relaxed",
+                    msg.role === "user"
+                      ? "self-end rounded-[14px] rounded-ee-[4px] bg-sand font-medium text-ink"
+                      : "self-start rounded-[14px] rounded-se-[4px] border border-bone/10 bg-bone/[0.07] text-bone/90"
+                  )}
+                >
+                  {msg.text}
+                </div>
+
+                {msg.products && msg.products.length > 0 && (
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {msg.products.map((p) => (
+                      <div
+                        key={p.id}
+                        className="w-[132px] shrink-0 overflow-hidden rounded-[4px] border border-bone/12 bg-bone/[0.04]"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={p.image}
+                          alt={ar ? p.name.ar : p.name.en}
+                          loading="lazy"
+                          className="h-24 w-full object-cover"
+                        />
+                        <div className="p-2">
+                          <p className="line-clamp-2 min-h-[28px] text-[10.5px] leading-snug text-bone/85">
+                            {ar ? p.name.ar : p.name.en}
+                          </p>
+                          <p className="num mt-1 text-[11px] font-medium text-sand">
+                            {formatEGP(p.price, lang)}
+                          </p>
+                          <div className="mt-2 flex gap-1.5">
+                            <Link
+                              href={`/product/${p.slug}`}
+                              onClick={() => setOpen(false)}
+                              className="flex-1 rounded-full border border-bone/25 px-2 py-1.5 text-center text-[10px] font-medium text-bone/85 transition hover:border-bone hover:text-bone"
+                            >
+                              {ar ? "عرض" : "View"}
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => quickAdd(p)}
+                              disabled={Boolean(added[p.id])}
+                              className={cx(
+                                "flex-1 rounded-full px-2 py-1.5 text-[10px] font-semibold transition",
+                                added[p.id]
+                                  ? "bg-sand/25 text-sand"
+                                  : "bg-sand text-ink hover:bg-paper"
+                              )}
+                            >
+                              {added[p.id] ? (ar ? "اتضافت ✓" : "Added ✓") : ar ? "ضيف" : "Add"}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {msg.addAll && msg.products && msg.products.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => quickAddAll(msg.products ?? [])}
+                    className="btn btn-bone w-fit px-5 text-[11px]"
+                  >
+                    <span>{ar ? "ضيف الطقم كله للسلة" : "Add the whole set to bag"}</span>
+                  </button>
+                )}
+
+                {msg.links && msg.links.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {msg.links.map((l) =>
+                      l.href.startsWith("/") ? (
+                        <Link
+                          key={l.href + l.label}
+                          href={l.href}
+                          onClick={() => setOpen(false)}
+                          className="rounded-full border border-sand/45 px-3 py-1.5 text-[10.5px] font-medium text-sand transition hover:bg-sand hover:text-ink"
+                        >
+                          {l.label}
+                        </Link>
+                      ) : (
+                        <a
+                          key={l.href + l.label}
+                          href={l.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-full border border-sand/45 px-3 py-1.5 text-[10.5px] font-medium text-sand transition hover:bg-sand hover:text-ink"
+                        >
+                          {l.label}
+                        </a>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+
+            {typing && (
+              <div className="flex items-center gap-2 self-start rounded-[14px] rounded-se-[4px] border border-bone/10 bg-bone/[0.07] px-3.5 py-2.5 text-[11.5px] text-bone/60">
+                <span className="dot-live" />
+                {ar ? "TAVI بيكتب…" : "TAVI is typing…"}
+              </div>
+            )}
+          </div>
+
+          {lastSuggestions.length > 0 && (
+            <div className="-mb-1 flex gap-1.5 overflow-x-auto px-4 pb-2">
+              {lastSuggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => send(s)}
+                  disabled={typing}
+                  className="shrink-0 rounded-full border border-bone/20 px-3 py-1.5 text-[11px] text-bone/80 transition hover:border-sand hover:text-sand disabled:opacity-40"
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="flex items-center gap-2 border-t border-bone/10 p-3"
+          >
+            <input
+              ref={inputRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder={ar ? "اسأل TAVI أي حاجة…" : "Ask TAVI anything…"}
+              aria-label={ar ? "اكتب رسالتك" : "Type your message"}
+              className="field min-w-0 flex-1"
+              autoComplete="off"
+            />
+            <button
+              type="submit"
+              disabled={typing || !input.trim()}
+              aria-label={ar ? "إرسال" : "Send"}
+              className="btn btn-bone h-11 shrink-0 px-4 disabled:opacity-40"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 rtl:rotate-180" fill="none" aria-hidden="true">
+                <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </form>
+
+          <p className="pb-2.5 text-center text-[9px] tracking-[0.08em] text-bone/40">
+            {ar ? "مساعدة صغيرة… ستايل أحلى" : "A little help. A better style."}
+          </p>
+        </div>
+      )}
+
+      {/* Launcher */}
+      <button
+        type="button"
+        onClick={() => (open ? setOpen(false) : openPanel())}
+        aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
+        aria-expanded={open}
+        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-ink text-sand shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-[1.05]"
+      >
+        <Mark className="h-6 w-6" strokeWidth={2.6} />
+        <span className="dot-live absolute end-1 top-1" />
+      </button>
+    </div>
+  );
+}

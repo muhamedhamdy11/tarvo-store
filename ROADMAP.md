@@ -197,7 +197,24 @@ UGC wall (needs real customers/photos).
   + config booleans, no secrets) for external monitoring. Load smoke test
   (local single server): 48 concurrent page GETs all 200, 12 concurrent
   checkouts 11×200 + 1 rate-limited 429 by design, same-idempotency-key burst
-  deduped to one order, totals exact. Still planned before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
+  deduped to one order, totals exact. TAVI assistant (Dec 2026): official
+  identity adopted — TAVI, your personal style companion (Smart & Friendly,
+  Egyptian Arabic + English, geometric-T avatar, welcome teaser + floating
+  chat). Phase 1 built and drilled live on real catalog data at zero external
+  cost (deterministic brain in lib/assistant/brain.ts): greeting + quick
+  chips, new-arrivals cards, outfit suggestion with add-whole-set
+  (COMPLETE_LOOKS), style finder (calm/bold → picks), price/colour/stock/
+  fabric answers from the live catalog incl. budget filtering, size help
+  (height+weight → estimate + guide link), shipping/returns/payment answers,
+  welcome-code sharing (FIRSTTIME only, read from live promos), secure
+  in-chat order tracking (order id → mobile/email → verified summary),
+  WhatsApp human handoff; product cards show real images/prices with view +
+  quick-add (recommended size) wired to the cart. Verified flows: greeting,
+  الجديد cards, outfit add-all (cart 2→6), tracking summary 775 EGP. Phase
+  2/3 per owner spec: LLM brain swap once a paid key is budgeted (widget/
+  brain split is designed for it — prices/sizes/stock always from data, never
+  invented), consented preference memory, and an admin conversations/
+  analytics section. Still planned before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
   (Dec 2026): catalog reads are deduped per request (React cache), the
   sitemap includes /size-guide, production dependencies audit clean

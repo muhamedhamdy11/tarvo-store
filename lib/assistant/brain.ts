@@ -1,0 +1,732 @@
+import {
+  BRAND,
+  COMPLETE_LOOKS,
+  recommendedSize,
+  stockOf,
+  type CategoryDef,
+  type Product,
+  type PromoDef,
+} from "@/lib/data";
+import { formatEGP } from "@/lib/format";
+
+/**
+ * TARVO assistant brain — deterministic, data-driven, zero external cost.
+ * Answers from the live catalog (products, colours, sizes, stock), promos,
+ * and store policies. Designed so a paid LLM can replace this module later
+ * without touching the widget UI.
+ */
+
+export type Lang = "ar" | "en";
+
+export type AssistantLink = { label: string; href: string };
+
+export type AssistantReply = {
+  text: string;
+  links?: AssistantLink[];
+  suggestions?: string[];
+  products?: Product[];
+  addAll?: boolean;
+};
+
+export type AssistantState =
+  | { flow: "idle" }
+  | { flow: "track_order" }
+  | { flow: "track_id"; orderId: string }
+  | { flow: "size_numbers"; heightCm?: number }
+  | { flow: "style_pref" };
+
+export type AssistantCtx = {
+  lang: Lang;
+  products: Product[];
+  promos: PromoDef[];
+  categories: CategoryDef[];
+};
+
+const L = (lang: Lang, ar: string, en: string) => (lang === "ar" ? ar : en);
+
+/** Normalize Arabic/English text for keyword matching. */
+export function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[ً-ٰٟ]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/[ـ‌]/g, "")
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const has = (n: string, ...words: string[]) => words.some((w) => n.includes(w));
+
+export function parseOrderId(text: string): string | null {
+  const m = text.toUpperCase().replace(/\s+/g, "").match(/TRV-[A-Z0-9]{5,12}/);
+  return m ? m[0] : null;
+}
+
+export const trackAskId = (lang: Lang) =>
+  L(lang, "تمام، اكتب رقم طلبك (بيبدأ بـ TRV-).", "Sure — type your order number (starts with TRV-).");
+
+export const trackAskIdentifier = (lang: Lang) =>
+  L(
+    lang,
+    "تمام. اكتب رقم الموبايل أو الإيميل اللي اشتريت بيه عشان أفتح طلبك بأمان.",
+    "Got it. Now type the mobile number or email you ordered with so I can open your order securely."
+  );
+
+export const trackBadId = (lang: Lang) =>
+  L(
+    lang,
+    "الرقم ده مش مظبوط. اكتب رقم الطلب زي ما هو في الإيصال أو صفحة التأكيد (TRV-XXXXXXX).",
+    "That doesn't look right. Type the order number exactly as shown on your receipt (TRV-XXXXXXX)."
+  );
+
+export const trackNotFound = (lang: Lang) =>
+  L(
+    lang,
+    "للأسف ملقتش طلب مطابق للبيانات دي. اتأكد من رقم الطلب والموبايل أو الإيميل، أو كلمنا على واتساب وهنساعدك.",
+    "I couldn't find an order matching those details. Check the order number and mobile/email, or WhatsApp us and we'll help."
+  );
+
+export const trackLookupError = (lang: Lang) =>
+  L(
+    lang,
+    "حصلت مشكلة مؤقتة. جرّب تاني بعد شوية أو كلمنا على واتساب.",
+    "Something went wrong. Try again in a moment, or WhatsApp us."
+  );
+
+const STATUS_LABEL: Record<string, { ar: string; en: string }> = {
+  new: { ar: "تم استلام الطلب", en: "Received" },
+  packed: { ar: "قيد التجهيز عندنا", en: "Being prepared" },
+  shipped: { ar: "مع شركة الشحن", en: "With the courier" },
+  delivered: { ar: "تم التوصيل", en: "Delivered" },
+  cancelled: { ar: "تم الإلغاء", en: "Cancelled" },
+};
+
+type PublicOrderLike = {
+  id?: string;
+  status?: string;
+  total?: number;
+  updatedAt?: string;
+  createdAt?: string;
+  items?: Array<{ name?: { ar?: string; en?: string } | string; size?: string; qty?: number }>;
+  shipment?: { carrier?: string; trackingNumber?: string; trackingUrl?: string } | null;
+};
+
+/** One-paragraph order summary for chat (called after a verified lookup). */
+export function formatOrderSummary(order: PublicOrderLike, lang: Lang): AssistantReply {
+  const status = STATUS_LABEL[order.status ?? ""] ?? STATUS_LABEL.new;
+  const lines: string[] = [];
+  lines.push(
+    L(
+      lang,
+      `طلبك ${order.id ?? ""} حالته: ${lang === "ar" ? status.ar : status.en}.`,
+      `Order ${order.id ?? ""} status: ${lang === "ar" ? status.ar : status.en}.`
+    )
+  );
+  if (order.items?.length) {
+    const items = order.items
+      .map((it) => {
+        const name =
+          typeof it.name === "string" ? it.name : lang === "ar" ? it.name?.ar || it.name?.en : it.name?.en || it.name?.ar;
+        return `${name ?? ""}${it.size ? ` (${it.size})` : ""}${it.qty && it.qty > 1 ? ` ×${it.qty}` : ""}`;
+      })
+      .join(lang === "ar" ? "، " : ", ");
+    if (items) lines.push(L(lang, `القطع: ${items}.`, `Items: ${items}.`));
+  }
+  if (typeof order.total === "number") {
+    lines.push(L(lang, `الإجمالي: ${formatEGP(order.total, lang)}.`, `Total: ${formatEGP(order.total, lang)}.`));
+  }
+  const ship = order.shipment;
+  if (ship?.carrier || ship?.trackingNumber) {
+    lines.push(
+      L(
+        lang,
+        `الشحن مع ${ship.carrier ?? ""}${ship.trackingNumber ? ` — رقم التتبع ${ship.trackingNumber}` : ""}.`,
+        `Courier: ${ship.carrier ?? ""}${ship.trackingNumber ? ` — tracking ${ship.trackingNumber}` : ""}.`
+      )
+    );
+  }
+  if (order.status === "delivered") {
+    lines.push(
+      L(lang, "لو المقاس مش مناسب، تقدر تستبدله خلال ١٤ يوم من صفحة تتبع الطلب.", "If the size isn't right, you can exchange within 14 days from the tracking page.")
+    );
+  }
+  return {
+    text: lines.join("\n"),
+    links: [
+      {
+        label: L(lang, "تتبع طلبك بالتفصيل", "Track your order"),
+        href: "/orders",
+      },
+      ...(ship?.trackingUrl ? [{ label: L(lang, "تتبع الشحنة", "Track shipment"), href: ship.trackingUrl }] : []),
+    ],
+    suggestions: commonSuggestions(lang),
+  };
+}
+
+const commonSuggestions = (lang: Lang): string[] =>
+  lang === "ar"
+    ? ["الشحن بكام ويوصل إمتى؟", "الاسترجاع والاستبدال إزاي؟", "عايز أكلم حد من الفريق"]
+    : ["How much is shipping and when does it arrive?", "How do returns and exchanges work?", "I want to talk to a person"];
+
+export function greeting(lang: Lang): AssistantReply {
+  return {
+    text: L(
+      lang,
+      "أهلًا بيك في TARVO — أنا TAVI، مساعدك الشخصي في الستايل. موجود أساعدك تلاقي القطعة اللي تناسب ذوقك، من غير ضغط ولا كلام روبوتات. تحب نبدأ بإيه؟",
+      "Hey! Welcome to TARVO — I'm TAVI, your personal style companion. I'm here to help you find pieces that fit your taste, no pressure. Where shall we start?"
+    ),
+    suggestions:
+      lang === "ar"
+        ? ["ساعدني ألاقي ستايلي", "وريني الجديد", "ساعدني أختار طقم", "عايز أتابع طلبي"]
+        : ["Find my style", "Show me new arrivals", "Help me choose an outfit", "Track my order"],
+  };
+}
+
+const whatsappLink = (lang: Lang, contextMsg?: string) => {
+  const text =
+    contextMsg ??
+    (lang === "ar"
+      ? "مرحبًا تارفو، محتاج مساعدة."
+      : "Hi TARVO, I need some help.");
+  return { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `${BRAND.whatsapp ? "https://wa.me/" : ""}${BRAND.whatsapp}?text=${encodeURIComponent(text)}` };
+};
+
+function productMatches(q: string, products: Product[], categories: CategoryDef[]): Product[] {
+  const tokens = new Set(q.split(" ").filter((w) => w.length > 1));
+  const catLabel = new Map(categories.map((c) => [c.key, normTokens(c.label.ar) + " " + normTokens(c.label.en)]));
+  const scored = products.map((p) => {
+    const hay = [
+      normTokens(p.name.ar), normTokens(p.name.en),
+      normTokens(p.subtitle.ar), normTokens(p.subtitle.en),
+      normTokens(p.category), catLabel.get(p.category) ?? "",
+      ...p.colors.map((c) => normTokens(c.name.ar) + " " + normTokens(c.name.en)),
+      normTokens(p.fabric.ar), normTokens(p.fabric.en),
+    ].join(" ");
+    let score = 0;
+    for (const t of tokens) if (t.length > 2 && hay.includes(t)) score += 1;
+    return { p, score };
+  });
+  return scored
+    .filter((s) => s.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((s) => s.p);
+}
+
+function normTokens(s: string): string {
+  return normalize(s);
+}
+
+function findSizeIn(q: string, product: Product): string | undefined {
+  const tokens = q.split(" ");
+  return product.sizes.find((s) => tokens.includes(s.toLowerCase()) || tokens.includes(s));
+}
+
+function findColorIn(q: string, product: Product) {
+  return product.colors.find(
+    (c) => q.includes(normalize(c.name.ar)) || q.includes(normalize(c.name.en))
+  );
+}
+
+function productSummaryLine(p: Product, lang: Lang): string {
+  const name = lang === "ar" ? p.name.ar : p.name.en;
+  const colors = p.colors.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(lang === "ar" ? "، " : ", ");
+  return L(lang, `${name} — ${formatEGP(p.price, lang)} (${colors}).`, `${name} — ${formatEGP(p.price, lang)} (${colors}).`);
+}
+
+function recommendSize(heightCm: number, weightKg: number, kind: "tops" | "bottoms", sizes: string[], lang: Lang): string | null {
+  const topsBands = [55, 65, 75, 85, 95]; // kg upper bounds for XS..XXL
+  const bottomsBands = [55, 62, 70, 78, 86]; // kg upper bounds for 28..38
+  const bands = kind === "tops" ? topsBands : bottomsBands;
+  let idx = bands.findIndex((b) => weightKg <= b);
+  if (idx < 0) idx = bands.length - 1;
+  // Tall frames usually size up one for a balanced fit.
+  if (heightCm >= 185) idx = Math.min(sizes.length - 1, idx + 1);
+  return sizes[idx] ?? sizes[0] ?? null;
+}
+
+export function answerQuestion(
+  raw: string,
+  ctx: AssistantCtx,
+  state: AssistantState
+): { reply: AssistantReply; nextState: AssistantState } {
+  const { lang, products, promos, categories } = ctx;
+  const q = normalize(raw);
+  const idle: AssistantState = { flow: "idle" };
+
+  // ── Flow continuations ────────────────────────────────────────────────
+  if (state.flow === "track_order") {
+    const id = parseOrderId(raw);
+    if (id) {
+      return {
+        reply: { text: trackAskIdentifier(lang) },
+        nextState: { flow: "track_id", orderId: id },
+      };
+    }
+    return { reply: { text: trackBadId(lang), suggestions: commonSuggestions(lang) }, nextState: state };
+  }
+  if (state.flow === "track_id") {
+    // Widget intercepts this state for the lookup call; safety net only.
+    return {
+      reply: { text: L(lang, "اكتب رقم الموبايل أو الإيميل اللي اشتريت بيه.", "Type the mobile or email you ordered with."), suggestions: commonSuggestions(lang) },
+      nextState: state,
+    };
+  }
+  if (state.flow === "style_pref") {
+    const bold = has(q, "جريء", "جريئ", "يلفت", "ملفت", "bold", "statement");
+    const calm = has(q, "هادي", "هادئ", "بسيط", "minimal", "calm", "ساده", "سادة");
+    const bySlug = new Map(products.map((p) => [p.slug, p]));
+    const picks = bold && !calm
+      ? ["the-long-coat", "the-everyday-overshirt", "the-wide-trouser"]
+      : ["the-heavy-tee", "the-ribbed-knit", "the-everyday-tote"];
+    const found = picks.map((s) => bySlug.get(s)).filter((p): p is Product => Boolean(p));
+    const list = found.length ? found : bold && !calm ? [...products].slice(-3) : products.slice(0, 3);
+    return {
+      reply: {
+        text: L(
+          lang,
+          bold && !calm
+            ? "اختيار جريء وجميل! دي قطع تلفت النظر وتتكلم عن نفسها، وتنفع مع ستايلات كتير:"
+            : "ذوق هادي وبسيط — دي قطع أساسية ونضيفة تنفعك كل يوم:",
+          bold && !calm
+            ? "Bold choice! Pieces that stand out and speak for themselves, and go with lots of looks:"
+            : "Calm and minimal — clean everyday essentials that work daily:"
+        ),
+        products: list,
+        links: [{ label: L(lang, "شوف التشكيلة كلها", "Shop the collection"), href: "/shop" }],
+        suggestions: lang === "ar" ? ["ساعدني أختار طقم", "الشحن بكام؟", "عايز أتابع طلبي"] : ["Help me choose an outfit", "Shipping cost?", "Track my order"],
+      },
+      nextState: idle,
+    };
+  }
+  if (state.flow === "size_numbers") {
+    const nums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,3}/g) ?? []).map(Number);
+    const heightCm = state.heightCm ?? nums.find((n) => n >= 120 && n <= 220);
+    const weightKg = nums.find((n) => n >= 30 && n <= 200 && n !== heightCm);
+    if (heightCm && weightKg) {
+      const matched = productMatches(q, products, categories);
+      const lower = matched[0];
+      const isBottoms = lower?.category === "bottoms";
+      const sizes = isBottoms
+        ? (lower?.sizes ?? ["28", "30", "32", "34", "36", "38"])
+        : (lower?.sizes ?? ["XS", "S", "M", "L", "XL", "XXL"]);
+      const rec = recommendSize(heightCm, weightKg, isBottoms ? "bottoms" : "tops", sizes, lang);
+      return {
+        reply: {
+          text: L(
+            lang,
+            `الأقرب ليك مقاس ${rec} — ده تقدير من طولك ووزنك. لو بين مقاسين، خد الأكبر للقطع الخارجية. راجع دليل المقاسات قياسات القطعة بالسنتيمتر، ولو محتار كلمنا على واتساب بوزنك وطولك وهنأكد معاك.`,
+            `Your closest size is ${rec} — an estimate from your height and weight. Between sizes? Go up for outerwear. Check the size guide for garment measurements, or WhatsApp us your height and weight and we'll confirm.`
+          ),
+          links: [
+            { label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" },
+            whatsappLink(lang, lang === "ar" ? "مرحبًا، محتاج مساعدة في اختيار المقاس." : "Hi, I need help picking a size."),
+          ],
+          suggestions: commonSuggestions(lang),
+        },
+        nextState: idle,
+      };
+    }
+    if (heightCm) {
+      return {
+        reply: {
+          text: L(lang, "تمام. ووزنك كام بالكيلو؟", "Got it. And your weight in kg?"),
+          suggestions: commonSuggestions(lang),
+        },
+        nextState: { flow: "size_numbers", heightCm },
+      };
+    }
+    return {
+      reply: {
+        text: L(
+          lang,
+          "اكتب طولك ووزنك مع بعض، مثال: طولي ١٧٥ ووزني ٨٠.",
+          "Type your height and weight together, e.g. height 175, weight 80."
+        ),
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: state,
+    };
+  }
+
+  // ── Greetings / thanks ────────────────────────────────────────────────
+  if (has(q, "سلام", "مرحب", "هاي", "اهلا", "أهلا", "صباح", "مساء الخير", "hello", "hi ", "hey")) {
+    return { reply: greeting(lang), nextState: idle };
+  }
+  if (has(q, "شكر", "thank", "تسلم", "ممتاز", "تمام كده")) {
+    return {
+      reply: {
+        text: L(lang, "العفو، تحت أمرك في أي وقت.", "You're welcome — here anytime you need us."),
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Human handoff ─────────────────────────────────────────────────────
+  if (has(q, "كلم حد", "اكلم حد", "تحدث", "موظف", "فريق", "انسان", "بشري", "شخص حقيقي", "human", "agent", "real person", "talk to someone")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "أكيد — الفريق بيرد على واتساب من الأحد للخميس ١٠ صباحًا–٦ مساءً، وهنكمل معاك هناك على طول.",
+          "Of course — the team replies on WhatsApp Sunday–Thursday, 10am–6pm Cairo time, and will pick up right there."
+        ),
+        links: [whatsappLink(lang)],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Order tracking ────────────────────────────────────────────────────
+  if (has(q, "تتبع", "تتبع طلبي", "اتابع", "أتابع", "فين طلبي", "وصل فين", "حالة الطلب", "track", "where is my order", "order status", "my order")) {
+    return { reply: { text: trackAskId(lang) }, nextState: { flow: "track_order" } };
+  }
+
+  // ── Shipping ──────────────────────────────────────────────────────────
+  if (has(q, "شحن", "توصيل", "يوصل", "يصل", "امتى يوصل", "مدة التوصيل", "shipping", "delivery", "arrive", "how long")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          `الشحن العادي ${formatEGP(BRAND.shippingFlat, lang)} لكل محافظات مصر وبياخد ٢–٤ أيام عمل. التوصيل السريع ${formatEGP(BRAND.expressFee, lang)} وبيوصل تاني يوم في القاهرة والجيزة. بنجهّز الطلب في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس).`,
+          `Standard delivery is ${formatEGP(BRAND.shippingFlat, lang)} anywhere in Egypt, 2–4 working days. Express is ${formatEGP(BRAND.expressFee, lang)} and arrives next day in Cairo & Giza. Orders before 2pm (Sun–Thu) are packed the same day.`
+        ),
+        links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
+        suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the heavy tee?", "How do returns work?", "Track my order"],
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Returns / exchange ────────────────────────────────────────────────
+  if (has(q, "استرجاع", "ارجاع", "إرجاع", "استبدال", "رجع", "بدل", "return", "exchange", "refund")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، ورد المبلغ خلال ٧ أيام كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.",
+          "You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free, and refunds land within 7 days of us receiving the piece. You can request an exchange or return right from your tracking page."
+        ),
+        links: [
+          { label: L(lang, "سياسة الاسترجاع والاستبدال", "Returns policy"), href: "/policies/returns" },
+          { label: L(lang, "تتبع طلبك", "Track your order"), href: "/orders" },
+        ],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Payment ───────────────────────────────────────────────────────────
+  if (has(q, "ادفع", "الدفع", "كاش", "كارت", "محفظة", "عند الاستلام", "payment", "pay", "cod", "cash")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          `بنقبل الكارت والمحفظة الإلكترونية، وكمان الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(BRAND.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
+          `We accept card, mobile wallet, and cash on delivery to the courier (${formatEGP(BRAND.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm.`
+        ),
+        links: [{ label: L(lang, "الشحن والتوصيل", "Shipping & delivery"), href: "/policies/shipping" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Discount codes ────────────────────────────────────────────────────
+  if (has(q, "كود خصم", "كوبون", "خصم", "عرض", "promo", "discount", "code", "coupon", "offer")) {
+    const welcome = promos.find((p) => p.code === "FIRSTTIME" && p.active && !(p.expiresAt && Date.parse(p.expiresAt) < Date.now()));
+    if (welcome) {
+      const val = welcome.amount ? `${formatEGP(welcome.amount, lang)}` : `${welcome.percent}%`;
+      return {
+        reply: {
+          text: L(
+            lang,
+            `عندنا كود ترحيب لأول طلب: ${welcome.code} — خصم ${val}. اكتبه في السلة وقت الشراء وهيتخصم على طول.`,
+            `We have a welcome code for your first order: ${welcome.code} — ${val} off. Type it in your bag at checkout and it applies instantly.`
+          ),
+          suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الشحن بكام؟"] : ["How much is the heavy tee?", "Shipping cost?"],
+        },
+        nextState: idle,
+      };
+    }
+    return {
+      reply: {
+        text: L(lang, "تابعنا على إنستجرام — بننزل العروض والأكواد هناك أول ما تطلع.", "Follow us on Instagram — offers and codes are posted there first."),
+        links: [{ label: L(lang, "إنستجرام تارفو", "TARVO on Instagram"), href: "https://www.instagram.com/tarvo_eg" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Size help ─────────────────────────────────────────────────────────
+  if (has(q, "مقاسي", "اختر مقاس", "اختار مقاس", "مش عارف مقاسي", "ايه المقاس المناسب", "ما هو مقاسي", "اما مقاس", "size", "fit me", "which size", "my size")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "أكيد، أساعدك. اكتب طولك ووزنك مع بعض (مثال: طولي ١٧٥ ووزني ٨٠) وأنا هرشّحلك المقاس الأقرب.",
+          "Happy to help. Type your height and weight together (e.g. height 175, weight 80) and I'll suggest your closest size."
+        ),
+        links: [{ label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: { flow: "size_numbers" },
+    };
+  }
+  if (has(q, "دليل المقاسات", "جدول المقاسات", "قياسات", "size guide", "measurements")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "دليل المقاسات بالسنتيمتر موجود هنا — بين مقاسين؟ خد الأكبر للقطع الخارجية، والأصغر للتريكو.",
+          "Our size guide has garment measurements in cm — between sizes? Go up for outerwear, down for knits."
+        ),
+        links: [{ label: L(lang, "افتح دليل المقاسات", "Open size guide"), href: "/size-guide" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Store / location ──────────────────────────────────────────────────
+  if (has(q, "فينكم", "عنوان", "محل", "الاستوديو فين", "مكانكم", "location", "address", "where are you", "store")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "تارفو علامة أونلاين من القاهرة — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
+          "TARVO is an online label from Cairo — we sell here and ship all across Egypt. For anything about your order, WhatsApp us anytime."
+        ),
+        links: [whatsappLink(lang)],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── New arrivals ──────────────────────────────────────────────────────
+  if (has(q, "الجديد", "ايه الجديد", "إيه الجديد", "وريني الجديد", "وصل حديثا", "new arrivals", "show me new", "what's new", "latest", "the drop")) {
+    return {
+      reply: {
+        text: L(lang, "دي أحدث تشكيلة عندنا حاليًا — اختار اللي يعجبك:", "Here's our latest drop — pick what you like:"),
+        products: products.slice(0, 6),
+        links: [{ label: L(lang, "شوف التشكيلة كلها", "Shop the collection"), href: "/shop" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Outfit suggestions ────────────────────────────────────────────────
+  if (has(q, "طقم", "تنسيق", "تناسق", "اكمل الاطلاله", "أكمل الإطلالة", "outfit", "complete the look", "what goes with", "يمشي مع", "يتناسق")) {
+    const base = products.find((p) => p.slug === "the-everyday-overshirt") ?? products[0];
+    const ids = base ? COMPLETE_LOOKS[base.id] ?? [] : [];
+    const set = [base, ...ids.map((id) => products.find((p) => p.id === id))].filter(
+      (p): p is Product => Boolean(p)
+    );
+    const total = set.reduce((s, p) => s + p.price, 0);
+    return {
+      reply: {
+        text: L(
+          lang,
+          `طقم جاهز ومنسّق من عندنا: ${set.map((p) => p.name.ar).join(" + ")} — الإجمالي ${formatEGP(total, lang)} قبل الشحن. تقدر تضيف الطقم كله بزرار واحد تحت، أو تضيف قطعة قطعة على ذوقك.`,
+          `A ready-made, styled set from us: ${set.map((p) => p.name.en).join(" + ")} — ${formatEGP(total, lang)} before shipping. Add the whole set with one tap below, or piece by piece.`
+        ),
+        products: set,
+        addAll: true,
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Style finder ──────────────────────────────────────────────────────
+  if (has(q, "ستايلي", "الاقي ستايل", "ألاقي ستايل", "find my style", "my style", "محتار اشتري", "محتار اختار", "محتار أختار", "help me choose", "ساعدني اختار", "ساعدني أختار", "مش عارف اختار", "دورلي على حاجه", "دورلي على حاجة", "دور لي على", "find something", "show me something", "help me pick")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "ولا يهمك، خلينا نختار حاجة على ذوقك. بتحب الستايل الهادي والبسيط، ولا القطع الجريئة اللي تلفت النظر؟",
+          "No worries — let's pick something by your taste. Do you lean calm and minimal, or bold pieces that stand out?"
+        ),
+        suggestions: lang === "ar" ? ["هادي وبسيط", "جريء ويلفت"] : ["Calm & minimal", "Bold & standout"],
+      },
+      nextState: { flow: "style_pref" },
+    };
+  }
+
+  // ── Product-specific questions ────────────────────────────────────────
+  let matches = productMatches(q, products, categories);
+  const priceAskEarly = has(q, "بكام", "السعر", "بكم", "سعره", "price", "how much", "cost");
+  const digitNums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,6}/g) ?? []).map(Number);
+  const budget =
+    priceAskEarly || has(q, "ميزانية", "بحدود", "ارخص", "أرخص", "budget", "cheap", "under")
+      ? digitNums.find((n) => n >= 50 && n <= 100000)
+      : undefined;
+  if (budget && matches.length) {
+    const within = matches.filter((p) => p.price <= budget);
+    if (within.length) {
+      matches = within;
+    } else {
+      const near = matches[0];
+      return {
+        reply: {
+          text: L(
+            lang,
+            `مفيش حاجة مطابقة أقل من ${formatEGP(budget, lang)}، بس أقرب حاجة للوصف ده ${near.name.ar} بسعر ${formatEGP(near.price, lang)}.`,
+            `Nothing matching under ${formatEGP(budget, lang)} — the closest is ${near.name.en} at ${formatEGP(near.price, lang)}.`
+          ),
+          products: [near],
+          links: [{ label: L(lang, `شوف ${near.name.ar}`, `View ${near.name.en}`), href: `/product/${near.slug}` }],
+          suggestions: commonSuggestions(lang),
+        },
+        nextState: idle,
+      };
+    }
+  }
+  const first = matches[0];
+  const priceAsk = has(q, "بكام", "السعر", "بكم", "سعره", "price", "how much", "cost");
+  const stockAsk = has(q, "موجود", "متاح", "متوفر", "المخزون", "خلص", "نفد", "available", "in stock", "stock", "sold out");
+  const fabricAsk = has(q, "خامه", "خامة", "قماش", "قطن", "صوف", "fabric", "material", "wash", "اغسل", "عنايه", "غسيل");
+  const colorAsk = has(q, "لون", "الوان", "ألوان", "ألوانه", "color", "colour", "colors");
+
+  if (first) {
+    const name = lang === "ar" ? first.name.ar : first.name.en;
+    const slug = first.slug;
+    const links = [{ label: L(lang, `شوف ${name}`, `View ${name}`), href: `/product/${slug}` }];
+
+    if (fabricAsk) {
+      return {
+        reply: {
+          text: L(
+            lang,
+            `${name} — الخامة: ${first.fabric.ar || first.fabric.en}. العناية: ${first.care.ar || first.care.en}`,
+            `${name} — fabric: ${first.fabric.en || first.fabric.ar}. Care: ${first.care.en || first.care.ar}`
+          ),
+          links,
+          suggestions: commonSuggestions(lang),
+        },
+        nextState: idle,
+      };
+    }
+
+    if (stockAsk) {
+      const color = findColorIn(q, first);
+      const size = findSizeIn(q, first);
+      if (color && size) {
+        const st = stockOf(color, size);
+        const cName = lang === "ar" ? color.name.ar : color.name.en;
+        const text =
+          st === undefined
+            ? L(lang, `مقاس ${size} من ${name} (${cName}) متاح للطلب حاليًا. اطلبه من صفحة المنتج.`, `Size ${size} of ${name} (${cName}) is available to order. Get it on the product page.`)
+            : st <= 0
+              ? L(lang, `للأسف مقاس ${size} من ${name} (${cName}) خلص حاليًا. جرّب لون أو مقاس تاني، أو سيب رقمك في صفحة المنتج وهنبلّغك لما يرجع.`, `Sorry — size ${size} of ${name} (${cName}) is sold out right now. Try another colour or size, or leave your number on the product page and we'll notify you when it's back.`)
+              : st <= 3
+                ? L(lang, `باقي ${st} بس من مقاس ${size} في ${name} (${cName}) — اطلبه بسرعة قبل ما يخلص.`, `Only ${st} left of size ${size} in ${name} (${cName}) — order soon before it sells out.`)
+                : L(lang, `مقاس ${size} من ${name} (${cName}) متوفر.`, `Size ${size} of ${name} (${cName}) is in stock.`);
+        return { reply: { text, links, suggestions: commonSuggestions(lang) }, nextState: idle };
+      }
+      if (size) {
+        // any colour with that size available?
+        const avail = first.colors.filter((c) => {
+          const st = stockOf(c, size);
+          return st === undefined || st > 0;
+        });
+        const text = avail.length
+          ? L(lang, `مقاس ${size} متوفر في ${name} بألوان: ${avail.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(lang === "ar" ? "، " : ", ")}.`, `Size ${size} is available in ${name} in: ${avail.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(", ")}.`)
+          : L(lang, `مقاس ${size} خلص في ${name} حاليًا بكل الألوان. سيب رقمك في صفحة المنتج وهنبلّغك لما يرجع.`, `Size ${size} is currently sold out in ${name} in every colour. Leave your number on the product page and we'll notify you when it's back.`);
+        return { reply: { text, links, suggestions: commonSuggestions(lang) }, nextState: idle };
+      }
+      // generic availability for the piece
+      const tracked = first.colors.some((c) => c.stock);
+      const text = tracked
+        ? L(lang, `${name} متوفر بألوان ${first.colors.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(lang === "ar" ? "، " : ", ")} — الكمية بتختلف على حسب اللون والمقاس، شوف صفحة المنتج للمقاس اللي يعجبك.`, `${name} comes in ${first.colors.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(", ")} — stock varies by colour and size; check the product page for your size.`)
+        : L(lang, `${name} متاح للطلب.`, `${name} is available to order.`);
+      return { reply: { text, links, suggestions: commonSuggestions(lang) }, nextState: idle };
+    }
+
+    if (colorAsk) {
+      const color = findColorIn(q, first);
+      if (color) {
+        const cName = lang === "ar" ? color.name.ar : color.name.en;
+        const sizesLeft = first.sizes.filter((s) => {
+          const st = stockOf(color, s);
+          return st === undefined || st > 0;
+        });
+        return {
+          reply: {
+            text: sizesLeft.length
+              ? L(lang, `أيوه، ${name} متوفر بلون ${cName} بمقاسات: ${sizesLeft.join(lang === "ar" ? "، " : ", ")}.`, `Yes — ${name} is available in ${cName} in sizes: ${sizesLeft.join(", ")}.`)
+              : L(lang, `اللون ${cName} من ${name} خلص حاليًا بكل المقاسات.`, `${cName} in ${name} is currently sold out in all sizes.`),
+            links,
+            suggestions: commonSuggestions(lang),
+          },
+          nextState: idle,
+        };
+      }
+      return {
+        reply: {
+          text: L(lang, `${name} متوفر بألوان: ${first.colors.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(lang === "ar" ? "، " : ", ")}.`, `${name} comes in: ${first.colors.map((c) => (lang === "ar" ? c.name.ar : c.name.en)).join(", ")}.`),
+          links,
+          suggestions: commonSuggestions(lang),
+        },
+        nextState: idle,
+      };
+    }
+
+    if (priceAsk || matches.length === 1) {
+      const compare = first.compareAt
+        ? L(lang, ` (قبل الخصم ${formatEGP(first.compareAt, lang)})`, ` (was ${formatEGP(first.compareAt, lang)})`)
+        : "";
+      const sizes = first.sizes.join(lang === "ar" ? "، " : ", ");
+      return {
+        reply: {
+          text: L(
+            lang,
+            `${name} سعره ${formatEGP(first.price, lang)}${compare}. متوفر بألوان ${first.colors.map((c) => c.name.ar).join("، ")} ومقاسات ${sizes}.`,
+            `${name} is ${formatEGP(first.price, lang)}${compare}. Colours: ${first.colors.map((c) => c.name.en).join(", ")}. Sizes: ${sizes}.`
+          ),
+          products: [first],
+          links,
+          suggestions: lang === "ar" ? ["الشحن بكام؟", "مقاسي كام؟", "عايز أتابع طلبي"] : ["Shipping cost?", "What size am I?", "Track my order"],
+        },
+        nextState: idle,
+      };
+    }
+
+    // Multiple matches, no specific question type
+    return {
+      reply: {
+        text: L(lang, "لقيت دي ليك:", "Here are matches:") + "\n" + matches.map((p) => productSummaryLine(p, lang)).join("\n"),
+        products: matches,
+        links: matches.map((p) => ({
+          label: lang === "ar" ? p.name.ar : p.name.en,
+          href: `/product/${p.slug}`,
+        })),
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Fallback ──────────────────────────────────────────────────────────
+  return {
+    reply: {
+      text: L(
+        lang,
+        "مش متأكد إني فهمت قصدك بالظبط، ومش حابب أقول معلومة غلط. اسألني عن سعر منتج أو مقاسك أو الشحن أو تتبع طلبك — أو كلمنا على واتساب وحد من الفريق يرد عليك.",
+        "I'm not sure I understood exactly, and I don't want to give you wrong info. Ask me about a price, your size, shipping, or tracking — or WhatsApp us and a person will help."
+      ),
+      links: [whatsappLink(lang)],
+      suggestions: commonSuggestions(lang),
+    },
+    nextState: idle,
+  };
+}

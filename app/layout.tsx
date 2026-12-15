@@ -18,6 +18,7 @@ import { MotionInit } from "@/components/MotionInit";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
 import { HelpPill } from "@/components/HelpPill";
+import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 const bodoni = Bodoni_Moda({
@@ -60,8 +61,8 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s — TARVO",
     },
     description: ar
-      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة القاهرة. التشكيلة ٠٠١: ست قطع بدفعات صغيرة وخامات طبيعية."
-      : "Modern essentials. Everyday confidence. Minimal by design — made in Cairo. Drop 001: six pieces, small runs, natural fibres.",
+      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة مصر. التشكيلة ٠٠١ بدفعات صغيرة وخامات طبيعية."
+      : "Modern essentials. Everyday confidence. Minimal by design — made in Egypt. Drop 001 in small runs, natural fibres.",
     keywords: [
       "TARVO",
       "Egyptian fashion",
@@ -74,8 +75,8 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: `TARVO — ${tagline}`,
       description: ar
-        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — صناعة القاهرة."
-        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Cairo.",
+        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — صناعة مصر."
+        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Egypt.",
       type: "website",
       locale: ar ? "ar_EG" : "en_US",
       siteName: "TARVO",
@@ -165,6 +166,7 @@ export default async function RootLayout({
           <Footer />
           <CartDrawer />
           <HelpPill />
+          <AssistantWidget />
           <ConsentAnalytics />
         </Providers>
       </body>
