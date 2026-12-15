@@ -23,6 +23,13 @@ import {
   type AssistantState,
 } from "@/lib/assistant/brain";
 
+type TaviPrefs = {
+  size?: string;
+  style?: "calm" | "bold";
+  gender?: "men" | "women";
+  colorEn?: string;
+};
+
 type Msg = {
   role: "user" | "assistant";
   text: string;
@@ -60,10 +67,38 @@ export function AssistantWidget() {
       return `tvi-${Date.now().toString(36)}`;
     }
   });
+  const [prefs, setPrefs] = useState<TaviPrefs>(() => {
+    try {
+      const raw = window.localStorage.getItem("tarvo_tavi_prefs");
+      return raw ? (JSON.parse(raw) as TaviPrefs) : {};
+    } catch {
+      return {};
+    }
+  });
+  const updatePrefs = (patch: Partial<TaviPrefs>) => {
+    setPrefs((p) => {
+      const next = { ...p, ...patch };
+      try {
+        window.localStorage.setItem("tarvo_tavi_prefs", JSON.stringify(next));
+      } catch {
+        /* private mode — memory just won't persist */
+      }
+      return next;
+    });
+  };
+  const clearPrefs = () => {
+    setPrefs({});
+    try {
+      window.localStorage.removeItem("tarvo_tavi_prefs");
+    } catch {
+      /* ignore */
+    }
+  };
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const seeded = useRef(false);
+  const farewellShownFor = useRef(0);
 
   const hidden = pathname.startsWith("/admin") || pathname.startsWith("/checkout");
   const clearMobileCta = pathname.startsWith("/product/");
@@ -133,6 +168,45 @@ export function AssistantWidget() {
     }).catch(() => {});
   };
 
+  const detectPrefs = (raw: string, wasStyleFlow: boolean): Partial<TaviPrefs> => {
+    const out: Partial<TaviPrefs> = {};
+    const sizeM =
+      raw.match(/(?:مقاسي|أنا مقاس|انا مقاس)\s*(XXL|XL|XS|S|M|L)\b/i) ||
+      raw.match(/\bmy size is\s+(XXL|XL|XS|S|M|L)\b/i);
+    if (sizeM) out.size = sizeM[1].toUpperCase();
+    if (wasStyleFlow) {
+      if (/(جريء|جريئ|يلفت|ملفت|bold|standout)/i.test(raw)) out.style = "bold";
+      else if (/(هادي|هادئ|بسيط|minimal|calm)/i.test(raw)) out.style = "calm";
+    }
+    if (/(رجالي|للرجال|\bfor men\b|\bmen'?s\b)/i.test(raw)) out.gender = "men";
+    else if (/(نسائي|نسائية|للسيدات|\bfor women\b|\bwomen'?s\b)/i.test(raw)) out.gender = "women";
+    if (/(بحب|أحب|احب|أفضل|افضل|يعجبني|like|prefer|love)/i.test(raw)) {
+      const color = products
+        .flatMap((p) => p.colors)
+        .find((c) => raw.includes(c.name.ar) || raw.toLowerCase().includes(c.name.en.toLowerCase()));
+      if (color) out.colorEn = color.name.en;
+    }
+    return out;
+  };
+
+  const sayFarewellIfNeeded = () => {
+    const userCount = messages.filter((m) => m.role === "user").length;
+    if (userCount === 0) return;
+    const last = messages[messages.length - 1];
+    if (
+      last?.role === "assistant" &&
+      (last.text.includes("أشوفك على خير") || last.text.includes("See you soon"))
+    )
+      return;
+    if (farewellShownFor.current === messages.length) return;
+    farewellShownFor.current = messages.length;
+    pushAssistant({
+      text: ar
+        ? "شكرًا لوقتك — أنا هنا دايمًا لما تحتاجني. أشوفك على خير!"
+        : "Thanks for your time — I'm always here when you need me. See you soon!",
+    });
+  };
+
   const openPanel = () => {
     setOpen(true);
     setTeaser(false);
@@ -149,6 +223,8 @@ export function AssistantWidget() {
     if (!text || typing) return;
     setInput("");
     setMessages((m) => [...m, { role: "user", text }]);
+    const detected = detectPrefs(text, aState.flow === "style_pref");
+    if (Object.keys(detected).length) updatePrefs(detected);
 
     if (aState.flow === "track_order") {
       const id = parseOrderId(text);
@@ -216,6 +292,7 @@ export function AssistantWidget() {
             expressFee: settings?.expressFee ?? BRAND.expressFee,
           },
           whatsapp: settings?.whatsapp,
+          prefs,
         },
         aState
       );
@@ -223,6 +300,10 @@ export function AssistantWidget() {
       setAState(ans.nextState);
       pushAssistant(ans.reply);
       logTurn(text, ans.reply.text);
+      const recMatch = ans.reply.text.match(
+        /(?:الأقرب ليك مقاس|closest size is)\s*([A-Z0-9]+)/i
+      );
+      if (recMatch) updatePrefs({ size: recMatch[1].toUpperCase() });
     }, 550);
   };
 
@@ -262,6 +343,36 @@ export function AssistantWidget() {
     });
     flagAdded(set.map((p) => p.id));
   };
+
+  const memoryParts = [
+    prefs.size ? (ar ? `مقاسك ${prefs.size}` : `size ${prefs.size}`) : null,
+    prefs.style
+      ? prefs.style === "calm"
+        ? ar
+          ? "ستايل هادي"
+          : "calm style"
+        : ar
+          ? "ستايل جريء"
+          : "bold style"
+      : null,
+    prefs.gender
+      ? prefs.gender === "men"
+        ? ar
+          ? "رجالي"
+          : "men"
+        : ar
+          ? "نسائي"
+          : "women"
+      : null,
+    prefs.colorEn
+      ? (() => {
+          const c = products
+            .flatMap((p) => p.colors)
+            .find((x) => x.name.en === prefs.colorEn);
+          return c ? (ar ? c.name.ar : c.name.en) : prefs.colorEn;
+        })()
+      : null,
+  ].filter(Boolean) as string[];
 
   if (hidden) return null;
 
@@ -326,7 +437,10 @@ export function AssistantWidget() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                sayFarewellIfNeeded();
+                setOpen(false);
+              }}
               aria-label={ar ? "إغلاق المحادثة" : "Close chat"}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
             >
@@ -490,6 +604,21 @@ export function AssistantWidget() {
             </button>
           </form>
 
+          {memoryParts.length > 0 && (
+            <div className="flex items-center justify-center gap-2 px-4 pb-1.5 text-[9.5px] text-bone/55">
+              <span>
+                {ar ? "TAVI متذكر: " : "TAVI remembers: "}
+                {memoryParts.join(" · ")}
+              </span>
+              <button
+                type="button"
+                onClick={clearPrefs}
+                className="underline underline-offset-2 transition hover:text-sand"
+              >
+                {ar ? "امسح الذاكرة" : "Forget"}
+              </button>
+            </div>
+          )}
           <p className="pb-2.5 text-center text-[9px] tracking-[0.08em] text-bone/40">
             {ar ? "مساعدة صغيرة… ستايل أحلى" : "A little help. A better style."}
           </p>
@@ -499,7 +628,14 @@ export function AssistantWidget() {
       {/* Launcher */}
       <button
         type="button"
-        onClick={() => (open ? setOpen(false) : openPanel())}
+        onClick={() => {
+          if (open) {
+            sayFarewellIfNeeded();
+            setOpen(false);
+          } else {
+            openPanel();
+          }
+        }}
         aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
         aria-expanded={open}
         className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-ink text-sand shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-[1.05]"

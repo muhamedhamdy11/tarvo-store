@@ -42,6 +42,7 @@ export type AssistantCtx = {
   categories: CategoryDef[];
   fees: { shippingFlat: number; codFee: number; expressFee: number };
   whatsapp?: string;
+  prefs?: { size?: string; style?: "calm" | "bold"; gender?: "men" | "women" };
 };
 
 const L = (lang: Lang, ar: string, en: string) => (lang === "ar" ? ar : en);
@@ -327,8 +328,8 @@ export function answerQuestion(
         reply: {
           text: L(
             lang,
-            `الأقرب ليك مقاس ${rec} — ده تقدير من طولك ووزنك. لو بين مقاسين، خد الأكبر للقطع الخارجية. راجع دليل المقاسات قياسات القطعة بالسنتيمتر، ولو محتار كلمنا على واتساب بوزنك وطولك وهنأكد معاك.`,
-            `Your closest size is ${rec} — an estimate from your height and weight. Between sizes? Go up for outerwear. Check the size guide for garment measurements, or WhatsApp us your height and weight and we'll confirm.`
+            `الأقرب ليك مقاس ${rec} — ده تقدير من طولك ووزنك. لو بين مقاسين، خد الأكبر للقطع الخارجية. راجع دليل المقاسات قياسات القطعة بالسنتيمتر، ولو محتار كلمنا على واتساب بوزنك وطولك وهنأكد معاك.${ctx.prefs?.size ? ` ومقاسك المعتاد اللي قلتلي عليه: ${ctx.prefs.size}.` : ""}`,
+            `Your closest size is ${rec} — an estimate from your height and weight. Between sizes? Go up for outerwear. Check the size guide for garment measurements, or WhatsApp us your height and weight and we'll confirm.${ctx.prefs?.size ? ` (your usual size you mentioned: ${ctx.prefs.size}.)` : ""}`
           ),
           links: [
             { label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" },
@@ -362,6 +363,34 @@ export function answerQuestion(
   }
 
   // ── Greetings / thanks ────────────────────────────────────────────────
+  // ── Farewell ──────────────────────────────────────────────────────────
+  if (
+    has(
+      q,
+      "مع السلامه",
+      "الي اللقاء",
+      "اشوفك",
+      "باي",
+      "في امان الله",
+      "تصبح علي خير",
+      "goodbye",
+      "see you",
+      "bye"
+    )
+  ) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "شكرًا لوقتك! أنا هنا دايمًا لما تحتاجني — أشوفك على خير.",
+          "Thanks for your time! I'm always here when you need me — see you soon."
+        ),
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
   if (has(q, "سلام", "مرحب", "هاي", "اهلا", "أهلا", "صباح", "مساء الخير", "hello", "hi ", "hey")) {
     return { reply: greeting(lang), nextState: idle };
   }
@@ -522,10 +551,13 @@ export function answerQuestion(
 
   // ── New arrivals ──────────────────────────────────────────────────────
   if (has(q, "الجديد", "ايه الجديد", "إيه الجديد", "وريني الجديد", "وصل حديثا", "new arrivals", "show me new", "what's new", "latest", "the drop")) {
+    const arrivalPool = ctx.prefs?.gender
+      ? products.filter((p) => p.gender === ctx.prefs?.gender || p.gender === "unisex")
+      : products;
     return {
       reply: {
         text: L(lang, "دي أحدث تشكيلة عندنا حاليًا — اختار اللي يعجبك:", "Here's our latest drop — pick what you like:"),
-        products: products.slice(0, 6),
+        products: (arrivalPool.length ? arrivalPool : products).slice(0, 6),
         links: [{ label: L(lang, "شوف التشكيلة كلها", "Shop the collection"), href: "/shop" }],
         suggestions: commonSuggestions(lang),
       },
@@ -558,6 +590,32 @@ export function answerQuestion(
 
   // ── Style finder ──────────────────────────────────────────────────────
   if (has(q, "ستايلي", "الاقي ستايل", "ألاقي ستايل", "find my style", "my style", "محتار اشتري", "محتار اختار", "محتار أختار", "help me choose", "ساعدني اختار", "ساعدني أختار", "مش عارف اختار", "دورلي على حاجه", "دورلي على حاجة", "دور لي على", "find something", "show me something", "help me pick")) {
+    if (ctx.prefs?.style) {
+      const prefBold = ctx.prefs.style === "bold";
+      const bySlug = new Map(products.map((p) => [p.slug, p]));
+      const slugs = prefBold
+        ? ["the-long-coat", "the-everyday-overshirt", "the-wide-trouser"]
+        : ["the-heavy-tee", "the-ribbed-knit", "the-everyday-tote"];
+      const found = slugs.map((s) => bySlug.get(s)).filter((p): p is Product => Boolean(p));
+      const list = found.length ? found : prefBold ? [...products].slice(-3) : products.slice(0, 3);
+      return {
+        reply: {
+          text: L(
+            lang,
+            prefBold
+              ? "بما إنك بتحب القطع الجريئة اللي تلفت النظر، دي اختيارات على ذوقك:"
+              : "بما إنك بتحب الستايل الهادي والبسيط، دي اختيارات على ذوقك:",
+            prefBold
+              ? "Since you like bold standout pieces, here are picks by your taste:"
+              : "Since you like calm and minimal, here are picks by your taste:"
+          ),
+          products: list,
+          links: [{ label: L(lang, "شوف التشكيلة كلها", "Shop the collection"), href: "/shop" }],
+          suggestions: lang === "ar" ? ["ساعدني أختار طقم", "الشحن بكام؟", "عايز أتابع طلبي"] : ["Help me choose an outfit", "Shipping cost?", "Track my order"],
+        },
+        nextState: idle,
+      };
+    }
     return {
       reply: {
         text: L(
