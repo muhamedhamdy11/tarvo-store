@@ -255,6 +255,9 @@ export async function POST(request: Request) {
   }
 
   const createdAt = new Date().toISOString();
+  // Cash on delivery is real money collected by the courier — it is never a
+  // demo order even while online payments still run in demo mode.
+  const orderMode = payment === "cod" ? "cod" : mode;
 
   const createOnce = async (): Promise<Order> => {
     const oid = await uniqueOrderId();
@@ -264,8 +267,8 @@ export async function POST(request: Request) {
       updatedAt: createdAt,
       status: "new",
       paymentStatus:
-        mode === "demo" ? "demo" : payment === "cod" ? "cod" : "pending",
-      mode,
+        payment === "cod" ? "cod" : mode === "demo" ? "demo" : "pending",
+      mode: orderMode,
       lang: body.lang === "en" ? "en" : "ar",
       items,
       ...(idempotencyKey ? { idempotencyKey } : {}),
@@ -371,7 +374,7 @@ export async function POST(request: Request) {
         deliveryFee,
         codFee,
         total,
-        mode,
+        mode: orderMode,
       };
 
   if (mode === "stripe" && !duplicate) {
@@ -441,7 +444,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     orderId: id,
-    mode,
+    mode: orderMode,
     duplicate,
     total,
     paymentStatus: order.paymentStatus,

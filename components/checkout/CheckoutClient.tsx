@@ -401,7 +401,9 @@ export function CheckoutClient() {
 
       setPlaced(true);
       clear();
-      router.push(`/checkout/success?order=${data.orderId}${DEMO ? "&demo=1" : ""}`);
+      router.push(
+        `/checkout/success?order=${data.orderId}${DEMO && form.payment !== "cod" ? "&demo=1" : ""}`
+      );
     } catch {
       setServerError(t("checkout.error"));
       setPlacing(false);

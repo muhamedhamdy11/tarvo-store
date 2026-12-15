@@ -153,7 +153,15 @@ UGC wall (needs real customers/photos).
   (Dec 2026): the browser sends an Idempotency-Key per exact basket+buyer
   attempt, the server dedupes by key under a per-key lock before creating
   the order, incrementing promo usage or sending emails; express fee is
-  single-sourced from BRAND.expressFee on server and client. Still planned
+  single-sourced from BRAND.expressFee on server and client. Full
+  customer-to-dashboard order drill (Dec 2026): PDP → bag → 3-step checkout
+  → discount code → cash on delivery → success page → order appeared in
+  /admin/orders → status moved to processing → customer tracking showed the
+  new stage immediately; the per-order profit card and the monthly
+  accounting both counted the order. Fixed during the drill: COD orders were
+  being marked demo while PAYMENT_MODE=demo (customers saw a “demo order”
+  note and accounting excluded them). COD is now always a real order
+  (paymentStatus/mode “cod”); only simulated card/wallet orders stay demo. Still planned
   before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
   (Dec 2026): catalog reads are deduped per request (React cache), the
