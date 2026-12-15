@@ -172,6 +172,10 @@ const en = {
   "product.lowStock": "Low stock — made in small runs",
   "product.secure": "Secure checkout · Pay by card, wallet or cash",
   "product.modelWears": "Model",
+  "product.shareWa": "Share on WhatsApp",
+  "product.shareFb": "Share on Facebook",
+  "product.copyLink": "Copy link",
+  "product.askSize": "Ask about size on WhatsApp",
   "look.addAll": "Add the complementary pieces",
   "look.note":
     "Pieces are added in the recommended size — adjust or remove them in your bag. The price shown covers these pieces only.",
@@ -614,6 +618,10 @@ const ar: Dict = {
   "product.lowStock": "كمية محدودة — دفعات صغيرة",
   "product.secure": "دفع آمن · كارت، محفظة، أو كاش",
   "product.modelWears": "الموديل",
+  "product.shareWa": "شارك على واتساب",
+  "product.shareFb": "شارك على فيسبوك",
+  "product.copyLink": "انسخ اللينك",
+  "product.askSize": "اسأل عن المقاس على واتساب",
   "look.addAll": "أضيف القطع المكملة",
   "look.note":
     "القطع بتتضاف بالمقاس المقترح — عدّلها أو شيلها من السلة وقت ما تحب. السعر الظاهر للقطع المكملة بس.",

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type Product, colorPhotos, stockOf } from "@/lib/data";
+import { type Product, WHATSAPP_URL, colorPhotos, stockOf } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -86,6 +86,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [guide, setGuide] = useState(false);
   const [err, setErr] = useState(false);
   const [stockErr, setStockErr] = useState(false);
+  const [pageUrl, setPageUrl] = useState("");
 
   const color = product.colors[colorIdx];
   const oneSize = product.sizes.length === 1;
@@ -96,6 +97,37 @@ export function ProductDetail({ product }: { product: Product }) {
   const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
+  const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
+  const waShareUrl = pageUrl
+    ? `${WHATSAPP_URL}?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`
+    : undefined;
+  const fbShareUrl = pageUrl
+    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`
+    : undefined;
+  const waAskText =
+    lang === "ar"
+      ? `مرحبًا تارفو، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
+      : `Hi TARVO, I have a question about ${bi(product.name)}${effectiveSize ? ` — size ${effectiveSize}` : ""}, colour ${bi(color.name)}. Is it available?`;
+  const waAskUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(waAskText)}`;
+  const copyProductLink = async () => {
+    const url = pageUrl || `${window.location.origin}/product/${product.slug}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      push(t("toast.copied"));
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        push(t("toast.copied"));
+      } catch {
+        /* clipboard unavailable */
+      }
+      ta.remove();
+    }
+  };
   const guideKind: "tops" | "bottoms" =
     product.category === "bottoms" ? "bottoms" : "tops";
   const [showBar, setShowBar] = useState(false);
@@ -114,6 +146,10 @@ export function ProductDetail({ product }: { product: Product }) {
   useEffect(() => {
     pushRecentlyViewed(product.id);
   }, [product.id]);
+
+  useEffect(() => {
+    setPageUrl(`${window.location.origin}/product/${product.slug}`);
+  }, [product.slug]);
 
   useEffect(() => {
     track("view_item", {
@@ -139,6 +175,9 @@ export function ProductDetail({ product }: { product: Product }) {
       return;
     }
     add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
+    track("add_to_cart", {
+      items: [{ id: product.id, name: product.name.en, price: product.price, qty }],
+    });
     setOpen(false);
     setAddedOpen(true);
   };
@@ -154,6 +193,9 @@ export function ProductDetail({ product }: { product: Product }) {
       return;
     }
     add(product.id, oneSize ? product.sizes[0] : size, color.name.en, qty);
+    track("add_to_cart", {
+      items: [{ id: product.id, name: product.name.en, price: product.price, qty }],
+    });
     setOpen(false);
     router.push("/checkout");
   };
@@ -441,6 +483,53 @@ export function ProductDetail({ product }: { product: Product }) {
                   </div>
                   <button onClick={doBuyNow} className="btn btn-outline w-full">
                     <span>{t("common.buyNow")}</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={waAskUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-3.5 py-2 text-[10.5px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                    {t("product.askSize")}
+                  </a>
+                  <a
+                    href={waShareUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                    {t("product.shareWa")}
+                  </a>
+                  <a
+                    href={fbShareUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                      <path d="M15.5 3.5H14a4 4 0 0 0-4 4v2.5H7.5v3.2H10v7.3h3.4v-7.3h2.5l.5-3.2h-3V7.6c0-.6.4-1 1-1h2.1V3.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                    {t("product.shareFb")}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => void copyProductLink()}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    {t("product.copyLink")}
                   </button>
                 </div>
 

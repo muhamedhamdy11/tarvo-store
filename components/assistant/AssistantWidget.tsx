@@ -9,6 +9,7 @@ import { useCart } from "@/lib/cart";
 import { recommendedSize, type Product } from "@/lib/data";
 import { cx, formatEGP } from "@/lib/format";
 import { Mark } from "@/components/Logo";
+import { track } from "@/lib/analytics";
 import {
   answerQuestion,
   formatOrderSummary,
@@ -193,6 +194,9 @@ export function AssistantWidget() {
 
   const quickAdd = (p: Product) => {
     add(p.id, recommendedSize(p), p.colors[0]?.name.en ?? "", 1);
+    track("add_to_cart", {
+      items: [{ id: p.id, name: p.name.en, price: p.price, qty: 1 }],
+    });
     flagAdded([p.id]);
   };
 
@@ -204,6 +208,9 @@ export function AssistantWidget() {
         color: p.colors[0]?.name.en ?? "",
       }))
     );
+    track("add_to_cart", {
+      items: set.map((p) => ({ id: p.id, name: p.name.en, price: p.price, qty: 1 })),
+    });
     flagAdded(set.map((p) => p.id));
   };
 

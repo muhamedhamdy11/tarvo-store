@@ -8,6 +8,7 @@ import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP } from "@/lib/format";
+import { track } from "@/lib/analytics";
 import { ProductVisual } from "./ProductVisual";
 
 export function ProductCard({
@@ -46,6 +47,9 @@ export function ProductCard({
 
   const handleAdd = (size: string) => {
     add(product.id, size, product.colors[0].name.en);
+    track("add_to_cart", {
+      items: [{ id: product.id, name: product.name.en, price: product.price, qty: 1 }],
+    });
     push(t("toast.added"));
     setPickSize(false);
   };
