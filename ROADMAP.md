@@ -174,7 +174,12 @@ UGC wall (needs real customers/photos).
   of 775); collections now require an actual collectedAt. Discount-code drill:
   created a 20% code in the dashboard → 138 EGP off at checkout → paused
   (checkout rejected it with the Arabic error) → resumed → deleted, all
-  verified live. Still planned
+  verified live. Export drill (Dec 2026): the accounting Excel and the orders
+  CSV were downloaded and opened as files — every sheet matched the on-screen
+  figures (revenue 621, collected 706 = treasury 706, exchanges 1, returns 1,
+  cancelled 1, delivered 1), Arabic text was intact in both, the CSV carries a
+  UTF-8 BOM so Excel opens it correctly, and the customer “last order” cell now
+  reads as a clean timestamp instead of raw ISO. Still planned
   before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
   (Dec 2026): catalog reads are deduped per request (React cache), the

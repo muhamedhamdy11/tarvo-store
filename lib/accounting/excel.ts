@@ -215,9 +215,10 @@ export function accountingWorkbook(
     {
       name: L("العملاء", "Customers"),
       rows: [
-        [L("الاسم", "Name"), L("الهاتف", "Phone"), L("البريد الإلكتروني", "Email"), L("المحافظة", "Governorate"), L("عدد الطلبات", "Orders"), L("إجمالي المشتريات (ج.م)", "Total spent (EGP)"), L("آخر طلب", "Last order")],
+        [L("الاسم", "Name"), L("الهاتف", "Phone"), L("البريد الإلكتروني", "Email"), L("المحافظة", "Governorate"), L("عدد الطلبات", "Orders"), L("إجمالي المشتريات (ج.م)", "Total spent (EGP)"), L("آخر طلب (UTC)", "Last order (UTC)")],
         ...report.customers.map((cu) => [
-          cu.name, cu.phone, cu.email, cu.governorate, cu.ordersCount, cu.totalSpent, cu.lastOrderAt,
+          cu.name, cu.phone, cu.email, cu.governorate, cu.ordersCount, cu.totalSpent,
+          cu.lastOrderAt ? cu.lastOrderAt.slice(0, 16).replace("T", " ") : "",
         ]),
       ],
     },
