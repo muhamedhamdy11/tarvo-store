@@ -17,7 +17,7 @@ const C = {
     emailOff: "مش مفعّل — محتاج دومين",
     backup: "آخر نسخة احتياطية (من هذا الجهاز)",
     backupNever: "لم تنزّل نسخة بعد",
-    backupToday: "الننهارده",
+    backupToday: "النهارده",
     backupYesterday: "أمس",
     backupDays: (n: number) => `منذ ${n} أيام`,
   },

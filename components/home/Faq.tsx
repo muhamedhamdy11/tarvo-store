@@ -19,7 +19,7 @@ export function buildFaq(fees: { shippingFlat: number; codFee: number; expressFe
     q: { en: "How do I pick the right size?", ar: "أختار مقاسي إزاي؟" },
     a: {
       en: "Every product page has a size guide with measurements in centimetres. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
-      ar: "كل صفحة منتج فيها دليل مقاسات بالسنتيمتر. بين مقاسين؟ خد الأكبر للطبقات الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
+      ar: "كل صفحة منتج فيها دليل مقاسات بالسنتيمتر. بين مقاسين؟ خد الأكبر في الملابس الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
     },
   },
   {
@@ -30,10 +30,10 @@ export function buildFaq(fees: { shippingFlat: number; codFee: number; expressFe
     },
   },
   {
-    q: { en: "How can I pay?", ar: "كيف يمكنني الدفع؟" },
+    q: { en: "How can I pay?", ar: "أدفع إزاي؟" },
     a: {
-      en: `Card, mobile wallet, or cash on delivery. Online payments are encrypted end-to-end and we never store your card details. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
-      ar: `كارت، أو محفظة إلكترونية، أو كاش عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل وإحنا مش بنحفظ بيانات كارتك. والدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
+      en: `Cash on delivery — pay the courier in cash when your order arrives, plus a ${fees.codFee} EGP handling fee shown at checkout. Card and wallet payments are coming soon.`,
+      ar: `كاش عند الاستلام — تدفع للمندوب كاش لما طلبك يوصل، ورسوم التحصيل ${arNum(fees.codFee)} ج.م بتظهر في صفحة الدفع. الدفع بالكارت والمحفظة جاي قريب.`,
     },
   },
   {

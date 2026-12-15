@@ -466,8 +466,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `بنقبل الكارت والمحفظة الإلكترونية، وكمان الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
-          `We accept card, mobile wallet, and cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm.`
+          `دلوقتي الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد — والدفع بالكارت والمحفظة جاي قريب.`,
+          `Right now it's cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm — card and wallet payments are coming soon.`
         ),
         links: [{ label: L(lang, "الشحن والتوصيل", "Shipping & delivery"), href: "/policies/shipping" }],
         suggestions: commonSuggestions(lang),
