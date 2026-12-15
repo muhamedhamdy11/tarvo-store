@@ -4,6 +4,7 @@ import { appendAudit, getOrder, updateOrder } from "@/lib/orders/store";
 import { sendStatusUpdateEmail } from "@/lib/orders/email";
 import { sendCourierWebhook } from "@/lib/courier";
 import { appendNotification } from "@/lib/notifications/store";
+import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,6 +90,11 @@ export async function POST(request: Request) {
     }
     await sendStatusUpdateEmail(next, "shipped").catch(() => false);
     await sendCourierWebhook(next).catch(() => false);
+    fireAutomationEvent("order.status_changed", {
+      from: "packed",
+      to: "shipped",
+      ...orderEventData(next),
+    });
     updated.push(order.id);
   }
 

@@ -68,6 +68,17 @@ const C = {
     removeFaq: "حذف السؤال",
     questionLabel: "السؤال",
     answerLabel: "الإجابة",
+    automationTitle: "ربط خارجي (الأتمتة)",
+    automationHint: "لما يحصل حدث في المتجر (طلب جديد، تغيير حالة طلب، اشتراك في النشرة، تقييم جديد) بنبعت نسخة منه لرابط الربط اللي تحت — مثلًا رابط سيناريو في Make أو n8n عشان يكمل الخطوة اللي بعدها (رسالة واتساب، إضافة لجدول…). سيب الرابط فاضي لو مش محتاج ربط دلوقتي.",
+    automationUrl: "رابط الربط (Webhook URL)",
+    automationUrlHint: "رابط يبدأ بـ https — من أداة الربط بتاعتك. مثال: رابط Webhook في Make أو n8n.",
+    automationSecret: "كلمة السر الاختيارية",
+    automationSecretHint: "لو حطيت كلمة سر هنا، كل رسالة هتروح ومعاها هيدر x-tarvo-secret عشان الأداة تتأكد إنها من TARVO.",
+    automationInvalid: "رابط الربط مش مظبوط — لازم يبدأ بـ https (أو http على جهازك المحلي بس للتجربة).",
+    automationEvents: "الأحداث اللي بتتبعت: order.created (طلب جديد) · order.status_changed (حالة الطلب اتغيرت) · newsletter.subscribed (اشتراك جديد) · review.created (تقييم جديد).",
+    automationTest: "إرسال حدث اختبار",
+    automationTestOk: "وصل ✓ — الرابط بيرد صح.",
+    automationTestFail: "الاختبار ما وصلش — اتأكد إن الرابط محفوظ وبيقبل POST.",
   },
   en: {
     title: "Store settings",
@@ -130,6 +141,17 @@ const C = {
     removeFaq: "Remove question",
     questionLabel: "Question",
     answerLabel: "Answer",
+    automationTitle: "External connection (automation)",
+    automationHint: "When something happens in the store (new order, order status change, newsletter signup, new review) we send a copy to the connection link below — e.g. a Make or n8n webhook scenario that takes the next step (WhatsApp message, spreadsheet row…). Leave the link empty if you don't need it yet.",
+    automationUrl: "Webhook URL",
+    automationUrlHint: "A link starting with https — from your automation tool, e.g. a Make or n8n webhook URL.",
+    automationSecret: "Optional secret",
+    automationSecretHint: "If set, every delivery carries an x-tarvo-secret header so your tool can verify it came from TARVO.",
+    automationInvalid: "The link looks wrong — it must start with https (http only for localhost testing).",
+    automationEvents: "Events sent: order.created · order.status_changed · newsletter.subscribed · review.created.",
+    automationTest: "Send test event",
+    automationTestOk: "Delivered ✓ — the endpoint responded fine.",
+    automationTestFail: "Test didn't arrive — check the saved link accepts POST.",
   },
 } as const;
 
@@ -245,6 +267,12 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       hex: m.hex,
     }))
   );
+  const [automation, setAutomation] = useState({
+    url: initial.automationWebhookUrl ?? "",
+    secret: initial.automationWebhookSecret ?? "",
+  });
+  const [testing, setTesting] = useState(false);
+  const [testResult, setTestResult] = useState<"ok" | "fail" | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -393,6 +421,44 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       ...current,
       ...(materials.length ? { materials } : { materials: undefined }),
     });
+  };
+
+  const saveAutomation = () => {
+    const url = automation.url.trim().slice(0, 500);
+    const secret = automation.secret.replace(/\s+/g, "").slice(0, 120);
+    if (url) {
+      let valid = false;
+      try {
+        const u = new URL(url);
+        const local = ["localhost", "127.0.0.1", "::1"].includes(u.hostname.toLowerCase());
+        valid = !u.username && !u.password && (u.protocol === "https:" || (u.protocol === "http:" && local));
+      } catch {
+        valid = false;
+      }
+      if (!valid) {
+        setError(c.automationInvalid);
+        return;
+      }
+    }
+    void save("automation", {
+      ...current,
+      ...(url ? { automationWebhookUrl: url } : { automationWebhookUrl: undefined }),
+      ...(url && secret ? { automationWebhookSecret: secret } : { automationWebhookSecret: undefined }),
+    });
+  };
+
+  const sendAutomationTest = async () => {
+    setTesting(true);
+    setTestResult(null);
+    try {
+      const res = await fetch("/api/admin/automation", { method: "POST" });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      setTestResult(res.ok && data?.ok ? "ok" : "fail");
+    } catch {
+      setTestResult("fail");
+    } finally {
+      setTesting(false);
+    }
   };
 
   const saveSizes = () => {
@@ -1005,6 +1071,58 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
           >
             + {c.addRow}
           </button>
+        </div>
+      ))}
+
+      {sectionCard("automation", c.automationTitle, c.automationHint, saveAutomation, (
+        <div className="space-y-4">
+          <label className="block">
+            <span className="field-label">{c.automationUrl}</span>
+            <input
+              type="url"
+              dir="ltr"
+              value={automation.url}
+              onChange={(e) => {
+                setAutomation((a) => ({ ...a, url: e.target.value }));
+                setTestResult(null);
+              }}
+              placeholder="https://…"
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/50">
+              {c.automationUrlHint}
+            </span>
+          </label>
+          <label className="block">
+            <span className="field-label">{c.automationSecret}</span>
+            <input
+              type="text"
+              dir="ltr"
+              value={automation.secret}
+              onChange={(e) => setAutomation((a) => ({ ...a, secret: e.target.value }))}
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/50">
+              {c.automationSecretHint}
+            </span>
+          </label>
+          <p className="text-[11px] leading-relaxed text-bone/55" dir="ltr" style={{ textAlign: "start" }}>
+            {c.automationEvents}
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={testing}
+              onClick={() => void sendAutomationTest()}
+              className={cx(smallBtn, testing && "opacity-40")}
+            >
+              {c.automationTest}
+            </button>
+            {testResult === "ok" && <span className="text-[11px] text-sand">{c.automationTestOk}</span>}
+            {testResult === "fail" && (
+              <span className="text-[11px] text-[#e0a08c]">{c.automationTestFail}</span>
+            )}
+          </div>
         </div>
       ))}
     </div>

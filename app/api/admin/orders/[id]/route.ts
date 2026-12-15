@@ -13,6 +13,7 @@ import {
   sendOrderEmails,
   sendStatusUpdateEmail,
 } from "@/lib/orders/email";
+import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 
 export const runtime = "nodejs";
 
@@ -232,6 +233,11 @@ export async function POST(
         ar: `الطلب ${order.id} بقى: ${STATUS_AR[status] ?? status}`,
       },
       link: `/admin/orders/${order.id}`,
+    });
+    fireAutomationEvent("order.status_changed", {
+      from: order.status,
+      to: status,
+      ...orderEventData(next),
     });
   }
 

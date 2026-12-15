@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { appendNotification } from "@/lib/notifications/store";
+import { fireAutomationEvent } from "@/lib/automation/webhook";
 
 export const runtime = "nodejs";
 
@@ -143,6 +144,7 @@ export async function POST(request: Request) {
         },
         link: "/admin/orders",
       });
+      fireAutomationEvent("newsletter.subscribed", payload);
       return json({ ok: true });
     }
   } catch (error) {

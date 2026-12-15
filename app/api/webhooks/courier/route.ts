@@ -3,6 +3,7 @@ import { appendAudit, getOrder, listOrders, updateOrder } from "@/lib/orders/sto
 import { sendStatusUpdateEmail } from "@/lib/orders/email";
 import { appendNotification } from "@/lib/notifications/store";
 import { mapCourierStatus } from "@/lib/courier";
+import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 import type { Order } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
@@ -100,6 +101,12 @@ export async function POST(request: Request) {
         ar: `تحديث من شركة الشحن: الطلب ${order.id} — ${rawStatus}`,
       },
       link: `/admin/orders/${order.id}`,
+    });
+    fireAutomationEvent("order.status_changed", {
+      from: order.status,
+      to: newStatus,
+      courierStatus: mapped,
+      ...orderEventData(next),
     });
   }
 

@@ -95,6 +95,43 @@ export default async function AdminOrderPage({
       }).format(new Date(order.collectedAt))
     : undefined;
 
+  // Ready-to-send WhatsApp message for this order stage (opens a chat with
+  // the customer, text prefilled — the owner just presses send).
+  const waDigitsRaw = order.customer.phone.replace(/\D/g, "");
+  const waDigits = waDigitsRaw.startsWith("0")
+    ? `20${waDigitsRaw.slice(1)}`
+    : waDigitsRaw;
+  const itemsSummary = order.items
+    .map(
+      (i) =>
+        `${lang === "ar" ? i.name.ar : i.name.en} (${i.size} · ${
+          lang === "ar" ? i.color.ar : i.color.en
+        }) ×${i.qty}`
+    )
+    .join("\n");
+  const waText =
+    order.status === "shipped"
+      ? lang === "ar"
+        ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} اتشحن النهاردة${order.shipment?.carrier ? ` مع ${order.shipment.carrier}` : ""} 🚚\n${order.shipment?.trackingNumber ? `رقم التتبع: ${order.shipment.trackingNumber}\n` : ""}${order.shipment?.trackingUrl ? `تتبع شحنتك من هنا: ${order.shipment.trackingUrl}\n` : ""}هتوصلك مكالمة من المندوب قبل التسليم.`
+        : `Hi ${order.customer.first} 👋\nYour order ${order.id} shipped today${order.shipment?.carrier ? ` with ${order.shipment.carrier}` : ""} 🚚\n${order.shipment?.trackingNumber ? `Tracking number: ${order.shipment.trackingNumber}\n` : ""}${order.shipment?.trackingUrl ? `Track it here: ${order.shipment.trackingUrl}\n` : ""}The courier will call you before delivery.`
+      : order.status === "delivered"
+        ? lang === "ar"
+          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} اتسلّم 💗\nلو المقاس مش مناسب أو فيه أي حاجة، كلمنا في خلال ١٤ يوم ونبدّله أو نرجّعهولك.`
+          : `Hi ${order.customer.first} 👋\nYour order ${order.id} was delivered 💗\nIf the size isn't right, message us within 14 days and we'll exchange or refund it.`
+        : lang === "ar"
+          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} وصلنا:\n${itemsSummary}\nالإجمالي ${money(order.total)}${order.payment === "cod" ? " — الدفع عند الاستلام" : ""}\nتأكدي الطلب بكده؟`
+          : `Hi ${order.customer.first} 👋\nYour order ${order.id} is in:\n${itemsSummary}\nTotal ${money(order.total)}${order.payment === "cod" ? " — cash on delivery" : ""}\nPlease confirm it's correct.`;
+  const waHref =
+    waDigits.length >= 8
+      ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
+      : null;
+  const waLabel =
+    order.status === "shipped"
+      ? c.waShipped
+      : order.status === "delivered"
+        ? c.waDelivered
+        : c.waConfirm;
+
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
       <div className="wrap">
@@ -144,6 +181,16 @@ export default async function AdminOrderPage({
               {c.paymentLabels[order.payment]}
             </span>
             <PrintButton label={c.printSlip} />
+            {waHref && order.status !== "cancelled" && (
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-outline"
+              >
+                <span>{waLabel}</span>
+              </a>
+            )}
           </div>
         </div>
 

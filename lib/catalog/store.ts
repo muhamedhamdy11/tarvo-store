@@ -270,6 +270,26 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     typeof o.facebook === "string"
       ? o.facebook.trim().replace(/^https?:\/\/(www\.)?facebook\.com\//, "").replace(/\/$/, "")
       : "";
+  const automationUrl = (() => {
+    if (typeof o.automationWebhookUrl !== "string") return "";
+    const raw = o.automationWebhookUrl.trim().slice(0, 500);
+    if (!raw) return "";
+    try {
+      const u = new URL(raw);
+      if (u.username || u.password) return "";
+      const host = u.hostname.toLowerCase();
+      const local = host === "localhost" || host === "127.0.0.1" || host === "::1";
+      if (u.protocol === "https:") return u.toString();
+      if (u.protocol === "http:" && local) return u.toString();
+      return "";
+    } catch {
+      return "";
+    }
+  })();
+  const automationSecret =
+    typeof o.automationWebhookSecret === "string"
+      ? o.automationWebhookSecret.replace(/\s+/g, "").slice(0, 120)
+      : "";
   const textsRaw =
     o.texts && typeof o.texts === "object" ? (o.texts as Record<string, unknown>) : {};
   const pickTexts = (lang: "ar" | "en") => {
@@ -440,6 +460,8 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     ...(Object.keys(polOut).length ? { policies: polOut } : {}),
     ...(faqOut.length ? { faq: faqOut } : {}),
     ...(matOut.length ? { materials: matOut } : {}),
+    ...(automationUrl ? { automationWebhookUrl: automationUrl } : {}),
+    ...(automationUrl && automationSecret ? { automationWebhookSecret: automationSecret } : {}),
   };
 }
 

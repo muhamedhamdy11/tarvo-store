@@ -4,6 +4,7 @@ import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { sendOrderEmails } from "@/lib/orders/email";
+import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
@@ -334,6 +335,10 @@ export async function POST(request: Request) {
       "مقدرناش نحفظ أوردرك، ومفيش أي مبلغ اتخصم. جرب تاني أو كلّمنا واتساب.",
       503
     );
+  }
+
+  if (!duplicate) {
+    fireAutomationEvent("order.created", orderEventData(order));
   }
 
   const id = order.id;

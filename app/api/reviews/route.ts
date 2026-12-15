@@ -3,6 +3,7 @@ import { addReview, listApprovedReviews } from "@/lib/reviews/store";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { getOrder } from "@/lib/orders/store";
 import { appendNotification } from "@/lib/notifications/store";
+import { fireAutomationEvent } from "@/lib/automation/webhook";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -108,6 +109,13 @@ export async function POST(request: Request) {
       link: "/admin/reviews",
     });
   }
+  fireAutomationEvent("review.created", {
+    productId,
+    productName: { ar: product.name.ar, en: product.name.en },
+    rating,
+    verified,
+    published: review.approved,
+  });
 
   return NextResponse.json({
     ok: true,
