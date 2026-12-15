@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
+import sharp from "sharp";
 
 /**
  * Image storage for the admin dashboard.
@@ -173,6 +174,39 @@ async function storeLocally(objectPath: string, bytes: Buffer): Promise<StoredIm
   };
 }
 
+/**
+ * Shrink uploads before storage: cap the longest side at 1600px (plenty for
+ * product pages and retina) and re-encode JPEG/WebP at quality 80. A typical
+ * 4 MB phone photo lands around 300–500 KB. PNG/AVIF keep their format
+ * (resize only — transparency preserved); GIFs pass through untouched so
+ * animation survives. Any processing failure falls back to the original
+ * bytes — compression must never break an upload.
+ */
+async function optimizeImage(
+  bytes: Buffer,
+  contentType: string
+): Promise<{ bytes: Buffer; contentType: string; ext: string }> {
+  const ext = IMAGE_TYPES[contentType];
+  try {
+    if (contentType === "image/gif") return { bytes, contentType, ext };
+    const pipeline = sharp(bytes, { failOn: "none" })
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true });
+    if (contentType === "image/jpeg") {
+      const out = await pipeline.jpeg({ quality: 80, mozjpeg: true }).toBuffer();
+      return { bytes: out, contentType: "image/jpeg", ext: "jpg" };
+    }
+    if (contentType === "image/webp") {
+      const out = await pipeline.webp({ quality: 80 }).toBuffer();
+      return { bytes: out, contentType: "image/webp", ext: "webp" };
+    }
+    const out = await pipeline.toBuffer();
+    return { bytes: out, contentType, ext };
+  } catch {
+    return { bytes, contentType, ext };
+  }
+}
+
 /** Validate + persist one image. Throws on unsupported type / bad size. */
 export async function storeImage(input: {
   folder: unknown;
@@ -185,8 +219,9 @@ export async function storeImage(input: {
   if (input.bytes.length === 0) throw new Error("empty file");
   if (input.bytes.length > MAX_UPLOAD_BYTES) throw new Error("file too large");
 
-  const objectPath = `${safeFolder(input.folder)}/${objectName(ext)}`;
+  const processed = await optimizeImage(input.bytes, contentType);
+  const objectPath = `${safeFolder(input.folder)}/${objectName(processed.ext)}`;
   return storageConfigured()
-    ? storeInSupabase(objectPath, input.bytes, contentType)
-    : storeLocally(objectPath, input.bytes);
+    ? storeInSupabase(objectPath, processed.bytes, processed.contentType)
+    : storeLocally(objectPath, processed.bytes);
 }
