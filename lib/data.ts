@@ -540,6 +540,65 @@ export function stockOf(
   return color.stock[size];
 }
 
+export type StockAdjustmentItem = {
+  id: string;
+  size: string;
+  colorEn: string;
+  colorHex?: string;
+  qty: number;
+};
+
+/**
+ * Reserve (−1) or restore (+1) tracked stock for order items.
+ * Untracked colours/sizes are left untouched. Pure: returns a new array
+ * only when something actually changed.
+ */
+export function adjustProductStock(
+  products: Product[],
+  items: StockAdjustmentItem[],
+  direction: 1 | -1
+): { products: Product[]; changed: boolean } {
+  const totals = new Map<string, number>();
+  for (const item of items) {
+    const qty = Math.floor(Number(item.qty));
+    if (!item.id || !item.size || !Number.isFinite(qty) || qty <= 0) continue;
+    const key = `${item.id}|${item.colorEn}|${item.colorHex ?? ""}|${item.size}`;
+    totals.set(key, (totals.get(key) ?? 0) + qty);
+  }
+  if (totals.size === 0) return { products, changed: false };
+
+  let changed = false;
+  const next = products.map((p) => {
+    let nextColors = p.colors;
+    p.colors.forEach((color, ci) => {
+      for (const [key, qty] of totals) {
+        const [pid, colorEn, colorHex, size] = key.split("|");
+        if (pid !== p.id || !size) continue;
+        const matches =
+          color.name.en === colorEn ||
+          (!!colorHex && color.hex.toLowerCase() === colorHex.toLowerCase());
+        if (!matches) continue;
+        const current = color.stock?.[size];
+        if (typeof current !== "number" || !Number.isFinite(current)) continue;
+        const value =
+          direction === -1
+            ? Math.max(0, current - qty)
+            : Math.min(9999, current + qty);
+        if (value === current) continue;
+        if (nextColors === p.colors) nextColors = [...p.colors];
+        const prev = nextColors[ci];
+        nextColors[ci] = {
+          ...prev,
+          stock: { ...(prev.stock ?? {}), [size]: value },
+        };
+        changed = true;
+      }
+    });
+    return nextColors === p.colors ? p : { ...p, colors: nextColors };
+  });
+  return changed ? { products: next, changed: true } : { products, changed: false };
+}
+
 export type LowStockEntry = {
   color: Bi;
   hex: string;

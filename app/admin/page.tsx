@@ -215,6 +215,7 @@ export default async function AdminHomePage() {
     reviewsAction: lang === "ar" ? "افتح التقييمات" : "Open reviews",
     shortcuts: lang === "ar" ? "اختصارات سريعة" : "Quick actions",
     addProduct: lang === "ar" ? "＋ إضافة منتج" : "＋ Add a product",
+    stockShortcut: lang === "ar" ? "المخزون" : "Stock",
     promos: lang === "ar" ? "أكواد الخصم" : "Discount codes",
     categories: lang === "ar" ? "الفئات" : "Categories",
     newOrders: lang === "ar" ? "الأوردرات الجديدة" : "New orders",
@@ -271,6 +272,11 @@ export default async function AdminHomePage() {
               label: "نسخة احتياطية",
               text: "من صفحة المنتجات: زرار «نسخة احتياطية (تنزيل)» بينزّل كل بيانات الكتالوج، وتقدر ترجّعها في أي وقت من «استعادة من نسخة».",
             },
+            {
+              href: "/admin/stock",
+              label: "المخزون",
+              text: "سجّل كل اللي معاك هنا: اكتب العدد المتاح لكل لون ومقاس، أو زوّد الكمية اللي وصلت على الموجود. تقدر تضيف مقاس أو لون جديد للمنتج من نفس الصفحة. كل طلب بيخصم مخزونه تلقائيًا، والإلغاء بيرجّعه. صفر يعني نفد.",
+            },
           ]
         : [
             {
@@ -307,6 +313,11 @@ export default async function AdminHomePage() {
               href: "/admin/catalog",
               label: "Backup",
               text: "On the products page: the backup button downloads the whole catalog, and you can restore it anytime from Restore.",
+            },
+            {
+              href: "/admin/stock",
+              label: "Stock",
+              text: "Register everything you hold: type the available quantity per colour and size, or add the received quantity on top. You can add a new size or colour to a product from the same page. Every order deducts its stock automatically, and cancelling restores it. Zero means sold out.",
             },
           ],
   };
@@ -464,6 +475,12 @@ export default async function AdminHomePage() {
               className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/75 transition hover:border-bone hover:text-bone"
             >
               {t.addProduct}
+            </Link>
+            <Link
+              href="/admin/stock"
+              className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/75 transition hover:border-bone hover:text-bone"
+            >
+              {t.stockShortcut}
             </Link>
             <Link
               href="/admin/catalog#promos"

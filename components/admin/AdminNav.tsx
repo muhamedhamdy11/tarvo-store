@@ -9,6 +9,7 @@ import { AdminSearch } from "./AdminSearch";
 const ITEMS = [
   { href: "/admin", ar: "الرئيسية", en: "Home" },
   { href: "/admin/catalog", ar: "المنتجات", en: "Products" },
+  { href: "/admin/stock", ar: "المخزون", en: "Stock" },
   { href: "/admin/orders", ar: "الأوردرات", en: "Orders" },
   { href: "/admin/accounting", ar: "الحسابات", en: "Accounting" },
   { href: "/admin/reviews", ar: "التقييمات", en: "Reviews" },

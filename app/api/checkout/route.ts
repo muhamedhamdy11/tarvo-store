@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BRAND, promoAmount, stockOf } from "@/lib/data";
+import { BRAND, adjustProductStock, promoAmount, stockOf } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
@@ -288,17 +288,29 @@ export async function POST(request: Request) {
       statusHistory: [{ status: "new", at: createdAt }],
     };
     await createOrder(ord);
-    if (promoDef) {
+    // One catalog save for both side-effects: promo usage + stock reserve.
+    const stockAdj = adjustProductStock(
+      catalogState.products,
+      ord.items.map((i) => ({
+        id: i.id,
+        size: i.size,
+        colorEn: i.color.en,
+        colorHex: i.hex,
+        qty: i.qty,
+      })),
+      -1
+    );
+    if (promoDef || stockAdj.changed) {
       await saveCatalogState({
-        products: catalogState.products,
+        products: stockAdj.products,
         categories: catalogState.categories,
         promos: catalogState.promos.map((p) =>
-          p.code === promoDef!.code
+          promoDef && p.code === promoDef.code
             ? { ...p, usedCount: (p.usedCount ?? 0) + 1 }
             : p
         ),
       }).catch((error) =>
-        console.error("[checkout] promo usage increment failed", error)
+        console.error("[checkout] promo/stock save failed", error)
       );
     }
     await appendNotification({

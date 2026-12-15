@@ -14,6 +14,8 @@ import {
   sendStatusUpdateEmail,
 } from "@/lib/orders/email";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
+import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
+import { adjustProductStock } from "@/lib/data";
 
 export const runtime = "nodejs";
 
@@ -192,6 +194,29 @@ export async function POST(
   });
   if (!next) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+  }
+
+  // Stock symmetry: cancelling restores the reserved quantities, and
+  // un-cancelling reserves them again. Other transitions don't touch stock.
+  if (changed && (status === "cancelled" || order.status === "cancelled")) {
+    const direction = status === "cancelled" ? 1 : -1;
+    const state = await getCatalogState();
+    const adj = adjustProductStock(
+      state.products,
+      order.items.map((i) => ({
+        id: i.id,
+        size: i.size,
+        colorEn: i.color.en,
+        colorHex: i.hex,
+        qty: i.qty,
+      })),
+      direction as 1 | -1
+    );
+    if (adj.changed) {
+      await saveCatalogState({ products: adj.products }).catch((error) =>
+        console.error("[orders] stock restore failed", order.id, error)
+      );
+    }
   }
 
   let emailed = false;
