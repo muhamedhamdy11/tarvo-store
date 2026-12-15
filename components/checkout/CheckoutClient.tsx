@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { formatEGP, cx, itemCount } from "@/lib/format";
 import { socialLinks, BRAND } from "@/lib/data";
-import { useCatalogMeta } from "@/lib/catalog/context";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
 import {
@@ -69,6 +69,7 @@ export function CheckoutClient() {
     setOpen: setCartOpen,
   } = useCart();
   const { settings } = useCatalogMeta();
+  const catalog = useCatalog();
   const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const router = useRouter();
 
@@ -467,6 +468,25 @@ export function CheckoutClient() {
         <Link href="/shop" className="btn btn-bone mt-8">
           <span>{t("cart.emptyCta")}</span>
         </Link>
+
+        {catalog.length > 0 && (
+          <div className="mt-14 grid w-full max-w-3xl grid-cols-3 gap-3 text-start sm:gap-4">
+            {catalog.slice(0, 3).map((p) => (
+              <Link key={p.id} href={`/product/${p.slug}`} className="group">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={p.image}
+                  alt={bi(p.name)}
+                  className="aspect-[4/5] w-full rounded-[2px] object-cover transition group-hover:opacity-85"
+                />
+                <p className="mt-2 truncate text-[11.5px] text-bone/80">{bi(p.name)}</p>
+                <p className="num text-[11px] tabular-nums text-bone/55">
+                  {formatEGP(p.price, lang)}
+                </p>
+              </Link>
+            ))}
+          </div>
+        )}
       </section>
     );
   }

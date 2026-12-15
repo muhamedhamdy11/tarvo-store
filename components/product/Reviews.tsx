@@ -138,9 +138,16 @@ export function Reviews({ productId }: { productId: string }) {
       </div>
 
       {reviews.length === 0 ? (
-        <p className="mt-6 max-w-md text-[12.5px] leading-relaxed text-bone/65">
-          {t("reviews.empty")}
-        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          {[t("checkout.cod"), t("footer.returns"), t("home.barShip")].map((label) => (
+            <span
+              key={label}
+              className="rounded-full border border-bone/15 px-3.5 py-1.5 text-[10.5px] text-bone/65"
+            >
+              {label}
+            </span>
+          ))}
+        </div>
       ) : (
         <ul className="mt-8 divide-y divide-bone/8 border-y border-bone/10">
           {reviews.map((r) => (
