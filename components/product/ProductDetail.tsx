@@ -82,7 +82,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [photoIdx, setPhotoIdx] = useState(0);
   const [size, setSize] = useState("");
   const [qty, setQty] = useState(1);
-  const [zoom, setZoom] = useState(false);
+  const [lightbox, setLightbox] = useState(false);
   const [guide, setGuide] = useState(false);
   const [err, setErr] = useState(false);
   const [stockErr, setStockErr] = useState(false);
@@ -150,6 +150,20 @@ export function ProductDetail({ product }: { product: Product }) {
   useEffect(() => {
     setPageUrl(`${window.location.origin}/product/${product.slug}`);
   }, [product.slug]);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightbox(false);
+    };
+    document.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightbox]);
 
   useEffect(() => {
     track("view_item", {
@@ -229,14 +243,19 @@ export function ProductDetail({ product }: { product: Product }) {
           <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
             {/* Gallery */}
             <div className="md:sticky md:top-[124px] md:self-start lg:top-[132px]">
-              <div className="group relative aspect-[4/5] overflow-hidden rounded-[3px]">
+              <button
+                type="button"
+                onClick={() => setLightbox(true)}
+                aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
+                className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[3px]"
+              >
                 <ProductVisual
                   key={variantSrc}
                   product={product}
                   color={color.hex}
                   src={variantSrc}
                   alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
-                  photoScale={zoom ? 1.5 : 1}
+                  photoScale={1}
                   className="color-swap h-full w-full transition-transform duration-[1.2s] group-hover:scale-[1.015]"
                   label={bi(color.name)}
                   sizes="(max-width: 768px) 100vw, 50vw"
@@ -244,22 +263,19 @@ export function ProductDetail({ product }: { product: Product }) {
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-[#08080a]/35 to-transparent" />
                 <span className="absolute bottom-4 end-4 z-[3] rounded-full border border-bone/20 bg-ink/40 px-3 py-1 text-[8.5px] tracking-[0.18em] text-bone/70 uppercase backdrop-blur">
-                  {zoom ? (lang === "ar" ? "تفاصيل الخامة" : "Fabric detail") : (lang === "ar" ? "القطعة" : "The piece")}
+                  {lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
                 </span>
-              </div>
+              </button>
 
               <div className="mt-3 grid grid-cols-3 gap-3">
                 {variantPhotos.map((src, pi) => (
                   <button
                     key={`${src}-${pi}`}
-                    onClick={() => {
-                      setPhotoIdx(pi);
-                      setZoom(false);
-                    }}
-                    aria-pressed={photoIdx === pi && !zoom}
+                    onClick={() => setPhotoIdx(pi)}
+                    aria-pressed={photoIdx === pi}
                     className={cx(
                       "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
-                      photoIdx === pi && !zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
+                      photoIdx === pi ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
                     )}
                     aria-label={`${bi(color.name)} — ${pi + 1}`}
                   >
@@ -267,12 +283,10 @@ export function ProductDetail({ product }: { product: Product }) {
                   </button>
                 ))}
                 <button
-                  onClick={() => setZoom(true)}
-                  className={cx(
-                    "relative aspect-square overflow-hidden rounded-[2px] ring-1 transition",
-                    zoom ? "ring-sand" : "ring-bone/15 hover:ring-bone/40"
-                  )}
-                  aria-label={lang === "ar" ? "تفاصيل" : "Detail"}
+                  type="button"
+                  onClick={() => setLightbox(true)}
+                  className="relative aspect-square overflow-hidden rounded-[2px] ring-1 ring-bone/15 transition hover:ring-bone/40"
+                  aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
                 >
                   <ProductVisual product={product} color={color.hex} src={variantSrc} showMeta={false} photoScale={1.7} className="h-full w-full" />
                 </button>
@@ -283,6 +297,69 @@ export function ProductDetail({ product }: { product: Product }) {
                 <span>{product.drop} — {new Date().getFullYear()}</span>
               </div>
             </div>
+
+            {lightbox && (
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={lang === "ar" ? "عارض الصور" : "Image viewer"}
+                className="fixed inset-0 z-[260] flex items-center justify-center bg-ink/95 backdrop-blur-sm"
+                onClick={() => setLightbox(false)}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={variantSrc}
+                  alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
+                  className="max-h-[92vh] w-auto max-w-[94vw] cursor-zoom-out object-contain"
+                />
+                <button
+                  type="button"
+                  aria-label={lang === "ar" ? "إغلاق" : "Close"}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setLightbox(false);
+                  }}
+                  className="absolute end-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:end-7 md:top-6"
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </button>
+                {variantPhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      aria-label={lang === "ar" ? "الصورة السابقة" : "Previous photo"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPhotoIdx((photoIdx - 1 + variantPhotos.length) % variantPhotos.length);
+                      }}
+                      className="absolute start-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:start-7"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 rotate-180 rtl:rotate-0" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={lang === "ar" ? "الصورة التالية" : "Next photo"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPhotoIdx((photoIdx + 1) % variantPhotos.length);
+                      }}
+                      className="absolute end-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:end-7"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-5 w-5 rtl:rotate-180" fill="none" aria-hidden="true">
+                        <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                    <span dir="ltr" className="num absolute bottom-5 left-1/2 -translate-x-1/2 text-[11px] tabular-nums text-bone/60">
+                      {photoIdx + 1} / {variantPhotos.length}
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Info */}
             <div>
@@ -344,7 +421,7 @@ export function ProductDetail({ product }: { product: Product }) {
                         onClick={() => {
                           setColorIdx(i);
                           setPhotoIdx(0);
-                          setZoom(false);
+                          setLightbox(false);
                           setStockErr(false);
                           const st = stockOf(product.colors[i], effectiveSize);
                           setQty((q) =>
