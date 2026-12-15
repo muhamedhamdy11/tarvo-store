@@ -94,11 +94,6 @@ export function CartDrawer() {
   ].join("\n");
   const shareUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(shareText)}`;
 
-  const pct = Math.min(
-    100,
-    Math.round(((totals.subtotal - totals.discount) / BRAND.freeShippingFrom) * 100)
-  );
-
   const submitPromo = (e: React.FormEvent) => {
     e.preventDefault();
     const result = applyPromo(promoInput);
@@ -171,22 +166,6 @@ export function CartDrawer() {
           </div>
         ) : (
           <>
-            <div className="border-b border-bone/10 px-5 py-4 md:px-7">
-              <div className="flex items-center justify-between text-[10px] tracking-[0.1em] text-bone/50">
-                <span>
-                  {totals.freeShipLeft > 0
-                    ? `${formatEGP(totals.freeShipLeft, lang)} ${t("cart.freeShipLeft")}`
-                    : t("cart.freeShipDone")}
-                </span>
-                <span className="num tabular-nums text-sand">{pct}%</span>
-              </div>
-              <div className="mt-2 h-px w-full overflow-hidden bg-bone/15">
-                <div
-                  className="h-full bg-sand transition-[width] duration-700 ease-out"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-            </div>
 
             <div className="flex-1 overflow-y-auto px-5 md:px-7">
               <ul>

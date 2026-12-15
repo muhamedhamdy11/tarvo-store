@@ -6,59 +6,59 @@ import { Accordion } from "../Accordion";
 
 const FAQ = [
   {
-    q: { en: "When will my order arrive?", ar: "متى يصل طلبي؟" },
+    q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },
     a: {
       en: `Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout for ${BRAND.expressFee} EGP.`,
-      ar: `الطلبات قبل 2 الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، والتوصيل السريع في اليوم التالي متاح في القاهرة والجيزة من صفحة إتمام الشراء بـ${BRAND.expressFee} ج.م.`,
+      ar: `الطلبات قبل ٢ الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل بياخد ٢–٤ أيام عمل لكل محافظات مصر، والتوصيل السريع بيوصلك تاني يوم في القاهرة والجيزة بـ${BRAND.expressFee} ج.م من صفحة الدفع.`,
     },
   },
   {
-    q: { en: "How do I pick the right size?", ar: "أختار المقاس إزاي؟" },
+    q: { en: "How do I pick the right size?", ar: "أختار مقاسي إزاي؟" },
     a: {
       en: "Every product page has a size guide with measurements in centimetres. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
-      ar: "تتضمن صفحة كل منتج دليل مقاسات بالسنتيمتر. بين مقاسين؟ اختر الأكبر للطبقات الخارجية والأصغر للتريكو. وإذا لم تزل حائرًا، راسلنا على واتساب بطولك ووزنك وسنساعدك.",
+      ar: "كل صفحة منتج فيها دليل مقاسات بالسنتيمتر. بين مقاسين؟ خد الأكبر للطبقات الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
     },
   },
   {
-    q: { en: "Can I return or exchange?", ar: "هل يمكنني الإرجاع أو الاستبدال؟" },
+    q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
       en: "Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free (additional exchanges are 60 EGP); refunds are sent within 7 days of us receiving the piece, at the latest.",
-      ar: "نعم — خلال ١٤ يومًا من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات عليها. أول استبدال مجاني (والاستبدالات اللي بعد كده بـ٦٠ ج.م)؛ وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.",
+      ar: "أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني (واللي بعده بـ٦٠ ج.م)، وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.",
     },
   },
   {
     q: { en: "How can I pay?", ar: "كيف يمكنني الدفع؟" },
     a: {
       en: "Card, mobile wallet, or cash on delivery. Online payments are encrypted end-to-end and we never store your card details. Cash on delivery adds a 25 EGP handling fee.",
-      ar: "بطاقة، أو محفظة إلكترونية، أو الدفع عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل ولا نحفظ بيانات بطاقتك. ويضيف الدفع عند الاستلام رسومًا بقيمة ٢٥ ج.م.",
+      ar: "كارت، أو محفظة إلكترونية، أو كاش عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل وإحنا مش بنحفظ بيانات كارتك. والدفع عند الاستلام بيضيف ٢٥ ج.م رسوم تحصيل.",
     },
   },
   {
-    q: { en: "Do you ship outside Egypt?", ar: "هل تشحنون خارج مصر؟" },
+    q: { en: "Do you ship outside Egypt?", ar: "بتشحنوا بره مصر؟" },
     a: {
       en: "Not yet. Drop 001 ships inside Egypt only. The GCC is next — join the list and you'll hear first.",
-      ar: "ليس بعد. تشكيلة ٠٠١ تُشحن داخل مصر فقط. الخطوة التالية هي دول الخليج — انضم إلى القائمة لتكون أول من يعلم.",
+      ar: "لسه. تشكيلة ٠٠١ بتتشحن داخل مصر بس. الخطوة الجاية دول الخليج — انضم للقائمة وتبقى أول واحد يعرف.",
     },
   },
   {
-    q: { en: "Can I change the size?", ar: "هل يمكنني تغيير المقاس؟" },
+    q: { en: "Can I change the size?", ar: "ينفع أغيّر المقاس؟" },
     a: {
       en: "Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; additional exchanges are 60 EGP.",
-      ar: "نعم — راسلنا على واتساب خلال ١٤ يومًا وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، والاستبدالات اللي بعد كده بـ٦٠ ج.م.",
+      ar: "أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ٦٠ ج.م.",
     },
   },
   {
-    q: { en: "Can I change my address after ordering?", ar: "هل يمكنني تعديل العنوان بعد الطلب؟" },
+    q: { en: "Can I change my address after ordering?", ar: "ينفع أعدّل العنوان بعد الطلب؟" },
     a: {
       en: "Yes — message us on WhatsApp as soon as possible after ordering and we will update the address before dispatch at no cost.",
-      ar: "نعم — راسلنا على واتساب فور إتمام الطلب وسنحدّث العنوان قبل الشحن دون أي رسوم.",
+      ar: "أيوه — كلّمنا على واتساب أول ما تطلب وهنعدّل العنوان قبل الشحن من غير أي رسوم.",
     },
   },
   {
-    q: { en: "Are there extra fees for cash on delivery?", ar: "هل توجد رسوم إضافية للدفع عند الاستلام؟" },
+    q: { en: "Are there extra fees for cash on delivery?", ar: "الدفع عند الاستلام عليه رسوم زيادة؟" },
     a: {
       en: "Cash on delivery adds a 25 EGP handling fee, shown clearly at checkout before you confirm.",
-      ar: "يضيف الدفع عند الاستلام رسوم تحصيل بقيمة ٢٥ ج.م، وتظهر بوضوح عند إتمام الشراء قبل التأكيد.",
+      ar: "الدفع عند الاستلام بيضيف ٢٥ ج.م رسوم تحصيل، وبتظهر واضحة في صفحة الدفع قبل ما تأكد.",
     },
   },
 ];
@@ -89,7 +89,7 @@ export function Faq() {
             </h2>
             <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/55">
               {lang === "ar"
-                ? "لم تجد ما تبحث عنه؟ راسلنا على واتساب وسنرد في اليوم نفسه."
+                ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب وهنرد عليك في نفس اليوم."
                 : "Can't find what you're looking for? Message us on WhatsApp and we'll reply the same day."}
             </p>
             <a
@@ -107,9 +107,9 @@ export function Faq() {
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[10px] tracking-[0.14em] text-ink/65 uppercase">
               <span>{bi({ en: "Secure payments", ar: "دفع آمن" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
-              <span>{bi({ en: "14-day exchanges", ar: "استبدال ١٤ يوم" })}</span>
+              <span>{bi({ en: "14-day exchanges", ar: "استبدال خلال ١٤ يوم" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
-              <span>{bi({ en: "Made in Cairo", ar: "مصنوع في القاهرة" })}</span>
+              <span>{bi({ en: "Made in Egypt", ar: "مصنوع في مصر" })}</span>
             </div>
           </div>
         </div>

@@ -7,12 +7,19 @@ import { cx } from "@/lib/format";
 const C = {
   ar: {
     title: "أكواد الخصم",
-    hint: "الكود هو اللي العميل بيكتبه في السلة عشان ياخد خصم. حدّد نسبته وخلاص — والشروط اختيارية. أي تعديل بيتحفظ لوحده.",
+    hint: "الكود هو اللي العميل بيكتبه في السلة عشان ياخد خصم. اختار نوع الخصم وقيمته — والشروط اختيارية. أي تعديل بيتحفظ لوحده.",
     noCodes: "مفيش أكواد خصم لسه. اكتب أول كود تحت.",
     codeLabel: "الكود اللي العميل بيكتبه",
     codeHint: "حروف إنجليزي وأرقام من غير مسافات — زي TARVO10",
     percent: "نسبة الخصم",
     percentInvalid: "النسبة من ١ لـ ٩٠.",
+    kind: "نوع الخصم",
+    kindPercent: "نسبة %",
+    kindAmount: "مبلغ ثابت",
+    amount: "قيمة الخصم (ج.م)",
+    amountInvalid: "المبلغ من ١ لـ ١٠٠٠٠٠.",
+    offAmount: "خصم {a} ج.م",
+    egp: "ج.م",
     off: "خصم {p}%",
     minItemsApplied: "لو الطلب {n} قطع أو أكتر",
     expiresUntil: "لحد {date}",
@@ -38,7 +45,7 @@ const C = {
     addTitle: "كود جديد",
     add: "إضافة الكود",
     suggest: "اقترح كود",
-    invalid: "اكتب كود ٣ حروف على الأقل ونسبة من ١ لـ ٩٠.",
+    invalid: "اكتب كود ٣ حروف على الأقل، وحدّد قيمة خصم صحيحة.",
     dup: "الكود ده موجود خلاص — جرّب غيره.",
     copied: "اتنسخ ✓",
     copy: "انسخ الكود",
@@ -47,12 +54,19 @@ const C = {
   },
   en: {
     title: "Discount codes",
-    hint: "The code is what the customer types in the cart to get a discount. Set the percentage — conditions are optional. Every change saves itself.",
+    hint: "The code is what the customer types in the cart to get a discount. Pick the discount type and value — conditions are optional. Every change saves itself.",
     noCodes: "No discount codes yet. Create the first one below.",
     codeLabel: "The code the customer types",
     codeHint: "Latin letters and numbers, no spaces — like TARVO10",
     percent: "Discount",
     percentInvalid: "The percentage must be 1 to 90.",
+    kind: "Discount type",
+    kindPercent: "Percentage %",
+    kindAmount: "Fixed amount",
+    amount: "Discount amount (EGP)",
+    amountInvalid: "Amount must be 1 to 100,000.",
+    offAmount: "{a} EGP off",
+    egp: "EGP",
     off: "{p}% off",
     minItemsApplied: "on orders of {n}+ items",
     expiresUntil: "until {date}",
@@ -78,7 +92,7 @@ const C = {
     addTitle: "New code",
     add: "Add code",
     suggest: "Suggest a code",
-    invalid: "Enter a code of at least 3 characters and a percentage from 1 to 90.",
+    invalid: "Enter a code of at least 3 characters and a valid discount value.",
     dup: "That code already exists — try another.",
     copied: "Copied ✓",
     copy: "Copy code",
@@ -108,7 +122,9 @@ function isUsedUp(p: PromoDef) {
 
 function describe(p: PromoDef, c: Copy) {
   return [
-    c.off.replace("{p}", String(p.percent)),
+    p.amount
+      ? c.offAmount.replace("{a}", String(p.amount))
+      : c.off.replace("{p}", String(p.percent ?? 0)),
     p.minItems ? c.minItemsApplied.replace("{n}", String(p.minItems)) : "",
     p.expiresAt ? c.expiresUntil.replace("{date}", p.expiresAt.slice(0, 10)) : "",
     p.maxUses ? c.maxUsesApplied.replace("{n}", String(p.maxUses)) : "",
@@ -117,8 +133,8 @@ function describe(p: PromoDef, c: Copy) {
     .join(" · ");
 }
 
-function suggestCode(percent: string, rows: PromoDef[]) {
-  const n = Math.round(Number(percent));
+function suggestCode(value: string, rows: PromoDef[]) {
+  const n = Math.round(Number(value));
   const base = n >= 1 && n <= 90 ? `TARVO${n}` : "TARVO";
   let code = base;
   let i = 2;
@@ -143,7 +159,7 @@ export function PromoManager({
   const [rowError, setRowError] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [copied, setCopied] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ code: "", percent: "" });
+  const [draft, setDraft] = useState<{ code: string; value: string; kind: "percent" | "amount" }>({ code: "", value: "", kind: "percent" });
   const lastSaved = useRef(JSON.stringify(promos));
 
   // Same guard as CategoryManager: only reset rows when the server promos
@@ -177,7 +193,12 @@ export function PromoManager({
     setRows((rs) => rs.map((r) => (r.code === code ? { ...r, ...patch } : r)));
 
   const commitRow = (p: PromoDef) => {
-    if (!(p.percent >= 1 && p.percent <= 90)) {
+    if (p.amount) {
+      if (!(p.amount >= 1 && p.amount <= 100000)) {
+        setRowError((prev) => ({ ...prev, [p.code]: c.amountInvalid }));
+        return;
+      }
+    } else if (!((p.percent ?? 0) >= 1 && (p.percent ?? 0) <= 90)) {
       setRowError((prev) => ({ ...prev, [p.code]: c.percentInvalid }));
       return;
     }
@@ -200,10 +221,24 @@ export function PromoManager({
     }
   };
 
+  const switchKind = (p: PromoDef, kind: "percent" | "amount") => {
+    const patch = (x: PromoDef): PromoDef =>
+      x.code !== p.code
+        ? x
+        : kind === "amount"
+          ? { ...x, amount: x.amount ?? 100, percent: undefined }
+          : { ...x, percent: x.percent ?? 10, amount: undefined };
+    persist(savedRows().map(patch), rows.map(patch));
+  };
+
   const addPromo = () => {
     const code = draft.code.trim().toUpperCase();
-    const percent = Math.round(Number(draft.percent));
-    if (!/^[A-Z0-9][A-Z0-9_-]{2,23}$/.test(code) || !(percent >= 1 && percent <= 90)) {
+    const value = Math.round(Number(draft.value));
+    const okValue =
+      draft.kind === "amount"
+        ? value >= 1 && value <= 100000
+        : value >= 1 && value <= 90;
+    if (!/^[A-Z0-9][A-Z0-9_-]{2,23}$/.test(code) || !okValue) {
       setFormError(c.invalid);
       return;
     }
@@ -212,9 +247,12 @@ export function PromoManager({
       return;
     }
     setFormError("");
-    const created: PromoDef = { code, percent, active: true };
+    const created: PromoDef =
+      draft.kind === "amount"
+        ? { code, amount: value, active: true }
+        : { code, percent: value, active: true };
     persist([...savedRows(), created], [...rows, created]);
-    setDraft({ code: "", percent: "" });
+    setDraft({ code: "", value: "", kind: "percent" });
   };
 
   return (
@@ -272,16 +310,37 @@ export function PromoManager({
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-end gap-x-5 gap-y-3">
+                  <div className="block">
+                    <span className="field-label">{c.kind}</span>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => switchKind(p, "percent")}
+                        className={cx(smallBtn, !p.amount && "border-sand/50 text-sand")}
+                      >
+                        {c.kindPercent}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => switchKind(p, "amount")}
+                        className={cx(smallBtn, Boolean(p.amount) && "border-sand/50 text-sand")}
+                      >
+                        {c.kindAmount}
+                      </button>
+                    </div>
+                  </div>
                   <label className="block w-28">
-                    <span className="field-label">{c.percent}</span>
+                    <span className="field-label">{p.amount ? c.amount : c.percent}</span>
                     <div className="flex items-center gap-2">
                       <input
                         type="number"
                         min={1}
-                        max={90}
+                        max={p.amount ? 100000 : 90}
                         dir="ltr"
-                        value={p.percent}
-                        aria-label={c.percent}
+                        value={p.amount ?? p.percent ?? ""}
+                        aria-label={p.amount ? c.amount : c.percent}
                         className={cx("field num !text-[17px] tabular-nums", rowError[p.code] && "!border-[#b4543e]")}
                         onChange={(e) => {
                           setRowError((prev) => {
@@ -290,11 +349,12 @@ export function PromoManager({
                             delete next[p.code];
                             return next;
                           });
-                          patchRow(p.code, { percent: Number(e.target.value) || 0 });
+                          const v = Number(e.target.value) || 0;
+                          patchRow(p.code, p.amount ? { amount: v } : { percent: v });
                         }}
                         onBlur={() => commitRow(rows.find((r) => r.code === p.code) ?? p)}
                       />
-                      <span className="text-[13px] text-bone/65">%</span>
+                      <span className="text-[13px] text-bone/65">{p.amount ? c.egp : "%"}</span>
                     </div>
                   </label>
                   <p className="min-w-0 flex-1 pb-2 text-[11.5px] leading-relaxed text-bone/55">
@@ -417,6 +477,19 @@ export function PromoManager({
 
       <div className="mt-6 border-t border-bone/10 pt-5">
         <p className="field-label">{c.addTitle}</p>
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <span className="field-label !mb-0">{c.kind}</span>
+          {(["percent", "amount"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setDraft({ ...draft, kind: k })}
+              className={cx(smallBtn, draft.kind === k && "border-sand/50 text-sand")}
+            >
+              {k === "percent" ? c.kindPercent : c.kindAmount}
+            </button>
+          ))}
+        </div>
         <div className="grid gap-3 sm:grid-cols-[1.4fr_0.7fr_auto]">
           <label className="block">
             <span className="sr-only">{c.codeLabel}</span>
@@ -439,20 +512,20 @@ export function PromoManager({
             />
           </label>
           <label className="block">
-            <span className="sr-only">{c.percent}</span>
+            <span className="sr-only">{draft.kind === "amount" ? c.amount : c.percent}</span>
             <div className="flex items-center gap-2">
               <input
                 className="field num"
-                value={draft.percent}
-                placeholder={c.percent}
-                aria-label={c.percent}
+                value={draft.value}
+                placeholder={draft.kind === "amount" ? c.amount : c.percent}
+                aria-label={draft.kind === "amount" ? c.amount : c.percent}
                 dir="ltr"
                 type="number"
                 min={1}
-                max={90}
+                max={draft.kind === "amount" ? 100000 : 90}
                 onChange={(e) => {
                   setFormError("");
-                  setDraft({ ...draft, percent: e.target.value });
+                  setDraft({ ...draft, value: e.target.value });
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
@@ -461,7 +534,7 @@ export function PromoManager({
                   }
                 }}
               />
-              <span className="text-[13px] text-bone/65">%</span>
+              <span className="text-[13px] text-bone/65">{draft.kind === "amount" ? c.egp : "%"}</span>
             </div>
           </label>
           <button type="button" disabled={saving} onClick={addPromo} className="btn btn-bone">
@@ -473,7 +546,7 @@ export function PromoManager({
             type="button"
             onClick={() => {
               setFormError("");
-              setDraft({ ...draft, code: suggestCode(draft.percent, rows) });
+              setDraft({ ...draft, code: suggestCode(draft.value, rows) });
             }}
             className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9px] tracking-[0.1em] text-bone/50 uppercase transition hover:border-bone hover:text-bone"
           >

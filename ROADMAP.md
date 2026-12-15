@@ -179,8 +179,25 @@ UGC wall (needs real customers/photos).
   figures (revenue 621, collected 706 = treasury 706, exchanges 1, returns 1,
   cancelled 1, delivered 1), Arabic text was intact in both, the CSV carries a
   UTF-8 BOM so Excel opens it correctly, and the customer “last order” cell now
-  reads as a clean timestamp instead of raw ISO. Still planned
-  before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
+  reads as a clean timestamp instead of raw ISO. Copy & naming pass (Dec
+  2026): full Arabic review of storefront + dashboard — everyday Egyptian
+  wording replacing literal/MSA phrasing; product names are descriptive
+  phrases (تيشيرت قطن ثقيل بياقة مستديرة…), colour names use standard market
+  terms (أوف وايت / بيج / رمادي غامق / بني فاتح / كريمي — no عاجي/رملي/جملي),
+  categories ملابس خارجية/علوية/سفلية, drop badge without city, صنع في مصر.
+  Free-shipping messaging and threshold REMOVED (deferred until courier rates
+  are real): top bar, PDP line, cart progress and checkout summary no longer
+  mention it; shipping is the flat fee on client + server + policy text. PDP
+  buy box restacked (quantity + add-to-bag + wishlist in one row, buy-now full
+  width below) and the WhatsApp help pill is now an icon-only circle that no
+  longer overlaps the buy box. Fixed-amount promo codes added (dashboard
+  toggle نسبة % / مبلغ ثابت, amount wins, capped at subtotal, shared
+  promoAmount() helper keeps cart and server totals identical; drill: QA100 →
+  100 EGP off, total 675, then deleted). Health endpoint /api/health (liveness
+  + config booleans, no secrets) for external monitoring. Load smoke test
+  (local single server): 48 concurrent page GETs all 200, 12 concurrent
+  checkouts 11×200 + 1 rate-limited 429 by design, same-idempotency-key burst
+  deduped to one order, totals exact. Still planned before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
   (Dec 2026): catalog reads are deduped per request (React cache), the
   sitemap includes /size-guide, production dependencies audit clean

@@ -45,8 +45,8 @@ export const POLICIES: Policy[] = [
         label: { en: "express · Cairo & Giza", ar: "توصيل سريع · القاهرة والجيزة" },
       },
       {
-        value: { en: "2,500", ar: "٢٥٠٠" },
-        label: { en: "EGP · free shipping from", ar: "ج.م · شحن مجاني بدءاً من" },
+        value: { en: "60", ar: "٦٠" },
+        label: { en: "EGP · flat shipping", ar: "ج.م · شحن ثابت" },
       },
     ],
     sections: [
@@ -89,8 +89,8 @@ export const POLICIES: Policy[] = [
         title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
-            en: `Standard shipping is a flat ${BRAND.shippingFlat} EGP. It is free on orders of ${BRAND.freeShippingFrom.toLocaleString("en-US")} EGP or more after any discount. Cash on delivery adds a ${BRAND.codFee} EGP handling fee.`,
-            ar: `الشحن القياسي ثابت بقيمة ${BRAND.shippingFlat} ج.م، ومجاني للطلبات التي تبلغ ${BRAND.freeShippingFrom.toLocaleString("ar-EG")} ج.م أو أكثر بعد أي خصم. يضيف الدفع عند الاستلام رسوم تحصيل بقيمة ${BRAND.codFee} ج.م.`,
+            en: `Standard shipping is a flat ${BRAND.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${BRAND.codFee} EGP handling fee.`,
+            ar: `الشحن القياسي ثابت بقيمة ${BRAND.shippingFlat} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${BRAND.codFee} ج.م رسوم تحصيل.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
@@ -144,7 +144,7 @@ export const POLICIES: Policy[] = [
     title: { en: "Returns & exchanges.", ar: "الاسترجاع والاستبدال." },
     intro: {
       en: "Clothes should fit the life you actually live. If a piece is not right, send it back within 14 days — unworn, with its tags.",
-      ar: "الملابس يجب أن تناسب حياتك الفعلية. إذا لم تكن قطعة مناسبة، أعدها خلال ١٤ يومًا — غير مستخدمة وبملصقاتها الأصلية.",
+      ar: "اللبس لازم يناسب حياتك الحقيقية. ولو قطعة مش مناسبة، رجّعها خلال ١٤ يوم — غير مستخدمة وبملصقاتها الأصلية.",
     },
     reading: { en: "5 min read", ar: "٥ دقائق قراءة" },
     stats: [
@@ -172,7 +172,7 @@ export const POLICIES: Policy[] = [
           },
           {
             en: "To be accepted, pieces must be unworn, unwashed and unaltered, with the original tags attached and in their original packaging. Trying something on indoors is exactly what we want you to do.",
-            ar: "لكي نقبل الإرجاع، يجب أن تكون القطع غير مستخدمة وغير مغسولة وغير معدّلة، وبملصقاتها الأصلية وفي تغليفها الأصلي. وتجريبها في المنزل هو بالضبط ما نريده منك.",
+            ar: "عشان نقبل الإرجاع، لازم القطع تكون غير مستخدمة وغير مغسولة وغير معدّلة، وبملصقاتها الأصلية وفي تغليفها الأصلي. وجرّبها في بيتك براحتك — ده بالظبط اللي بنتمناه.",
           },
         ],
       },
@@ -378,7 +378,7 @@ export const POLICIES: Policy[] = [
     title: { en: "Terms of sale.", ar: "شروط البيع." },
     intro: {
       en: "The short version: order honestly, pay the price you see, and we will make and deliver the piece with care. Here is the longer version.",
-      ar: "النسخة المختصرة: اطلب بصدق، وادفع السعر الظاهر، وسنصنع القطعة ونوصلها بعناية. وإليك النسخة الكاملة.",
+      ar: "النسخة المختصرة: اطلب براحتك، وادفع السعر اللي شايفه، وإحنا نجهّز القطعة ونوصّلها بعناية. وإليك النسخة الكاملة.",
     },
     reading: { en: "6 min read", ar: "٦ دقائق قراءة" },
     sections: [
@@ -456,7 +456,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "Nothing in these terms limits your rights under Egyptian consumer law. Beyond those rights, we are not liable for indirect losses such as lost time or opportunity.",
-            ar: "لا شيء في هذه الشروط يحدّ من حقوقك بموجب قانون حماية المستهلك المصري. وبخلاف تلك الحقوق، لا نتحمل مسؤولية الخسائر غير المباشرة كضياع الوقت أو الفرص.",
+            ar: "لا حاجة في الشروط دي بتقلّل من حقوقك بموجب قانون حماية المستهلك المصري. وبخلاف الحقوق دي، مش بنتحمل مسؤولية الخسائر غير المباشرة زي ضياع الوقت أو الفرص.",
           },
         ],
       },
@@ -466,7 +466,7 @@ export const POLICIES: Policy[] = [
         body: [
           {
             en: "These terms are governed by the laws of the Arab Republic of Egypt, and the courts of Cairo have jurisdiction. If something goes wrong, talk to us first — almost everything is easier over a message.",
-            ar: "تخضع هذه الشروط لقوانين جمهورية مصر العربية، وتختص محاكم القاهرة بالنظر في أي نزاع. وإذا حدث أي خطأ، تحدث إلينا أولًا — فغالبًا ما يكون كل شيء أسهل برسالة واحدة.",
+            ar: "الشروط دي بتخضع لقوانين جمهورية مصر العربية، ومحاكم القاهرة هي المختصة بأي نزاع. ولو حصلت أي مشكلة، كلّمنا الأول — غالبًا كل حاجة بتتحل برسالة واحدة.",
           },
         ],
       },

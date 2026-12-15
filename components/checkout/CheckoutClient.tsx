@@ -713,7 +713,7 @@ export function CheckoutClient() {
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/65">
-                  {bi({ en: "Packed the same day for orders before 2pm (Sunday to Thursday); Friday and Saturday orders leave on Sunday morning.", ar: "بنجهّز طلبك في نفس اليوم للطلبات قبل 2 الظهر (الأحد–الخميس)، وطلبات الجمعة والسبت بتطلع صباح الأحد." })}
+                  {bi({ en: "Packed the same day for orders before 2pm (Sunday to Thursday); Friday and Saturday orders leave on Sunday morning.", ar: "بنجهّز طلبك في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس)، وطلبات الجمعة والسبت بتطلع صباح الأحد." })}
                 </p>
 
                 <div className="mt-8 space-y-3">
@@ -802,7 +802,7 @@ export function CheckoutClient() {
                   <p className="text-[11.5px] leading-relaxed text-bone/70">
                     {bi({
                       en: "You'll get an SMS and an email with a tracking link as soon as the courier collects your order.",
-                      ar: "ستصلك رسالة وبريد إلكتروني برابط التتبع بمجرد استلام المندوب للطلب.",
+                      ar: "هيوصلك رابط التتبع على الموبايل والإيميل أول ما المندوب يستلم الطلب.",
                     })}
                   </p>
                 </div>
@@ -1104,30 +1104,6 @@ export function CheckoutClient() {
                 })}
               </ul>
 
-              <div className="border-t border-bone/10 py-3">
-                {totals.freeShipLeft > 0 ? (
-                  <>
-                    <p className="flex items-center justify-between gap-3 text-[10px] text-bone/70">
-                      <span>{bi({ en: "Free delivery from", ar: "شحن مجاني من" })} {formatEGP(BRAND.freeShippingFrom, lang)}</span>
-                      <span className="text-sand">
-                        {formatEGP(totals.freeShipLeft, lang)} {bi({ en: "to go", ar: "باقي" })}
-                      </span>
-                    </p>
-                    <div className="mt-2 h-px w-full overflow-hidden bg-bone/15">
-                      <div
-                        className="h-full bg-sand transition-[width] duration-700 ease-out"
-                        style={{
-                          width: `${Math.min(100, Math.round(((totals.subtotal - totals.discount) / BRAND.freeShippingFrom) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-[10px] text-sand">
-                    {bi({ en: "Free delivery unlocked.", ar: "تم تفعيل الشحن المجاني." })}
-                  </p>
-                )}
-              </div>
 
               <div className="border-t border-bone/10 py-3">
                 {promo ? (

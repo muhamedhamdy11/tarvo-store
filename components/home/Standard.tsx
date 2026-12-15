@@ -39,7 +39,7 @@ export function Standard() {
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">40</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
-                  {lang === "ar" ? "كم نصف القطر" : "km radius"}
+                  {lang === "ar" ? "كم من الاستوديو" : "km radius"}
                 </div>
               </div>
               <div>

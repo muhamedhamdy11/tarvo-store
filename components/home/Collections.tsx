@@ -11,7 +11,7 @@ const CARDS = [
     title: "collections.c1t",
     href: "/shop?g=men",
     en: "Sand overshirt folded on warm linen",
-    ar: "أوفرشيرت رملي مطوي على كتان دافئ",
+    ar: "أوفرشيرت قطن بيج مطوي على كتان دافئ",
   },
   {
     image: "/media/p-coat.jpg",
@@ -19,7 +19,7 @@ const CARDS = [
     title: "collections.c2t",
     href: "/shop?g=women",
     en: "Camel wool coat on a hanger",
-    ar: "كوت صوف كاميل على علاقة",
+    ar: "معطف صوف بني فاتح على شماعة",
   },
   {
     image: "/media/p-knit.jpg",
@@ -35,7 +35,7 @@ const CARDS = [
     title: "collections.c4t",
     href: "/shop?c=accessories",
     en: "Natural canvas tote with leather handles",
-    ar: "شنطة كانفاس طبيعية بأيدي جلد",
+    ar: "شنطة كانفاس طبيعية بمقابض جلد",
   },
 ];
 

@@ -261,7 +261,14 @@ export function sanitizePromos(input: unknown): PromoDef[] {
     const percent = Number.isFinite(percentRaw)
       ? Math.max(1, Math.min(90, Math.round(percentRaw)))
       : 0;
-    if (!percent) continue;
+    const amountRaw = Number(r.amount);
+    const amount =
+      Number.isFinite(amountRaw) && amountRaw > 0
+        ? Math.min(100000, Math.round(amountRaw))
+        : 0;
+    // A promo must carry a valid percent or a valid fixed amount;
+    // when both are present the amount wins (percent is dropped).
+    if (!percent && !amount) continue;
     const minItemsRaw = Number(r.minItems);
     const minItems =
       Number.isFinite(minItemsRaw) && minItemsRaw > 0
@@ -281,7 +288,7 @@ export function sanitizePromos(input: unknown): PromoDef[] {
         : undefined;
     out.push({
       code,
-      percent,
+      ...(amount ? { amount } : { percent }),
       ...(minItems ? { minItems } : {}),
       active: r.active !== false,
       ...(expiresAt ? { expiresAt } : {}),

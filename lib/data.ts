@@ -68,7 +68,6 @@ export const BRAND = {
   whatsapp: "201104436579",
   facebook: "61597059797998",
   email: "hello@tarvo.store",
-  freeShippingFrom: 2500,
   shippingFlat: 60,
   codFee: 25,
   expressFee: 120,
@@ -94,58 +93,58 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
 export const HERO_IMAGE = "/media/hero-editorial.jpg";
 export const HERO_IMAGE_ALT: Bi = {
   en: "Model in a sand overshirt against a sunlit bone wall",
-  ar: "موديل بأوفرشيرت رملي أمام حيطة عاجية في الشمس",
+  ar: "موديل لابس أوفرشيرت قطن بيج أمام جدار فاتح في الشمس",
 };
 
 export const PRODUCTS: Product[] = [
   {
     id: "tee-01",
     slug: "the-heavy-tee",
-    name: { en: "The Heavy Tee", ar: "التيشيرت الثقيل" },
-    subtitle: { en: "Bone jersey", ar: "جيرسي عاجي" },
+    name: { en: "The Heavy Tee", ar: "تيشيرت قطن ثقيل بياقة مستديرة" },
+    subtitle: { en: "Bone jersey", ar: "جيرسي قطن أوف وايت" },
     price: 690,
     category: "tops",
     gender: "unisex",
     colors: [
-      { name: { en: "Bone", ar: "عاجي" }, hex: "#ece5d9" },
+      { name: { en: "Bone", ar: "أوف وايت" }, hex: "#ece5d9" },
       { name: { en: "Ink", ar: "أسود" }, hex: "#111112" },
-      { name: { en: "Sand", ar: "رملي" }, hex: "#cbb08d" },
+      { name: { en: "Sand", ar: "بيج" }, hex: "#cbb08d" },
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-tee"),
-    imageAlt: { en: "Heavy bone t-shirt on a bone backdrop", ar: "تيشيرت عاجي ثقيل على خلفية عاجية" },
+    imageAlt: { en: "Heavy bone t-shirt on a bone backdrop", ar: "تيشيرت قطن ثقيل أوف وايت على خلفية بيج فاتحة" },
     badge: { en: "Everyday", ar: "كل يوم" },
     story: {
       en: "A tee with weight and presence. Dense compact jersey that holds its shape, a collar that doesn't roll, and a boxy body that falls exactly where it should.",
-      ar: "تيشيرت له وزن وحضور. جيرسي مضغوط كتيف بيحافظ على شكله، وياقة لا تلتوي، وقصّة واسعة تناسب الجسم كما يجب.",
+      ar: "تيشيرت له وزن وحضور. جيرسي مضغوط بيحافظ على شكله، وياقة مش بتلتوي، وقصّة واسعة بتقع مظبوط.",
     },
     fit: { en: "Boxy true-to-size fit. Take one up for oversized.", ar: "قصّة واسعة على المقاس. اطلب مقاسًا أكبر لمظهر أوسع." },
     modelFit: { en: "is 178 cm and wears M", ar: "طوله ١٧٨ سم ولابس M" },
     fabric: { en: "100% combed Egyptian cotton · 260 gsm", ar: "قطن مصري ممشط ١٠٠٪ · ٢٦٠ جرام" },
     care: { en: "Machine wash cold. Do not tumble dry.", ar: "غسيل آلي بارد. ممنوع النشّاف." },
     details: [
-      { en: "Double-needle hem", ar: "حرف مزدوج الإبرة" },
+      { en: "Double-needle hem", ar: "خياطة مزدوجة الإبرة" },
       { en: "Ribbed 2×1 collar", ar: "ياقة مضلعة ٢×١" },
-      { en: "Pre-shrunk, garment dyed", ar: "مسبق الانكماش ومصبوغ كقطعة" },
+      { en: "Pre-shrunk, garment dyed", ar: "ضد الانكماش، ومصبوغ كقطعة كاملة" },
     ],
     drop: "001",
   },
   {
     id: "ovs-01",
     slug: "the-everyday-overshirt",
-    name: { en: "The Everyday Overshirt", ar: "الأوفرشيرت اليومي" },
-    subtitle: { en: "Sand twill", ar: "تويل رملي" },
+    name: { en: "The Everyday Overshirt", ar: "أوفرشيرت قطن تويل بأزرار أمامية" },
+    subtitle: { en: "Sand twill", ar: "تويل قطن بيج" },
     price: 2100,
     category: "outerwear",
     gender: "unisex",
     colors: [
-      { name: { en: "Sand", ar: "رملي" }, hex: "#c9ad8b" },
-      { name: { en: "Bone", ar: "عاجي" }, hex: "#e9e2d6" },
-      { name: { en: "Charcoal", ar: "فحمي" }, hex: "#2b2a28" },
+      { name: { en: "Sand", ar: "بيج" }, hex: "#c9ad8b" },
+      { name: { en: "Bone", ar: "أوف وايت" }, hex: "#e9e2d6" },
+      { name: { en: "Charcoal", ar: "رمادي غامق" }, hex: "#2b2a28" },
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-overshirt"),
-    imageAlt: { en: "Sand overshirt on a bone backdrop", ar: "أوفرشيرت رملي على خلفية عاجية" },
+    imageAlt: { en: "Sand overshirt on a bone backdrop", ar: "أوفرشيرت قطن بيج على خلفية فاتحة" },
     badge: { en: "The one", ar: "القطعة الأهم" },
     story: {
       en: "The piece the whole drop was built around. Cut from a dry, structured cotton twill that softens with every wear — thrown over a tee in the morning, buttoned up for the evening.",
@@ -154,7 +153,7 @@ export const PRODUCTS: Product[] = [
     fit: { en: "Relaxed, drop shoulder. Take your usual size — go up for a more oversized look.", ar: "قصة واسعة وكتف منزّل. خد مقاسك العادي — والأكبر لو عايز شكل أوسع." },
     modelFit: { en: "is 180 cm and wears M", ar: "طوله ١٨٠ سم ولابس M" },
     fabric: { en: "100% long-staple Egyptian cotton twill · 240 gsm", ar: "تويل قطن مصري طويل التيلة ١٠٠٪ · ٢٤٠ جرام" },
-    care: { en: "Cold wash, inside out. Line dry in shade. Warm iron.", ar: "غسيل بارد ومقلوب. نشّر في الظل. كوي بحرارة متوسطة." },
+    care: { en: "Cold wash, inside out. Line dry in shade. Warm iron.", ar: "غسيل بارد على الوش التاني. نشّر في الظل. كوي بحرارة متوسطة." },
     details: [
       { en: "Corozo buttons, matte finish", ar: "أزرار كوروزو بملمس مطفي" },
       { en: "Two chest pockets with hidden stitch", ar: "جيبتين على الصدر بخياطة مخفية" },
@@ -165,18 +164,18 @@ export const PRODUCTS: Product[] = [
   {
     id: "trs-01",
     slug: "the-wide-trouser",
-    name: { en: "The Wide Trouser", ar: "البنطلون الواسع" },
-    subtitle: { en: "Charcoal wool", ar: "صوف فحمي" },
+    name: { en: "The Wide Trouser", ar: "بنطلون صوف واسع بخصر عالٍ" },
+    subtitle: { en: "Charcoal wool", ar: "صوف رمادي غامق" },
     price: 1450,
     category: "bottoms",
     gender: "unisex",
     colors: [
-      { name: { en: "Charcoal", ar: "فحمي" }, hex: "#26262a" },
-      { name: { en: "Sand", ar: "رملي" }, hex: "#c2a37f" },
+      { name: { en: "Charcoal", ar: "رمادي غامق" }, hex: "#26262a" },
+      { name: { en: "Sand", ar: "بيج" }, hex: "#c2a37f" },
     ],
     sizes: ["28", "30", "32", "34", "36", "38"],
     image: img("p-trouser"),
-    imageAlt: { en: "Charcoal wide-leg trousers", ar: "بنطلون واسع فحمي" },
+    imageAlt: { en: "Charcoal wide-leg trousers", ar: "بنطلون واسع رمادي غامق" },
     badge: { en: "New", ar: "جديد" },
     story: {
       en: "A clean, single-pleat trouser with a fluid drape. High enough to sit right, wide enough to move — the quiet backbone of every look in this drop.",
@@ -196,29 +195,29 @@ export const PRODUCTS: Product[] = [
   {
     id: "cot-01",
     slug: "the-long-coat",
-    name: { en: "The Long Coat", ar: "المعطف الطويل" },
-    subtitle: { en: "Camel wool", ar: "صوف جملي" },
+    name: { en: "The Long Coat", ar: "معطف نسائي صوف طويل بياقة كلاسيكية" },
+    subtitle: { en: "Camel wool", ar: "صوف بني فاتح" },
     price: 3200,
     category: "outerwear",
     gender: "women",
     colors: [
-      { name: { en: "Camel", ar: "جملي" }, hex: "#b99168" },
+      { name: { en: "Camel", ar: "بني فاتح" }, hex: "#b99168" },
       { name: { en: "Ink", ar: "أسود" }, hex: "#131315" },
     ],
     sizes: ["XS", "S", "M", "L", "XL"],
     image: img("p-coat"),
-    imageAlt: { en: "Long camel wool coat", ar: "معطف صوف جملي طويل" },
+    imageAlt: { en: "Long camel wool coat", ar: "معطف صوف بني فاتح طويل" },
     badge: { en: "Limited", ar: "محدود" },
     story: {
       en: "Cut long and straight, with a shoulder that means business. A coat you keep for a decade — and the reason winter becomes something to look forward to.",
-      ar: "مقصوص طويل ومستقيم، بكتف بيتكلم عن نفسه. معطف ستحبه لسنوات — وسبب يجعلك تنتظر الشتاء.",
+      ar: "مقصوص طويل ومستقيم، بكتف مشدود ومظبوط. معطف هتفضل تحبه سنين — وهيبقى سبب تستنى الشتاء.",
     },
     fit: { en: "Straight, slightly oversized. Falls below the knee.", ar: "مستقيم وأوفرسايز شوية. بيوصل تحت الركبة." },
     modelFit: { en: "is 172 cm and wears S", ar: "طولها ١٧٢ سم ولابسة S" },
     fabric: { en: "80% wool, 20% recycled poly · fully lined", ar: "٨٠٪ صوف، ٢٠٪ بوليستر معاد تدويره · مبطن بالكامل" },
     care: { en: "Dry clean only.", ar: "تنظيف جاف فقط." },
     details: [
-      { en: "Notch lapel, hand-finished", ar: "ياقة نوش بالتشطيب اليدوي" },
+      { en: "Notch lapel, hand-finished", ar: "ياقة كلاسيكية بتشطيب يدوي" },
       { en: "Horn buttons", ar: "أزرار قرن طبيعي" },
       { en: "Interior welt pocket", ar: "جيب داخلي مخفي" },
     ],
@@ -227,8 +226,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "knt-01",
     slug: "the-ribbed-knit",
-    name: { en: "The Ribbed Knit", ar: "التريكو المضلع" },
-    subtitle: { en: "Cream merino", ar: "ميرينو كريمي" },
+    name: { en: "The Ribbed Knit", ar: "تريكو نسائي مضلع بياقة عالية" },
+    subtitle: { en: "Cream merino", ar: "صوف ميرينو كريمي" },
     price: 1250,
     category: "tops",
     gender: "women",
@@ -241,23 +240,23 @@ export const PRODUCTS: Product[] = [
     imageAlt: { en: "Cream ribbed merino knit", ar: "تريكو ميرينو مضلع كريمي" },
     story: {
       en: "Fine-gauge merino with a soft roll neck. Light enough to layer, warm enough to matter — and soft enough to sleep in, though we wouldn't recommend it.",
-      ar: "ميرينو رفيع برقبة ناعمة. خفيف يناسب الطبقات، ودافئ بما يكفي ليُحدث فرقًا — وناعم جدًا، لكننا لا ننصحك بالنوم فيه.",
+      ar: "ميرينو رفيع برقبة ناعمة. خفيف ينفع للطبقات، ودافئ بجد — وناعم لدرجة إنك هتفكر تنام فيه، بس مش بننصحك.",
     },
     fit: { en: "Slim, slightly cropped at the waist.", ar: "ضيقة وقصيرة شوية عند الوسط." },
     modelFit: { en: "is 170 cm and wears S", ar: "طولها ١٧٠ سم ولابسة S" },
     fabric: { en: "100% extra-fine merino wool · 12 gg", ar: "صوف ميرينو فاخر ١٠٠٪ · ١٢ جيج" },
     care: { en: "Hand wash cold. Dry flat.", ar: "غسيل يدوي بارد. نشّر مسطح." },
     details: [
-      { en: "Fully fashioned seams", ar: "حروف مشغولة بالكامل" },
-      { en: "Roll neck, 2×2 rib", ar: "رقبة ملفوفة، تظليع ٢×٢" },
-      { en: "Mulesing-free yarn", ar: "خيوط بدون ممارسات ضارة بالغنم" },
+      { en: "Fully fashioned seams", ar: "خياطة مشغولة بالكامل" },
+      { en: "Roll neck, 2×2 rib", ar: "رقبة ملفوفة، تضليع ٢×٢" },
+      { en: "Mulesing-free yarn", ar: "صوف من مصادر مسؤولة" },
     ],
     drop: "001",
   },
   {
     id: "tote-01",
     slug: "the-everyday-tote",
-    name: { en: "The Everyday Tote", ar: "شنطة كل يوم" },
+    name: { en: "The Everyday Tote", ar: "شنطة توت كانفاس بمقابض جلد طبيعي" },
     subtitle: { en: "Natural canvas", ar: "كانفاس طبيعي" },
     price: 550,
     category: "accessories",
@@ -265,14 +264,14 @@ export const PRODUCTS: Product[] = [
     colors: [{ name: { en: "Natural", ar: "طبيعي" }, hex: "#d6c6ab" }],
     sizes: ["One size"],
     image: img("p-tote"),
-    imageAlt: { en: "Natural canvas tote with leather handles", ar: "شنطة كانفاس طبيعية بأيدي جلد" },
+    imageAlt: { en: "Natural canvas tote with leather handles", ar: "شنطة كانفاس طبيعية بمقابض جلد" },
     story: {
       en: "A tote that carries a laptop, a change of clothes and the rest of your day without complaining. Heavy canvas, vegetable-tanned leather handles, zero logos.",
-      ar: "شنطة تتسع للابتوب وملابس إضافية وكل احتياجات يومك دون أن تتذمر. قماش متين، ومقابض من جلد مدبوغ نباتيًا، ودون أي شعارات.",
+      ar: "شنطة شايلة لابتوب ولبس إضافي وكل حاجات يومك من غير ما تتعب. قماش متين، ومقابض جلد مدبوغ نباتيًا، ومن غير أي شعارات.",
     },
     fit: { en: "38 × 42 cm · 12 cm gusset", ar: "٣٨ × ٤٢ سم · قاعدة ١٢ سم" },
     fabric: { en: "18 oz cotton canvas · vegetable-tanned leather", ar: "كانفاس قطن ١٨ أونصة · جلد مدبوغ نباتي" },
-    care: { en: "Spot clean. Condition leather yearly.", ar: "تنظيف موضعي. رطّب الجلد سنوياً." },
+    care: { en: "Spot clean. Condition leather yearly.", ar: "تنظيف موضعي. استخدم مرطب الجلد مرة كل سنة." },
     details: [
       { en: "Interior zip pocket", ar: "جيب داخلي بسحاب" },
       { en: "Fits a 16\" laptop", ar: "بياخد لابتوب ١٦ بوصة" },
@@ -309,7 +308,7 @@ export const LOOKBOOK = [
     title: { en: "Elegance,\non your terms.", ar: "أناقة،\nعلى طريقتك." },
     copy: {
       en: "Tailoring softened for the everyday. Bone on sand, gold hour light.",
-      ar: "خياطة ناعمة لليوميات — عاجي على رملي في ضوء الغروب.",
+      ar: "خياطة ناعمة لليوميات — أوف وايت على بيج في ضوء الغروب.",
     },
     href: "/shop?g=women",
   },
@@ -317,10 +316,10 @@ export const LOOKBOOK = [
     id: "lk-2",
     image: img("p-overshirt"),
     kicker: { en: "Look 02 — Men", ar: "لوك ٠٢ — رجالي" },
-    title: { en: "Modern style.\nTimeless attitude.", ar: "أسلوب عصري.\nحضور لافت." },
+    title: { en: "Modern style.\nTimeless attitude.", ar: "أسلوب عصري.\nوحضور ثابت." },
     copy: {
       en: "Structured layers, easy proportions. Built to be worn, not preserved.",
-      ar: "طبقات متناسقة وقصّات مريحة. صُنعت لتُرتدى كل يوم.",
+      ar: "طبقات متناسقة وقصّات مريحة — معمولة تلبسها كل يوم.",
     },
     href: "/shop?g=men",
   },
@@ -339,25 +338,36 @@ export const LOOKBOOK = [
 
 export const CATEGORIES: CategoryDef[] = [
   { key: "all", label: { en: "All pieces", ar: "كل القطع" } },
-  { key: "outerwear", label: { en: "Outerwear", ar: "طبقات خارجية" } },
-  { key: "tops", label: { en: "Tops", ar: "قطع علوية" } },
-  { key: "bottoms", label: { en: "Bottoms", ar: "قطع سفلية" } },
+  { key: "outerwear", label: { en: "Outerwear", ar: "ملابس خارجية" } },
+  { key: "tops", label: { en: "Tops", ar: "ملابس علوية" } },
+  { key: "bottoms", label: { en: "Bottoms", ar: "ملابس سفلية" } },
   { key: "accessories", label: { en: "Accessories", ar: "إكسسوارات" } },
 ];
 
 /** Storefront categories managed from the admin catalog dashboard. */
 export type CategoryDef = { key: string; label: Bi; hidden?: boolean };
 
-/** Discount codes managed from the admin catalog dashboard. */
+/** Discount codes managed from the admin catalog dashboard.
+ *  Exactly one of `percent` (1–90) or `amount` (fixed EGP off) applies;
+ *  when both are present `amount` wins. */
 export type PromoDef = {
   code: string;
-  percent: number;
+  percent?: number;
+  amount?: number;
   minItems?: number;
   active: boolean;
   expiresAt?: string;
   maxUses?: number;
   usedCount?: number;
 };
+
+/** EGP discount a promo gives on a subtotal — shared by cart and server
+ *  so the on-screen total and the charged total always match. */
+export function promoAmount(rule: PromoDef, subtotal: number): number {
+  if (rule.amount && rule.amount > 0) return Math.min(rule.amount, subtotal);
+  if (rule.percent) return Math.round((subtotal * rule.percent) / 100);
+  return 0;
+}
 
 export const DEFAULT_PROMOS: PromoDef[] = [
   { code: "FIRSTTIME", percent: 15, active: true },

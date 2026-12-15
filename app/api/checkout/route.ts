@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BRAND, stockOf } from "@/lib/data";
+import { BRAND, promoAmount, stockOf } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
@@ -226,12 +226,11 @@ export async function POST(request: Request) {
       );
     }
     promoDef = rule;
-    discount = Math.round((subtotal * rule.percent) / 100);
+    discount = promoAmount(rule, subtotal);
   }
 
   const afterDiscount = subtotal - discount;
-  const standardShipping =
-    afterDiscount >= BRAND.freeShippingFrom ? 0 : BRAND.shippingFlat;
+  const standardShipping = BRAND.shippingFlat;
   const deliveryFee = delivery === "express" ? BRAND.expressFee : standardShipping;
   const codFee = payment === "cod" ? BRAND.codFee : 0;
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);

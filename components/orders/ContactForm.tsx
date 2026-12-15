@@ -46,7 +46,7 @@ export function ContactForm() {
       </h2>
       <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-bone/70">
         {ar
-          ? "اكتب رسالتك وهنرد عليك على الرقم اللي هتسيبه. أو كلمنا واتساب مباشرة في أي وقت."
+          ? "اكتب رسالتك وهنرد عليك على الرقم اللي هتسيبه، أو كلّمنا على واتساب في أي وقت."
           : "Write your message and we will reply on the number you leave. Or message us on WhatsApp anytime."}
       </p>
 
@@ -96,7 +96,7 @@ export function ContactForm() {
           {error && (
             <p className="text-[11.5px] text-[#e0a08c]">
               {ar
-                ? "تعذّر الإرسال. تأكد من البيانات وحاول مرة أخرى، أو كلمنا واتساب."
+                ? "مقدرناش نبعت. راجع البيانات وجرّب تاني، أو كلّمنا على واتساب."
                 : "Could not send. Check your details and try again, or message us on WhatsApp."}
             </p>
           )}

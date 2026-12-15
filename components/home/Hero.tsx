@@ -15,13 +15,13 @@ const SLIDES = [
   {
     src: "/media/hero-editorial.jpg",
     en: "Overshirt silhouette in warm afternoon light",
-    ar: "ظل أوفرشيرت في ضوء العصر",
+    ar: "أوفرشيرت في ضوء العصر",
     position: "50% 12%",
   },
   {
     src: "/media/material.jpg",
     en: "Sand cotton twill fabric texture in warm light",
-    ar: "ملمس تويل قطني رملي في ضوء دافئ",
+    ar: "ملمس قماش تويل قطن بيج في ضوء دافئ",
     position: "50% 50%",
   },
 ];

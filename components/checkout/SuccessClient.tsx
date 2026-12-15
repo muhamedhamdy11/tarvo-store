@@ -400,7 +400,7 @@ export function SuccessClient() {
                   <p className="text-[12px] leading-relaxed text-bone/65">
                     {bi({
                       en: "Order details are not stored on this device. Track your order with your number and email.",
-                      ar: "تفاصيل الأوردر مش محفوظة على الجهاز ده. تابع طلبك برقم الأوردر والإيميل.",
+                      ar: "تفاصيل الأوردر مش محفوظة على الجهاز ده. تابع طلبك برقم الأوردر والموبايل أو الإيميل.",
                     })}
                   </p>
                   {ref && (

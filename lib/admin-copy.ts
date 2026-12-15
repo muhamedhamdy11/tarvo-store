@@ -238,7 +238,7 @@ export const ADMIN_COPY = {
     address: "العنوان",
     city: "المدينة",
     governorate: "المحافظة",
-    postal: "الكود البريدي",
+    postal: "الرمز البريدي",
     saveCustomer: "حفظ التعديلات",
     customerSaved: "بيانات العميل اتحدثت.",
     customerInvalid: "راجع البيانات — لازم موبايل مصري صحيح وإيميل صحيح.",

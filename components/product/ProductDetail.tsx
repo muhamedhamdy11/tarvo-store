@@ -250,7 +250,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   {t("home.kicker")}
                 </span>
                 <span className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">
-                  {lang === "ar" ? "صنع في القاهرة" : "Made in Cairo"}
+                  {lang === "ar" ? "صنع في مصر" : "Made in Egypt"}
                 </span>
               </div>
 
@@ -398,8 +398,9 @@ export function ProductDetail({ product }: { product: Product }) {
                   )}
                 </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row">
-                  <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3 sm:justify-start">
+                <div className="flex flex-col gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3">
                     <button
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
                       className="grid min-h-10 min-w-10 place-items-center text-bone/55 transition hover:text-bone"
@@ -421,12 +422,9 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span>{t("common.add")}</span>
                     <span className="num text-[11px] opacity-60">{formatEGP(product.price * qty, lang)}</span>
                   </button>
-                  <button onClick={doBuyNow} className="btn btn-outline flex-1">
-                    <span>{t("common.buyNow")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid="wishlist-toggle"
+                    <button
+                      type="button"
+                      data-testid="wishlist-toggle"
                     onClick={() => wishlistToggle(product.id)}
                     aria-pressed={wished}
                     aria-label={t("wishlist.toggle")}
@@ -439,13 +437,17 @@ export function ProductDetail({ product }: { product: Product }) {
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill={wished ? "currentColor" : "none"} aria-hidden>
                       <path d="M12 20.7C6.4 17 3 13.6 3 9.9 3 7.2 5.1 5 7.7 5c1.7 0 3.3.9 4.3 2.5C13 5.9 14.6 5 16.3 5 18.9 5 21 7.2 21 9.9c0 3.7-3.4 7.1-9 10.8Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                     </svg>
+                    </button>
+                  </div>
+                  <button onClick={doBuyNow} className="btn btn-outline w-full">
+                    <span>{t("common.buyNow")}</span>
                   </button>
                 </div>
 
                 <p className="flex items-center gap-2 text-[11px] text-bone/70">
                   <span className="h-1 w-1 shrink-0 rounded-full bg-sand" />
                   <span>
-                    {lang === "ar" ? "شحن مجاني للطلبات فوق ٢٬٥٠٠ ج.م" : "Free shipping over 2,500 EGP"} · {estimate}
+                    {estimate}
                   </span>
                 </p>
 

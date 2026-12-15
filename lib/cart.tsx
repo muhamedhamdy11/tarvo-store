@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BRAND, DEFAULT_PROMOS, PRODUCTS, type Product, type PromoDef } from "./data";
+import { BRAND, DEFAULT_PROMOS, PRODUCTS, promoAmount, type Product, type PromoDef } from "./data";
 import { CatalogContext, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "./analytics";
 
@@ -27,7 +27,6 @@ type Totals = {
   discount: number;
   shipping: number;
   total: number;
-  freeShipLeft: number;
   promoValid: boolean;
   promoError: "invalid" | "min" | null;
 };
@@ -234,17 +233,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!promo) return 0;
     const rule = promoMap[promo];
     if (!rule || promoError) return 0;
-    return Math.round((subtotal * rule.percent) / 100);
+    return promoAmount(rule, subtotal);
   }, [promo, promoError, subtotal, promoMap]);
 
   const shipping = useMemo(() => {
     if (subtotal === 0) return 0;
-    if (subtotal - discount >= BRAND.freeShippingFrom) return 0;
     return BRAND.shippingFlat;
-  }, [subtotal, discount]);
+  }, [subtotal]);
 
   const total = Math.max(0, subtotal - discount + shipping);
-  const freeShipLeft = Math.max(0, BRAND.freeShippingFrom - (subtotal - discount));
 
   const applyPromo = useCallback(
     (code: string): "ok" | "invalid" | "min" => {
@@ -288,7 +285,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
         discount,
         shipping,
         total,
-        freeShipLeft,
         promoValid: Boolean(promo) && !promoError,
         promoError,
       },
@@ -313,7 +309,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       discount,
       shipping,
       total,
-      freeShipLeft,
       promoError,
     ]
   );
