@@ -102,8 +102,8 @@ export function Faq() {
             </h2>
             <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/65">
               {lang === "ar"
-                ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب وهنرد عليك في نفس اليوم."
-                : "Can't find what you're looking for? Message us on WhatsApp and we'll reply the same day."}
+                ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب وهنرد عليك في نفس يوم العمل غالبًا."
+                : "Can't find what you're looking for? Message us on WhatsApp and we'll usually reply the same working day."}
             </p>
             <a
               href={socialLinks.whatsappUrl}
@@ -122,7 +122,7 @@ export function Faq() {
               <span className="h-1 w-1 rounded-full bg-ink/25" />
               <span>{bi({ en: "14-day exchanges", ar: "استبدال خلال ١٤ يوم" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
-              <span>{bi({ en: "Made in Egypt", ar: "مصنوع في مصر" })}</span>
+              <span>{bi({ en: "Made in Egypt", ar: "صُنع في مصر" })}</span>
             </div>
           </div>
         </div>

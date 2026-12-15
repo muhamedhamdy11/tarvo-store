@@ -33,21 +33,21 @@ export function Standard() {
 
             <div className="mt-10 grid grid-cols-3 gap-4 border-y border-ink/15 py-6" data-reveal style={{ "--d": "220ms" } as React.CSSProperties}>
               <div>
-                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">40</div>
-                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
-                  {lang === "ar" ? "كم من الاستوديو" : "km radius"}
-                </div>
-              </div>
-              <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">06</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
                   {t("home.pieces")}
                 </div>
               </div>
               <div>
-                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">0%</div>
+                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">14</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
-                  {lang === "ar" ? "بلاستيك" : "plastic"}
+                  {lang === "ar" ? "يوم استبدال" : "day exchanges"}
+                </div>
+              </div>
+              <div>
+                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">2–4</div>
+                <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
+                  {lang === "ar" ? "أيام توصيل" : "day delivery"}
                 </div>
               </div>
             </div>

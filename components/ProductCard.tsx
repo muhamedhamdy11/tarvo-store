@@ -8,7 +8,7 @@ import { useWishlist } from "@/lib/wishlist";
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
-import { formatEGP } from "@/lib/format";
+import { formatEGP, localizedNumber } from "@/lib/format";
 import { track } from "@/lib/analytics";
 import { ProductVisual } from "./ProductVisual";
 
@@ -131,7 +131,7 @@ export function ProductCard({
             <div className="flex items-center justify-between gap-2">
               <span className="text-[9px] tracking-[0.18em] text-ink/65 uppercase">
                 {product.sizes.length > 1
-                  ? `${product.sizes.length} ${lang === "ar" ? "مقاسات" : "sizes"}`
+                  ? `${localizedNumber(product.sizes.length, lang)} ${lang === "ar" ? "مقاسات" : "sizes"}`
                   : bi(product.subtitle)}
               </span>
               <button

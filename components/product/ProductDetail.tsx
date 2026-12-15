@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { type Product, WHATSAPP_URL, colorPhotos, stockOf } from "@/lib/data";
+import { BRAND, type Product, WHATSAPP_URL, colorPhotos, stockOf } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
-import { formatEGP, cx } from "@/lib/format";
+import { formatEGP, cx, localizedNumber } from "@/lib/format";
 import { deliveryEstimate } from "@/lib/delivery";
 import { ProductVisual } from "../ProductVisual";
 import { ProductCard } from "../ProductCard";
@@ -96,7 +96,9 @@ export function ProductDetail({ product }: { product: Product }) {
     trackedStock !== undefined && trackedStock > 0 ? Math.min(9, trackedStock) : 9;
   const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
-  const { reviews: reviewAgg } = useCatalogMeta();
+  const { reviews: reviewAgg, settings } = useCatalogMeta();
+  const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
+  const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
@@ -425,7 +427,7 @@ export function ProductDetail({ product }: { product: Product }) {
                           ? "لون واحد"
                           : product.colors.length === 2
                             ? "لونان"
-                            : `${product.colors.length} ألوان`
+                            : `${localizedNumber(product.colors.length, lang)} ألوان`
                         : product.colors.length === 1
                           ? "1 colour"
                           : `${product.colors.length} colours`}
@@ -458,6 +460,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   </div>
                 </div>
 
+                {!oneSize && (
                 <div id="size-picker">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="field-label !mb-0">
@@ -533,6 +536,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     </p>
                   )}
                 </div>
+                )}
 
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
@@ -634,6 +638,12 @@ export function ProductDetail({ product }: { product: Product }) {
                   </span>
                 </p>
 
+                <p className="text-[11px] leading-relaxed text-bone/55">
+                  {lang === "ar"
+                    ? `الشحن ${formatEGP(shippingFlat, lang)} — والتوصيل السريع ${formatEGP(expressFee, lang)} بدل العادي في القاهرة والجيزة.`
+                    : `Shipping ${formatEGP(shippingFlat, lang)} — express is ${formatEGP(expressFee, lang)} instead of standard, in Cairo & Giza.`}
+                </p>
+
                 <p className="max-w-lg text-[13.5px] leading-relaxed text-bone/60">
                   {bi(product.story)}
                 </p>
@@ -664,7 +674,7 @@ export function ProductDetail({ product }: { product: Product }) {
                       {t("product.modelWears")} {bi(product.modelFit)}
                     </p>
                   )}
-                  <p className="mt-2 text-bone/60">{t("size.note")}</p>
+                  {!oneSize && <p className="mt-2 text-bone/60">{t("size.note")}</p>}
                 </Row>
                 <Row title={t("product.fabric")}>
                   <p>{bi(product.fabric)}</p>
@@ -695,7 +705,7 @@ export function ProductDetail({ product }: { product: Product }) {
             </div>
           </div>
 
-          <CompleteLook product={product} />
+          <CompleteLook product={product} selectedSize={size} />
 
           <Reviews productId={product.id} />
 

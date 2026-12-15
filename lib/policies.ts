@@ -210,8 +210,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Refunds", ar: "استرداد المبلغ" },
         body: [
           {
-            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7 days at the latest. Card and wallet refunds go back to the original payment method. Cash-on-delivery orders are refunded by bank transfer or wallet — we will ask which you prefer.",
-            ar: "بعد وصول القطعة إلى الاستوديو واجتيازها فحصًا سريعًا، نعيد المبلغ خلال ٧ أيام كحد أقصى. تصل المبالغ المستردة بالبطاقة أو المحفظة إلى وسيلة الدفع الأصلية. أما طلبات الدفع عند الاستلام فتُسترد بتحويل بنكي أو عبر المحفظة — وسنسألك عن وسيلة التفضيل لديك.",
+            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7 days at the latest. As orders are currently cash on delivery, refunds are sent by bank transfer or wallet — we will ask which you prefer. (When card payments launch, card orders will be refunded to the original card.)",
+            ar: "بعد ما القطعة توصل الاستوديو وتعدي فحص سريع، بنرجّع المبلغ خلال ٧ أيام كحد أقصى. ولأن الطلبات حاليًا الدفع عند الاستلام، الاسترداد بيتم بتحويل بنكي أو محفظة — وهنسألك تحب أنهو. (ولما الدفع بالكارت يتشغّل، استرداد طلبات الكارت هيرجع على الكارت نفسه.)",
           },
         ],
       },

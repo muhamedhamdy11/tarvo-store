@@ -4,6 +4,7 @@ import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { appendNotification } from "@/lib/notifications/store";
 import { fireAutomationEvent } from "@/lib/automation/webhook";
+import { verifyTurnstile } from "@/lib/security/turnstile";
 
 export const runtime = "nodejs";
 
@@ -112,6 +113,10 @@ export async function POST(request: Request) {
   // Honeypot: real people never fill this hidden field.
   if (typeof body.company === "string" && body.company.trim()) {
     return json({ ok: true });
+  }
+
+  if (!(await verifyTurnstile(body.turnstileToken))) {
+    return json({ ok: false, code: "turnstile" }, 403);
   }
 
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";

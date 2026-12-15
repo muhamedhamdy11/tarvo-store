@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { appendNotification } from "@/lib/notifications/store";
+import { verifyTurnstile } from "@/lib/security/turnstile";
 
 export const runtime = "nodejs";
 
@@ -40,6 +41,10 @@ export async function POST(request: Request) {
   // Honeypot: real people never fill this hidden field.
   if (typeof body.company === "string" && body.company.trim()) {
     return NextResponse.json({ ok: true });
+  }
+
+  if (!(await verifyTurnstile(body.turnstileToken))) {
+    return NextResponse.json({ ok: false, code: "turnstile" }, { status: 403 });
   }
 
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";

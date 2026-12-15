@@ -6,6 +6,7 @@ import { useLang } from "@/lib/i18n";
 import { BRAND } from "@/lib/data";
 import { track } from "@/lib/analytics";
 import { RotatingSeal } from "../Seal";
+import { Turnstile } from "@/components/security/Turnstile";
 
 type State = "idle" | "sending" | "done" | "error" | "unavailable";
 
@@ -13,6 +14,7 @@ export function Newsletter() {
   const { t, lang } = useLang();
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
   const [state, setState] = useState<State>("idle");
 
   const submit = async (e: React.FormEvent) => {
@@ -32,6 +34,7 @@ export function Newsletter() {
           lang,
           source: "homepage",
           company,
+          turnstileToken,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { code?: string };
@@ -126,6 +129,7 @@ export function Newsletter() {
                       )}
                     </button>
                   </div>
+                  <Turnstile onToken={setTurnstileToken} />
                   <p id="newsletter-status" aria-live="polite" className="min-h-[18px]">
                     {state === "error" && (
                       <span className="mt-2 block text-[11px] text-[#a04c35]">

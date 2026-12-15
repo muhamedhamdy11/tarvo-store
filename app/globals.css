@@ -1029,7 +1029,7 @@ html[lang="ar"] .hero-word {
 /* ───────────────────────── Preloader bits ───────────────────────── */
 .pl-out {
   transform: translateY(-100%);
-  transition: transform 0.9s var(--ease-in-out-quint);
+  transition: transform 0.55s var(--ease-in-out-quint);
 }
 
 .pl-mark path,

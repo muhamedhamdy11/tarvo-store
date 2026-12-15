@@ -245,7 +245,8 @@ export function ProductVisual({
               photo && "!text-bone/70"
             )}
           >
-            100% natural
+            {(product.fabric?.en ?? "").split("·")[0].split(",")[0].trim().slice(0, 32) ||
+              "Made in Egypt"}
           </span>
         </div>
       )}

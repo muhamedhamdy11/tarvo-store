@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const store = await cookies();
   const ar = store.get("tarvo_lang")?.value !== "en";
   return {
-    title: ar ? "الأسئلة الشائعة — TARVO" : "FAQ — TARVO",
+    title: ar ? "الأسئلة الشائعة" : "FAQ",
     description: ar
       ? "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO."
       : "Quick answers on shipping, returns, sizing and payment at TARVO.",

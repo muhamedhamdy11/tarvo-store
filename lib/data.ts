@@ -421,7 +421,7 @@ export const LOOKBOOK = [
       en: "Tailoring softened for the everyday. Bone on sand, gold hour light.",
       ar: "خياطة ناعمة لليوميات — أوف وايت على بيج في ضوء الغروب.",
     },
-    href: "/shop?g=women",
+    href: "/product/the-long-coat",
   },
   {
     id: "lk-2",
@@ -432,7 +432,7 @@ export const LOOKBOOK = [
       en: "Structured layers, easy proportions. Built to be worn, not preserved.",
       ar: "طبقات متناسقة وقصّات مريحة — معمولة تلبسها كل يوم.",
     },
-    href: "/shop?g=men",
+    href: "/product/the-everyday-overshirt",
   },
   {
     id: "lk-3",
@@ -443,7 +443,7 @@ export const LOOKBOOK = [
       en: "Long-staple cotton, extra-fine merino, vegetable-tanned leather. Sourced close to home.",
       ar: "قطن طويل التيلة، وصوف ميرينو فاخر، وجلد مدبوغ نباتيًا — من مصادر قريبة منّا.",
     },
-    href: "/#standard",
+    href: "/product/the-ribbed-knit",
   },
 ];
 

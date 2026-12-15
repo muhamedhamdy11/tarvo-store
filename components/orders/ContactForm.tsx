@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
+import { Turnstile } from "@/components/security/Turnstile";
 
 export function ContactForm() {
   const { lang } = useLang();
@@ -13,6 +14,8 @@ export function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(false);
+  const [company, setCompany] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,7 +25,7 @@ export function ContactForm() {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, message }),
+        body: JSON.stringify({ name, phone, message, company, turnstileToken }),
       });
       if (!res.ok) throw new Error("failed");
       setSent(true);
@@ -93,6 +96,17 @@ export function ContactForm() {
               placeholder={ar ? "اكتب تفاصيل الشكوى أو الاستفسار…" : "Describe your complaint or question…"}
             />
           </label>
+          <input
+            type="text"
+            name="company"
+            value={company}
+            onChange={(e) => setCompany(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="pointer-events-none absolute h-0 w-0 opacity-0"
+          />
+          <Turnstile onToken={setTurnstileToken} />
           {error && (
             <p className="text-[11.5px] text-[#e0a08c]">
               {ar

@@ -6,6 +6,11 @@ export function formatEGP(n: number, lang: "en" | "ar" = "en") {
   return lang === "ar" ? `${formatted} ج.م` : `${formatted} EGP`;
 }
 
+/** Locale digits (Arabic-Indic in AR) so counts match prices on the same screen. */
+export function localizedNumber(n: number, lang: "en" | "ar" = "en") {
+  return n.toLocaleString(lang === "ar" ? "ar-EG" : "en-US");
+}
+
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(" ");
 }

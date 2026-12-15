@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 /**
  * Uploaded product photos live in Supabase Storage and are served from the
@@ -56,15 +57,15 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
+              "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://challenges.cloudflare.com",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://www.facebook.com https://connect.facebook.net",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.facebook.com",
+              "connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.facebook.com https://*.ingest.sentry.io https://*.ingest.de.sentry.io https://challenges.cloudflare.com",
               "media-src 'self' data: blob: https://*.supabase.co https://*.supabase.in",
               "worker-src 'self' blob:",
               "manifest-src 'self'",
-              "frame-src 'self' https://www.facebook.com",
+              "frame-src 'self' https://www.facebook.com https://challenges.cloudflare.com",
               "form-action 'self' https://www.facebook.com",
               "base-uri 'self'",
               "object-src 'none'",
@@ -80,4 +81,5 @@ const nextConfig: NextConfig = {
   devIndicators: false,
 };
 
-export default nextConfig;
+// Env-gated error tracking prep: inert until a Sentry DSN is configured.
+export default withSentryConfig(nextConfig, { silent: true });

@@ -67,7 +67,7 @@ function Panel({
 }
 
 export function Lookbook() {
-  const { t, dir } = useLang();
+  const { t } = useLang();
 
   return (
     <section id="lookbook" className="relative bg-ink">
@@ -103,7 +103,6 @@ export function Lookbook() {
           </Link>
         </div>
       </div>
-      <span className="sr-only">{dir}</span>
     </section>
   );
 }

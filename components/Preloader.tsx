@@ -19,10 +19,15 @@ export function Preloader() {
       return;
     }
 
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setPhase("done");
+      return;
+    }
+
     document.body.style.overflow = "hidden";
     let value = 0;
     const tick = window.setInterval(() => {
-      value = Math.min(100, value + Math.random() * 13 + 5);
+      value = Math.min(100, value + Math.random() * 16 + 8);
       setPct(Math.round(value));
       if (value >= 100) {
         window.clearInterval(tick);
@@ -36,10 +41,10 @@ export function Preloader() {
             }
             document.body.style.overflow = "";
             setPhase("done");
-          }, 720);
-        }, 320);
+          }, 500);
+        }, 150);
       }
-    }, 110);
+    }, 70);
 
     return () => {
       window.clearInterval(tick);
