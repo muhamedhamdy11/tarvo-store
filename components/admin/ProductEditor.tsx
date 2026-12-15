@@ -701,7 +701,7 @@ export function ProductEditor({
             </button>
 
             <div className="mt-7 grid gap-4 md:grid-cols-2">
-              <Field label={c.sizes} required error={errors.sizes} hint={c.soldOutHint}>
+              <Field label={c.sizes} required error={errors.sizes} hint={`${c.sizesExample} ${c.soldOutHint}`}>
                 <input
                   className={cx("field", errors.sizes && "!border-[#b4543e]")}
                   value={draft.sizes.join(", ")}

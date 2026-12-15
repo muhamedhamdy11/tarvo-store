@@ -231,6 +231,83 @@ export default async function AdminHomePage() {
     stockMore2: lang === "ar" ? "تانيين" : "more",
     stockFix: lang === "ar" ? "افتح المنتجات وحدّث المخزون" : "Open products to update stock",
     signOut: lang === "ar" ? "تسجيل الخروج" : "Sign out",
+    guideTitle: lang === "ar" ? "دليل الاستخدام السريع" : "Quick guide",
+    guideItems:
+      lang === "ar"
+        ? [
+            {
+              href: "/admin/catalog",
+              label: "المنتجات والصور",
+              text: "زرار «إضافة منتج» فوق ← املأ الاسم والسعر والصورة ← خطوة «الألوان والمقاسات»: اكتب المقاسات مفصولة بفاصلة (S, M, L) وحدّد المخزون لكل مقاس ← احفظ. أي تعديل بيظهر في المتجر فورًا.",
+            },
+            {
+              href: "/admin/orders",
+              label: "الأوردرات",
+              text: "كل طلب جديد بيظهر هنا. افتح الطلب وغيّر حالته (قيد التجهيز ← مع شركة الشحن)، وسلّم الطلبات الجاهزة جماعيًا لشركة الشحن من زرار التسليم. العميل بيشوف الحالة لحظيًا.",
+            },
+            {
+              href: "/admin/accounting",
+              label: "الحسابات",
+              text: "الخزنة والمصروفات والمشتريات والموردون هنا. تقرير الشهر وزرار تنزيل Excel موجودين فوق — الأرقام مطابقة للشاشة.",
+            },
+            {
+              href: "/admin/reviews",
+              label: "التقييمات",
+              text: "راجع تقييمات العملاء ووافق على اللي يظهر في الموقع. التقييمات الموثقة من أوردر متسلم بتظهر لوحدها فورًا.",
+            },
+            {
+              href: "/admin/tavi",
+              label: "محادثات TAVI",
+              text: "شوف عملاءك سألوا مساعد TAVI عن إيه ورد عليهم بإيه — عشان تحسّن ردوده على الأسئلة الحقيقية.",
+            },
+            {
+              href: "/admin/settings",
+              label: "الإعدادات",
+              text: "رسوم الشحن وروابط التواصل ونصوص الواجهة — كل قسم ليه زرار حفظ لوحده، والتعديل بيظهر في الموقع فورًا.",
+            },
+            {
+              href: "/admin/catalog",
+              label: "نسخة احتياطية",
+              text: "من صفحة المنتجات: زرار «نسخة احتياطية (تنزيل)» بينزّل كل بيانات الكتالوج، وتقدر ترجّعها في أي وقت من «استعادة من نسخة».",
+            },
+          ]
+        : [
+            {
+              href: "/admin/catalog",
+              label: "Products & photos",
+              text: "Add product (top button) → name, price and photo → Colours & sizes step: type sizes comma-separated (S, M, L) and stock per size → Save. Every edit goes live instantly.",
+            },
+            {
+              href: "/admin/orders",
+              label: "Orders",
+              text: "Every new order lands here. Open it and change the status (packing → with courier), or hand packed orders to the courier in bulk. Customers see updates instantly.",
+            },
+            {
+              href: "/admin/accounting",
+              label: "Accounting",
+              text: "Treasury, expenses, purchases and suppliers live here. Monthly report and Excel download are at the top — figures match the screen.",
+            },
+            {
+              href: "/admin/reviews",
+              label: "Reviews",
+              text: "Approve customer reviews before they appear on the site. Verified-delivery reviews publish automatically.",
+            },
+            {
+              href: "/admin/tavi",
+              label: "TAVI chats",
+              text: "See what customers asked TAVI and how it answered — use it to improve its replies.",
+            },
+            {
+              href: "/admin/settings",
+              label: "Settings",
+              text: "Shipping fees, social links and homepage texts — each section saves on its own and applies instantly.",
+            },
+            {
+              href: "/admin/catalog",
+              label: "Backup",
+              text: "On the products page: the backup button downloads the whole catalog, and you can restore it anytime from Restore.",
+            },
+          ],
   };
 
   return (
@@ -404,6 +481,20 @@ export default async function AdminHomePage() {
               {t.newOrders}
             </Link>
           </div>
+        </div>
+
+        <div className="mt-10 border-t border-bone/10 pt-6">
+          <p className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">{t.guideTitle}</p>
+          <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            {t.guideItems.map((g) => (
+              <li key={g.href + g.label} className="rounded-[3px] border border-bone/12 bg-[#0b0b0e] px-4 py-3.5">
+                <Link href={g.href} className="text-[12px] font-medium text-sand transition hover:text-bone">
+                  {g.label}
+                </Link>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-bone/60">{g.text}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
