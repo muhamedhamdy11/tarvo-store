@@ -48,18 +48,19 @@ const nextConfig: NextConfig = {
             value: "max-age=63072000; includeSubDomains; preload",
           },
           {
-            // Report-only for now: observe violations in QA/analytics before
-            // enforcing. 'unsafe-inline' is required by Next's inline scripts
-            // and React style attributes; the value is in the external-host
+            // Enforced (Dec 2026) after a report-only observation period.
+            // 'unsafe-inline' is required by Next's inline scripts and
+            // React style attributes; the value is in the external-host
             // allowlists (Supabase media, GA/Meta after consent).
-            key: "Content-Security-Policy-Report-Only",
+            // Violations still report to /api/csp-report for monitoring.
+            key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://www.facebook.com https://connect.facebook.net",
               "font-src 'self' data:",
-              "connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://www.facebook.com",
+              "connect-src 'self' https://*.supabase.co https://*.supabase.in wss://*.supabase.co https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://www.facebook.com",
               "media-src 'self' data: blob: https://*.supabase.co https://*.supabase.in",
               "worker-src 'self' blob:",
               "manifest-src 'self'",
