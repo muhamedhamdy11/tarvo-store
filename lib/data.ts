@@ -98,6 +98,15 @@ export type StoreSettings = {
   instagram?: string;
   facebook?: string;
   texts?: { ar?: Record<string, string>; en?: Record<string, string> };
+  sizeGuide?: {
+    tops?: Array<{ size: string; chest: string; length: string }>;
+    bottoms?: Array<{ size: string; waist: string; inseam: string }>;
+  };
+  homeImages?: {
+    heroSlides?: string[];
+    collections?: string[];
+    lookbook?: string[];
+  };
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {

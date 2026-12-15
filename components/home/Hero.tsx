@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 
 const SLIDES = [
@@ -28,6 +29,11 @@ const SLIDES = [
 
 export function Hero() {
   const { t, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const slides = SLIDES.map((s, i) => {
+    const custom = settings?.homeImages?.heroSlides?.[i];
+    return custom ? { ...s, src: custom } : s;
+  });
   const [slide, setSlide] = useState(0);
 
   const move = (dir: number) => {
@@ -37,7 +43,7 @@ export function Hero() {
   return (
     <section className="relative bg-paper pt-[104px] md:pt-[112px]">
       <div className="relative h-[calc(100svh-104px)] min-h-[560px] max-h-[790px] w-full overflow-hidden bg-ink md:h-[calc(100svh-112px)]">
-        {SLIDES.map((item, index) => (
+        {slides.map((item, index) => (
           <Image
             key={item.src}
             src={item.src}

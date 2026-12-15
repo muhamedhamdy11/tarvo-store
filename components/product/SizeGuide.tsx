@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { socialLinks, SIZES_GUIDE } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 
 export function SizeGuide({
   open,
@@ -19,6 +20,7 @@ export function SizeGuide({
   const [heightStr, setHeightStr] = useState("");
   const [weightStr, setWeightStr] = useState("");
   const [suggested, setSuggested] = useState<string | null>(null);
+  const { settings } = useCatalogMeta();
 
   useEffect(() => {
     if (!open) return;
@@ -35,7 +37,7 @@ export function SizeGuide({
 
   if (!open) return null;
 
-  const rows = SIZES_GUIDE[kind] as Array<Record<string, string>>;
+  const rows = (settings?.sizeGuide?.[kind] ?? SIZES_GUIDE[kind]) as Array<Record<string, string>>;
   const secondary = kind === "tops" ? "chest" : "waist";
   const tertiary = kind === "tops" ? "length" : "inseam";
 

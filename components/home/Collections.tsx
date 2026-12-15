@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 
 const CARDS = [
   {
@@ -60,6 +61,11 @@ function Arrow() {
 
 export function Collections() {
   const { t, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const cards = CARDS.map((card, i) => {
+    const custom = settings?.homeImages?.collections?.[i];
+    return custom ? { ...card, image: custom } : card;
+  });
 
   return (
     <section id="collections" className="bg-paper pb-16 pt-10 text-ink md:pb-24 md:pt-14">
@@ -83,7 +89,7 @@ export function Collections() {
         </div>
 
         <div className="mt-7 grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-[repeat(4,minmax(0,1fr))_0.86fr]">
-          {CARDS.map((card, index) => (
+          {cards.map((card, index) => (
             <Link
               key={card.title}
               href={card.href}

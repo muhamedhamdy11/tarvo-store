@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { EDITABLE_TEXT_KEYS, type StoreSettings } from "@/lib/data";
+import { EDITABLE_TEXT_KEYS, SIZES_GUIDE, type StoreSettings } from "@/lib/data";
 import { STORE_DICTS } from "@/lib/i18n";
 import { cx } from "@/lib/format";
 
@@ -31,6 +31,23 @@ const C = {
     save: "حفظ القسم",
     saved: "اتحفظ ✓",
     saveError: "مقدرناش نحفظ — جرّب تاني.",
+    sizesTitle: "دليل المقاسات",
+    sizesHint: "جداول السنتيمتر اللي العميل بيشوفها في صفحة المنتج وصفحة المقاسات. ضيف أو احذف صفوف، وأي صف من غير مقاس بيتحذف عند الحفظ.",
+    topsLabel: "القطع العلوية",
+    bottomsLabel: "البناطيل",
+    colSize: "المقاس",
+    colChest: "الصدر (سم)",
+    colLength: "الطول (سم)",
+    colWaist: "الوسط (سم)",
+    colInseam: "طول الساق (سم)",
+    addRow: "إضافة صف",
+    removeRow: "حذف الصف",
+    imagesTitle: "صور الواجهة الرئيسية",
+    imagesHint: "روابط صور الأقسام الرئيسية. سيب الخانة فاضية عشان تفضل الصورة الافتراضية. الصق رابط صورة مرفوعة من الداشبورد (من صفحة المنتجات) أو مسارًا يبدأ بـ /media/.",
+    heroImg: "صورة الواجهة الكبيرة",
+    collImg: "صورة المجموعات",
+    lookImg: "صورة الإطلالات",
+    imagesInvalid: "كل رابط صورة لازم يبدأ بـ / أو http، أو سيبه فاضي.",
   },
   en: {
     title: "Store settings",
@@ -58,6 +75,23 @@ const C = {
     save: "Save section",
     saved: "Saved ✓",
     saveError: "Couldn't save — try again.",
+    sizesTitle: "Size guide",
+    sizesHint: "The centimetre charts customers see on product pages and the size-guide page. Add or remove rows; rows without a size are dropped on save.",
+    topsLabel: "Tops",
+    bottomsLabel: "Bottoms",
+    colSize: "Size",
+    colChest: "Chest (cm)",
+    colLength: "Length (cm)",
+    colWaist: "Waist (cm)",
+    colInseam: "Inseam (cm)",
+    addRow: "Add row",
+    removeRow: "Remove row",
+    imagesTitle: "Homepage images",
+    imagesHint: "Main-section image links. Leave a field empty to keep the default. Paste an uploaded image URL from the dashboard or a /media/... path.",
+    heroImg: "Hero image",
+    collImg: "Collection card",
+    lookImg: "Lookbook image",
+    imagesInvalid: "Every image link must start with / or http, or be left empty.",
   },
 } as const;
 
@@ -75,6 +109,10 @@ const LONG_KEYS = new Set([
   "shop.copy",
   "footer.note",
 ]);
+
+const DEFAULT_HERO_IMGS = ["/media/p-tee.jpg", "/media/hero-editorial.jpg", "/media/material.jpg"];
+const DEFAULT_COLL_IMGS = ["/media/p-overshirt.jpg", "/media/p-coat.jpg", "/media/p-knit.jpg", "/media/p-tote.jpg"];
+const DEFAULT_LOOK_IMGS = ["/media/look-01.jpg", "/media/p-overshirt.jpg", "/media/p-knit.jpg"];
 
 const smallBtn =
   "rounded-full border border-bone/20 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/75 uppercase transition hover:border-bone hover:text-bone disabled:opacity-30";
@@ -100,6 +138,17 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     const init = (l: "ar" | "en") =>
       Object.fromEntries(EDITABLE_TEXT_KEYS.map((k) => [k, effectiveText(initial, l, k)]));
     return { ar: init("ar"), en: init("en") };
+  });
+  const [sgTops, setSgTops] = useState<Array<Record<string, string>>>(() =>
+    (initial.sizeGuide?.tops ?? SIZES_GUIDE.tops).map((r) => ({ ...r }))
+  );
+  const [sgBottoms, setSgBottoms] = useState<Array<Record<string, string>>>(() =>
+    (initial.sizeGuide?.bottoms ?? SIZES_GUIDE.bottoms).map((r) => ({ ...r }))
+  );
+  const [homeImgs, setHomeImgs] = useState({
+    heroSlides: [0, 1, 2].map((i) => initial.homeImages?.heroSlides?.[i] ?? ""),
+    collections: [0, 1, 2, 3].map((i) => initial.homeImages?.collections?.[i] ?? ""),
+    lookbook: [0, 1, 2].map((i) => initial.homeImages?.lookbook?.[i] ?? ""),
   });
   const [saving, setSaving] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
@@ -182,6 +231,42 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     void save("texts", { ...current, texts: { ar: mergedAr, en: mergedEn } });
   };
 
+  const saveSizes = () => {
+    const clean = (rows: Array<Record<string, string>>) =>
+      rows
+        .map((r) =>
+          Object.fromEntries(
+            Object.entries(r).map(([k, v]) => [k, (v ?? "").trim().slice(0, 20)])
+          )
+        )
+        .filter((r) => r.size)
+        .slice(0, 12);
+    void save("sizes", {
+      ...current,
+      sizeGuide: {
+        tops: clean(sgTops) as StoreSettings["sizeGuide"] extends { tops?: infer T } ? T : never,
+        bottoms: clean(sgBottoms) as StoreSettings["sizeGuide"] extends { bottoms?: infer B } ? B : never,
+      },
+    });
+  };
+
+  const saveImages = () => {
+    const cleanList = (arr: string[]) => arr.map((s) => s.trim().slice(0, 300));
+    const all = [...homeImgs.heroSlides, ...homeImgs.collections, ...homeImgs.lookbook];
+    if (all.some((v) => v && !v.startsWith("/") && !v.startsWith("http"))) {
+      setError(c.imagesInvalid);
+      return;
+    }
+    void save("images", {
+      ...current,
+      homeImages: {
+        heroSlides: cleanList(homeImgs.heroSlides),
+        collections: cleanList(homeImgs.collections),
+        lookbook: cleanList(homeImgs.lookbook),
+      },
+    });
+  };
+
   const sectionCard = (
     id: string,
     title: string,
@@ -241,6 +326,58 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
         </label>
       </div>
     ));
+
+  const renderSizeRows = (
+    label: string,
+    rows: Array<Record<string, string>>,
+    setRows: React.Dispatch<React.SetStateAction<Array<Record<string, string>>>>,
+    fields: Array<[string, string]>
+  ) => (
+    <div>
+      <p className="field-label">{label}</p>
+      <div className="space-y-2">
+        {rows.map((row, ri) => (
+          <div key={ri} className="flex items-end gap-2">
+            {fields.map(([fk, fl]) => (
+              <label key={fk} className="block min-w-0 flex-1">
+                <span className="field-label">{fl}</span>
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={row[fk] ?? ""}
+                  onChange={(e) =>
+                    setRows((rs) =>
+                      rs.map((r, i) => (i === ri ? { ...r, [fk]: e.target.value } : r))
+                    )
+                  }
+                  className="field text-left"
+                />
+              </label>
+            ))}
+            <button
+              type="button"
+              aria-label={c.removeRow}
+              onClick={() => setRows((rs) => rs.filter((_, i) => i !== ri))}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-[#b4543e] hover:text-[#e0a08c]"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">
+                <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() =>
+          setRows((rs) => [...rs, Object.fromEntries(fields.map(([fk]) => [fk, ""]))])
+        }
+        className={cx(smallBtn, "mt-3")}
+      >
+        + {c.addRow}
+      </button>
+    </div>
+  );
 
   return (
     <div>
@@ -329,6 +466,59 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
           {textRows(EDITABLE_TEXT_KEYS.filter((k) => !BAR_KEYS.includes(k as (typeof BAR_KEYS)[number])))}
         </div>
       )}
+
+      {sectionCard("sizes", c.sizesTitle, c.sizesHint, saveSizes, (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {renderSizeRows(c.topsLabel, sgTops, setSgTops, [
+            ["size", c.colSize],
+            ["chest", c.colChest],
+            ["length", c.colLength],
+          ])}
+          {renderSizeRows(c.bottomsLabel, sgBottoms, setSgBottoms, [
+            ["size", c.colSize],
+            ["waist", c.colWaist],
+            ["inseam", c.colInseam],
+          ])}
+        </div>
+      ))}
+
+      {sectionCard("images", c.imagesTitle, c.imagesHint, saveImages, (
+        <div className="space-y-5">
+          {(
+            [
+              ["heroSlides", c.heroImg, DEFAULT_HERO_IMGS],
+              ["collections", c.collImg, DEFAULT_COLL_IMGS],
+              ["lookbook", c.lookImg, DEFAULT_LOOK_IMGS],
+            ] as const
+          ).map(([key, label, defaults]) => (
+            <div key={key}>
+              <p className="field-label">{label}</p>
+              <div className="space-y-2">
+                {homeImgs[key].map((v, i) => (
+                  <label key={i} className="block">
+                    <span className="field-label">
+                      {label} {i + 1}
+                    </span>
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={v}
+                      placeholder={defaults[i]}
+                      onChange={(e) =>
+                        setHomeImgs((s) => ({
+                          ...s,
+                          [key]: s[key].map((x, xi) => (xi === i ? e.target.value : x)),
+                        }))
+                      }
+                      className="field text-left"
+                    />
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

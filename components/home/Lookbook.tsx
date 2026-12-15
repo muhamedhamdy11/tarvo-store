@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { LOOKBOOK } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 
 function Panel({
   index,
@@ -13,7 +14,9 @@ function Panel({
   panelKey: string;
 }) {
   const { t, bi, dir } = useLang();
-  const item = LOOKBOOK[index];
+  const { settings } = useCatalogMeta();
+  const lookOverride = settings?.homeImages?.lookbook?.[index];
+  const item = lookOverride ? { ...LOOKBOOK[index], image: lookOverride } : LOOKBOOK[index];
 
   return (
     <article

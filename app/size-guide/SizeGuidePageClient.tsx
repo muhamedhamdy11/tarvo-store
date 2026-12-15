@@ -2,10 +2,12 @@
 
 import { socialLinks, SIZES_GUIDE } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
 
 function GuideTable({ kind }: { kind: "tops" | "bottoms" }) {
   const { t, bi } = useLang();
-  const rows = SIZES_GUIDE[kind] as Array<Record<string, string>>;
+  const { settings } = useCatalogMeta();
+  const rows = (settings?.sizeGuide?.[kind] ?? SIZES_GUIDE[kind]) as Array<Record<string, string>>;
   const secondary = kind === "tops" ? "chest" : "waist";
   const tertiary = kind === "tops" ? "length" : "inseam";
 

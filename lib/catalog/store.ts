@@ -285,6 +285,45 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   };
   const textsAr = pickTexts("ar");
   const textsEn = pickTexts("en");
+  const sgRaw =
+    o.sizeGuide && typeof o.sizeGuide === "object"
+      ? (o.sizeGuide as Record<string, unknown>)
+      : {};
+  const cleanRows = (v: unknown, fields: string[]) => {
+    if (!Array.isArray(v)) return [] as Array<Record<string, string>>;
+    const out: Array<Record<string, string>> = [];
+    for (const row of v.slice(0, 12)) {
+      if (!row || typeof row !== "object") continue;
+      const r = row as Record<string, unknown>;
+      const size = typeof r.size === "string" ? r.size.trim().slice(0, 20) : "";
+      if (!size) continue;
+      const entry: Record<string, string> = { size };
+      for (const f of fields) {
+        entry[f] = typeof r[f] === "string" ? (r[f] as string).trim().slice(0, 20) : "";
+      }
+      out.push(entry);
+    }
+    return out;
+  };
+  const sgTops = cleanRows(sgRaw.tops, ["chest", "length"]);
+  const sgBottoms = cleanRows(sgRaw.bottoms, ["waist", "inseam"]);
+  const imgRaw =
+    o.homeImages && typeof o.homeImages === "object"
+      ? (o.homeImages as Record<string, unknown>)
+      : {};
+  const cleanImgs = (v: unknown, max: number) =>
+    Array.isArray(v)
+      ? v
+          .slice(0, max)
+          .map((x) =>
+            typeof x === "string" && (x.startsWith("/") || x.startsWith("http"))
+              ? x.trim().slice(0, 300)
+              : ""
+          )
+      : [];
+  const heroImgs = cleanImgs(imgRaw.heroSlides, 3);
+  const collImgs = cleanImgs(imgRaw.collections, 4);
+  const lookImgs = cleanImgs(imgRaw.lookbook, 3);
   return {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
@@ -294,6 +333,17 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     ...(facebookRaw && /^[A-Za-z0-9_.-]{1,100}$/.test(facebookRaw) ? { facebook: facebookRaw } : {}),
     ...(Object.keys(textsAr).length || Object.keys(textsEn).length
       ? { texts: { ar: textsAr, en: textsEn } }
+      : {}),
+    ...(sgTops.length || sgBottoms.length
+      ? {
+          sizeGuide: {
+            tops: sgTops as StoreSettings["sizeGuide"] extends { tops?: infer T } ? T : never,
+            bottoms: sgBottoms as StoreSettings["sizeGuide"] extends { bottoms?: infer B } ? B : never,
+          },
+        }
+      : {}),
+    ...(heroImgs.some(Boolean) || collImgs.some(Boolean) || lookImgs.some(Boolean)
+      ? { homeImages: { heroSlides: heroImgs, collections: collImgs, lookbook: lookImgs } }
       : {}),
   };
 }
