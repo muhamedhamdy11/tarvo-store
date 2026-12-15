@@ -48,6 +48,18 @@ export function AssistantWidget() {
   const [typing, setTyping] = useState(false);
   const [aState, setAState] = useState<AssistantState>({ flow: "idle" });
   const [added, setAdded] = useState<Record<string, boolean>>({});
+  const [sessionId] = useState(() => {
+    try {
+      let sid = window.sessionStorage.getItem("tarvo_tavi_sid");
+      if (!sid) {
+        sid = `tvi-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+        window.sessionStorage.setItem("tarvo_tavi_sid", sid);
+      }
+      return sid;
+    } catch {
+      return `tvi-${Date.now().toString(36)}`;
+    }
+  });
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -104,6 +116,23 @@ export function AssistantWidget() {
       },
     ]);
 
+  // Fire-and-forget conversation logging for the studio dashboard.
+  // The order-tracking identifier turn is never logged (see send()).
+  const logTurn = (userText: string, assistantText: string) => {
+    void fetch("/api/assistant/log", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sessionId,
+        lang,
+        path: pathname,
+        user: userText,
+        assistant: assistantText,
+      }),
+      keepalive: true,
+    }).catch(() => {});
+  };
+
   const openPanel = () => {
     setOpen(true);
     setTeaser(false);
@@ -128,9 +157,13 @@ export function AssistantWidget() {
         setTyping(false);
         if (id) {
           setAState({ flow: "track_id", orderId: id });
-          pushAssistant({ text: trackAskIdentifier(lang) });
+          const replyText = trackAskIdentifier(lang);
+          pushAssistant({ text: replyText });
+          logTurn(text, replyText);
         } else {
-          pushAssistant({ text: trackBadId(lang) });
+          const replyText = trackBadId(lang);
+          pushAssistant({ text: replyText });
+          logTurn(text, replyText);
         }
       }, 450);
       return;
@@ -174,6 +207,7 @@ export function AssistantWidget() {
       setTyping(false);
       setAState(ans.nextState);
       pushAssistant(ans.reply);
+      logTurn(text, ans.reply.text);
     }, 550);
   };
 

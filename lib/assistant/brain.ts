@@ -205,8 +205,15 @@ function productMatches(q: string, products: Product[], categories: CategoryDef[
       ...p.colors.map((c) => normTokens(c.name.ar) + " " + normTokens(c.name.en)),
       normTokens(p.fabric.ar), normTokens(p.fabric.en),
     ].join(" ");
+    const hayWords = hay.split(" ").filter((w) => w.length > 2);
     let score = 0;
-    for (const t of tokens) if (t.length > 2 && hay.includes(t)) score += 1;
+    for (const t of tokens) {
+      if (t.length <= 2) continue;
+      // Arabic-friendly match: strip the definite article "ال" and allow
+      // either-direction substring overlap (التيشيرت ↔ تيشيرت, القطني ↔ قطن).
+      const core = t.startsWith("ال") && t.length > 4 ? t.slice(2) : t;
+      if (hayWords.some((w) => w === core || w.includes(core) || core.includes(w))) score += 1;
+    }
     return { p, score };
   });
   return scored
@@ -602,7 +609,7 @@ export function answerQuestion(
     const slug = first.slug;
     const links = [{ label: L(lang, `شوف ${name}`, `View ${name}`), href: `/product/${slug}` }];
 
-    if (fabricAsk) {
+    if (fabricAsk && !priceAsk) {
       return {
         reply: {
           text: L(

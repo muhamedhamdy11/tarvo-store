@@ -9,6 +9,7 @@ import {
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
+import { listAllReviews } from "@/lib/reviews/store";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -106,6 +107,18 @@ export default async function RootLayout({
   const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
   const catalogState = await getCatalogState();
   const visibleCatalog = visibleProducts(catalogState.products);
+  const allReviews = await listAllReviews().catch(() => []);
+  const reviewAgg: Record<string, { count: number; avg: number }> = {};
+  for (const r of allReviews) {
+    if (!r.approved || !r.productId) continue;
+    const cur = reviewAgg[r.productId] ?? { count: 0, avg: 0 };
+    cur.count += 1;
+    cur.avg += (r.rating - cur.avg) / cur.count;
+    reviewAgg[r.productId] = cur;
+  }
+  for (const k of Object.keys(reviewAgg)) {
+    reviewAgg[k].avg = Math.round(reviewAgg[k].avg * 10) / 10;
+  }
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -154,6 +167,7 @@ export default async function RootLayout({
           initialMeta={{
             categories: catalogState.categories,
             promos: catalogState.promos,
+            reviews: reviewAgg,
           }}
         >
           <Preloader />

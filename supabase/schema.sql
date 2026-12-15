@@ -77,3 +77,15 @@ create table if not exists public.reviews (
 alter table public.reviews enable row level security;
 
 grant select, insert, update, delete on public.reviews to service_role;
+
+-- TAVI assistant conversation log (studio dashboard). One row (id = 'main')
+-- holding { entries: [...] } as JSON.
+create table if not exists public.tavi_log (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.tavi_log enable row level security;
+
+grant select, insert, update, delete on public.tavi_log to service_role;

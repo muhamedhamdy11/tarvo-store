@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { type Product, WHATSAPP_URL, colorPhotos, stockOf } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -96,13 +96,15 @@ export function ProductDetail({ product }: { product: Product }) {
     trackedStock !== undefined && trackedStock > 0 ? Math.min(9, trackedStock) : 9;
   const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
+  const { reviews: reviewAgg } = useCatalogMeta();
+  const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
   const waShareUrl = pageUrl
-    ? `${WHATSAPP_URL}?text=${encodeURIComponent(`${shareText}\n${pageUrl}`)}`
+    ? `${WHATSAPP_URL}?text=${encodeURIComponent(`${shareText}\n${pageUrl}?utm_source=whatsapp&utm_medium=share`)}`
     : undefined;
   const fbShareUrl = pageUrl
-    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`
+    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${pageUrl}?utm_source=facebook&utm_medium=share`)}`
     : undefined;
   const waAskText =
     lang === "ar"
@@ -393,6 +395,21 @@ export function ProductDetail({ product }: { product: Product }) {
                   <span className="rounded-full bg-sand/15 px-2.5 py-1 text-[9px] tracking-[0.1em] text-sand">
                     {lang === "ar" ? "وفّر" : "Save"} {Math.round((1 - product.price / product.compareAt) * 100)}%
                   </span>
+                )}
+                {agg && agg.count > 0 && (
+                  <a
+                    href="#reviews"
+                    role="img"
+                    aria-label={`${agg.avg} / 5 · ${agg.count}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-2.5 py-1 text-[10px] text-bone/70 transition hover:border-sand hover:text-sand"
+                  >
+                    <span aria-hidden="true" className="tracking-[0.08em] text-sand">
+                      {"★".repeat(Math.round(agg.avg)) + "☆".repeat(5 - Math.round(agg.avg))}
+                    </span>
+                    <span className="num tabular-nums">
+                      {agg.avg.toFixed(1)} ({agg.count})
+                    </span>
+                  </a>
                 )}
               </div>
 

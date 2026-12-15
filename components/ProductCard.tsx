@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import type { Product } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP } from "@/lib/format";
@@ -24,6 +25,8 @@ export function ProductCard({
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const wished = has(product.id);
+  const { reviews: reviewAgg } = useCatalogMeta();
+  const agg = reviewAgg?.[product.id];
   const { push } = useToast();
   const [pickSize, setPickSize] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -157,6 +160,20 @@ export function ProductCard({
           <p className="mt-1 text-[11px] tracking-[0.04em] text-bone/65">
             {bi(product.subtitle)}
           </p>
+          {agg && agg.count > 0 && (
+            <p
+              className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-bone/60"
+              role="img"
+              aria-label={`${agg.avg} / 5 · ${agg.count}`}
+            >
+              <span aria-hidden="true" className="tracking-[0.08em] text-sand">
+                {"★".repeat(Math.round(agg.avg)) + "☆".repeat(5 - Math.round(agg.avg))}
+              </span>
+              <span className="num tabular-nums">
+                {agg.avg.toFixed(1)} ({agg.count})
+              </span>
+            </p>
+          )}
         </div>
         <div className="shrink-0 text-start sm:text-end">
           <div className="num text-[13.5px] leading-none tabular-nums md:text-[14px]">

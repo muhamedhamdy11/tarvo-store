@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/admin/orders", ar: "الأوردرات", en: "Orders" },
   { href: "/admin/accounting", ar: "الحسابات", en: "Accounting" },
   { href: "/admin/reviews", ar: "التقييمات", en: "Reviews" },
+  { href: "/admin/tavi", ar: "محادثات TAVI", en: "TAVI chats" },
 ] as const;
 
 /**

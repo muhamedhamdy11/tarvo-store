@@ -17,7 +17,12 @@ import {
  */
 export const CatalogContext = createContext<Product[]>(PRODUCTS);
 
-export type CatalogMeta = { categories: CategoryDef[]; promos: PromoDef[] };
+export type CatalogMeta = {
+  categories: CategoryDef[];
+  promos: PromoDef[];
+  /** Approved-review aggregates per product id (count + average 1–5). */
+  reviews?: Record<string, { count: number; avg: number }>;
+};
 
 export const CatalogMetaContext = createContext<CatalogMeta>({
   categories: CATEGORIES,
