@@ -220,7 +220,12 @@ UGC wall (needs real customers/photos).
   measured a 2400px JPEG 753KB → 120KB (−84% at the initial 1600px/q80;
   raised to 1920px/q85 so stored images stay ~2.7× the largest storefront
   display size and never upscale/pixelate) and a noisy PNG 4.36MB → 2.07MB;
-  sharp promoted to a direct dependency, production audit still 0. PDP image
+  sharp promoted to a direct dependency, production audit still 0. Scale
+  hardening (Dec 2026): catalog reads moved behind Next Data Cache with
+  tag invalidation on every save (one Supabase read per edit, not per
+  pageview — protects the 5GB free egress), and the TAVI log switched to
+  append-only rows (no read-modify-write amplification under chat volume).
+  PDP image
   click now opens a fullscreen lightbox (Esc/backdrop/X close, arrows when a
   colour has multiple photos). Marketing pass (Dec 2026): UTM-tagged share
   links (whatsapp/facebook), approved-review aggregates on cards + PDP chip

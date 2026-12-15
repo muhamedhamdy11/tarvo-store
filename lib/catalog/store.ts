@@ -2,6 +2,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
+import { revalidateTag, unstable_cache } from "next/cache";
 import {
   CATEGORIES,
   DEFAULT_PROMOS,
@@ -429,8 +430,19 @@ async function getCatalogStateUncached(): Promise<CatalogState> {
   };
 }
 
+/**
+ * Cross-request Data Cache (one Supabase/file read per tag invalidation,
+ * instead of one full read per pageview) + per-request React cache.
+ * Every save revalidates the tag, so dashboard edits still apply instantly.
+ */
+const getCatalogStateCached = unstable_cache(getCatalogStateUncached, ["catalog-state"], {
+  tags: ["catalog"],
+});
+
 /** One catalog read per request: layout, metadata and the page itself share it. */
-export const getCatalogState = cache(getCatalogStateUncached);
+export const getCatalogState = cache(
+  async (): Promise<CatalogState> => getCatalogStateCached()
+);
 
 export async function getCatalogProducts(): Promise<Product[]> {
   return (await getCatalogState()).products;
@@ -447,7 +459,7 @@ export async function saveCatalogState(input: {
   settings?: unknown;
 }): Promise<CatalogState> {
   const current = await getCatalogState();
-  return writeRawState({
+  const saved = await writeRawState({
     products: sanitizeProducts(input.products),
     categories:
       input.categories !== undefined
@@ -462,6 +474,8 @@ export async function saveCatalogState(input: {
         ? sanitizeSettings(input.settings)
         : current.settings,
   });
+  revalidateTag("catalog");
+  return saved;
 }
 
 /**
@@ -475,10 +489,12 @@ export async function saveCatalogProducts(input: unknown): Promise<Product[]> {
 
 /** Full reset to the seed defaults (products + categories + promos). */
 export async function resetCatalogState(): Promise<CatalogState> {
-  return writeRawState({
+  const saved = await writeRawState({
     products: cloneSeed(),
     categories: cloneSeedCategories(),
     promos: cloneSeedPromos(),
     settings: sanitizeSettings(null),
   });
+  revalidateTag("catalog");
+  return saved;
 }

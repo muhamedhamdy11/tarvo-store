@@ -4,9 +4,9 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * TAVI conversation log for the studio dashboard. Same dual-backend pattern
- * as the other stores: Supabase `tavi_log` row (id "main",
- * data = { entries: [...] }) or local `.data/tavi-log.json`. Resilient by
- * design: if Supabase is unreachable (e.g. the table has not been created
+ * as the other stores: Supabase `tavi_log` (append-only rows, one per entry;
+ * created by supabase/schema.sql) or local `.data/tavi-log.json`. Resilient
+ * by design: if Supabase is unreachable (e.g. the table has not been created
  * yet) we fall back to the file. Appends never throw to the caller — a
  * logging failure must never break the chat.
  *
@@ -91,14 +91,15 @@ async function writeFileState(state: State): Promise<void> {
 async function readState(): Promise<State> {
   if (useSupabase) {
     try {
+      // Append-only rows: one row per entry (id = entry id). Reading the
+      // newest MAX_ENTRIES rows avoids read-modify-write amplification.
       const { data, error } = await db()
         .from("tavi_log")
         .select("data")
-        .eq("id", "main")
-        .maybeSingle();
+        .order("updated_at", { ascending: false })
+        .limit(MAX_ENTRIES);
       if (error) throw error;
-      if (data?.data) return sanitize(data.data);
-      return { entries: [] };
+      return sanitize({ entries: (data ?? []).map((r) => r.data) });
     } catch (error) {
       console.error("[tavi-log] supabase read failed, using file", error);
     }
@@ -106,22 +107,13 @@ async function readState(): Promise<State> {
   return readFileState();
 }
 
-async function writeState(state: State): Promise<void> {
-  if (useSupabase) {
-    try {
-      const { error } = await db()
-        .from("tavi_log")
-        .upsert(
-          { id: "main", data: state, updated_at: new Date().toISOString() },
-          { onConflict: "id" }
-        );
-      if (error) throw error;
-      return;
-    } catch (error) {
-      console.error("[tavi-log] supabase write failed, using file", error);
-    }
-  }
-  await writeFileState(state);
+async function insertEntrySupabase(entry: TaviEntry): Promise<void> {
+  const { error } = await db().from("tavi_log").insert({
+    id: entry.id,
+    data: entry,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) throw error;
 }
 
 export async function listTaviEntries(limit = 200): Promise<TaviEntry[]> {
@@ -140,8 +132,7 @@ export async function appendTaviEntry(input: {
     const user = input.user.trim().slice(0, 600);
     const assistant = input.assistant.trim().slice(0, 600);
     if (!user && !assistant) return;
-    const state = await readState();
-    state.entries.unshift({
+    const entry: TaviEntry = {
       id: `tvi-${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
       sessionId: input.sessionId.slice(0, 64),
       ts: new Date().toISOString(),
@@ -149,9 +140,19 @@ export async function appendTaviEntry(input: {
       path: input.path.slice(0, 120),
       user,
       assistant,
-    });
+    };
+    if (useSupabase) {
+      try {
+        await insertEntrySupabase(entry);
+        return;
+      } catch (error) {
+        console.error("[tavi-log] supabase insert failed, using file", error);
+      }
+    }
+    const state = await readFileState();
+    state.entries.unshift(entry);
     state.entries = state.entries.slice(0, MAX_ENTRIES);
-    await writeState(state);
+    await writeFileState(state);
   } catch (error) {
     console.error("[tavi-log] append failed", error);
   }
