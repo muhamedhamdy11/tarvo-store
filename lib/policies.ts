@@ -496,6 +496,37 @@ export const POLICIES = buildPolicies({
   expressFee: BRAND.expressFee,
 });
 
+export type PolicyOverride = {
+  intro?: Bi;
+  sections?: Array<{ title: Bi; body: Bi[]; points?: Bi[] }>;
+};
+
+/** Apply dashboard policy overrides (intro and/or sections) over built-in copy. */
+export function applyPolicyOverrides(
+  policies: Policy[],
+  overrides?: Partial<Record<string, PolicyOverride>> | null
+): Policy[] {
+  if (!overrides) return policies;
+  return policies.map((p) => {
+    const o = overrides[p.slug];
+    if (!o) return p;
+    return {
+      ...p,
+      ...(o.intro ? { intro: o.intro } : {}),
+      ...(o.sections?.length
+        ? {
+            sections: o.sections.map((s, i) => ({
+              id: `${p.slug}-s${i}`,
+              title: s.title,
+              body: s.body,
+              ...(s.points?.length ? { points: s.points } : {}),
+            })),
+          }
+        : {}),
+    };
+  });
+}
+
 export const POLICY_MAP = Object.fromEntries(
   POLICIES.map((policy) => [policy.slug, policy])
 ) as Record<PolicySlug, Policy>;

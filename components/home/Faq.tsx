@@ -5,7 +5,7 @@ import { useCatalogMeta } from "@/lib/catalog/context";
 import { socialLinks, BRAND } from "@/lib/data";
 import { Accordion } from "../Accordion";
 
-function buildFaq(fees: { shippingFlat: number; codFee: number; expressFee: number }) {
+export function buildFaq(fees: { shippingFlat: number; codFee: number; expressFee: number }) {
   const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
   return [
   {
@@ -70,11 +70,14 @@ function buildFaq(fees: { shippingFlat: number; codFee: number; expressFee: numb
 export function Faq() {
   const { t, bi, lang } = useLang();
   const { settings } = useCatalogMeta();
-  const FAQ = buildFaq({
-    shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
-    codFee: settings?.codFee ?? BRAND.codFee,
-    expressFee: settings?.expressFee ?? BRAND.expressFee,
-  });
+  const FAQ =
+    settings?.faq && settings.faq.length
+      ? settings.faq
+      : buildFaq({
+          shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+          codFee: settings?.codFee ?? BRAND.codFee,
+          expressFee: settings?.expressFee ?? BRAND.expressFee,
+        });
 
   return (
     <section id="faq" className="section-bone pb-24 md:pb-32">

@@ -3,10 +3,25 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PolicyView } from "@/components/policies/PolicyView";
 import {
-  POLICY_MAP,
+  applyPolicyOverrides,
+  buildPolicies,
   POLICY_SLUGS,
   type PolicySlug,
 } from "@/lib/policies";
+import { getCatalogState } from "@/lib/catalog/store";
+
+async function resolvePolicy(slug: PolicySlug) {
+  const state = await getCatalogState();
+  const policies = applyPolicyOverrides(
+    buildPolicies({
+      shippingFlat: state.settings.shippingFlat,
+      codFee: state.settings.codFee,
+      expressFee: state.settings.expressFee,
+    }),
+    state.settings.policies
+  );
+  return policies.find((p) => p.slug === slug);
+}
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -16,7 +31,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const policy = POLICY_MAP[slug as PolicySlug];
+  const policy = await resolvePolicy(slug as PolicySlug);
   if (!policy) return {};
 
   const store = await cookies();
@@ -38,7 +53,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function PolicyPage({ params }: Params) {
   const { slug } = await params;
-  const policy = POLICY_MAP[slug as PolicySlug];
+  const policy = await resolvePolicy(slug as PolicySlug);
   if (!policy) notFound();
 
   return <PolicyView policy={policy} />;

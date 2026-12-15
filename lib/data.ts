@@ -107,6 +107,20 @@ export type StoreSettings = {
     collections?: string[];
     lookbook?: string[];
   };
+  policies?: Partial<
+    Record<
+      string,
+      {
+        intro?: { ar: string; en: string };
+        sections?: Array<{
+          title: { ar: string; en: string };
+          body: Array<{ ar: string; en: string }>;
+          points?: Array<{ ar: string; en: string }>;
+        }>;
+      }
+    >
+  >;
+  faq?: Array<{ q: { ar: string; en: string }; a: { ar: string; en: string } }>;
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {

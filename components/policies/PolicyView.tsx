@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  applyPolicyOverrides,
   buildPolicies,
   POLICY_SLUGS,
   POLICY_UPDATED,
@@ -32,11 +33,14 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
   const { settings } = useCatalogMeta();
   const POLICIES = useMemo(
     () =>
-      buildPolicies({
-        shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
-        codFee: settings?.codFee ?? BRAND.codFee,
-        expressFee: settings?.expressFee ?? BRAND.expressFee,
-      }),
+      applyPolicyOverrides(
+        buildPolicies({
+          shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+          codFee: settings?.codFee ?? BRAND.codFee,
+          expressFee: settings?.expressFee ?? BRAND.expressFee,
+        }),
+        settings?.policies
+      ),
     [settings]
   );
   const policy = POLICIES.find((p) => p.slug === policyProp.slug) ?? policyProp;

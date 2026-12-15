@@ -285,6 +285,86 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   };
   const textsAr = pickTexts("ar");
   const textsEn = pickTexts("en");
+  const polRaw =
+    o.policies && typeof o.policies === "object"
+      ? (o.policies as Record<string, unknown>)
+      : {};
+  const cleanBi = (v: unknown, max: number) => {
+    const src =
+      v && typeof v === "object" ? (v as Record<string, unknown>) : {};
+    const ar = typeof src.ar === "string" ? src.ar.trim().slice(0, max) : "";
+    const en = typeof src.en === "string" ? src.en.trim().slice(0, max) : "";
+    return ar || en ? { ar, en } : null;
+  };
+  const cleanParas = (v: unknown, maxItems: number, maxLen: number) => {
+    if (!Array.isArray(v)) return [] as string[];
+    return v
+      .slice(0, maxItems)
+      .map((x) => (typeof x === "string" ? x.trim().slice(0, maxLen) : ""))
+      .filter(Boolean);
+  };
+  const zipParas = (ar: string[], en: string[]) => {
+    const n = Math.max(ar.length, en.length);
+    return Array.from({ length: n }, (_, i) => ({
+      ar: ar[i] ?? "",
+      en: en[i] ?? "",
+    }));
+  };
+  const polOut: NonNullable<StoreSettings["policies"]> = {};
+  for (const slug of ["shipping", "returns", "privacy", "terms"]) {
+    const rawPol = polRaw[slug];
+    if (!rawPol || typeof rawPol !== "object") continue;
+    const po = rawPol as Record<string, unknown>;
+    const intro = cleanBi(po.intro, 2000);
+    const secsRaw = Array.isArray(po.sections) ? po.sections.slice(0, 10) : [];
+    const sections: Array<{
+      title: { ar: string; en: string };
+      body: Array<{ ar: string; en: string }>;
+      points?: Array<{ ar: string; en: string }>;
+    }> = [];
+    for (const s of secsRaw) {
+      if (!s || typeof s !== "object") continue;
+      const so = s as Record<string, unknown>;
+      const title = cleanBi(so.title, 120);
+      const bodyObj =
+        so.body && typeof so.body === "object"
+          ? (so.body as Record<string, unknown>)
+          : {};
+      const body = zipParas(
+        cleanParas(bodyObj.ar, 8, 2000),
+        cleanParas(bodyObj.en, 8, 2000)
+      );
+      if (!title && !body.length) continue;
+      const ptsObj =
+        so.points && typeof so.points === "object"
+          ? (so.points as Record<string, unknown>)
+          : {};
+      const points = zipParas(
+        cleanParas(ptsObj.ar, 8, 500),
+        cleanParas(ptsObj.en, 8, 500)
+      );
+      sections.push({
+        title: title ?? { ar: "", en: "" },
+        body,
+        ...(points.some((p) => p.ar || p.en) ? { points } : {}),
+      });
+    }
+    if (intro || sections.length) {
+      polOut[slug] = {
+        ...(intro ? { intro } : {}),
+        ...(sections.length ? { sections } : {}),
+      };
+    }
+  }
+  const faqRaw = Array.isArray(o.faq) ? o.faq.slice(0, 12) : [];
+  const faqOut: NonNullable<StoreSettings["faq"]> = [];
+  for (const item of faqRaw) {
+    if (!item || typeof item !== "object") continue;
+    const io = item as Record<string, unknown>;
+    const q = cleanBi(io.q, 300);
+    const a = cleanBi(io.a, 1500);
+    if (q && a) faqOut.push({ q, a });
+  }
   const sgRaw =
     o.sizeGuide && typeof o.sizeGuide === "object"
       ? (o.sizeGuide as Record<string, unknown>)
@@ -345,6 +425,8 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     ...(heroImgs.some(Boolean) || collImgs.some(Boolean) || lookImgs.some(Boolean)
       ? { homeImages: { heroSlides: heroImgs, collections: collImgs, lookbook: lookImgs } }
       : {}),
+    ...(Object.keys(polOut).length ? { policies: polOut } : {}),
+    ...(faqOut.length ? { faq: faqOut } : {}),
   };
 }
 

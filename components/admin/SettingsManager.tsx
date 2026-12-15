@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { EDITABLE_TEXT_KEYS, SIZES_GUIDE, type StoreSettings } from "@/lib/data";
+import { applyPolicyOverrides, buildPolicies } from "@/lib/policies";
+import { buildFaq } from "@/components/home/Faq";
 import { STORE_DICTS } from "@/lib/i18n";
 import { cx } from "@/lib/format";
 
@@ -48,6 +50,20 @@ const C = {
     collImg: "صورة المجموعات",
     lookImg: "صورة الإطلالات",
     imagesInvalid: "كل رابط صورة لازم يبدأ بـ / أو http، أو سيبه فاضي.",
+    policiesTitle: "نصوص السياسات",
+    policiesHint: "المقدمة وأقسام كل سياسة من الأربعة. اكتب كل فقرة لوحدها وافصل بين الفقرات بسطر فاضي، وكل نقطة في سطر لوحدها. امسح عنوان القسم ونصه عشان يرجع للأصلي.",
+    faqTitle: "الأسئلة الشائعة",
+    faqHint: "أسئلة وأجوبة الصفحة الرئيسية. ضيف أو احذف أو عدّل — بتظهر فورًا بعد الحفظ.",
+    introLabel: "المقدمة",
+    sectionTitleLabel: "عنوان القسم",
+    bodyLabel: "النص (افصل الفقرات بسطر فاضي)",
+    pointsLabel: "نقاط (كل نقطة في سطر لوحدها)",
+    addSection: "إضافة قسم",
+    removeSection: "حذف القسم",
+    addFaq: "إضافة سؤال",
+    removeFaq: "حذف السؤال",
+    questionLabel: "السؤال",
+    answerLabel: "الإجابة",
   },
   en: {
     title: "Store settings",
@@ -92,6 +108,20 @@ const C = {
     collImg: "Collection card",
     lookImg: "Lookbook image",
     imagesInvalid: "Every image link must start with / or http, or be left empty.",
+    policiesTitle: "Policy texts",
+    policiesHint: "Intro and sections of all four policies. One paragraph per block (blank line between paragraphs), one bullet per line. Clear a section to restore the original.",
+    faqTitle: "FAQ",
+    faqHint: "Homepage questions and answers. Add, remove or edit — applied immediately on save.",
+    introLabel: "Intro",
+    sectionTitleLabel: "Section title",
+    bodyLabel: "Body (blank line between paragraphs)",
+    pointsLabel: "Bullets (one per line)",
+    addSection: "Add section",
+    removeSection: "Remove section",
+    addFaq: "Add question",
+    removeFaq: "Remove question",
+    questionLabel: "Question",
+    answerLabel: "Answer",
   },
 } as const;
 
@@ -150,6 +180,55 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     collections: [0, 1, 2, 3].map((i) => initial.homeImages?.collections?.[i] ?? ""),
     lookbook: [0, 1, 2].map((i) => initial.homeImages?.lookbook?.[i] ?? ""),
   });
+  const basePolicies = applyPolicyOverrides(
+    buildPolicies({
+      shippingFlat: initial.shippingFlat,
+      codFee: initial.codFee,
+      expressFee: initial.expressFee,
+    }),
+    initial.policies
+  );
+  const [polDraft, setPolDraft] = useState<Record<string, {
+    introAr: string;
+    introEn: string;
+    sections: Array<{
+      titleAr: string;
+      titleEn: string;
+      bodyAr: string;
+      bodyEn: string;
+      pointsAr: string;
+      pointsEn: string;
+    }>;
+  }>>(() =>
+    Object.fromEntries(
+      basePolicies.map((p) => [
+        p.slug,
+        {
+          introAr: p.intro.ar,
+          introEn: p.intro.en,
+          sections: p.sections.map((s) => ({
+            titleAr: s.title.ar,
+            titleEn: s.title.en,
+            bodyAr: s.body.map((b) => b.ar).join("\n\n"),
+            bodyEn: s.body.map((b) => b.en).join("\n\n"),
+            pointsAr: (s.points ?? []).map((pt) => pt.ar).join("\n"),
+            pointsEn: (s.points ?? []).map((pt) => pt.en).join("\n"),
+          })),
+        },
+      ])
+    )
+  );
+  const [faqDraft, setFaqDraft] = useState(() =>
+    (
+      initial.faq?.length
+        ? initial.faq
+        : buildFaq({
+            shippingFlat: initial.shippingFlat,
+            codFee: initial.codFee,
+            expressFee: initial.expressFee,
+          })
+    ).map((f) => ({ qAr: f.q.ar, qEn: f.q.en, aAr: f.a.ar, aEn: f.a.en }))
+  );
   const [saving, setSaving] = useState<string | null>(null);
   const [savedFlash, setSavedFlash] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -229,6 +308,60 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       if (!texts.en[k]?.trim()) delete mergedEn[k];
     }
     void save("texts", { ...current, texts: { ar: mergedAr, en: mergedEn } });
+  };
+
+  const savePolicies = () => {
+    const splitParas = (t: string) =>
+      t.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    const splitLines = (t: string) =>
+      t.split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8);
+    const policies: NonNullable<StoreSettings["policies"]> = {};
+    for (const [slug, d] of Object.entries(polDraft)) {
+      const zip = (ar: string[], en: string[]) =>
+      Array.from({ length: Math.max(ar.length, en.length) }, (_, i) => ({
+        ar: ar[i] ?? "",
+        en: en[i] ?? "",
+      }));
+    const sections = d.sections
+        .map((s) => ({
+          title: { ar: s.titleAr.trim().slice(0, 120), en: s.titleEn.trim().slice(0, 120) },
+          body: zip(splitParas(s.bodyAr), splitParas(s.bodyEn)),
+          points: zip(splitLines(s.pointsAr), splitLines(s.pointsEn)),
+        }))
+        .filter(
+          (s) =>
+            s.title.ar || s.title.en || s.body.length
+        )
+        .map((s) => ({
+          title: s.title,
+          body: s.body,
+          ...(s.points.some((p) => p.ar || p.en) ? { points: s.points } : {}),
+        }));
+      const introAr = d.introAr.trim();
+      const introEn = d.introEn.trim();
+      const entry: {
+        intro?: { ar: string; en: string };
+        sections?: typeof sections;
+      } = {};
+      if (introAr || introEn) entry.intro = { ar: introAr.slice(0, 2000), en: introEn.slice(0, 2000) };
+      if (sections.length) entry.sections = sections;
+      if (Object.keys(entry).length) policies[slug] = entry;
+    }
+    void save("policies", {
+      ...current,
+      ...(Object.keys(policies).length ? { policies } : { policies: undefined }),
+    });
+  };
+
+  const saveFaq = () => {
+    const faq = faqDraft
+      .map((r) => ({
+        q: { ar: r.qAr.trim().slice(0, 300), en: r.qEn.trim().slice(0, 300) },
+        a: { ar: r.aAr.trim().slice(0, 1500), en: r.aEn.trim().slice(0, 1500) },
+      }))
+      .filter((f) => (f.q.ar || f.q.en) && (f.a.ar || f.a.en))
+      .slice(0, 12);
+    void save("faq", { ...current, ...(faq.length ? { faq } : { faq: undefined }) });
   };
 
   const saveSizes = () => {
@@ -517,6 +650,256 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               </div>
             </div>
           ))}
+        </div>
+      ))}
+
+      {sectionCard("policies", c.policiesTitle, c.policiesHint, savePolicies, (
+        <div className="space-y-6">
+          {basePolicies.map((bp) => {
+            const d = polDraft[bp.slug];
+            if (!d) return null;
+            const label = lang === "ar" ? bp.title.ar : bp.title.en;
+            const patchSection = (
+              si: number,
+              patch: Partial<(typeof d.sections)[number]>
+            ) =>
+              setPolDraft((prev) => ({
+                ...prev,
+                [bp.slug]: {
+                  ...prev[bp.slug],
+                  sections: prev[bp.slug].sections.map((s, i) =>
+                    i === si ? { ...s, ...patch } : s
+                  ),
+                },
+              }));
+            return (
+              <div key={bp.slug} className="rounded-[3px] border border-bone/12 p-4">
+                <p className="field-label !mb-3">{label}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="block">
+                    <span className="field-label">
+                      {c.introLabel} · {c.langAr}
+                    </span>
+                    <textarea
+                      rows={3}
+                      value={d.introAr}
+                      onChange={(e) =>
+                        setPolDraft((prev) => ({
+                          ...prev,
+                          [bp.slug]: { ...prev[bp.slug], introAr: e.target.value },
+                        }))
+                      }
+                      className="field w-full resize-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="field-label">
+                      {c.introLabel} · {c.langEn}
+                    </span>
+                    <textarea
+                      rows={3}
+                      dir="ltr"
+                      value={d.introEn}
+                      onChange={(e) =>
+                        setPolDraft((prev) => ({
+                          ...prev,
+                          [bp.slug]: { ...prev[bp.slug], introEn: e.target.value },
+                        }))
+                      }
+                      className="field w-full resize-none text-left"
+                    />
+                  </label>
+                </div>
+                <div className="mt-4 space-y-4">
+                  {d.sections.map((s, si) => (
+                    <div key={si} className="border-t border-bone/10 pt-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="field-label !mb-0">{c.sectionTitleLabel}</span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPolDraft((prev) => ({
+                              ...prev,
+                              [bp.slug]: {
+                                ...prev[bp.slug],
+                                sections: prev[bp.slug].sections.filter((_, i) => i !== si),
+                              },
+                            }))
+                          }
+                          className="text-[10px] text-bone/50 underline underline-offset-4 transition hover:text-[#e0a08c]"
+                        >
+                          {c.removeSection}
+                        </button>
+                      </div>
+                      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                        <input
+                          type="text"
+                          value={s.titleAr}
+                          onChange={(e) => patchSection(si, { titleAr: e.target.value })}
+                          placeholder={c.langAr}
+                          className="field"
+                        />
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={s.titleEn}
+                          onChange={(e) => patchSection(si, { titleEn: e.target.value })}
+                          placeholder={c.langEn}
+                          className="field text-left"
+                        />
+                      </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="field-label">
+                            {c.bodyLabel} · {c.langAr}
+                          </span>
+                          <textarea
+                            rows={4}
+                            value={s.bodyAr}
+                            onChange={(e) => patchSection(si, { bodyAr: e.target.value })}
+                            className="field w-full resize-none"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="field-label">
+                            {c.bodyLabel} · {c.langEn}
+                          </span>
+                          <textarea
+                            rows={4}
+                            dir="ltr"
+                            value={s.bodyEn}
+                            onChange={(e) => patchSection(si, { bodyEn: e.target.value })}
+                            className="field w-full resize-none text-left"
+                          />
+                        </label>
+                      </div>
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="field-label">
+                            {c.pointsLabel} · {c.langAr}
+                          </span>
+                          <textarea
+                            rows={2}
+                            value={s.pointsAr}
+                            onChange={(e) => patchSection(si, { pointsAr: e.target.value })}
+                            className="field w-full resize-none"
+                          />
+                        </label>
+                        <label className="block">
+                          <span className="field-label">
+                            {c.pointsLabel} · {c.langEn}
+                          </span>
+                          <textarea
+                            rows={2}
+                            dir="ltr"
+                            value={s.pointsEn}
+                            onChange={(e) => patchSection(si, { pointsEn: e.target.value })}
+                            className="field w-full resize-none text-left"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPolDraft((prev) => ({
+                      ...prev,
+                      [bp.slug]: {
+                        ...prev[bp.slug],
+                        sections: [
+                          ...prev[bp.slug].sections,
+                          { titleAr: "", titleEn: "", bodyAr: "", bodyEn: "", pointsAr: "", pointsEn: "" },
+                        ],
+                      },
+                    }))
+                  }
+                  className={cx(smallBtn, "mt-4")}
+                >
+                  + {c.addSection}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+
+      {sectionCard("faq", c.faqTitle, c.faqHint, saveFaq, (
+        <div className="space-y-4">
+          {faqDraft.map((row, ri) => (
+            <div key={ri} className="rounded-[3px] border border-bone/12 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <span className="field-label !mb-0">{c.questionLabel}</span>
+                <button
+                  type="button"
+                  onClick={() => setFaqDraft((rows) => rows.filter((_, i) => i !== ri))}
+                  className="text-[10px] text-bone/50 underline underline-offset-4 transition hover:text-[#e0a08c]"
+                >
+                  {c.removeFaq}
+                </button>
+              </div>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={row.qAr}
+                  onChange={(e) =>
+                    setFaqDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, qAr: e.target.value } : r)))
+                  }
+                  placeholder={c.langAr}
+                  className="field"
+                />
+                <input
+                  type="text"
+                  dir="ltr"
+                  value={row.qEn}
+                  onChange={(e) =>
+                    setFaqDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, qEn: e.target.value } : r)))
+                  }
+                  placeholder={c.langEn}
+                  className="field text-left"
+                />
+              </div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="field-label">
+                    {c.answerLabel} · {c.langAr}
+                  </span>
+                  <textarea
+                    rows={3}
+                    value={row.aAr}
+                    onChange={(e) =>
+                      setFaqDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, aAr: e.target.value } : r)))
+                    }
+                    className="field w-full resize-none"
+                  />
+                </label>
+                <label className="block">
+                  <span className="field-label">
+                    {c.answerLabel} · {c.langEn}
+                  </span>
+                  <textarea
+                    rows={3}
+                    dir="ltr"
+                    value={row.aEn}
+                    onChange={(e) =>
+                      setFaqDraft((rows) => rows.map((r, i) => (i === ri ? { ...r, aEn: e.target.value } : r)))
+                    }
+                    className="field w-full resize-none text-left"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() =>
+              setFaqDraft((rows) => [...rows, { qAr: "", qEn: "", aAr: "", aEn: "" }])
+            }
+            className={smallBtn}
+          >
+            + {c.addFaq}
+          </button>
         </div>
       ))}
     </div>
