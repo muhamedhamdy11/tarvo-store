@@ -107,7 +107,7 @@ export function ShopClient({
           </div>
 
           <div className="flex shrink-0 items-center gap-4">
-            <span className="hidden text-[9.5px] tracking-[0.16em] text-bone/60 uppercase xl:block">
+            <span className="text-[9.5px] tracking-[0.16em] text-bone/60 uppercase">
               {filtered.length} {t("shop.count")}
             </span>
             <div className="relative">

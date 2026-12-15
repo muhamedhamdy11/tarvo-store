@@ -6,8 +6,8 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx } from "@/lib/format";
-import { socialLinks } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { BRAND, socialLinks } from "@/lib/data";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import { Mark } from "./Logo";
 import { ProductVisual } from "./ProductVisual";
@@ -29,6 +29,8 @@ export function CartDrawer() {
     setNote,
   } = useCart();
   const { t, bi, lang, dir } = useLang();
+  const { settings } = useCatalogMeta();
+  const codFee = settings?.codFee ?? BRAND.codFee;
   const { push } = useToast();
   const [promoError, setPromoError] = useState("");
   const panelRef = useRef<HTMLElement>(null);
@@ -371,6 +373,13 @@ export function CartDrawer() {
               <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/60">
                 <span>{lang === "ar" ? "الوصول المتوقع" : "Estimated delivery"}</span>
                 <span className="text-bone/55">{estimate}</span>
+              </p>
+
+              <p className="mt-1.5 text-[9.5px] leading-relaxed text-bone/50">
+                {bi({
+                  en: `Cash-on-delivery fee ${formatEGP(codFee, lang)} is added at checkout.`,
+                  ar: `رسوم الدفع عند الاستلام ${formatEGP(codFee, lang)} بتتضاف في الدفع.`,
+                })}
               </p>
 
               <Link

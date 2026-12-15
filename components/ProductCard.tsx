@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { Product } from "@/lib/data";
+import { stockOf, type Product } from "@/lib/data";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useCatalogMeta } from "@/lib/catalog/context";
@@ -27,6 +27,11 @@ export function ProductCard({
   const wished = has(product.id);
   const { reviews: reviewAgg } = useCatalogMeta();
   const agg = reviewAgg?.[product.id];
+  const unavailableCount = product.sizes.filter(
+    (s) =>
+      product.soldOutSizes?.includes(s) ||
+      product.colors.every((c) => stockOf(c, s) === 0)
+  ).length;
   const { push } = useToast();
   const [pickSize, setPickSize] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -160,6 +165,17 @@ export function ProductCard({
           <p className="mt-1 text-[11px] tracking-[0.04em] text-bone/65">
             {bi(product.subtitle)}
           </p>
+          {unavailableCount > 0 && (
+            <p className="mt-1 text-[10px] text-[#d99c86]">
+              {unavailableCount >= product.sizes.length
+                ? lang === "ar"
+                  ? "نفدت الكمية"
+                  : "Sold out"
+                : lang === "ar"
+                  ? "بعض المقاسات نفدت"
+                  : "Some sizes sold out"}
+            </p>
+          )}
           {agg && agg.count > 0 && (
             <p
               className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-bone/60"

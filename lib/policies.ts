@@ -192,6 +192,10 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         ],
         points: [
           {
+            en: `Returning for a refund deducts the return shipping fee below; exchanging for another size follows the exchange rule — your first exchange is free.`,
+            ar: `الإرجاع مقابل استرداد الفلوس بيتخصم منه شحن الإرجاع؛ أما الاستبدال بمقاس تاني فبيمشي على قاعدة الاستبدال — أول استبدال مجاني.`,
+          },
+          {
             en: `Return shipping is ${fees.shippingFlat} EGP, deducted from the refund.`,
             ar: `رسوم شحن الإرجاع ${arNum(fees.shippingFlat)} ج.م، وتُخصم من المبلغ المسترد.`,
           },
