@@ -30,6 +30,7 @@ export type ExcelReport = {
 export type MonthlyReport = {
   ordersTotal: number; cancelledCount: number; cancelledValue: number;
   deliveredCount: number; demoCount: number; complaints: number; exchanges: number;
+  returns: number;
   collectionsCount: number; collectionsTotal: number; treasuryOut: number;
   purchasesTotal: number; codFees: number;
 };
@@ -299,12 +300,13 @@ export function accountingWorkbook(
               [L("أوردرات تجريبية", "Demo orders"), report.monthly.demoCount],
               [L("شكاوى ورسائل العملاء", "Customer complaints & messages"), report.monthly.complaints],
               [L("طلبات الاستبدال", "Exchange requests"), report.monthly.exchanges],
+              [L("طلبات الإرجاع", "Return requests"), report.monthly.returns],
               [L("كاش اتحصّل واتضاف للخزنة (ج.م)", "Cash collected to treasury (EGP)"), report.monthly.collectionsTotal],
               [L("عدد مرات التحصيل", "Collections count"), report.monthly.collectionsCount],
               [L("مصروفات خارجة من الخزنة (ج.م)", "Treasury money out (EGP)"), report.monthly.treasuryOut],
               [L("مشتريات الفترة (ج.م)", "Purchases in period (EGP)"), report.monthly.purchasesTotal],
               [L("رسوم التحصيل عند الاستلام (ج.م)", "COD fees (EGP)"), report.monthly.codFees],
-              [L("ملحوظة", "Note"), L("الشكاوى والاستبدالات من سجل الإشعارات (آخر ٢٠٠ إشعار).", "Complaints and exchanges come from the notifications feed (latest 200).")],
+              [L("ملحوظة", "Note"), L("الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر ٢٠٠ إشعار).", "Complaints, exchanges and returns come from the notifications feed (latest 200).")],
             ] as Row[],
           },
         ]

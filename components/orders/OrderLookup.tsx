@@ -62,6 +62,7 @@ export function OrderLookup() {
   const [exItemId, setExItemId] = useState("");
   const [exSize, setExSize] = useState("");
   const [exReason, setExReason] = useState<"small" | "large" | "other">("small");
+  const [exKind, setExKind] = useState<"exchange" | "return">("exchange");
   const [exBusy, setExBusy] = useState(false);
   const [exSent, setExSent] = useState(false);
   const [exError, setExError] = useState("");
@@ -179,6 +180,7 @@ export function OrderLookup() {
     setExOpen(false);
     setExSent(false);
     setExError("");
+    setExKind("exchange");
     if (!order) return;
     const first = order.items[0];
     if (!first) return;
@@ -200,7 +202,8 @@ export function OrderLookup() {
           order: order.id,
           email: order.customer.email,
           itemId: exItemId,
-          wantedSize: exSize,
+          kind: exKind,
+          ...(exKind === "exchange" ? { wantedSize: exSize } : {}),
           reason: exReason,
         }),
       });
@@ -750,8 +753,22 @@ export function OrderLookup() {
                         {t("exchange.title")}
                       </p>
                       <p className="mt-1 text-[10.5px] leading-relaxed text-bone/65">
-                        {t("exchange.copy")}
+                        {exKind === "return" ? t("exchange.returnCopy") : t("exchange.copy")}
                       </p>
+                    </div>
+                    <div>
+                      <label htmlFor="ex-kind" className="field-label">
+                        {t("exchange.kind")}
+                      </label>
+                      <select
+                        id="ex-kind"
+                        className="field"
+                        value={exKind}
+                        onChange={(e) => setExKind(e.target.value as "exchange" | "return")}
+                      >
+                        <option value="exchange">{t("exchange.kindExchange")}</option>
+                        <option value="return">{t("exchange.kindReturn")}</option>
+                      </select>
                     </div>
                     <div>
                       <label htmlFor="ex-item" className="field-label">
@@ -774,24 +791,30 @@ export function OrderLookup() {
                         ))}
                       </select>
                     </div>
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <div>
-                        <label htmlFor="ex-size" className="field-label">
-                          {t("exchange.wantSize")}
-                        </label>
-                        <select
-                          id="ex-size"
-                          className="field"
-                          value={exSize}
-                          onChange={(e) => setExSize(e.target.value)}
-                        >
-                          {(byId(exItemId)?.sizes ?? []).map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
+                    <div
+                      className={`grid gap-4 ${
+                        exKind === "exchange" ? "sm:grid-cols-2" : ""
+                      }`}
+                    >
+                      {exKind === "exchange" && (
+                        <div>
+                          <label htmlFor="ex-size" className="field-label">
+                            {t("exchange.wantSize")}
+                          </label>
+                          <select
+                            id="ex-size"
+                            className="field"
+                            value={exSize}
+                            onChange={(e) => setExSize(e.target.value)}
+                          >
+                            {(byId(exItemId)?.sizes ?? []).map((s) => (
+                              <option key={s} value={s}>
+                                {s}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
                       <div>
                         <label htmlFor="ex-reason" className="field-label">
                           {t("exchange.reason")}
@@ -817,7 +840,7 @@ export function OrderLookup() {
                     )}
                     <button
                       type="submit"
-                      disabled={exBusy || !exItemId || !exSize}
+                      disabled={exBusy || !exItemId || (exKind === "exchange" && !exSize)}
                       className="btn btn-outline w-full"
                     >
                       <span>

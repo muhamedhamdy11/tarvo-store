@@ -133,7 +133,9 @@ async function buildReport(state: AccountingState, month: string | null) {
   }
   const monthOrders = orders.filter((o) => inMonth(o.createdAt));
   const cancelledInMonth = monthOrders.filter((o) => o.status === "cancelled");
-  const collectionsInMonth = orders.filter((o) => inMonth(o.collectedAt));
+  const collectionsInMonth = orders.filter(
+    (o) => Boolean(o.collectedAt) && inMonth(o.collectedAt)
+  );
   const monthly = {
     ordersTotal: monthOrders.length,
     cancelledCount: cancelledInMonth.length,
@@ -142,6 +144,7 @@ async function buildReport(state: AccountingState, month: string | null) {
     demoCount: monthOrders.filter((o) => o.mode === "demo").length,
     complaints: notifs.filter((n) => n.type === "complaint" && inMonth(n.createdAt)).length,
     exchanges: notifs.filter((n) => n.type === "exchange" && inMonth(n.createdAt)).length,
+    returns: notifs.filter((n) => n.type === "return" && inMonth(n.createdAt)).length,
     collectionsCount: collectionsInMonth.length,
     collectionsTotal: round2(
       collectionsInMonth.reduce((n, o) => n + (o.collectedAmount ?? o.total), 0)

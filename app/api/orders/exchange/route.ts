@@ -40,6 +40,7 @@ export async function POST(request: Request) {
     wantedSize?: unknown;
     reason?: unknown;
     note?: unknown;
+    kind?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -59,12 +60,13 @@ export async function POST(request: Request) {
     : "";
   const note =
     typeof body.note === "string" ? body.note.trim().slice(0, 500) : "";
+  const kind = body.kind === "return" ? "return" : "exchange";
 
   if (
     !/^TRV-[A-Z0-9]{5,12}$/.test(orderId) ||
     !email ||
     !itemId ||
-    !wantedSize ||
+    (kind === "exchange" && !wantedSize) ||
     !reason
   ) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
@@ -80,20 +82,26 @@ export async function POST(request: Request) {
   }
 
   await appendAudit({
-    event: "exchange_request",
+    event: kind === "return" ? "return_request" : "exchange_request",
     orderId: order.id,
     itemId,
-    wantedSize,
+    ...(kind === "exchange" ? { wantedSize } : {}),
     reason,
     note: note || undefined,
     result: "requested",
   });
 
   await appendNotification({
-    type: "exchange",
+    type: kind,
     title: {
-      en: `New exchange request ${order.id} — size ${wantedSize}`,
-      ar: `طلب استبدال جديد ${order.id} — المقاس المطلوب ${wantedSize}`,
+      en:
+        kind === "return"
+          ? `New return request ${order.id}`
+          : `New exchange request ${order.id} — size ${wantedSize}`,
+      ar:
+        kind === "return"
+          ? `طلب إرجاع جديد ${order.id}`
+          : `طلب استبدال جديد ${order.id} — المقاس المطلوب ${wantedSize}`,
     },
     body: `${order.customer.first} ${order.customer.last} · ${itemId}`,
     link: `/admin/orders/${order.id}`,

@@ -185,6 +185,11 @@ const en = {
   "exchange.title": "Exchange or return a piece",
   "exchange.copy":
     "Tell us which piece and what you'd like instead — we'll confirm on WhatsApp within a day.",
+  "exchange.returnCopy":
+    "Tell us which piece you'd like to return and why — we'll confirm the refund details on WhatsApp within a day.",
+  "exchange.kind": "Request",
+  "exchange.kindExchange": "Exchange for another size",
+  "exchange.kindReturn": "Return the piece",
   "exchange.item": "Piece",
   "exchange.wantSize": "Size you'd like",
   "exchange.reason": "Reason",
@@ -624,6 +629,10 @@ const ar: Dict = {
   "cart.share": "ابعت السلة على واتساب",
   "exchange.title": "استبدل أو رجّع قطعة",
   "exchange.copy": "أخبرنا بالقطعة والمقاس المطلوب، وسنؤكد معك عبر واتساب خلال يوم.",
+  "exchange.returnCopy": "أخبرنا بالقطعة اللي تحب ترجّعها وسبب الإرجاع، وهنأكد معاك تفاصيل الاسترداد عبر واتساب خلال يوم.",
+  "exchange.kind": "نوع الطلب",
+  "exchange.kindExchange": "استبدال بمقاس تاني",
+  "exchange.kindReturn": "إرجاع القطعة",
   "exchange.item": "القطعة",
   "exchange.wantSize": "المقاس المطلوب",
   "exchange.reason": "السبب",

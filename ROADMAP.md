@@ -161,7 +161,20 @@ UGC wall (needs real customers/photos).
   accounting both counted the order. Fixed during the drill: COD orders were
   being marked demo while PAYMENT_MODE=demo (customers saw a “demo order”
   note and accounting excluded them). COD is now always a real order
-  (paymentStatus/mode “cod”); only simulated card/wallet orders stay demo. Still planned
+  (paymentStatus/mode “cod”); only simulated card/wallet orders stay demo.
+  Order lifecycle drill (Dec 2026): packed → bulk courier handoff (carrier,
+  per-order cost, tracking number, Excel/WhatsApp handoff sheet) → shipped →
+  delivered → COD collection into the treasury → cancellation; customer
+  tracking showed every stage instantly with carrier, tracking number and
+  history timestamps. Exchange requests and separate return requests (new
+  “return” kind on the same form, no size needed) land in the studio bell and
+  the monthly report/Excel as exchanges and returns. Fixed a collections bug
+  found in the drill: the “all months” view summed every order's total as
+  collected cash even when collectedAt was empty (drill showed 1550 instead
+  of 775); collections now require an actual collectedAt. Discount-code drill:
+  created a 20% code in the dashboard → 138 EGP off at checkout → paused
+  (checkout rejected it with the Arabic error) → resumed → deleted, all
+  verified live. Still planned
   before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
   traffic, dependency audit, and CSP starting in report-only mode. Update
   (Dec 2026): catalog reads are deduped per request (React cache), the

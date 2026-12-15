@@ -86,13 +86,14 @@ const C = {
     codFees: "رسوم التحصيل عند الاستلام (ممرّرة)",
     complaints: "شكاوى ورسائل العملاء",
     exchanges: "طلبات الاستبدال",
+    returns: "طلبات الإرجاع",
     cancelledOrders: "أوردرات ملغاة",
     deliveredOrders: "أوردرات تم تسليمها",
     collectedCash: "كاش اتحصّل واتضاف للخزنة",
     treasuryOut: "مصروفات خارجة من الخزنة",
     purchasesMonth: "مشتريات الفترة",
     monthlyOps: "تشغيل الشهر",
-    monthlyNote: "الشكاوى والاستبدالات من سجل الإشعارات (آخر ٢٠٠ إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
+    monthlyNote: "الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر ٢٠٠ إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
     missingCost: "منتجات بلا سعر تكلفة (الربح بتاعها ناقص) — املأ «سعر التكلفة» من الكتالوج:",
     perProduct: "الربح حسب المنتج",
     product: "المنتج",
@@ -189,13 +190,14 @@ const C = {
     codFees: "COD fees (pass-through)",
     complaints: "Customer complaints & messages",
     exchanges: "Exchange requests",
+    returns: "Return requests",
     cancelledOrders: "Cancelled orders",
     deliveredOrders: "Delivered orders",
     collectedCash: "Cash collected to treasury",
     treasuryOut: "Treasury money out",
     purchasesMonth: "Purchases in period",
     monthlyOps: "Period operations",
-    monthlyNote: "Complaints and exchanges come from the notifications feed (latest 200). Pick a month above for its standalone report.",
+    monthlyNote: "Complaints, exchanges and returns come from the notifications feed (latest 200). Pick a month above for its standalone report.",
     missingCost: "Products without a cost price (their profit is incomplete) — fill in «Cost price» from the catalog:",
     perProduct: "Profit by product",
     product: "Product",
@@ -238,6 +240,7 @@ type Report = {
   monthly?: {
     ordersTotal: number; cancelledCount: number; cancelledValue: number;
     deliveredCount: number; demoCount: number; complaints: number; exchanges: number;
+    returns: number;
     collectionsCount: number; collectionsTotal: number; treasuryOut: number;
     purchasesTotal: number; codFees: number;
   } | null;
@@ -476,11 +479,15 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                 </div>
               )}
               {report.monthly &&
-                (report.monthly.complaints > 0 || report.monthly.cancelledCount > 0) && (
+                (report.monthly.complaints > 0 ||
+                  report.monthly.exchanges > 0 ||
+                  report.monthly.returns > 0 ||
+                  report.monthly.cancelledCount > 0) && (
                   <div className="mb-6 rounded-[3px] border border-[#b4543e]/40 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">
                     {c.complaints}: {report.monthly.complaints} · {c.exchanges}:{" "}
-                    {report.monthly.exchanges} · {c.cancelledOrders}:{" "}
-                    {report.monthly.cancelledCount} ({egp(report.monthly.cancelledValue)})
+                    {report.monthly.exchanges} · {c.returns}: {report.monthly.returns} ·{" "}
+                    {c.cancelledOrders}: {report.monthly.cancelledCount} (
+                    {egp(report.monthly.cancelledValue)})
                   </div>
                 )}
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -511,6 +518,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                     {[
                       { label: c.complaints, value: String(report.monthly.complaints) },
                       { label: c.exchanges, value: String(report.monthly.exchanges) },
+                      { label: c.returns, value: String(report.monthly.returns) },
                       {
                         label: `${c.cancelledOrders} (${egp(report.monthly.cancelledValue)})`,
                         value: String(report.monthly.cancelledCount),
