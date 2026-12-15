@@ -12,7 +12,7 @@ const PILLARS = [
 ] as const;
 
 const MATERIALS = [
-  { name: { en: "Egyptian cotton twill", ar: "تويل قطن مصري" }, spec: "240 GSM", hex: "#c9ad8b" },
+  { name: { en: "Egyptian cotton twill", ar: "قطن مصري" }, spec: "240 GSM", hex: "#c9ad8b" },
   { name: { en: "Combed jersey", ar: "جيرسي ممشط" }, spec: "260 GSM", hex: "#ece5d9" },
   { name: { en: "Extra-fine merino", ar: "صوف ميرينو فاخر" }, spec: "12 GG", hex: "#e0d3bf" },
   { name: { en: "Vegetable-tanned leather", ar: "جلد مدبوغ نباتي" }, spec: "3 MM", hex: "#8a5f3d" },

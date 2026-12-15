@@ -132,8 +132,8 @@ export const PRODUCTS: Product[] = [
   {
     id: "ovs-01",
     slug: "the-everyday-overshirt",
-    name: { en: "The Everyday Overshirt", ar: "أوفرشيرت قطن تويل بأزرار أمامية" },
-    subtitle: { en: "Sand twill", ar: "تويل قطن بيج" },
+    name: { en: "The Everyday Overshirt", ar: "أوفرشيرت قطن بأزرار أمامية" },
+    subtitle: { en: "Sand twill", ar: "قطن بيج" },
     price: 2100,
     category: "outerwear",
     gender: "unisex",
@@ -148,11 +148,11 @@ export const PRODUCTS: Product[] = [
     badge: { en: "The one", ar: "القطعة الأهم" },
     story: {
       en: "The piece the whole drop was built around. Cut from a dry, structured cotton twill that softens with every wear — thrown over a tee in the morning, buttoned up for the evening.",
-      ar: "القطعة الأساسية في هذه التشكيلة. من تويل قطني جاف ومتماسك بيلين مع كل لبسة — ارتده فوق التيشيرت نهارًا، وأغلقه في المساء.",
+      ar: "القطعة الأساسية في التشكيلة دي. من قطن متين بيلين مع كل لبسة — البسه فوق التيشيرت الصبح، واقفله بالليل.",
     },
     fit: { en: "Relaxed, drop shoulder. Take your usual size — go up for a more oversized look.", ar: "قصة واسعة وكتف منزّل. خد مقاسك العادي — والأكبر لو عايز شكل أوسع." },
     modelFit: { en: "is 180 cm and wears M", ar: "طوله ١٨٠ سم ولابس M" },
-    fabric: { en: "100% long-staple Egyptian cotton twill · 240 gsm", ar: "تويل قطن مصري طويل التيلة ١٠٠٪ · ٢٤٠ جرام" },
+    fabric: { en: "100% long-staple Egyptian cotton twill · 240 gsm", ar: "قطن مصري ١٠٠٪ · ٢٤٠ جرام" },
     care: { en: "Cold wash, inside out. Line dry in shade. Warm iron.", ar: "غسيل بارد على الوش التاني. نشّر في الظل. كوي بحرارة متوسطة." },
     details: [
       { en: "Corozo buttons, matte finish", ar: "أزرار كوروزو بملمس مطفي" },

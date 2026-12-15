@@ -21,7 +21,7 @@ const SLIDES = [
   {
     src: "/media/material.jpg",
     en: "Sand cotton twill fabric texture in warm light",
-    ar: "ملمس قماش تويل قطن بيج في ضوء دافئ",
+    ar: "ملمس قماش قطن بيج في ضوء دافئ",
     position: "50% 50%",
   },
 ];
