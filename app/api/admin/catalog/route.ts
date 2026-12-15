@@ -19,6 +19,7 @@ export async function GET() {
     products: state.products,
     categories: state.categories,
     promos: state.promos,
+    settings: state.settings,
   });
 }
 
@@ -31,6 +32,7 @@ export async function PUT(request: Request) {
     products?: unknown;
     categories?: unknown;
     promos?: unknown;
+    settings?: unknown;
     reset?: unknown;
   };
   try {
@@ -47,12 +49,14 @@ export async function PUT(request: Request) {
             products: body.products ?? (await getCatalogState()).products,
             categories: body.categories,
             promos: body.promos,
+            settings: body.settings,
           });
     return NextResponse.json({
       ok: true,
       products: saved.products,
       categories: saved.categories,
       promos: saved.promos,
+      settings: saved.settings,
     });
   } catch (error) {
     console.error("[catalog] save failed", error);

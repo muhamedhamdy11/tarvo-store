@@ -1,12 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useMemo } from "react";
 import {
-  POLICIES,
+  buildPolicies,
   POLICY_UPDATED,
 } from "@/lib/policies";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
-import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks, BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -25,6 +27,16 @@ function Arrow({ className = "" }: { className?: string }) {
 
 export function PolicyIndex() {
   const { t, bi, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const POLICIES = useMemo(
+    () =>
+      buildPolicies({
+        shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+        codFee: settings?.codFee ?? BRAND.codFee,
+        expressFee: settings?.expressFee ?? BRAND.expressFee,
+      }),
+    [settings]
+  );
   const lines = t("policy.indexTitle").split("\n").filter(Boolean);
 
   return (
@@ -136,7 +148,7 @@ export function PolicyIndex() {
                 {t("policy.emailCta")}
               </a>
               <a
-                href={WHATSAPP_URL}
+                href={socialLinks.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="btn btn-outline !px-5 !py-3"

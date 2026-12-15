@@ -230,9 +230,10 @@ export async function POST(request: Request) {
   }
 
   const afterDiscount = subtotal - discount;
-  const standardShipping = BRAND.shippingFlat;
-  const deliveryFee = delivery === "express" ? BRAND.expressFee : standardShipping;
-  const codFee = payment === "cod" ? BRAND.codFee : 0;
+  const fees = catalogState.settings;
+  const standardShipping = fees.shippingFlat;
+  const deliveryFee = delivery === "express" ? fees.expressFee : standardShipping;
+  const codFee = payment === "cod" ? fees.codFee : 0;
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 
   const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase();

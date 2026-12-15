@@ -1,6 +1,6 @@
 "use client";
 
-import { SIZES_GUIDE, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks, SIZES_GUIDE } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 
 function GuideTable({ kind }: { kind: "tops" | "bottoms" }) {
@@ -70,7 +70,7 @@ export function SizeGuidePageClient() {
         <div className="mt-10 flex flex-wrap items-start justify-between gap-6 border-t border-bone/10 pt-6">
           <p className="max-w-md text-[11px] leading-relaxed text-bone/70">{t("size.note")}</p>
           <a
-            href={WHATSAPP_URL}
+            href={socialLinks.whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="link-line shrink-0 text-bone/70"

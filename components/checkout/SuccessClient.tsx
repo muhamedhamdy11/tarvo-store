@@ -11,7 +11,7 @@ import { track } from "@/lib/analytics";
 import { addRecentOrder } from "@/lib/checkout-storage";
 import { Mark } from "../Logo";
 import { ProductVisual } from "../ProductVisual";
-import { WHATSAPP_URL, type Bi } from "@/lib/data";
+import { socialLinks, type Bi } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 
 type SnapItem = {
@@ -257,7 +257,7 @@ export function SuccessClient() {
             </div>
 
             <a
-              href={`${WHATSAPP_URL}?text=${encodeURIComponent(
+              href={`${socialLinks.whatsappUrl}?text=${encodeURIComponent(
                 lang === "ar"
                   ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${ref}.`
                   : `Hi TARVO, I need help with order ${ref}.`

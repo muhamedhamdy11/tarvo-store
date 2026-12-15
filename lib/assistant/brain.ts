@@ -40,6 +40,8 @@ export type AssistantCtx = {
   products: Product[];
   promos: PromoDef[];
   categories: CategoryDef[];
+  fees: { shippingFlat: number; codFee: number; expressFee: number };
+  whatsapp?: string;
 };
 
 const L = (lang: Lang, ar: string, en: string) => (lang === "ar" ? ar : en);
@@ -185,13 +187,13 @@ export function greeting(lang: Lang): AssistantReply {
   };
 }
 
-const whatsappLink = (lang: Lang, contextMsg?: string) => {
+const whatsappLink = (lang: Lang, digits: string, contextMsg?: string) => {
   const text =
     contextMsg ??
     (lang === "ar"
       ? "مرحبًا تارفو، محتاج مساعدة."
       : "Hi TARVO, I need some help.");
-  return { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `${BRAND.whatsapp ? "https://wa.me/" : ""}${BRAND.whatsapp}?text=${encodeURIComponent(text)}` };
+  return { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `https://wa.me/${digits}?text=${encodeURIComponent(text)}` };
 };
 
 function productMatches(q: string, products: Product[], categories: CategoryDef[]): Product[] {
@@ -330,7 +332,7 @@ export function answerQuestion(
           ),
           links: [
             { label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" },
-            whatsappLink(lang, lang === "ar" ? "مرحبًا، محتاج مساعدة في اختيار المقاس." : "Hi, I need help picking a size."),
+            whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp, lang === "ar" ? "مرحبًا، محتاج مساعدة في اختيار المقاس." : "Hi, I need help picking a size."),
           ],
           suggestions: commonSuggestions(lang),
         },
@@ -382,7 +384,7 @@ export function answerQuestion(
           "أكيد — الفريق بيرد على واتساب من الأحد للخميس ١٠ صباحًا–٦ مساءً، وهنكمل معاك هناك على طول.",
           "Of course — the team replies on WhatsApp Sunday–Thursday, 10am–6pm Cairo time, and will pick up right there."
         ),
-        links: [whatsappLink(lang)],
+        links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
         suggestions: commonSuggestions(lang),
       },
       nextState: idle,
@@ -400,8 +402,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `الشحن العادي ${formatEGP(BRAND.shippingFlat, lang)} لكل محافظات مصر وبياخد ٢–٤ أيام عمل. التوصيل السريع ${formatEGP(BRAND.expressFee, lang)} وبيوصل تاني يوم في القاهرة والجيزة. بنجهّز الطلب في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس).`,
-          `Standard delivery is ${formatEGP(BRAND.shippingFlat, lang)} anywhere in Egypt, 2–4 working days. Express is ${formatEGP(BRAND.expressFee, lang)} and arrives next day in Cairo & Giza. Orders before 2pm (Sun–Thu) are packed the same day.`
+          `الشحن العادي ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر وبياخد ٢–٤ أيام عمل. التوصيل السريع ${formatEGP(ctx.fees.expressFee, lang)} وبيوصل تاني يوم في القاهرة والجيزة. بنجهّز الطلب في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس).`,
+          `Standard delivery is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt, 2–4 working days. Express is ${formatEGP(ctx.fees.expressFee, lang)} and arrives next day in Cairo & Giza. Orders before 2pm (Sun–Thu) are packed the same day.`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
         suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the heavy tee?", "How do returns work?", "Track my order"],
@@ -435,8 +437,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `بنقبل الكارت والمحفظة الإلكترونية، وكمان الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(BRAND.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
-          `We accept card, mobile wallet, and cash on delivery to the courier (${formatEGP(BRAND.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm.`
+          `بنقبل الكارت والمحفظة الإلكترونية، وكمان الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
+          `We accept card, mobile wallet, and cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm.`
         ),
         links: [{ label: L(lang, "الشحن والتوصيل", "Shipping & delivery"), href: "/policies/shipping" }],
         suggestions: commonSuggestions(lang),
@@ -511,7 +513,7 @@ export function answerQuestion(
           "تارفو علامة أونلاين من القاهرة — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
           "TARVO is an online label from Cairo — we sell here and ship all across Egypt. For anything about your order, WhatsApp us anytime."
         ),
-        links: [whatsappLink(lang)],
+        links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
         suggestions: commonSuggestions(lang),
       },
       nextState: idle,
@@ -731,7 +733,7 @@ export function answerQuestion(
         "مش متأكد إني فهمت قصدك بالظبط، ومش حابب أقول معلومة غلط. اسألني عن سعر منتج أو مقاسك أو الشحن أو تتبع طلبك — أو كلمنا على واتساب وحد من الفريق يرد عليك.",
         "I'm not sure I understood exactly, and I don't want to give you wrong info. Ask me about a price, your size, shipping, or tracking — or WhatsApp us and a person will help."
       ),
-      links: [whatsappLink(lang)],
+      links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
       suggestions: commonSuggestions(lang),
     },
     nextState: idle,

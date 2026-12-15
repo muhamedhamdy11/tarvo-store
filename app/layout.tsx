@@ -8,6 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { setSocialLinks, socialLinks } from "@/lib/data";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { listAllReviews } from "@/lib/reviews/store";
 import { Header } from "@/components/Header";
@@ -120,6 +121,8 @@ export default async function RootLayout({
     reviewAgg[k].avg = Math.round(reviewAgg[k].avg * 10) / 10;
   }
 
+  setSocialLinks(catalogState.settings);
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ClothingStore",
@@ -129,7 +132,7 @@ export default async function RootLayout({
     image: `${site}/opengraph-image`,
     description:
       "Modern everyday essentials, made in Cairo in small deliberate runs. Drop 001: six pieces.",
-    sameAs: ["https://instagram.com/tarvo_eg"],
+    sameAs: [socialLinks.instagramUrl],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Cairo",
@@ -168,6 +171,7 @@ export default async function RootLayout({
             categories: catalogState.categories,
             promos: catalogState.promos,
             reviews: reviewAgg,
+            settings: catalogState.settings,
           }}
         >
           <Preloader />

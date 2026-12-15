@@ -2,12 +2,20 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks } from "@/lib/data";
 import { openConsentManager } from "@/lib/analytics";
 import { Wordmark } from "./Logo";
 
 export function Footer() {
   const { t, lang } = useLang();
+
+  const waDigits = socialLinks.whatsappDigits;
+  const phoneLabel = (() => {
+    const national = waDigits.startsWith("20") ? `0${waDigits.slice(2)}` : waDigits;
+    return national.length === 11
+      ? `${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`
+      : national;
+  })();
 
   const columns = [
     {
@@ -34,10 +42,10 @@ export function Footer() {
       links: [
         { label: t("footer.story"), href: "/#standard" },
         { label: t("footer.materials"), href: "/#standard" },
-        { label: t("footer.instagram"), href: INSTAGRAM_URL },
-        { label: t("footer.whatsapp"), href: WHATSAPP_URL },
-        { label: "0110 443 6579", href: "tel:+201104436579" },
-        { label: t("footer.facebook"), href: FACEBOOK_URL },
+        { label: t("footer.instagram"), href: socialLinks.instagramUrl },
+        { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
+        { label: phoneLabel, href: `tel:+${waDigits}` },
+        { label: t("footer.facebook"), href: socialLinks.facebookUrl },
       ],
     },
   ];

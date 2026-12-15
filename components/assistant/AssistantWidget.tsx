@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
-import { recommendedSize, type Product } from "@/lib/data";
+import { BRAND, recommendedSize, type Product } from "@/lib/data";
 import { cx, formatEGP } from "@/lib/format";
 import { Mark } from "@/components/Logo";
 import { track } from "@/lib/analytics";
@@ -38,7 +38,7 @@ export function AssistantWidget() {
   const { lang } = useLang();
   const pathname = usePathname();
   const products = useCatalog();
-  const { promos, categories } = useCatalogMeta();
+  const { promos, categories, settings } = useCatalogMeta();
   const { add, addMany } = useCart();
 
   const [open, setOpen] = useState(false);
@@ -203,7 +203,22 @@ export function AssistantWidget() {
 
     setTyping(true);
     window.setTimeout(() => {
-      const ans = answerQuestion(text, { lang, products, promos, categories }, aState);
+      const ans = answerQuestion(
+        text,
+        {
+          lang,
+          products,
+          promos,
+          categories,
+          fees: {
+            shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+            codFee: settings?.codFee ?? BRAND.codFee,
+            expressFee: settings?.expressFee ?? BRAND.expressFee,
+          },
+          whatsapp: settings?.whatsapp,
+        },
+        aState
+      );
       setTyping(false);
       setAState(ans.nextState);
       pushAssistant(ans.reply);

@@ -5,10 +5,13 @@ import { cache } from "react";
 import {
   CATEGORIES,
   DEFAULT_PROMOS,
+  DEFAULT_SETTINGS,
+  EDITABLE_TEXT_KEYS,
   PRODUCTS,
   type CategoryDef,
   type Product,
   type PromoDef,
+  type StoreSettings,
 } from "@/lib/data";
 
 /**
@@ -45,6 +48,7 @@ export type CatalogState = {
   products: Product[];
   categories: CategoryDef[];
   promos: PromoDef[];
+  settings: StoreSettings;
 };
 
 function cloneSeed(): Product[] {
@@ -247,6 +251,52 @@ export function sanitizeCategories(input: unknown): CategoryDef[] {
   return out.length ? out : cloneSeedCategories().filter((c) => c.key !== "all");
 }
 
+function sanitizeFee(v: unknown, fallback: number): number {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? Math.min(100000, Math.round(n)) : fallback;
+}
+
+/** Merge stored settings over the brand defaults (fees always resolved). */
+export function sanitizeSettings(input: unknown): StoreSettings {
+  const o =
+    input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  const whatsappRaw = typeof o.whatsapp === "string" ? o.whatsapp.replace(/\D/g, "") : "";
+  const instagramRaw =
+    typeof o.instagram === "string"
+      ? o.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/^@+/, "").replace(/\/$/, "")
+      : "";
+  const facebookRaw =
+    typeof o.facebook === "string"
+      ? o.facebook.trim().replace(/^https?:\/\/(www\.)?facebook\.com\//, "").replace(/\/$/, "")
+      : "";
+  const textsRaw =
+    o.texts && typeof o.texts === "object" ? (o.texts as Record<string, unknown>) : {};
+  const pickTexts = (lang: "ar" | "en") => {
+    const srcRaw = textsRaw[lang];
+    const src =
+      srcRaw && typeof srcRaw === "object" ? (srcRaw as Record<string, unknown>) : {};
+    const out: Record<string, string> = {};
+    for (const key of EDITABLE_TEXT_KEYS) {
+      const v = src[key];
+      if (typeof v === "string" && v.trim()) out[key] = v.trim().slice(0, 300);
+    }
+    return out;
+  };
+  const textsAr = pickTexts("ar");
+  const textsEn = pickTexts("en");
+  return {
+    shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
+    codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
+    expressFee: sanitizeFee(o.expressFee, DEFAULT_SETTINGS.expressFee),
+    ...(whatsappRaw.length >= 8 && whatsappRaw.length <= 15 ? { whatsapp: whatsappRaw } : {}),
+    ...(instagramRaw && /^[A-Za-z0-9_.]{1,30}$/.test(instagramRaw) ? { instagram: instagramRaw } : {}),
+    ...(facebookRaw && /^[A-Za-z0-9_.-]{1,100}$/.test(facebookRaw) ? { facebook: facebookRaw } : {}),
+    ...(Object.keys(textsAr).length || Object.keys(textsEn).length
+      ? { texts: { ar: textsAr, en: textsEn } }
+      : {}),
+  };
+}
+
 export function sanitizePromos(input: unknown): PromoDef[] {
   if (!Array.isArray(input)) return cloneSeedPromos();
   const seen = new Set<string>();
@@ -299,7 +349,7 @@ export function sanitizePromos(input: unknown): PromoDef[] {
   return out;
 }
 
-type RawState = { products?: unknown; categories?: unknown; promos?: unknown };
+type RawState = { products?: unknown; categories?: unknown; promos?: unknown; settings?: unknown };
 
 async function readRawState(): Promise<RawState> {
   if (useSupabase) {
@@ -332,6 +382,7 @@ async function writeRawState(state: CatalogState): Promise<CatalogState> {
     products: state.products,
     categories: state.categories,
     promos: state.promos,
+    settings: state.settings,
   };
   if (useSupabase) {
     const { error } = await db()
@@ -374,6 +425,7 @@ async function getCatalogStateUncached(): Promise<CatalogState> {
     products,
     categories: sanitizeCategories(raw.categories),
     promos: sanitizePromos(raw.promos),
+    settings: sanitizeSettings(raw.settings),
   };
 }
 
@@ -392,6 +444,7 @@ export async function saveCatalogState(input: {
   products: unknown;
   categories?: unknown;
   promos?: unknown;
+  settings?: unknown;
 }): Promise<CatalogState> {
   const current = await getCatalogState();
   return writeRawState({
@@ -404,6 +457,10 @@ export async function saveCatalogState(input: {
       input.promos !== undefined
         ? sanitizePromos(input.promos)
         : current.promos,
+    settings:
+      input.settings !== undefined
+        ? sanitizeSettings(input.settings)
+        : current.settings,
   });
 }
 
@@ -422,5 +479,6 @@ export async function resetCatalogState(): Promise<CatalogState> {
     products: cloneSeed(),
     categories: cloneSeedCategories(),
     promos: cloneSeedPromos(),
+    settings: sanitizeSettings(null),
   });
 }

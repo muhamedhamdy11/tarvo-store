@@ -64,7 +64,8 @@ function promoExpired(p: PromoDef) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useContext(CatalogContext);
-  const { promos } = useCatalogMeta();
+  const { promos, settings } = useCatalogMeta();
+  const shippingFlatFee = settings?.shippingFlat ?? BRAND.shippingFlat;
   const promoMap = useMemo(() => {
     const map: Record<string, PromoDef> = {};
     for (const p of promos) {
@@ -238,8 +239,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const shipping = useMemo(() => {
     if (subtotal === 0) return 0;
-    return BRAND.shippingFlat;
-  }, [subtotal]);
+    return shippingFlatFee;
+  }, [subtotal, shippingFlatFee]);
 
   const total = Math.max(0, subtotal - discount + shipping);
 

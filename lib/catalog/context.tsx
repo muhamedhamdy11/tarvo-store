@@ -8,6 +8,7 @@ import {
   type CategoryDef,
   type Product,
   type PromoDef,
+  type StoreSettings,
 } from "@/lib/data";
 
 /**
@@ -22,6 +23,8 @@ export type CatalogMeta = {
   promos: PromoDef[];
   /** Approved-review aggregates per product id (count + average 1–5). */
   reviews?: Record<string, { count: number; avg: number }>;
+  /** Dashboard store settings (fees, socials, text overrides) — resolved. */
+  settings?: StoreSettings;
 };
 
 export const CatalogMetaContext = createContext<CatalogMeta>({

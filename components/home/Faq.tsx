@@ -1,15 +1,18 @@
 "use client";
 
 import { useLang } from "@/lib/i18n";
-import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
+import { socialLinks, BRAND } from "@/lib/data";
 import { Accordion } from "../Accordion";
 
-const FAQ = [
+function buildFaq(fees: { shippingFlat: number; codFee: number; expressFee: number }) {
+  const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  return [
   {
     q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },
     a: {
-      en: `Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout for ${BRAND.expressFee} EGP.`,
-      ar: `الطلبات قبل ٢ الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل بياخد ٢–٤ أيام عمل لكل محافظات مصر، والتوصيل السريع بيوصلك تاني يوم في القاهرة والجيزة بـ${BRAND.expressFee} ج.م من صفحة الدفع.`,
+      en: `Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout for ${fees.expressFee} EGP.`,
+      ar: `الطلبات قبل ٢ الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل بياخد ٢–٤ أيام عمل لكل محافظات مصر، والتوصيل السريع بيوصلك تاني يوم في القاهرة والجيزة بـ${fees.expressFee} ج.م من صفحة الدفع.`,
     },
   },
   {
@@ -22,15 +25,15 @@ const FAQ = [
   {
     q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
-      en: "Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free (additional exchanges are 60 EGP); refunds are sent within 7 days of us receiving the piece, at the latest.",
-      ar: "أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني (واللي بعده بـ٦٠ ج.م)، وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.",
+      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free (additional exchanges are ${fees.shippingFlat} EGP); refunds are sent within 7 days of us receiving the piece, at the latest.`,
+      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني (واللي بعده بـ${arNum(fees.shippingFlat)} ج.م)، وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.`,
     },
   },
   {
     q: { en: "How can I pay?", ar: "كيف يمكنني الدفع؟" },
     a: {
-      en: "Card, mobile wallet, or cash on delivery. Online payments are encrypted end-to-end and we never store your card details. Cash on delivery adds a 25 EGP handling fee.",
-      ar: "كارت، أو محفظة إلكترونية، أو كاش عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل وإحنا مش بنحفظ بيانات كارتك. والدفع عند الاستلام بيضيف ٢٥ ج.م رسوم تحصيل.",
+      en: `Card, mobile wallet, or cash on delivery. Online payments are encrypted end-to-end and we never store your card details. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
+      ar: `كارت، أو محفظة إلكترونية، أو كاش عند الاستلام. المدفوعات الإلكترونية مشفّرة بالكامل وإحنا مش بنحفظ بيانات كارتك. والدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
     },
   },
   {
@@ -43,8 +46,8 @@ const FAQ = [
   {
     q: { en: "Can I change the size?", ar: "ينفع أغيّر المقاس؟" },
     a: {
-      en: "Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; additional exchanges are 60 EGP.",
-      ar: "أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ٦٠ ج.م.",
+      en: `Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; additional exchanges are ${fees.shippingFlat} EGP.`,
+      ar: `أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ${arNum(fees.shippingFlat)} ج.م.`,
     },
   },
   {
@@ -57,14 +60,21 @@ const FAQ = [
   {
     q: { en: "Are there extra fees for cash on delivery?", ar: "الدفع عند الاستلام عليه رسوم زيادة؟" },
     a: {
-      en: "Cash on delivery adds a 25 EGP handling fee, shown clearly at checkout before you confirm.",
-      ar: "الدفع عند الاستلام بيضيف ٢٥ ج.م رسوم تحصيل، وبتظهر واضحة في صفحة الدفع قبل ما تأكد.",
+      en: `Cash on delivery adds a ${fees.codFee} EGP handling fee, shown clearly at checkout before you confirm.`,
+      ar: `الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل، وبتظهر واضحة في صفحة الدفع قبل ما تأكد.`,
     },
   },
-];
+  ];
+}
 
 export function Faq() {
   const { t, bi, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const FAQ = buildFaq({
+    shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+    codFee: settings?.codFee ?? BRAND.codFee,
+    expressFee: settings?.expressFee ?? BRAND.expressFee,
+  });
 
   return (
     <section id="faq" className="section-bone pb-24 md:pb-32">
@@ -93,7 +103,7 @@ export function Faq() {
                 : "Can't find what you're looking for? Message us on WhatsApp and we'll reply the same day."}
             </p>
             <a
-              href={WHATSAPP_URL}
+              href={socialLinks.whatsappUrl}
               target="_blank"
               rel="noreferrer"
               className="link-line mt-6 inline-block text-ink/70"

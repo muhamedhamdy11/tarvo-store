@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { formatEGP, cx, itemCount } from "@/lib/format";
-import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks, BRAND } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
 import {
@@ -67,6 +68,8 @@ export function CheckoutClient() {
     hydrated,
     setOpen: setCartOpen,
   } = useCart();
+  const { settings } = useCatalogMeta();
+  const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const router = useRouter();
 
   const [step, setStep] = useState(1);
@@ -111,7 +114,7 @@ export function CheckoutClient() {
     });
   };
 
-  const deliveryFee = form.delivery === "express" ? BRAND.expressFee : totals.shipping;
+  const deliveryFee = form.delivery === "express" ? expressFee : totals.shipping;
   const codFee = form.payment === "cod" ? 25 : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
   const estimate = deliveryEstimate(form.delivery, form.governorate, lang).label;
@@ -729,7 +732,7 @@ export function CheckoutClient() {
                         key: "express",
                         title: t("checkout.express"),
                         sub: t("checkout.expressTime"),
-                        price: BRAND.expressFee,
+                        price: expressFee,
                       },
                     ] as const
                   ).map((opt) => {
@@ -1025,7 +1028,7 @@ export function CheckoutClient() {
                 <span>{t("product.secure")}</span>
                 <span className="text-bone/15">·</span>
                 <a
-                  href={WHATSAPP_URL}
+                  href={socialLinks.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="underline underline-offset-4 transition hover:text-bone"
@@ -1222,7 +1225,7 @@ export function CheckoutClient() {
 
             <div className="mt-4 flex items-center justify-between px-1 text-[10px] text-bone/60">
               <span>{t("product.secure")}</span>
-              <a href={WHATSAPP_URL} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-bone">
+              <a href={socialLinks.whatsappUrl} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-bone">
                 {t("success.contact")}
               </a>
             </div>

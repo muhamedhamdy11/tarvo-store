@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
-import { FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks } from "@/lib/data";
 import { Logo, WordmarkBold } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -298,7 +298,7 @@ export function Header() {
           <div className="wrap flex h-8 items-center justify-between gap-6 text-[9.5px] tracking-[0.1em] md:h-9">
             <span className="flex min-w-0 items-center gap-2">
               <Icon name="truck" className="h-4 w-4 shrink-0 text-sand" />
-              <span className="truncate">{lang === "ar" ? "توصيل لكل محافظات مصر" : "Delivery across Egypt"}</span>
+              <span className="truncate">{t("home.barShip")}</span>
             </span>
             <span className="hidden items-center gap-2 md:flex">
               <Icon name="returns" className="h-3.5 w-3.5 text-sand" />
@@ -311,7 +311,7 @@ export function Header() {
               </span>
               <span className="hidden h-3 w-px bg-bone/15 lg:block" />
               <a
-                href={INSTAGRAM_URL}
+                href={socialLinks.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
@@ -320,7 +320,7 @@ export function Header() {
                 <Icon name="instagram" className="h-3.5 w-3.5" />
               </a>
               <a
-                href={WHATSAPP_URL}
+                href={socialLinks.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
@@ -329,7 +329,7 @@ export function Header() {
                 <Icon name="whatsapp" className="h-3.5 w-3.5" />
               </a>
               <a
-                href={FACEBOOK_URL}
+                href={socialLinks.facebookUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
@@ -503,7 +503,7 @@ export function Header() {
                 <div>
                   <p className="eyebrow mb-3">{t("footer.contact")}</p>
                   <a
-                    href={INSTAGRAM_URL}
+                    href={socialLinks.instagramUrl}
                     className="block text-sm text-bone/70"
                   >
                     @tarvo_eg

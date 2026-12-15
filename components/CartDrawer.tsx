@@ -6,7 +6,7 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx } from "@/lib/format";
-import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import { Mark } from "./Logo";
@@ -92,7 +92,7 @@ export function CartDrawer() {
     ),
     `${lang === "ar" ? "الإجمالي" : "Total"}: ${formatEGP(totals.total, lang)}`,
   ].join("\n");
-  const shareUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(shareText)}`;
+  const shareUrl = `${socialLinks.whatsappUrl}?text=${encodeURIComponent(shareText)}`;
 
   const submitPromo = (e: React.FormEvent) => {
     e.preventDefault();

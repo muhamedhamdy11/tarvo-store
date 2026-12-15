@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx, itemCount } from "@/lib/format";
-import { availableSize, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks, availableSize } from "@/lib/data";
 import { useCatalog } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import {
@@ -262,12 +262,12 @@ export function OrderLookup() {
         .label
     : "";
   const helpUrl = order
-    ? `${WHATSAPP_URL}?text=${encodeURIComponent(
+    ? `${socialLinks.whatsappUrl}?text=${encodeURIComponent(
         lang === "ar"
           ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${order.id}.`
           : `Hi TARVO, I need help with order ${order.id}.`
       )}`
-    : WHATSAPP_URL;
+    : socialLinks.whatsappUrl;
 
   return (
     <>
@@ -398,7 +398,7 @@ export function OrderLookup() {
         <p className="mt-6 text-[11px] leading-relaxed text-bone/60">
           {t("track.help")}{" "}
           <a
-            href={WHATSAPP_URL}
+            href={socialLinks.whatsappUrl}
             target="_blank"
             rel="noreferrer"
             className="text-bone/60 underline underline-offset-4 transition hover:text-bone"

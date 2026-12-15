@@ -1,15 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  POLICIES,
+  buildPolicies,
   POLICY_SLUGS,
   POLICY_UPDATED,
   type Policy,
 } from "@/lib/policies";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
-import { BRAND, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks, BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -26,8 +27,19 @@ function Arrow({ className = "" }: { className?: string }) {
   );
 }
 
-export function PolicyView({ policy }: { policy: Policy }) {
+export function PolicyView({ policy: policyProp }: { policy: Policy }) {
   const { t, bi, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const POLICIES = useMemo(
+    () =>
+      buildPolicies({
+        shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+        codFee: settings?.codFee ?? BRAND.codFee,
+        expressFee: settings?.expressFee ?? BRAND.expressFee,
+      }),
+    [settings]
+  );
+  const policy = POLICIES.find((p) => p.slug === policyProp.slug) ?? policyProp;
   const idx = POLICY_SLUGS.indexOf(policy.slug);
   const prev = POLICIES[(idx - 1 + POLICIES.length) % POLICIES.length];
   const next = POLICIES[(idx + 1) % POLICIES.length];
@@ -321,7 +333,7 @@ export function PolicyView({ policy }: { policy: Policy }) {
                       {t("policy.emailCta")}
                     </a>
                     <a
-                      href={WHATSAPP_URL}
+                      href={socialLinks.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="btn btn-outline !px-5 !py-3"

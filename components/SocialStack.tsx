@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { FACEBOOK_URL, INSTAGRAM_URL, WHATSAPP_URL } from "@/lib/data";
+import { socialLinks } from "@/lib/data";
 import { cx } from "@/lib/format";
 
 function WhatsAppGlyph() {
@@ -67,14 +67,14 @@ export function SocialStack() {
     {
       key: "whatsapp",
       label: ar ? "واتساب" : "WhatsApp",
-      href: WHATSAPP_URL,
+      href: socialLinks.whatsappUrl,
       className: "bg-[#25D366] text-white",
       glyph: <WhatsAppGlyph />,
     },
     {
       key: "instagram",
       label: ar ? "إنستجرام" : "Instagram",
-      href: INSTAGRAM_URL,
+      href: socialLinks.instagramUrl,
       className:
         "bg-[linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)] text-white",
       glyph: <InstagramGlyph />,
@@ -82,7 +82,7 @@ export function SocialStack() {
     {
       key: "facebook",
       label: ar ? "فيسبوك" : "Facebook",
-      href: FACEBOOK_URL,
+      href: socialLinks.facebookUrl,
       className: "bg-[#1877F2] text-white",
       glyph: <FacebookGlyph />,
     },

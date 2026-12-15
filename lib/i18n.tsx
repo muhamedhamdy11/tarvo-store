@@ -75,6 +75,7 @@ const en = {
   "home.heroSub": "Modern fashion. Lasting quality.",
   "home.forHimHer": "For Him\n& Her",
   "home.returns14": "Easy returns within 14 days",
+  "home.barShip": "Delivery across Egypt",
   "home.trusted": "Cut & sewn in Egypt",
   "collections.title": "Our collections",
   "collections.copy": "Curated pieces for every day of your week.",
@@ -521,6 +522,7 @@ const ar: Dict = {
   "home.heroSub": "أساسيات عصرية بجودة تدوم.",
   "home.forHimHer": "للرجال\nوالنساء",
   "home.returns14": "استرجاع سهل خلال ١٤ يوم",
+  "home.barShip": "توصيل لكل محافظات مصر",
   "home.trusted": "مقصوص ومخيط في مصر",
   "collections.title": "مجموعاتنا",
   "collections.copy": "قطع مختارة لكل يوم في أسبوعك.",
@@ -900,6 +902,9 @@ const ar: Dict = {
 
 const DICTS: Record<Lang, Dict> = { en, ar };
 
+/** Raw dictionaries (for admin tooling that edits text overrides). */
+export const STORE_DICTS = DICTS;
+
 type Ctx = {
   lang: Lang;
   setLang: (l: Lang) => void;
@@ -913,9 +918,11 @@ const LangContext = createContext<Ctx | null>(null);
 export function LangProvider({
   initial,
   children,
+  overrides,
 }: {
   initial: Lang;
   children: ReactNode;
+  overrides?: { ar?: Record<string, string>; en?: Record<string, string> };
 }) {
   const [lang, setLangState] = useState<Lang>(initial);
 
@@ -935,11 +942,15 @@ export function LangProvider({
     () => ({
       lang,
       setLang,
-      t: (key) => DICTS[lang][key] ?? DICTS.en[key] ?? String(key),
+      t: (key) =>
+        overrides?.[lang]?.[key] ||
+        DICTS[lang][key] ||
+        DICTS.en[key] ||
+        String(key),
       bi: (v) => (lang === "ar" ? v.ar || v.en : v.en || v.ar),
       dir: lang === "ar" ? "rtl" : "ltr",
     }),
-    [lang, setLang]
+    [lang, setLang, overrides]
   );
 
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;

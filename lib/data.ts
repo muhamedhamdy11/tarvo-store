@@ -89,6 +89,90 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
   .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
   .replace(/\/$/, "")}`;
 
+/** Dashboard-editable store settings (stored inside the catalog state). */
+export type StoreSettings = {
+  shippingFlat: number;
+  codFee: number;
+  expressFee: number;
+  whatsapp?: string;
+  instagram?: string;
+  facebook?: string;
+  texts?: { ar?: Record<string, string>; en?: Record<string, string> };
+};
+
+export const DEFAULT_SETTINGS: StoreSettings = {
+  shippingFlat: BRAND.shippingFlat,
+  codFee: BRAND.codFee,
+  expressFee: BRAND.expressFee,
+};
+
+/** i18n keys the dashboard may override (announcement bar + homepage). */
+export const EDITABLE_TEXT_KEYS = [
+  "home.barShip",
+  "home.returns14",
+  "home.trusted",
+  "home.kicker",
+  "home.line1",
+  "home.line2",
+  "home.lead",
+  "home.cta",
+  "home.cta2",
+  "home.heroSub",
+  "collections.title",
+  "collections.copy",
+  "home.editTitle",
+  "home.editCopy",
+  "home.lookTitle",
+  "home.standardTitle",
+  "home.standardCopy",
+  "home.setTitle",
+  "home.setCopy",
+  "home.newsTitle",
+  "home.newsCopy",
+  "shop.copy",
+  "footer.note",
+] as const;
+
+/**
+ * Resolve social links with dashboard-settings priority:
+ * settings → env override → brand constants.
+ */
+export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
+  const whatsappDigits = (
+    settings?.whatsapp ||
+    process.env.NEXT_PUBLIC_WHATSAPP ||
+    BRAND.whatsapp
+  ).replace(/\D/g, "");
+  const igHandle = (
+    settings?.instagram ||
+    process.env.NEXT_PUBLIC_INSTAGRAM ||
+    BRAND.instagram
+  )
+    .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
+    .replace(/^@+/, "")
+    .replace(/\/$/, "");
+  const fbId = (
+    settings?.facebook ||
+    process.env.NEXT_PUBLIC_FACEBOOK ||
+    BRAND.facebook
+  )
+    .replace(/^https?:\/\/(www\.)?facebook\.com\//, "")
+    .replace(/\/$/, "");
+  return {
+    whatsappDigits,
+    whatsappUrl: `https://wa.me/${whatsappDigits}`,
+    instagramUrl: `https://www.instagram.com/${igHandle}`,
+    facebookUrl: `https://www.facebook.com/${fbId}`,
+  };
+}
+
+/** Live social links, synced from settings by the app shell. */
+export const socialLinks = resolveSocialLinks(null);
+
+export function setSocialLinks(settings?: Partial<StoreSettings> | null) {
+  Object.assign(socialLinks, resolveSocialLinks(settings));
+}
+
 /** Placeholder hero photograph — replace /public/media/hero-editorial.jpg. */
 export const HERO_IMAGE = "/media/hero-editorial.jpg";
 export const HERO_IMAGE_ALT: Bi = {

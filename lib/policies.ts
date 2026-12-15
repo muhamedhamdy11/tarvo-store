@@ -25,7 +25,12 @@ const updated = { en: "December 2026", ar: "ديسمبر ٢٠٢٦" } as Bi;
 
 export const POLICY_UPDATED = updated;
 
-export const POLICIES: Policy[] = [
+export type PolicyFees = { shippingFlat: number; codFee: number; expressFee: number };
+
+const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+
+export function buildPolicies(fees: PolicyFees): Policy[] {
+  return [
   {
     slug: "shipping",
     label: { en: "Shipping", ar: "الشحن" },
@@ -45,7 +50,7 @@ export const POLICIES: Policy[] = [
         label: { en: "express · Cairo & Giza", ar: "توصيل سريع · القاهرة والجيزة" },
       },
       {
-        value: { en: "60", ar: "٦٠" },
+        value: { en: String(fees.shippingFlat), ar: arNum(fees.shippingFlat) },
         label: { en: "EGP · flat shipping", ar: "ج.م · شحن ثابت" },
       },
     ],
@@ -89,16 +94,16 @@ export const POLICIES: Policy[] = [
         title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
-            en: `Standard shipping is a flat ${BRAND.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${BRAND.codFee} EGP handling fee.`,
-            ar: `الشحن القياسي ثابت بقيمة ${BRAND.shippingFlat} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${BRAND.codFee} ج.م رسوم تحصيل.`,
+            en: `Standard shipping is a flat ${fees.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
+            ar: `الشحن القياسي ثابت بقيمة ${fees.shippingFlat} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${fees.codFee} ج.م رسوم تحصيل.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
             ar: "يظهر المبلغ الدقيق دائمًا عند إتمام الشراء قبل الدفع. لا نضيف رسوم تغليف أو رسومًا خفية.",
           },
           {
-            en: `Express delivery in Cairo and Giza is ${BRAND.expressFee} EGP.`,
-            ar: `التوصيل السريع في القاهرة والجيزة بـ${BRAND.expressFee} ج.م.`,
+            en: `Express delivery in Cairo and Giza is ${fees.expressFee} EGP.`,
+            ar: `التوصيل السريع في القاهرة والجيزة بـ${fees.expressFee} ج.م.`,
           },
         ],
       },
@@ -187,12 +192,12 @@ export const POLICIES: Policy[] = [
         ],
         points: [
           {
-            en: "Return shipping is 60 EGP, deducted from the refund.",
-            ar: "رسوم شحن الإرجاع ٦٠ ج.م، وتُخصم من المبلغ المسترد.",
+            en: `Return shipping is ${fees.shippingFlat} EGP, deducted from the refund.`,
+            ar: `رسوم شحن الإرجاع ${arNum(fees.shippingFlat)} ج.م، وتُخصم من المبلغ المسترد.`,
           },
           {
-            en: "Your first exchange is free. Subsequent exchanges are 60 EGP.",
-            ar: "الاستبدال الأول مجاني. تكلفة الاستبدالات التالية ٦٠ ج.م.",
+            en: `Your first exchange is free. Subsequent exchanges are ${fees.shippingFlat} EGP.`,
+            ar: `الاستبدال الأول مجاني. تكلفة الاستبدالات التالية ${arNum(fees.shippingFlat)} ج.م.`,
           },
           {
             en: "Faulty pieces are always our cost — return shipping and replacement.",
@@ -482,7 +487,14 @@ export const POLICIES: Policy[] = [
       },
     ],
   },
-];
+  ];
+}
+
+export const POLICIES = buildPolicies({
+  shippingFlat: BRAND.shippingFlat,
+  codFee: BRAND.codFee,
+  expressFee: BRAND.expressFee,
+});
 
 export const POLICY_MAP = Object.fromEntries(
   POLICIES.map((policy) => [policy.slug, policy])

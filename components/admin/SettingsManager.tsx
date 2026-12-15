@@ -1,0 +1,334 @@
+"use client";
+
+import { useState } from "react";
+import { EDITABLE_TEXT_KEYS, type StoreSettings } from "@/lib/data";
+import { STORE_DICTS } from "@/lib/i18n";
+import { cx } from "@/lib/format";
+
+const C = {
+  ar: {
+    feesTitle: "الشحن والرسوم",
+    feesHint: "الأرقام دي هي اللي العميل بيدفعها فعليًا — بتشتغل فورًا في السلة والدفع وTAVI والسياسات والأسئلة الشائعة.",
+    shippingFlat: "الشحن العادي (ج.م)",
+    codFee: "رسوم الكاش عند الاستلام (ج.م)",
+    expressFee: "التوصيل السريع (ج.م)",
+    feesInvalid: "اكتب أرقام صحيحة (٠ أو أكتر).",
+    socialsTitle: "روابط التواصل",
+    socialsHint: "الروابط دي بتظهر في الموقع كله: الهيدر والفوتر والأزرار العائمة وTAVI. سيب الخانة فاضية عشان ترجع للافتراضي.",
+    whatsapp: "رقم الواتساب (بصيغة دولية)",
+    whatsappHint: "أرقام بس من غير + أو مسافات — مثال: 201104436579",
+    instagram: "حساب إنستجرام",
+    instagramHint: "اسم المستخدم بس — مثال: tarvo_eg",
+    facebook: "صفحة فيسبوك",
+    facebookHint: "رقم الصفحة أو اسمها — مثال: 61597059797998",
+    socialsInvalid: "راجع صيغة الروابط: الواتساب أرقام بس (٨–١٥ رقم)، والإنستجرام اسم مستخدم صح.",
+    barTitle: "شريط الإعلان العلوي",
+    barHint: "النصوص اللي شريطها أسود فوق الموقع في كل صفحة.",
+    textsTitle: "نصوص الواجهة الرئيسية",
+    textsHint: "عناوين وأوصاف الصفحة الرئيسية. امسح أي نص عشان يرجع للأصلي. التغيير بيظهر بعد تحديث الصفحة.",
+    langAr: "بالعربي",
+    langEn: "بالإنجليزي",
+    save: "حفظ القسم",
+    saved: "اتحفظ ✓",
+    saveError: "مقدرناش نحفظ — جرّب تاني.",
+  },
+  en: {
+    title: "Store settings",
+    feesTitle: "Shipping & fees",
+    feesHint: "These are the exact amounts customers pay — they apply instantly in the bag, checkout, TAVI, policies and FAQ.",
+    shippingFlat: "Standard shipping (EGP)",
+    codFee: "Cash-on-delivery fee (EGP)",
+    expressFee: "Express delivery (EGP)",
+    feesInvalid: "Enter valid numbers (0 or more).",
+    socialsTitle: "Social links",
+    socialsHint: "Used across the whole site: header, footer, floating buttons and TAVI. Leave a field empty to fall back to the default.",
+    whatsapp: "WhatsApp number (international)",
+    whatsappHint: "Digits only, no + or spaces — e.g. 201104436579",
+    instagram: "Instagram handle",
+    instagramHint: "Username only — e.g. tarvo_eg",
+    facebook: "Facebook page",
+    facebookHint: "Page ID or username — e.g. 61597059797998",
+    socialsInvalid: "Check the formats: WhatsApp digits only (8–15), Instagram a valid username.",
+    barTitle: "Announcement bar",
+    barHint: "The texts in the dark bar on top of every page.",
+    textsTitle: "Homepage texts",
+    textsHint: "Homepage titles and copy. Clear a field to restore the original. Changes show after a page refresh.",
+    langAr: "Arabic",
+    langEn: "English",
+    save: "Save section",
+    saved: "Saved ✓",
+    saveError: "Couldn't save — try again.",
+  },
+} as const;
+
+type Lang = keyof typeof C;
+type Copy = { readonly [K in keyof (typeof C)["ar"]]: string };
+
+const BAR_KEYS = ["home.barShip", "home.returns14", "home.trusted"] as const;
+const LONG_KEYS = new Set([
+  "home.lead",
+  "home.editCopy",
+  "home.standardCopy",
+  "home.setCopy",
+  "home.newsCopy",
+  "collections.copy",
+  "shop.copy",
+  "footer.note",
+]);
+
+const smallBtn =
+  "rounded-full border border-bone/20 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/75 uppercase transition hover:border-bone hover:text-bone disabled:opacity-30";
+
+function effectiveText(settings: StoreSettings, lang: "ar" | "en", key: string): string {
+  return settings.texts?.[lang]?.[key] ?? STORE_DICTS[lang][key as keyof (typeof STORE_DICTS)["ar"]] ?? "";
+}
+
+export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreSettings }) {
+  const c: Copy = C[lang];
+  const [current, setCurrent] = useState<StoreSettings>(initial);
+  const [fees, setFees] = useState({
+    shippingFlat: String(initial.shippingFlat),
+    codFee: String(initial.codFee),
+    expressFee: String(initial.expressFee),
+  });
+  const [socials, setSocials] = useState({
+    whatsapp: initial.whatsapp ?? "",
+    instagram: initial.instagram ?? "",
+    facebook: initial.facebook ?? "",
+  });
+  const [texts, setTexts] = useState<{ ar: Record<string, string>; en: Record<string, string> }>(() => {
+    const init = (l: "ar" | "en") =>
+      Object.fromEntries(EDITABLE_TEXT_KEYS.map((k) => [k, effectiveText(initial, l, k)]));
+    return { ar: init("ar"), en: init("en") };
+  });
+  const [saving, setSaving] = useState<string | null>(null);
+  const [savedFlash, setSavedFlash] = useState<string | null>(null);
+  const [error, setError] = useState("");
+
+  const save = async (section: string, next: StoreSettings) => {
+    setSaving(section);
+    setError("");
+    try {
+      const res = await fetch("/api/admin/catalog", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings: next }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; settings?: StoreSettings } | null;
+      if (!res.ok || !data?.ok) throw new Error("save failed");
+      setCurrent(data.settings ?? next);
+      setSavedFlash(section);
+      window.setTimeout(() => setSavedFlash((s) => (s === section ? null : s)), 2000);
+    } catch {
+      setError(c.saveError);
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const saveFees = () => {
+    const parse = (v: string) => {
+      const n = Number(v);
+      return Number.isFinite(n) && n >= 0 && n <= 100000 ? Math.round(n) : null;
+    };
+    const shippingFlat = parse(fees.shippingFlat);
+    const codFee = parse(fees.codFee);
+    const expressFee = parse(fees.expressFee);
+    if (shippingFlat === null || codFee === null || expressFee === null) {
+      setError(c.feesInvalid);
+      return;
+    }
+    void save("fees", { ...current, shippingFlat, codFee, expressFee });
+  };
+
+  const saveSocials = () => {
+    const whatsapp = socials.whatsapp.replace(/\D/g, "");
+    const instagram = socials.instagram.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, "").replace(/^@+/, "").replace(/\/$/, "");
+    const facebook = socials.facebook.trim().replace(/^https?:\/\/(www\.)?facebook\.com\//, "").replace(/\/$/, "");
+    const badWa = whatsapp.length > 0 && (whatsapp.length < 8 || whatsapp.length > 15);
+    const badIg = instagram.length > 0 && !/^[A-Za-z0-9_.]{1,30}$/.test(instagram);
+    const badFb = facebook.length > 0 && !/^[A-Za-z0-9_.-]{1,100}$/.test(facebook);
+    if (badWa || badIg || badFb) {
+      setError(c.socialsInvalid);
+      return;
+    }
+    void save("socials", {
+      ...current,
+      ...(whatsapp ? { whatsapp } : { whatsapp: undefined }),
+      ...(instagram ? { instagram } : { instagram: undefined }),
+      ...(facebook ? { facebook } : { facebook: undefined }),
+    });
+  };
+
+  const saveTexts = (keys: readonly string[]) => {
+    const clean = (src: Record<string, string>) => {
+      const out: Record<string, string> = {};
+      for (const k of keys) {
+        const v = (src[k] ?? "").trim();
+        const def = STORE_DICTS.ar[k as keyof (typeof STORE_DICTS)["ar"]] ?? "";
+        void def;
+        if (v) out[k] = v.slice(0, 300);
+      }
+      return out;
+    };
+    const mergedAr = { ...(current.texts?.ar ?? {}), ...clean(texts.ar) };
+    const mergedEn = { ...(current.texts?.en ?? {}), ...clean(texts.en) };
+    // Values equal to the built-in dict are stored too — harmless, and
+    // clearing a field removes the override (falls back to the dict).
+    for (const k of keys) {
+      if (!texts.ar[k]?.trim()) delete mergedAr[k];
+      if (!texts.en[k]?.trim()) delete mergedEn[k];
+    }
+    void save("texts", { ...current, texts: { ar: mergedAr, en: mergedEn } });
+  };
+
+  const sectionCard = (
+    id: string,
+    title: string,
+    hint: string,
+    onSave: () => void,
+    children: React.ReactNode
+  ) => (
+    <section key={id} className="mt-6 rounded-[3px] border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
+      <h2 className="display text-[17px]">{title}</h2>
+      <p className="mt-1.5 max-w-2xl text-[11.5px] leading-relaxed text-bone/65">{hint}</p>
+      <div className="mt-4">{children}</div>
+      <div className="mt-4 flex items-center gap-3">
+        <button
+          type="button"
+          disabled={saving === id}
+          onClick={onSave}
+          className={cx(smallBtn, savedFlash === id && "border-sand/60 text-sand")}
+        >
+          {savedFlash === id ? c.saved : c.save}
+        </button>
+      </div>
+    </section>
+  );
+
+  const textField = (key: string, l: "ar" | "en") => {
+    const long = LONG_KEYS.has(key);
+    const value = texts[l][key] ?? "";
+    const common = {
+      value,
+      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setTexts((t) => ({ ...t, [l]: { ...t[l], [key]: e.target.value } })),
+      placeholder: STORE_DICTS[l][key as keyof (typeof STORE_DICTS)["ar"]] ?? "",
+      className: "field w-full",
+      dir: l === "ar" ? ("rtl" as const) : ("ltr" as const),
+    };
+    return long ? (
+      <textarea {...common} rows={2} className="field w-full resize-none" />
+    ) : (
+      <input {...common} type="text" />
+    );
+  };
+
+  const textRows = (keys: readonly string[]) =>
+    keys.map((key) => (
+      <div key={key} className="grid gap-3 sm:grid-cols-2">
+        <label className="block">
+          <span className="field-label">
+            {c.langAr} · <span dir="ltr">{key}</span>
+          </span>
+          {textField(key, "ar")}
+        </label>
+        <label className="block">
+          <span className="field-label">
+            {c.langEn} · <span dir="ltr">{key}</span>
+          </span>
+          {textField(key, "en")}
+        </label>
+      </div>
+    ));
+
+  return (
+    <div>
+      {error && (
+        <p className="mt-6 rounded-[3px] border border-[#b4543e]/50 bg-[#b4543e]/10 px-4 py-3 text-[11.5px] text-[#e0a08c]">
+          {error}
+        </p>
+      )}
+
+      {sectionCard("fees", c.feesTitle, c.feesHint, saveFees, (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {(
+            [
+              ["shippingFlat", c.shippingFlat],
+              ["codFee", c.codFee],
+              ["expressFee", c.expressFee],
+            ] as const
+          ).map(([key, label]) => (
+            <label key={key} className="block">
+              <span className="field-label">{label}</span>
+              <input
+                type="number"
+                min={0}
+                dir="ltr"
+                value={fees[key]}
+                onChange={(e) => setFees((f) => ({ ...f, [key]: e.target.value }))}
+                className="field num text-left tabular-nums"
+              />
+            </label>
+          ))}
+        </div>
+      ))}
+
+      {sectionCard("socials", c.socialsTitle, c.socialsHint, saveSocials, (
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="block">
+            <span className="field-label">{c.whatsapp}</span>
+            <input
+              type="text"
+              inputMode="tel"
+              dir="ltr"
+              value={socials.whatsapp}
+              onChange={(e) => setSocials((s) => ({ ...s, whatsapp: e.target.value }))}
+              placeholder="201104436579"
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.whatsappHint}</span>
+          </label>
+          <label className="block">
+            <span className="field-label">{c.instagram}</span>
+            <input
+              type="text"
+              dir="ltr"
+              value={socials.instagram}
+              onChange={(e) => setSocials((s) => ({ ...s, instagram: e.target.value }))}
+              placeholder="tarvo_eg"
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.instagramHint}</span>
+          </label>
+          <label className="block">
+            <span className="field-label">{c.facebook}</span>
+            <input
+              type="text"
+              dir="ltr"
+              value={socials.facebook}
+              onChange={(e) => setSocials((s) => ({ ...s, facebook: e.target.value }))}
+              placeholder="61597059797998"
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.facebookHint}</span>
+          </label>
+        </div>
+      ))}
+
+      {sectionCard("bar", c.barTitle, c.barHint, () => saveTexts(BAR_KEYS), (
+        <div className="space-y-4">{textRows(BAR_KEYS)}</div>
+      ))}
+
+      {sectionCard(
+        "texts",
+        c.textsTitle,
+        c.textsHint,
+        () => saveTexts(EDITABLE_TEXT_KEYS.filter((k) => !BAR_KEYS.includes(k as (typeof BAR_KEYS)[number]))),
+        <div className="space-y-4">
+          {textRows(EDITABLE_TEXT_KEYS.filter((k) => !BAR_KEYS.includes(k as (typeof BAR_KEYS)[number])))}
+        </div>
+      )}
+    </div>
+  );
+}
