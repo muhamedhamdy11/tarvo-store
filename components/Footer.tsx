@@ -58,9 +58,22 @@ export function Footer() {
         <div className="grid gap-14 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <Wordmark className="text-[30px] text-bone" />
-            <p className="mt-6 max-w-sm text-[13px] leading-relaxed text-bone/70">
-              {t("footer.note")}
-            </p>
+            <div className="mt-6 max-w-sm">
+              {t("footer.note")
+                .split("\n")
+                .map((line, i) => (
+                  <p
+                    key={i}
+                    className={
+                      i === 0
+                        ? "text-[15px] font-medium leading-relaxed text-bone"
+                        : "mt-2 text-[12px] leading-relaxed text-bone/60"
+                    }
+                  >
+                    {line}
+                  </p>
+                ))}
+            </div>
             <div className="mt-8 flex items-center gap-3 text-[10px] tracking-[0.18em] text-bone/65 uppercase">
               <span className="dot-live" />
               {t("home.kicker")}

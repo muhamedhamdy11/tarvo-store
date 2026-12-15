@@ -295,7 +295,7 @@ const en = {
   "footer.clock": "Cairo",
   "footer.top": "Back to top",
   "footer.note":
-    "TARVO is an independent label making modern essentials in small, deliberate runs.",
+    "We don't make clothes. We make presence.\nEvery stitch a story, every piece a signature. Made in Egypt.",
   "footer.legal": "Legal",
   "footer.privacy": "Privacy & cookies",
   "footer.terms": "Terms of sale",
@@ -742,7 +742,7 @@ const ar: Dict = {
   "footer.clock": "القاهرة",
   "footer.top": "العودة للأعلى",
   "footer.note":
-    "تارفو علامة مستقلة بتعمل أساسيات عصرية بدفعات صغيرة مدروسة.",
+    "ما بنصنعش هدوم.. بنصنع حضور.\nكل غرزة حكاية، وكل قطعة توقيع. صُنع في مصر.",
   "footer.legal": "قانوني",
   "footer.privacy": "الخصوصية والكوكيز",
   "footer.terms": "شروط البيع",
