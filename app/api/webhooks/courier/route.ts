@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { appendAudit, getOrder, listOrders, updateOrder } from "@/lib/orders/store";
 import { sendStatusUpdateEmail } from "@/lib/orders/email";
@@ -23,7 +24,10 @@ export async function POST(request: Request) {
   if (!secret) {
     return NextResponse.json({ ok: false, code: "not_configured" }, { status: 503 });
   }
-  if (request.headers.get("x-courier-secret") !== secret) {
+  const provided = request.headers.get("x-courier-secret") ?? "";
+  const a = Buffer.from(provided);
+  const b = Buffer.from(secret);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
 

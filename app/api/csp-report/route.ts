@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { appendAudit } from "@/lib/orders/store";
-import { appendNotification } from "@/lib/notifications/store";
+
 
 export const runtime = "nodejs";
 
 /**
- * CSP violation report sink. The site ships Content-Security-Policy in
- * report-only mode; browsers POST violations here. Reports are deduped by
- * signature for 10 minutes, rate-limited per IP, and only a sanitised
- * summary (directive + blocked host/path, no page content or query
- * strings) is persisted to the audit log + studio notifications.
+ * CSP violation report sink. The site ships an enforced
+ * Content-Security-Policy; browsers POST violations here. Reports are
+ * deduped by signature for 10 minutes and rate-limited per IP. Only a
+ * sanitised summary (directive + blocked host/path, no page content or
+ * query strings) is persisted — to the audit log ONLY, never to the
+ * studio bell, so this public endpoint can't flood real order alerts.
  */
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -135,15 +136,6 @@ export async function POST(request: Request) {
       documentUri: docSafe,
       disposition: report.disposition,
     });
-    await appendNotification({
-      type: "csp",
-      title: {
-        en: `CSP report: ${report.directive}`,
-        ar: `تقرير حماية محتوى: ${report.directive}`,
-      },
-      body: blockedSafe,
-      link: "/admin",
-    }).catch(() => undefined);
   }
 
   return new NextResponse(null, { status: 204 });

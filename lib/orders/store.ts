@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -186,9 +187,9 @@ function mergePatch(order: Order, patch: OrderPatch): Order {
 // ── Public interface (unchanged for all routes) ────────────────────────────
 
 export function makeOrderId() {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-  const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
-  return `TRV-${stamp}${rand}`;
+  // Cryptographically random (40-bit): order numbers must not be
+  // guessable from the time or predictable sequences.
+  return `TRV-${randomBytes(5).toString("hex").toUpperCase()}`;
 }
 
 export async function createOrder(order: Order): Promise<Order> {

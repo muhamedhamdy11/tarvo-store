@@ -94,7 +94,9 @@ export function CheckoutClient() {
     postal: "",
     landmark: "",
     delivery: "standard" as "standard" | "express",
-    payment: "card" as "card" | "wallet" | "cod",
+    // Cash on delivery only while payments are demo — never ask for a
+    // real card number in a demo form. Online options return when live.
+    payment: (DEMO ? "cod" : "card") as "card" | "wallet" | "cod",
     wallet: "vodafone" as "vodafone" | "instapay",
     cardNumber: "",
     cardName: "",
@@ -819,14 +821,16 @@ export function CheckoutClient() {
                   {bi({ en: "Choose how you'd like to pay.", ar: "اختر طريقة الدفع." })}
                 </p>
 
-                <div className="mt-7 grid grid-cols-3 gap-2">
+                <div className={cx("mt-7 grid gap-2", DEMO ? "grid-cols-1" : "grid-cols-3")}>
                   {(
                     [
                       { key: "card", label: t("checkout.card"), icon: "card" },
                       { key: "wallet", label: t("checkout.wallet"), icon: "wallet" },
                       { key: "cod", label: t("checkout.codTab"), icon: "cash" },
                     ] as const
-                  ).map((p) => {
+                  )
+                    .filter((p) => !DEMO || p.key === "cod")
+                    .map((p) => {
                     const active = form.payment === p.key;
                     return (
                       <button
@@ -1214,13 +1218,15 @@ export function CheckoutClient() {
                 <span className="text-bone/55">{estimate}</span>
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY"].map((m) => (
-                  <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
-                    {m}
-                  </span>
-                ))}
-              </div>
+              {!DEMO && (
+                <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                  {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY"].map((m) => (
+                    <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
+                      {m}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="mt-4 flex items-center justify-between px-1 text-[10px] text-bone/60">

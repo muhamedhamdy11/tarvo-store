@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { BRAND, adjustProductStock, promoAmount, stockOf } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
@@ -83,9 +84,8 @@ function clean(value: unknown, max = 200) {
 }
 
 function orderId() {
-  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-  const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
-  return `TRV-${stamp}${rand}`;
+  // Cryptographically random (40-bit) — never derived from the clock.
+  return `TRV-${randomBytes(5).toString("hex").toUpperCase()}`;
 }
 
 async function uniqueOrderId() {
@@ -238,6 +238,16 @@ export async function POST(request: Request) {
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 
   const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase();
+
+  // Demo mode: cash on delivery only — never record a fake card/wallet
+  // order as if it were paid. Online methods unlock with the gateway.
+  if (mode === "demo" && payment !== "cod") {
+    return fail(
+      "Cash on delivery is the only payment method available right now.",
+      "الدفع عند الاستلام بس هو المتاح دلوقتي — الكارت والمحفظة لسه بيجهّزوا.",
+      503
+    );
+  }
 
   if (mode === "paymob") {
     return fail(

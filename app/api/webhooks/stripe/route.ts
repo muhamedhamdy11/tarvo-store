@@ -85,6 +85,23 @@ export async function POST(request: Request) {
   }
 
   if (event.type === "checkout.session.completed" && session?.payment_status === "paid") {
+    // Never trust the session alone: the amount Stripe collected must
+    // match this order's total (in cents) before we call it paid.
+    const expectedCents = Math.round(order.total * 100);
+    if (
+      typeof session.amount_total !== "number" ||
+      session.amount_total !== expectedCents
+    ) {
+      await appendAudit({
+        event: event.type,
+        stripeEvent: event.id,
+        orderId: order.id,
+        amount: session.amount_total,
+        expected: expectedCents,
+        result: "amount-mismatch",
+      });
+      return NextResponse.json({ received: true, mismatch: true });
+    }
     if (order.paymentStatus !== "paid") {
       const paid = await updateOrder(order.id, { paymentStatus: "paid" });
       await appendAudit({

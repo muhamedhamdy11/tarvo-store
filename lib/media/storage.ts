@@ -220,6 +220,25 @@ export async function storeImage(input: {
   if (input.bytes.length === 0) throw new Error("empty file");
   if (input.bytes.length > MAX_UPLOAD_BYTES) throw new Error("file too large");
 
+  // Verify the actual image format from the bytes themselves (Sharp
+  // sniffs magic bytes) — never trust the client-declared content type.
+  const EXPECTED_FORMAT: Record<string, string> = {
+    "image/jpeg": "jpeg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/avif": "avif",
+    "image/gif": "gif",
+  };
+  let detected: string | undefined;
+  try {
+    detected = (await sharp(input.bytes, { failOn: "none" }).metadata()).format;
+  } catch {
+    detected = undefined;
+  }
+  if (!detected || detected !== EXPECTED_FORMAT[contentType]) {
+    throw new Error("unsupported image type");
+  }
+
   const processed = await optimizeImage(input.bytes, contentType);
   const objectPath = `${safeFolder(input.folder)}/${objectName(processed.ext)}`;
   return storageConfigured()

@@ -4,7 +4,10 @@ import { listOrders } from "@/lib/orders/store";
 export const runtime = "nodejs";
 
 function cell(value: unknown) {
-  const text = value === null || value === undefined ? "" : String(value);
+  let text = value === null || value === undefined ? "" : String(value);
+  // Formula-injection guard: a customer name/address/note starting with
+  // =, +, -, @ or | must never execute as a formula when opened in Excel.
+  if (/^\s*[=+\-@|%]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 

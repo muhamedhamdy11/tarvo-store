@@ -142,7 +142,7 @@ export function Footer() {
 
           <div className="mt-6 flex flex-col gap-4 border-t border-bone/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY", "CASH"].map((m) => (
+              {["CASH"].map((m) => (
                 <span
                   key={m}
                   className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/55"
