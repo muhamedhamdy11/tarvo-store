@@ -619,7 +619,7 @@ export function AssistantWidget() {
               </button>
             </div>
           )}
-          <p className="pb-2.5 text-center text-[9px] tracking-[0.08em] text-bone/40">
+          <p className="pb-2.5 text-center text-[9px] tracking-[0.08em] text-bone/55">
             {ar ? "مساعدة صغيرة… ستايل أحلى" : "A little help. A better style."}
           </p>
         </div>

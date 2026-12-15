@@ -100,7 +100,7 @@ export function Faq() {
                 </>
               )}
             </h2>
-            <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/55">
+            <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/65">
               {lang === "ar"
                 ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب وهنرد عليك في نفس اليوم."
                 : "Can't find what you're looking for? Message us on WhatsApp and we'll reply the same day."}

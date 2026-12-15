@@ -70,16 +70,16 @@ export function Standard() {
               <div className="relative grid h-[380px] grid-cols-5 grid-rows-6 gap-2 md:h-[480px]">
                 <div className="tone relative col-span-3 row-span-6 overflow-hidden" style={{ "--tone": "#c4a582" } as React.CSSProperties}>
                   <Mark className="absolute start-1/2 top-1/2 h-[55%] w-[55%] -translate-x-1/2 -translate-y-1/2 text-ink/15 rtl:translate-x-1/2" strokeWidth={1} hole={false} />
-                  <span className="absolute start-4 top-4 text-[8.5px] tracking-[0.2em] text-ink/55 uppercase">
+                  <span className="absolute start-4 top-4 text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
                     Material study
                   </span>
-                  <span className="absolute bottom-4 start-4 text-[8.5px] tracking-[0.18em] text-ink/55 uppercase">
+                  <span className="absolute bottom-4 start-4 text-[8.5px] tracking-[0.18em] text-ink/65 uppercase">
                     01 / Twill — 240 GSM
                   </span>
                   <div className="absolute end-4 top-4 h-24 w-px bg-ink/20" />
                 </div>
                 <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#e8dfcf" } as React.CSSProperties}>
-                  <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-ink/50 uppercase">
+                  <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-ink/65 uppercase">
                     Bone jersey
                   </span>
                   <div className="absolute inset-x-3 bottom-3 flex gap-1">
@@ -116,7 +116,7 @@ export function Standard() {
                 <span className="num text-[11px] text-ink/60">{p.n}</span>
                 <h3 className="display text-[22px]">{t(p.key)}</h3>
               </div>
-              <p className="mt-2.5 max-w-xs text-[12.5px] leading-relaxed text-ink/55">
+              <p className="mt-2.5 max-w-xs text-[12.5px] leading-relaxed text-ink/65">
                 {t(p.copy)}
               </p>
             </div>

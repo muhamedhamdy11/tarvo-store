@@ -75,7 +75,7 @@ export function Collections() {
             <h2 className="font-sans text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.035em]">
               {t("collections.title")}
             </h2>
-            <p className="mt-2 text-[12.5px] text-ink/50">{t("collections.copy")}</p>
+            <p className="mt-2 text-[12.5px] text-ink/65">{t("collections.copy")}</p>
           </div>
           <Link
             href="/shop"

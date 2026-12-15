@@ -121,7 +121,7 @@ export function ProductCard({
               ))}
               <button
                 onClick={() => setPickSize(false)}
-                className="ms-1 px-2 text-[10px] text-ink/50 hover:text-ink"
+                className="ms-1 px-2 text-[10px] text-ink/65 hover:text-ink"
                 aria-label={t("common.close")}
               >
                 ✕
@@ -129,7 +129,7 @@ export function ProductCard({
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[9px] tracking-[0.18em] text-ink/55 uppercase">
+              <span className="text-[9px] tracking-[0.18em] text-ink/65 uppercase">
                 {product.sizes.length > 1
                   ? `${product.sizes.length} ${lang === "ar" ? "مقاسات" : "sizes"}`
                   : bi(product.subtitle)}

@@ -134,7 +134,7 @@ export default async function AdminTaviPage() {
                   <span className="min-w-0 flex-1 truncate text-bone/85">
                     {s.entries[s.entries.length - 1]?.user}
                   </span>
-                  <span className="text-[10px] uppercase tracking-[0.12em] text-bone/45">
+                  <span className="text-[10px] uppercase tracking-[0.12em] text-bone/60">
                     {s.latest.path}
                   </span>
                 </summary>
