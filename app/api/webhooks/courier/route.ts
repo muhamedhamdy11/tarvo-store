@@ -1,7 +1,8 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { appendAudit, getOrder, listOrders, updateOrder } from "@/lib/orders/store";
-import { sendStatusUpdateEmail } from "@/lib/orders/email";
+import { sendReviewRequestEmail, sendStatusUpdateEmail } from "@/lib/orders/email";
+import { syncStockForStatus } from "@/lib/orders/stock";
 import { appendNotification } from "@/lib/notifications/store";
 import { mapCourierStatus } from "@/lib/courier";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
@@ -73,16 +74,27 @@ export async function POST(request: Request) {
     courierUpdatedAt: now,
   };
 
-  const settleDelivered =
-    mapped === "delivered" && order.status !== "delivered";
-  const markShipped =
+  // Map the courier's status onto our lifecycle. Terminal orders (cancelled,
+  // returned) are never silently re-opened by a late courier ping.
+  const terminal = order.status === "cancelled" || order.status === "returned";
+  let targetStatus: Order["status"] | null = null;
+  if (mapped === "delivered" && order.status !== "delivered" && !terminal) {
+    targetStatus = "delivered";
+  } else if (
     (mapped === "in_transit" || mapped === "out_for_delivery") &&
-    (order.status === "new" || order.status === "packed");
+    ["new", "packed", "shipped"].includes(order.status)
+  ) {
+    targetStatus = "in_transit";
+  } else if (mapped === "returned" && !terminal) {
+    targetStatus = "returned";
+  }
 
   const next = await updateOrder(order.id, {
     shipment,
-    ...(settleDelivered ? { status: "delivered" as const } : {}),
-    ...(markShipped ? { status: "shipped" as const } : {}),
+    ...(targetStatus ? { status: targetStatus } : {}),
+    ...(targetStatus === "returned"
+      ? { returnInfo: { reason: "courier_return" as const, note: rawStatus, at: now } }
+      : {}),
   });
   if (!next) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
@@ -93,26 +105,37 @@ export async function POST(request: Request) {
     order: order.id,
     raw: rawStatus,
     mapped,
+    ...(targetStatus ? { statusFrom: order.status, statusTo: targetStatus } : {}),
   });
 
-  if (settleDelivered || markShipped) {
-    const newStatus = settleDelivered ? "delivered" : "shipped";
-    await sendStatusUpdateEmail(next, newStatus).catch(() => false);
+  if (targetStatus) {
+    await syncStockForStatus(order, order.status, targetStatus).catch((error) =>
+      console.error("[courier] stock sync failed", order.id, error)
+    );
+    await sendStatusUpdateEmail(next, targetStatus).catch(() => false);
     await appendNotification({
-      type: "status",
+      type: targetStatus === "returned" ? "return" : "status",
       title: {
-        en: `Courier update: order ${order.id} — ${mapped}`,
+        en: `Courier update: order ${order.id} — ${targetStatus}`,
         ar: `تحديث من شركة الشحن: الطلب ${order.id} — ${rawStatus}`,
       },
       link: `/admin/orders/${order.id}`,
     });
     fireAutomationEvent("order.status_changed", {
       from: order.status,
-      to: newStatus,
+      to: targetStatus,
       courierStatus: mapped,
       ...orderEventData(next),
     });
+    if (targetStatus === "delivered" && !next.reviewRequestedAt && next.mode !== "demo") {
+      const sent = await sendReviewRequestEmail(next).catch(() => false);
+      if (sent) {
+        await updateOrder(next.id, { reviewRequestedAt: new Date().toISOString() }).catch(
+          () => null
+        );
+      }
+    }
   }
 
-  return NextResponse.json({ ok: true, orderId: order.id, mapped });
+  return NextResponse.json({ ok: true, orderId: order.id, mapped, status: targetStatus });
 }

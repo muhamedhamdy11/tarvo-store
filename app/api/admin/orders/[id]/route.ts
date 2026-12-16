@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import { getAccountingState, saveAccountingState } from "@/lib/accounting/store";
 import { appendNotification } from "@/lib/notifications/store";
-import { sendCourierWebhook } from "@/lib/courier";
+import { attachCourierBooking, sendCourierWebhook } from "@/lib/courier";
 import {
   appendAudit,
   getOrder,
@@ -11,11 +11,18 @@ import {
 } from "@/lib/orders/store";
 import {
   sendOrderEmails,
+  sendReviewRequestEmail,
   sendStatusUpdateEmail,
 } from "@/lib/orders/email";
+import {
+  RETURN_REASONS,
+  type OrderReturnInfo,
+  type ReturnReason,
+} from "@/lib/orders/types";
+import { RETURN_REASON_COPY } from "@/lib/orders/protection";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
-import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
-import { adjustProductStock } from "@/lib/data";
+import { syncStockForStatus } from "@/lib/orders/stock";
+import type { OrderStatus } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
 
@@ -33,9 +40,9 @@ export async function POST(
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown };
+  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
   try {
-    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown };
+    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -188,35 +195,39 @@ export async function POST(
 
   const status = body.status;
   const changed = status !== order.status;
+
+  let returnInfo: OrderReturnInfo | undefined;
+  if (status === "returned") {
+    const reason = RETURN_REASONS.includes(body.returnReason as ReturnReason)
+      ? (body.returnReason as ReturnReason)
+      : "other";
+    const note =
+      typeof body.returnNote === "string" ? body.returnNote.trim().slice(0, 300) : "";
+    returnInfo = { reason, ...(note ? { note } : {}), at: new Date().toISOString() };
+  }
+
   const next = await updateOrder(order.id, {
     status,
     ...(shipment ? { shipment } : {}),
+    ...(returnInfo ? { returnInfo } : {}),
   });
   if (!next) {
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  // Stock symmetry: cancelling restores the reserved quantities, and
-  // un-cancelling reserves them again. Other transitions don't touch stock.
-  if (changed && (status === "cancelled" || order.status === "cancelled")) {
-    const direction = status === "cancelled" ? 1 : -1;
-    const state = await getCatalogState();
-    const adj = adjustProductStock(
-      state.products,
-      order.items.map((i) => ({
-        id: i.id,
-        size: i.size,
-        colorEn: i.color.en,
-        colorHex: i.hex,
-        qty: i.qty,
-      })),
-      direction as 1 | -1
+  // Stock symmetry across lifecycle changes (cancelled/returned release stock).
+  if (changed) {
+    await syncStockForStatus(order, order.status, status).catch((error) =>
+      console.error("[orders] stock restore failed", order.id, error)
     );
-    if (adj.changed) {
-      await saveCatalogState({ products: adj.products }).catch((error) =>
-        console.error("[orders] stock restore failed", order.id, error)
-      );
-    }
+  }
+
+  // When handing the order to the courier, book the shipment with the
+  // configured provider (if any) so the tracking number is saved before the
+  // customer email goes out. Never blocks the status change on failure.
+  let current = next;
+  if (changed && status === "shipped") {
+    current = await attachCourierBooking(next);
   }
 
   let emailed = false;
@@ -224,47 +235,78 @@ export async function POST(
     changed &&
     (status === "packed" ||
       status === "shipped" ||
+      status === "in_transit" ||
       status === "delivered" ||
+      status === "returned" ||
       status === "cancelled")
   ) {
-    emailed = await sendStatusUpdateEmail(next, status);
+    emailed = await sendStatusUpdateEmail(current, status);
   }
 
   if (changed && status === "shipped") {
-    await sendCourierWebhook(next).catch(() => false);
+    await sendCourierWebhook(current).catch(() => false);
   }
 
-  await appendAudit({ action: "status", order: order.id, from: order.status, to: status, emailed });
+  // Automatic review invite — once, when the order is first marked delivered.
+  let reviewRequested = false;
+  if (changed && status === "delivered" && !current.reviewRequestedAt && current.mode !== "demo") {
+    const sent = await sendReviewRequestEmail(current);
+    if (sent) {
+      reviewRequested = true;
+      await updateOrder(current.id, { reviewRequestedAt: new Date().toISOString() }).catch(
+        () => null
+      );
+      current = { ...current, reviewRequestedAt: new Date().toISOString() };
+    }
+  }
+
+  await appendAudit({
+    action: "status",
+    order: order.id,
+    from: order.status,
+    to: status,
+    emailed,
+    ...(returnInfo ? { returnReason: returnInfo.reason } : {}),
+    ...(reviewRequested ? { reviewRequested: true } : {}),
+  });
 
   if (changed) {
     const STATUS_AR: Record<string, string> = {
       new: "تم استلام الطلب",
       packed: "قيد التجهيز عندنا",
-      shipped: "مع شركة الشحن",
+      shipped: "مستلم من المندوب",
+      in_transit: "في الطريق",
       delivered: "تم التسليم",
+      returned: "مرتجع",
       cancelled: "تم الإلغاء",
     };
     const STATUS_EN: Record<string, string> = {
       new: "received",
       packed: "being prepared",
-      shipped: "with the courier",
+      shipped: "picked up by the courier",
+      in_transit: "on the way",
       delivered: "delivered",
+      returned: "returned",
       cancelled: "cancelled",
     };
     await appendNotification({
-      type: "status",
+      type: status === "returned" ? "return" : "status",
       title: {
         en: `Order ${order.id} is now ${STATUS_EN[status] ?? status}`,
         ar: `الطلب ${order.id} بقى: ${STATUS_AR[status] ?? status}`,
       },
+      body: returnInfo
+        ? `${RETURN_REASON_COPY[returnInfo.reason]?.ar ?? returnInfo.reason}${returnInfo.note ? ` · ${returnInfo.note}` : ""}`
+        : undefined,
       link: `/admin/orders/${order.id}`,
     });
     fireAutomationEvent("order.status_changed", {
       from: order.status,
       to: status,
-      ...orderEventData(next),
+      ...(returnInfo ? { returnReason: returnInfo.reason } : {}),
+      ...orderEventData(current),
     });
   }
 
-  return NextResponse.json({ ok: true, order: next, emailed });
+  return NextResponse.json({ ok: true, order: current, emailed, reviewRequested });
 }

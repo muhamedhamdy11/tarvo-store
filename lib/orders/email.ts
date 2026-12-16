@@ -8,8 +8,10 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace
 const STATUS_LABEL: Record<OrderStatus, { en: string; ar: string }> = {
   new: { en: "Order received", ar: "تم استلام الطلب" },
   packed: { en: "Being prepared", ar: "قيد التجهيز" },
-  shipped: { en: "With the courier", ar: "مع شركة الشحن" },
+  shipped: { en: "Picked up by the courier", ar: "مستلم من المندوب" },
+  in_transit: { en: "On the way", ar: "في الطريق" },
   delivered: { en: "Delivered", ar: "تم التوصيل" },
+  returned: { en: "Returned", ar: "مرتجع" },
   cancelled: { en: "Cancelled", ar: "ملغي" },
 };
 
@@ -322,37 +324,53 @@ export function statusEmail(order: Order, status: OrderStatus) {
   const title =
     status === "shipped"
       ? order.lang === "ar"
-        ? "طلبك مع شركة الشحن."
-        : "Your order is with the courier."
-      : status === "delivered"
+        ? "المندوب استلم طلبك."
+        : "The courier has your order."
+      : status === "in_transit"
         ? order.lang === "ar"
-          ? "أوردرك وصل."
-          : "Your order has arrived."
-        : status === "cancelled"
+          ? "طلبك في الطريق إليك."
+          : "Your order is on the way."
+        : status === "delivered"
           ? order.lang === "ar"
-            ? "أوردرك اتلغى."
-            : "Your order was cancelled."
-          : `${label}.`;
+            ? "أوردرك وصل."
+            : "Your order has arrived."
+          : status === "returned"
+            ? order.lang === "ar"
+              ? "الطلب رجع لنا."
+              : "Your order was returned."
+            : status === "cancelled"
+              ? order.lang === "ar"
+                ? "أوردرك اتلغى."
+                : "Your order was cancelled."
+              : `${label}.`;
   const body =
     status === "shipped"
       ? order.lang === "ar"
-        ? "سلمنا طلبك لشركة الشحن، وهيتواصل معاك المندوب في أقرب وقت قبل التسليم."
-        : "We handed your order to the courier company — they'll contact you very soon before delivery."
-      : status === "delivered"
+        ? "المندوب استلم طلبك من عندنا، وهيتواصل معاك قبل التسليم."
+        : "The courier picked up your order from us — they'll contact you before delivery."
+      : status === "in_transit"
         ? order.lang === "ar"
-          ? "نتمنى تعجبك. لو محتاج استبدال، عندك ١٤ يوم."
-          : "We hope you love it. If something isn't right, you have 14 days."
-        : status === "cancelled"
+          ? "طلبك خرج للتوصيل. خلّي موبايلك معاك — المندوب هيتصل بيك قبل ما يوصل."
+          : "Your order is out for delivery. Keep your phone close — the courier will call before arriving."
+        : status === "delivered"
           ? order.lang === "ar"
-            ? "لو ده مش متوقع، رد على الإيميل ده وفريقنا هيتابع."
-            : "If this wasn't expected, reply to this email and we'll sort it."
-          : status === "packed"
+            ? "نتمنى تعجبك. لو محتاج استبدال، عندك ١٤ يوم."
+            : "We hope you love it. If something isn't right, you have 14 days."
+          : status === "returned"
             ? order.lang === "ar"
-              ? "بنجهز القطع بتاعتك دلوقتي عندنا، وأول ما تتحرك هنحدّثك هنا."
-              : "We're preparing your pieces now — we'll update you as soon as it moves."
-            : order.lang === "ar"
-              ? "حالة أوردرك اتحدثت."
-              : "Your order status has been updated.";
+              ? "الطلب رجع لنا ومفيش أي مبلغ اتخصم. لو لسه عايزه كلمنا على واتساب ونرتّبلك توصيل جديد."
+              : "The order came back to us and nothing was charged. If you'd still like it, message us on WhatsApp and we'll arrange a new delivery."
+            : status === "cancelled"
+              ? order.lang === "ar"
+                ? "لو ده مش متوقع، رد على الإيميل ده وفريقنا هيتابع."
+                : "If this wasn't expected, reply to this email and we'll sort it."
+              : status === "packed"
+                ? order.lang === "ar"
+                  ? "بنجهز القطع بتاعتك دلوقتي عندنا، وأول ما تتحرك هنحدّثك هنا."
+                  : "We're preparing your pieces now — we'll update you as soon as it moves."
+                : order.lang === "ar"
+                  ? "حالة أوردرك اتحدثت."
+                  : "Your order status has been updated.";
 
   const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}&email=${encodeURIComponent(order.customer.email)}`;
   const ship = order.shipment;
@@ -454,6 +472,74 @@ export async function sendStatusUpdateEmail(order: Order, status: OrderStatus) {
     return await send(order.customer.email, statusEmail(order, status));
   } catch (error) {
     console.error("[orders] status email failed", error);
+    return false;
+  }
+}
+
+export function emailConfigured(): boolean {
+  return Boolean(process.env.RESEND_API_KEY && process.env.ORDER_EMAIL_FROM);
+}
+
+/** Generic transactional send (daily digest, alerts). */
+export async function sendEmail(
+  to: string,
+  mail: { subject: string; html: string; text: string },
+  replyTo?: string
+): Promise<boolean> {
+  if (!emailConfigured()) return false;
+  try {
+    return await send(to, mail, replyTo);
+  } catch (error) {
+    console.error("[orders] email send failed", error);
+    return false;
+  }
+}
+
+/**
+ * Automatic review invite sent once, when the order is marked delivered.
+ * Links to the first piece's product page with the order number + email
+ * pre-filled so the review is verified and publishes instantly.
+ */
+export function reviewRequestEmail(order: Order) {
+  const ar = order.lang === "ar";
+  const slug = order.items[0]?.slug ?? "";
+  const first = order.items[0];
+  const productName = first ? langName(order.lang, first.name) : "";
+  const link = slug
+    ? `${SITE}/product/${encodeURIComponent(slug)}?reviewOrder=${encodeURIComponent(order.id)}&reviewEmail=${encodeURIComponent(order.customer.email)}#reviews`
+    : `${SITE}/orders`;
+  const subject = ar
+    ? `إيه رأيك في طلبك ${order.id}؟ — TARVO`
+    : `How was your order ${order.id}? — TARVO`;
+  const intro = ar
+    ? `نتمنى تكون القطعة عجبتك. رأيك بيساعدنا نطوّر الخامات والمقاسات، وبيريّح اللي جاي بعدك.`
+    : `We hope you're loving your pieces. Your honest review helps us improve and helps the next customer choose.`;
+  const cta = ar ? "اكتب رأيك في دقيقة" : "Leave a review in a minute";
+  const hint = ar
+    ? "رقم الطلب وإيميلك هيتحطوا لوحدهم — تقييمك هيظهر بعلامة «موثّق» على طول."
+    : "Your order number and email are pre-filled — your review appears instantly with a Verified badge.";
+  const html = `<!doctype html><html dir="${ar ? "rtl" : "ltr"}" lang="${ar ? "ar" : "en"}"><body style="margin:0;background:#efe9de;padding:28px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#f6f2ea;border:1px solid #e2dbce">
+    <tr><td style="background:#08080a;padding:24px 26px;color:#efe9de;font:600 17px/1 Georgia,serif;letter-spacing:.28em">TARVO</td></tr>
+    <tr><td style="padding:28px 26px">
+      <h1 style="margin:0;font:400 28px/1.15 Georgia,serif;color:#08080a">${ar ? "رأيك يفرق معانا." : "Your review matters."}</h1>
+      <p style="margin:12px 0 0;font:400 13.5px/1.7 Helvetica,Arial,sans-serif;color:#5c564c">${esc(intro)}</p>
+      <p style="margin:14px 0 0;font:400 12px/1.6 Helvetica,Arial,sans-serif;color:#8a8275">${esc(productName)} · ${esc(order.id)}</p>
+      <p style="margin:20px 0 0"><a href="${link}" style="display:inline-block;background:#08080a;color:#efe9de;text-decoration:none;padding:13px 22px;font:500 10px/1 Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase">${esc(cta)}</a></p>
+      <p style="margin:10px 0 0;font:400 11px/1.6 Helvetica,Arial,sans-serif;color:#8a8275">${esc(hint)}</p>
+    </td></tr>
+  </table>
+</body></html>`;
+  const text = `${productName} · ${order.id}\n${intro}\n\n${cta}: ${link}\n${hint}`;
+  return { subject, html, text };
+}
+
+export async function sendReviewRequestEmail(order: Order): Promise<boolean> {
+  if (!emailConfigured()) return false;
+  try {
+    return await send(order.customer.email, reviewRequestEmail(order));
+  } catch (error) {
+    console.error("[orders] review request email failed", error);
     return false;
   }
 }

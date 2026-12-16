@@ -40,6 +40,8 @@ export function SizeGuide({
   const rows = (settings?.sizeGuide?.[kind] ?? SIZES_GUIDE[kind]) as Array<Record<string, string>>;
   const secondary = kind === "tops" ? "chest" : "waist";
   const tertiary = kind === "tops" ? "length" : "inseam";
+  const showHip =
+    kind === "bottoms" && rows.some((r) => (r.hip ?? "").trim() !== "");
 
   const suggestSize = () => {
     const h = Number(heightStr);
@@ -173,6 +175,11 @@ export function SizeGuide({
                 <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                   {t(`size.${secondary}` as "size.chest")}
                 </th>
+                {showHip && (
+                  <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                    {t("size.hip")}
+                  </th>
+                )}
                 <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                   {t(`size.${tertiary}` as "size.length")}
                 </th>
@@ -185,6 +192,11 @@ export function SizeGuide({
                   <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
                     {row[secondary]}
                   </td>
+                  {showHip && (
+                    <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
+                      {row.hip || "—"}
+                    </td>
+                  )}
                   <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
                     {row[tertiary]}
                   </td>

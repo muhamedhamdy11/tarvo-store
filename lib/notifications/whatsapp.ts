@@ -48,23 +48,33 @@ async function sendViaCallMeBot(text: string, apiKey: string, to: string): Promi
   return true;
 }
 
-export async function sendOwnerWhatsApp(text: string): Promise<void> {
+export function whatsappConfigured(): boolean {
+  const hasMeta = Boolean(
+    process.env.WHATSAPP_TOKEN?.trim() && process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()
+  );
+  const hasCallMeBot = Boolean(process.env.CALLMEBOT_API_KEY?.trim());
+  return hasMeta || hasCallMeBot;
+}
+
+export async function sendOwnerWhatsApp(text: string): Promise<boolean> {
   const to = (process.env.WHATSAPP_OWNER_NUMBER || "201104436579").replace(/\D/g, "");
-  if (!to) return;
+  if (!to) return false;
 
   const token = process.env.WHATSAPP_TOKEN?.trim();
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   if (token && phoneId) {
-    await sendViaMeta(text, token, phoneId, to).catch((e) =>
-      console.error("[whatsapp] meta send error", e)
-    );
-    return;
+    return sendViaMeta(text, token, phoneId, to).catch((e) => {
+      console.error("[whatsapp] meta send error", e);
+      return false;
+    });
   }
 
   const callMeBotKey = process.env.CALLMEBOT_API_KEY?.trim();
   if (callMeBotKey) {
-    await sendViaCallMeBot(text, callMeBotKey, to).catch((e) =>
-      console.error("[whatsapp] callmebot send error", e)
-    );
+    return sendViaCallMeBot(text, callMeBotKey, to).catch((e) => {
+      console.error("[whatsapp] callmebot send error", e);
+      return false;
+    });
   }
+  return false;
 }

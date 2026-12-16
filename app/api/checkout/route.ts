@@ -3,9 +3,11 @@ import { NextResponse } from "next/server";
 import { BRAND, adjustProductStock, promoAmount, stockOf } from "@/lib/data";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
-import { createOrder, findOrderByIdempotencyKey, getOrder, makeOrderId, updateOrder } from "@/lib/orders/store";
+import { createOrder, findOrderByIdempotencyKey, getOrder, listOrders, makeOrderId, updateOrder } from "@/lib/orders/store";
+import { evaluateOrder, resolveProtection, riskFlagLabels } from "@/lib/orders/protection";
 import { sendOrderEmails } from "@/lib/orders/email";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
+import { createPaymobPayment, paymobConfigured } from "@/lib/payments/paymob";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
@@ -249,12 +251,19 @@ export async function POST(request: Request) {
     );
   }
 
-  if (mode === "paymob") {
-    return fail(
-      "Paymob keys are not configured. Add PAYMOB_API_KEY, integration IDs and iframe ID, then implement the Paymob flow in app/api/checkout/route.ts.",
-      "بوابة paymob مش متظبطة. ضيف مفاتيح paymob وإعدادات التاجر الأول.",
-      503
-    );
+  if (mode === "paymob" && payment !== "cod") {
+    const method = payment === "wallet" ? "wallet" : "card";
+    if (!paymobConfigured(method)) {
+      return fail(
+        method === "card"
+          ? "Card payment is not configured yet. Add PAYMOB_INTEGRATION_ID_CARD and PAYMOB_IFRAME_ID."
+          : "Wallet payment is not configured yet. Add PAYMOB_INTEGRATION_ID_WALLET.",
+        method === "card"
+          ? "الدفع بالكارت لسه مش متظبط. ضيف إعدادات Paymob للكارت الأول."
+          : "الدفع بالمحفظة لسه مش متظبط. ضيف إعدادات Paymob للمحفظة الأول.",
+        503
+      );
+    }
   }
 
   if (mode === "stripe" && !process.env.STRIPE_SECRET_KEY) {
@@ -269,6 +278,25 @@ export async function POST(request: Request) {
   // Cash on delivery is real money collected by the courier — it is never a
   // demo order even while online payments still run in demo mode.
   const orderMode = payment === "cod" ? "cod" : mode;
+
+  // Order-protection engine: blacklist refuses the order outright; softer
+  // rules flag it and alert the owner immediately (order still goes through).
+  const protection = evaluateOrder({
+    orders: await listOrders(2000).catch(() => []),
+    customer: { phone, email },
+    payment,
+    total,
+    items,
+    config: resolveProtection(catalogState.settings),
+  });
+  if (protection.blocked) {
+    return fail(
+      "We couldn't accept this order. Please message us on WhatsApp and we'll help you complete it.",
+      "مقدرناش نقبل الطلب ده. كلّمنا على واتساب وهنساعدك تكمّله.",
+      403
+    );
+  }
+  const risk = protection.risk;
 
   const createOnce = async (): Promise<Order> => {
     const oid = await uniqueOrderId();
@@ -296,6 +324,7 @@ export async function POST(request: Request) {
       total,
       emails: { customer: false, owner: false },
       statusHistory: [{ status: "new", at: createdAt }],
+      ...(risk ? { risk } : {}),
     };
     await createOrder(ord);
     // One catalog save for both side-effects: promo usage + stock reserve.
@@ -332,6 +361,17 @@ export async function POST(request: Request) {
       body: `${first} ${last} · ${phone}`,
       link: `/admin/orders/${oid}`,
     });
+    if (risk) {
+      await appendNotification({
+        type: "risk",
+        title: {
+          en: `Order ${oid} needs a quick check — ${total} EGP`,
+          ar: `الأوردر ${oid} محتاج مراجعة سريعة — ${total} ج.م`,
+        },
+        body: `${first} ${last} · ${phone} — ${riskFlagLabels(risk.flags, "ar").join(" · ")}`,
+        link: `/admin/orders/${oid}`,
+      });
+    }
     return ord;
   };
 
@@ -404,7 +444,7 @@ export async function POST(request: Request) {
         mode: orderMode,
       };
 
-  if (mode === "stripe" && !duplicate) {
+  if (mode === "stripe" && payment !== "cod" && !duplicate) {
     const key = process.env.STRIPE_SECRET_KEY;
     const origin =
       process.env.NEXT_PUBLIC_SITE_URL ||
@@ -454,6 +494,33 @@ export async function POST(request: Request) {
         502
       );
     }
+  }
+
+  // Paymob (cards + mobile wallets): redirect to the Paymob iframe/wallet
+  // URL. The order is only marked paid when the signed webhook confirms the
+  // amount — same rule as Stripe above.
+  if (mode === "paymob" && payment !== "cod" && !duplicate) {
+    const method = payment === "wallet" ? "wallet" : "card";
+    const pay = await createPaymobPayment(order, method);
+    if (!pay.ok) {
+      return fail(
+        pay.code === "network"
+          ? "Payment provider unreachable. Please try again in a moment."
+          : "Payment could not be started. Please try again or choose another method.",
+        pay.code === "network"
+          ? "بوابة الدفع مش متاحة دلوقتي. جرب تاني بعد شوية."
+          : "مقدرناش نبدأ عملية الدفع. جرب تاني أو اختار طريقة دفع تانية.",
+        502
+      );
+    }
+    return NextResponse.json({
+      ok: true,
+      orderId: id,
+      mode: "paymob",
+      paymentStatus: order.paymentStatus,
+      checkoutUrl: pay.redirectUrl,
+      snapshot,
+    });
   }
 
   let emailed = false;

@@ -100,7 +100,7 @@ export type StoreSettings = {
   texts?: { ar?: Record<string, string>; en?: Record<string, string> };
   sizeGuide?: {
     tops?: Array<{ size: string; chest: string; length: string }>;
-    bottoms?: Array<{ size: string; waist: string; inseam: string }>;
+    bottoms?: Array<{ size: string; waist: string; inseam: string; hip?: string }>;
   };
   homeImages?: {
     heroSlides?: string[];
@@ -125,6 +125,31 @@ export type StoreSettings = {
   /** Outgoing automation webhook (owner-provided URL, e.g. Make/n8n). */
   automationWebhookUrl?: string;
   automationWebhookSecret?: string;
+  /** Order-protection rules (blacklist, COD caps, repeat detection). */
+  protection?: ProtectionConfig;
+  /** Where the daily digest email goes (falls back to ORDER_NOTIFY_EMAIL). */
+  digestEmail?: string;
+};
+
+export type ProtectionConfig = {
+  enabled: boolean;
+  /** Max COD order total for a customer with no previous orders. 0 = off. */
+  firstOrderCodCap: number;
+  /** COD orders at or above this total are flagged for a quick call. 0 = off. */
+  highValueCod: number;
+  repeatWindowDays: number;
+  repeatThreshold: number;
+  /** Normalised phones / lowercased emails — orders from these are refused. */
+  blacklist: string[];
+};
+
+export const DEFAULT_PROTECTION: ProtectionConfig = {
+  enabled: true,
+  firstOrderCodCap: 2500,
+  highValueCod: 4000,
+  repeatWindowDays: 7,
+  repeatThreshold: 3,
+  blacklist: [],
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {

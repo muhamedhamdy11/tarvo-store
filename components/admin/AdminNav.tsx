@@ -11,8 +11,10 @@ const ITEMS = [
   { href: "/admin/catalog", ar: "المنتجات", en: "Products" },
   { href: "/admin/stock", ar: "المخزون", en: "Stock" },
   { href: "/admin/orders", ar: "الأوردرات", en: "Orders" },
+  { href: "/admin/settlements", ar: "تسويات الشحن", en: "COD settlement" },
   { href: "/admin/accounting", ar: "الحسابات", en: "Accounting" },
   { href: "/admin/reviews", ar: "التقييمات", en: "Reviews" },
+  { href: "/admin/protection", ar: "الحماية والملخص", en: "Protection" },
   { href: "/admin/tavi", ar: "محادثات TAVI", en: "TAVI chats" },
   { href: "/admin/settings", ar: "الإعدادات", en: "Settings" },
 ] as const;

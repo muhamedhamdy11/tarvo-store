@@ -11,6 +11,7 @@ import { computeOrderProfit } from "@/lib/orders/profit";
 import { Mark } from "@/components/Logo";
 import { ProductVisual } from "@/components/ProductVisual";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
+import { riskFlagLabels, RETURN_REASON_COPY } from "@/lib/orders/protection";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { getOrder } from "@/lib/orders/store";
 import { getAccountingState } from "@/lib/accounting/store";
@@ -169,7 +170,9 @@ export default async function AdminOrderPage({
               className={`rounded-full border px-3 py-1.5 text-[8.5px] tracking-[0.12em] uppercase ${
                 order.status === "cancelled"
                   ? "border-bone/15 text-bone/60"
-                  : "border-sand/35 text-sand"
+                  : order.status === "returned"
+                    ? "border-[#e0a08c]/40 text-[#e0a08c]"
+                    : "border-sand/35 text-sand"
               }`}
             >
               {c.statusLabels[order.status]}
@@ -181,7 +184,7 @@ export default async function AdminOrderPage({
               {c.paymentLabels[order.payment]}
             </span>
             <PrintButton label={c.printSlip} />
-            {waHref && order.status !== "cancelled" && (
+            {waHref && order.status !== "cancelled" && order.status !== "returned" && (
               <a
                 href={waHref}
                 target="_blank"
@@ -406,10 +409,36 @@ export default async function AdminOrderPage({
                   {c.profitCostUnknown}
                 </p>
               )}
-              {(order.mode === "demo" || order.status === "cancelled") && (
+              {(order.mode === "demo" ||
+                order.status === "cancelled" ||
+                order.status === "returned") && (
                 <p className="mt-2 text-[10.5px] text-bone/60">{c.profitExcluded}</p>
               )}
             </div>
+
+            {order.risk ? (
+              <div className="border border-[#e0a08c]/40 bg-[#e0a08c]/[0.05] p-5 md:p-6">
+                <p className="text-[9px] tracking-[0.2em] text-[#e0a08c] uppercase">
+                  {c.riskTitle}
+                </p>
+                <p className="mt-3 text-[13px] text-bone/85">
+                  {order.risk.level === "high" ? c.riskHigh : c.riskWatch}
+                </p>
+                <ul className="mt-3 space-y-1.5">
+                  {riskFlagLabels(order.risk.flags, lang).map((label, i) => (
+                    <li key={i} className="text-[11.5px] leading-relaxed text-bone/75">
+                      • {label}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[10.5px] leading-relaxed text-bone/60">{c.riskHint}</p>
+              </div>
+            ) : order.status !== "cancelled" && order.mode !== "demo" ? (
+              <div className="border border-bone/12 bg-[#0b0b0e] px-5 py-4 md:px-6">
+                <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">{c.riskTitle}</p>
+                <p className="mt-2 text-[11px] text-bone/60">{c.riskClear}</p>
+              </div>
+            ) : null}
 
             <OrderCustomerEditor
               orderId={order.id}
@@ -429,6 +458,7 @@ export default async function AdminOrderPage({
               collectedLabel={collectedLabel}
               accounts={accState.accounts}
               initialShipment={order.shipment}
+              initialReturnInfo={order.returnInfo}
               statusHistory={(order.statusHistory ?? [
                 { status: order.status, at: order.createdAt },
               ]).map((e) => ({ status: e.status, atLabel: fmtWhen(e.at) }))}

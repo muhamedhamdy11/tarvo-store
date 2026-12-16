@@ -102,8 +102,10 @@ export const trackLookupError = (lang: Lang) =>
 const STATUS_LABEL: Record<string, { ar: string; en: string }> = {
   new: { ar: "تم استلام الطلب", en: "Received" },
   packed: { ar: "قيد التجهيز عندنا", en: "Being prepared" },
-  shipped: { ar: "مع شركة الشحن", en: "With the courier" },
+  shipped: { ar: "مستلم من المندوب", en: "Picked up by the courier" },
+  in_transit: { ar: "في الطريق إليك", en: "On the way" },
   delivered: { ar: "تم التوصيل", en: "Delivered" },
+  returned: { ar: "مرتجع", en: "Returned" },
   cancelled: { ar: "تم الإلغاء", en: "Cancelled" },
 };
 

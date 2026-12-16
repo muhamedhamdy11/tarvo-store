@@ -6,14 +6,17 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import {
   CATEGORIES,
   DEFAULT_PROMOS,
+  DEFAULT_PROTECTION,
   DEFAULT_SETTINGS,
   EDITABLE_TEXT_KEYS,
   PRODUCTS,
   type CategoryDef,
   type Product,
   type PromoDef,
+  type ProtectionConfig,
   type StoreSettings,
 } from "@/lib/data";
+import { normalizeBlacklistEntry } from "@/lib/orders/phone";
 
 /**
  * Catalog store (products, storefront categories and promo codes — all
@@ -290,6 +293,35 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     typeof o.automationWebhookSecret === "string"
       ? o.automationWebhookSecret.replace(/\s+/g, "").slice(0, 120)
       : "";
+  const digestEmail =
+    typeof o.digestEmail === "string" ? o.digestEmail.trim().toLowerCase().slice(0, 160) : "";
+  const protRaw =
+    o.protection && typeof o.protection === "object"
+      ? (o.protection as Record<string, unknown>)
+      : {};
+  const protNum = (v: unknown, fallback: number, min: number, max: number) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  };
+  const blacklistRaw = Array.isArray(protRaw.blacklist) ? protRaw.blacklist.slice(0, 500) : [];
+  const blacklistSeen = new Set<string>();
+  const blacklist: string[] = [];
+  for (const entry of blacklistRaw) {
+    if (typeof entry !== "string") continue;
+    const norm = normalizeBlacklistEntry(entry);
+    if (!norm || blacklistSeen.has(norm)) continue;
+    blacklistSeen.add(norm);
+    blacklist.push(norm);
+  }
+  const protection: ProtectionConfig = {
+    enabled: protRaw.enabled !== false,
+    firstOrderCodCap: protNum(protRaw.firstOrderCodCap, DEFAULT_PROTECTION.firstOrderCodCap, 0, 1_000_000),
+    highValueCod: protNum(protRaw.highValueCod, DEFAULT_PROTECTION.highValueCod, 0, 1_000_000),
+    repeatWindowDays: protNum(protRaw.repeatWindowDays, DEFAULT_PROTECTION.repeatWindowDays, 1, 90),
+    repeatThreshold: protNum(protRaw.repeatThreshold, DEFAULT_PROTECTION.repeatThreshold, 2, 20),
+    blacklist,
+  };
   const textsRaw =
     o.texts && typeof o.texts === "object" ? (o.texts as Record<string, unknown>) : {};
   const pickTexts = (lang: "ar" | "en") => {
@@ -418,7 +450,7 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     return out;
   };
   const sgTops = cleanRows(sgRaw.tops, ["chest", "length"]);
-  const sgBottoms = cleanRows(sgRaw.bottoms, ["waist", "inseam"]);
+  const sgBottoms = cleanRows(sgRaw.bottoms, ["waist", "inseam", "hip"]);
   const imgRaw =
     o.homeImages && typeof o.homeImages === "object"
       ? (o.homeImages as Record<string, unknown>)
@@ -462,6 +494,8 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     ...(matOut.length ? { materials: matOut } : {}),
     ...(automationUrl ? { automationWebhookUrl: automationUrl } : {}),
     ...(automationUrl && automationSecret ? { automationWebhookSecret: automationSecret } : {}),
+    ...(protection ? { protection } : {}),
+    ...(digestEmail && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(digestEmail) ? { digestEmail } : {}),
   };
 }
 

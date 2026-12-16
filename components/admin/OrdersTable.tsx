@@ -13,6 +13,8 @@ type Row = {
   total: number;
   status: OrderStatus;
   itemsCount: number;
+  risk?: { level: "watch" | "high"; flags: string[] };
+  returnInfo?: { reason: string };
 };
 
 const L = {
@@ -32,7 +34,15 @@ const L = {
   },
 } as const;
 
-const STATUSES: OrderStatus[] = ["new", "packed", "shipped", "delivered", "cancelled"];
+const STATUSES: OrderStatus[] = [
+  "new",
+  "packed",
+  "shipped",
+  "in_transit",
+  "delivered",
+  "returned",
+  "cancelled",
+];
 
 export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }) {
   const c = ADMIN_COPY[lang];
@@ -130,7 +140,23 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                   href={`/admin/orders/${order.id}`}
                   className="group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 border-b border-bone/10 py-4 transition hover:bg-bone/[0.02] md:grid-cols-[120px_1fr_150px_110px_130px_72px] md:py-3.5"
                 >
-                  <span className="num text-[11px] tabular-nums text-sand">{order.id}</span>
+                  <span className="num text-[11px] tabular-nums text-sand">
+                    <span className="inline-flex items-center gap-1.5">
+                      {order.risk && (
+                        <span
+                          title={
+                            order.risk.level === "high"
+                              ? "High risk"
+                              : "Check order"
+                          }
+                          className={`inline-block h-2 w-2 shrink-0 rounded-full ${
+                            order.risk.level === "high" ? "bg-[#e0a08c]" : "bg-sand"
+                          }`}
+                        />
+                      )}
+                      {order.id}
+                    </span>
+                  </span>
                   <span className="min-w-0 md:order-none">
                     <span className="block truncate text-[12.5px] text-bone/80">
                       {order.customer.first} {order.customer.last}
@@ -138,6 +164,11 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                     <span className="block truncate text-[10px] text-bone/55">
                       {order.customer.governorate} · {order.itemsCount}{" "}
                       {c.items.toLowerCase()}
+                      {order.risk
+                        ? ` · ${
+                            order.risk.flags.length
+                          } ${lang === "ar" ? "تنبيه" : "flag(s)"}`
+                        : ""}
                     </span>
                   </span>
                   <span className="num hidden text-[10.5px] tabular-nums text-bone/65 md:block">
@@ -155,9 +186,13 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                       className={`inline-block rounded-full border px-2 py-1 text-[8px] tracking-[0.1em] uppercase ${
                         order.status === "cancelled"
                           ? "border-bone/15 text-bone/55"
-                          : order.status === "delivered" || order.status === "shipped"
-                            ? "border-sand/35 text-sand"
-                            : "border-bone/20 text-bone/60"
+                          : order.status === "returned"
+                            ? "border-[#e0a08c]/40 text-[#e0a08c]"
+                            : order.status === "delivered" ||
+                                order.status === "shipped" ||
+                                order.status === "in_transit"
+                              ? "border-sand/35 text-sand"
+                              : "border-bone/20 text-bone/60"
                       }`}
                     >
                       {c.statusLabels[order.status]}

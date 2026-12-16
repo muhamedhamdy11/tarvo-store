@@ -99,6 +99,8 @@ export function orderEventData(order: {
   customer: { first: string; last: string; phone: string; email: string; city: string; governorate: string };
   items: Array<{ id: string; name: { ar: string; en: string }; size: string; color: { ar: string; en: string }; qty: number; price: number }>;
   shipment?: { carrier?: string; trackingNumber?: string; trackingUrl?: string } | null;
+  risk?: { level: string; flags: string[] } | null;
+  returnInfo?: { reason: string; note?: string } | null;
   whatsappOptIn?: boolean;
 }) {
   return {
@@ -129,5 +131,7 @@ export function orderEventData(order: {
       price: i.price,
     })),
     shipment: order.shipment ?? null,
+    risk: order.risk ? { level: order.risk.level, flags: order.risk.flags } : null,
+    returnReason: order.returnInfo?.reason ?? null,
   };
 }

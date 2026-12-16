@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import { appendAudit, getOrder, updateOrder } from "@/lib/orders/store";
 import { sendStatusUpdateEmail } from "@/lib/orders/email";
-import { sendCourierWebhook } from "@/lib/courier";
+import { attachCourierBooking, sendCourierWebhook } from "@/lib/courier";
 import { appendNotification } from "@/lib/notifications/store";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 
@@ -88,12 +88,13 @@ export async function POST(request: Request) {
       skipped.push({ id, reason: "not_found" });
       continue;
     }
-    await sendStatusUpdateEmail(next, "shipped").catch(() => false);
-    await sendCourierWebhook(next).catch(() => false);
+    const booked = await attachCourierBooking(next);
+    await sendStatusUpdateEmail(booked, "shipped").catch(() => false);
+    await sendCourierWebhook(booked).catch(() => false);
     fireAutomationEvent("order.status_changed", {
       from: "packed",
       to: "shipped",
-      ...orderEventData(next),
+      ...orderEventData(booked),
     });
     updated.push(order.id);
   }

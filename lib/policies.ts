@@ -127,7 +127,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
           },
           {
             en: "Need to change your address or phone number? Message us on WhatsApp before dispatch and we will update it at no cost.",
-            ar: "تحتاج إلى تعديل العنوان أو رقم الهاتف؟ راسلنا على واتساب قبل الشحن وسنحدّثهما دون أي رسوم.",
+            ar: "تحتاج تغيّر العنوان أو رقم الموبايل؟ كلّمنا على واتساب قبل الشحن وهنحدّثهم من غير رسوم.",
           },
         ],
       },
@@ -173,7 +173,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "You have 14 days from the day your order is delivered to tell us you want to return or exchange a piece.",
-            ar: "لديك ١٤ يومًا من تاريخ استلام طلبك لإبلاغنا برغبتك في إرجاع قطعة أو استبدالها.",
+            ar: "عندك ١٤ يوم من يوم ما طلبك يوصلك تقولنا إنك عايز ترجّع قطعة أو تستبدلها.",
           },
           {
             en: "To be accepted, pieces must be unworn, unwashed and unaltered, with the original tags attached and in their original packaging. Trying something on indoors is exactly what we want you to do.",
@@ -187,7 +187,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Message us on WhatsApp or email with your order number and the piece you want to return. We will arrange a courier pickup and send you a label.",
-            ar: "راسلنا عبر واتساب أو البريد الإلكتروني برقم الطلب والقطعة التي تريد إرجاعها. سنرتّب استلامًا مع المندوب ونرسل إليك بوليصة الشحن.",
+            ar: "كلّمنا على واتساب أو ابعتلنا إيميل برقم الطلب والقطعة اللي عايز ترجّعها. هنرتّب استلام من المندوب ونبعتلك بوليصة الشحن.",
           },
         ],
         points: [
@@ -235,7 +235,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "If a piece arrives damaged, faulty or not what you ordered, message us within 48 hours with a photo. We will repair, replace or refund it — your choice — and cover every shipping cost.",
-            ar: "إذا وصلت قطعة تالفة أو معيبة أو لم تكن كما طلبتها، راسلنا خلال ٤٨ ساعة مع إرفاق صورة. سنصلحها أو نستبدلها أو نعيد المبلغ — حسب اختيارك — ونتحمل جميع تكاليف الشحن.",
+            ar: "لو وصلت قطعة تالفة أو فيها عيب أو مش زي ما طلبتها، كلّمنا خلال ٤٨ ساعة وابعت صورة. هنصلّحها أو نستبدلها أو نرجّعلك المبلغ — على حسب اختيارك — وكل مصاريف الشحن علينا.",
           },
         ],
       },
@@ -245,7 +245,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Send us your height, usual size and how you like things to fit. We will tell you honestly which size to take — it is cheaper for everyone than a return.",
-            ar: "أرسل لنا طولك ومقاسك المعتاد وكيف تحب أن تكون القطعة عليك. سنخبرك بصراحة بالمقاس المناسب لك — فهذا أرخص للجميع من الإرجاع.",
+            ar: "ابعتلنا طولك ومقاسك المعتاد وبتحب القطعة تبقى عليك ازاي. هنقولك بصراحة المقاس المناسب ليك — ده أرخص للكل من الإرجاع.",
           },
         ],
       },
@@ -267,7 +267,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, write to ${BRAND.email} and a person — not a bot — will reply.`,
-            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي استفسار بشأن هذه السياسة، اكتب إلى ${BRAND.email} وسيردّ عليك شخص من الفريق — لا روبوت.`,
+            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، ابعت على ${BRAND.email} وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },
@@ -311,7 +311,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
           },
           {
             en: "With your permission, we use Google Analytics and Meta Pixel to see which pieces and pages people use. They are never loaded before you accept, and you can change your choice at any time from “Cookie settings” in the footer.",
-            ar: "بموافقتك، نستخدم Google Analytics وMeta Pixel لمعرفة القطع والصفحات الأكثر استخدامًا. ولا تُحمَّل قبل موافقتك، ويمكنك تغيير اختيارك في أي وقت من «إعدادات ملفات تعريف الارتباط» في التذييل.",
+            ar: "بموافقتك، بنستخدم Google Analytics وMeta Pixel عشان نعرف أنهي قطع وصفحات بتتستخدم أكتر. ومبتشتغلش قبل موافقتك، وتقدر تغيّر اختيارك في أي وقت من «إعدادات الكوكيز» تحت في الفوتر.",
           },
         ],
         points: [
@@ -341,11 +341,11 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "You can ask to see, correct or delete your personal data, withdraw consent for analytics, or object to a specific use. Write to us and we will respond within 30 days.",
-            ar: "يمكنك طلب الاطلاع على بياناتك الشخصية أو تصحيحها أو حذفها، وسحب الموافقة على التحليلات، أو الاعتراض على استخدام محدد. راسلنا وسنرد خلال ٣٠ يومًا.",
+            ar: "تقدر تطلب تشوف بياناتك الشخصية أو تصحّحها أو تمسحها، أو تسحب موافقتك على التحليلات، أو تعترض على استخدام معين. كلّمنا وهنرد عليك خلال ٣٠ يوم.",
           },
           {
             en: "You also have the right to complain to the Egyptian Personal Data Protection Centre under Law 151 of 2020.",
-            ar: "ولك أيضًا الحق في تقديم شكوى إلى مركز حماية البيانات الشخصية المصري بموجب القانون رقم ١٥١ لسنة ٢٠٢٠.",
+            ar: "ولك كمان الحق تشتكي لمركز حماية البيانات الشخصية المصري حسب القانون رقم ١٥١ لسنة ٢٠٢٠.",
           },
         ],
       },
@@ -397,7 +397,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "These terms apply when you order from TARVO. By placing an order you accept them, along with our shipping, returns and privacy policies.",
-            ar: "تنطبق هذه الشروط عند الطلب من تارفو. وبإتمام الطلب أنت تقبلها، إلى جانب سياسات الشحن والاسترجاع والخصوصية.",
+            ar: "الشروط دي بتنطبق لما تطلب من تارفو. ولما تأكد الطلب إنت كده موافق عليها، مع سياسات الشحن والاسترجاع والخصوصية.",
           },
         ],
       },
@@ -455,7 +455,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "The TARVO name, the T mark, our product designs, photography and copy belong to us. Please do not reproduce them commercially without written permission.",
-            ar: "اسم تارفو وعلامة T وتصميمات منتجاتنا وصورنا ونصوصنا ملك لنا. يُرجى عدم إعادة إنتاجها تجاريًا دون إذن مكتوب.",
+            ar: "اسم تارفو وعلامة T وتصميمات منتجاتنا وصورنا ونصوصنا ملك لنا. من فضلك ما تعيدش إنتاجها تجاريًا من غير إذن مكتوب مننا.",
           },
         ],
       },

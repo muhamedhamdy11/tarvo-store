@@ -42,6 +42,7 @@ const C = {
     colLength: "الطول (سم)",
     colWaist: "الوسط (سم)",
     colInseam: "طول الساق (سم)",
+    colHip: "الورك (سم، اختياري)",
     addRow: "إضافة صف",
     removeRow: "حذف الصف",
     imagesTitle: "صور الواجهة الرئيسية",
@@ -115,6 +116,7 @@ const C = {
     colLength: "Length (cm)",
     colWaist: "Waist (cm)",
     colInseam: "Inseam (cm)",
+    colHip: "Hip (cm, optional)",
     addRow: "Add row",
     removeRow: "Remove row",
     imagesTitle: "Homepage images",
@@ -707,6 +709,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
           {renderSizeRows(c.bottomsLabel, sgBottoms, setSgBottoms, [
             ["size", c.colSize],
             ["waist", c.colWaist],
+            ["hip", c.colHip],
             ["inseam", c.colInseam],
           ])}
         </div>

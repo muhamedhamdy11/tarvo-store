@@ -7,7 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { ProductCard } from "../ProductCard";
 
 type Gender = "all" | "men" | "women" | "unisex";
-type Sort = "featured" | "low" | "high";
+type Sort = "featured" | "newest" | "low" | "high";
 
 export function ShopClient({
   initialGender,
@@ -34,6 +34,7 @@ export function ShopClient({
     let list = [...products];
     if (gender !== "all") list = list.filter((p) => p.gender === gender || p.gender === "unisex");
     if (category !== "all") list = list.filter((p) => p.category === category);
+    if (sort === "newest") list.reverse();
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
     return list;
@@ -118,6 +119,7 @@ export function ShopClient({
                 aria-label={t("shop.sort")}
               >
                 <option value="featured" className="bg-ink">{t("shop.sortFeatured")}</option>
+                <option value="newest" className="bg-ink">{t("shop.sortNewest")}</option>
                 <option value="low" className="bg-ink">{t("shop.sortLow")}</option>
                 <option value="high" className="bg-ink">{t("shop.sortHigh")}</option>
               </select>

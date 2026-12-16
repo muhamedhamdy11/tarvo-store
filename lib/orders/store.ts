@@ -37,6 +37,9 @@ type OrderPatch = Partial<
     | "shipment"
     | "customer"
     | "note"
+    | "risk"
+    | "returnInfo"
+    | "reviewRequestedAt"
   >
 >;
 
@@ -298,9 +301,14 @@ export const ORDER_STATUSES: OrderStatus[] = [
   "new",
   "packed",
   "shipped",
+  "in_transit",
   "delivered",
+  "returned",
   "cancelled",
 ];
+
+/** Statuses that release the reserved stock (the pieces are back or never left). */
+export const STOCK_RELEASED_STATUSES: OrderStatus[] = ["cancelled", "returned"];
 
 export function isOrderStatus(value: unknown): value is OrderStatus {
   return typeof value === "string" && (ORDER_STATUSES as string[]).includes(value);

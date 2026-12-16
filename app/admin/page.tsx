@@ -171,7 +171,9 @@ export default async function AdminHomePage() {
     )
     .sort((a, b) => a.qty - b.qty);
 
-  const nonCancelled = orders.filter((order) => order.status !== "cancelled");
+  const nonCancelled = orders.filter(
+    (order) => order.status !== "cancelled" && order.status !== "returned"
+  );
   const thisMonth = cairoMonth(new Date());
   const today = cairoDay(new Date());
   const monthOrders = nonCancelled.filter((order) => cairoMonth(new Date(order.createdAt)) === thisMonth);
@@ -216,6 +218,8 @@ export default async function AdminHomePage() {
     shortcuts: lang === "ar" ? "اختصارات سريعة" : "Quick actions",
     addProduct: lang === "ar" ? "＋ إضافة منتج" : "＋ Add a product",
     stockShortcut: lang === "ar" ? "المخزون" : "Stock",
+    settlementsShortcut: lang === "ar" ? "تسويات الشحن" : "COD settlement",
+    protectionShortcut: lang === "ar" ? "الحماية والملخص" : "Protection & digest",
     promos: lang === "ar" ? "أكواد الخصم" : "Discount codes",
     categories: lang === "ar" ? "الفئات" : "Categories",
     newOrders: lang === "ar" ? "الأوردرات الجديدة" : "New orders",
@@ -277,6 +281,16 @@ export default async function AdminHomePage() {
               label: "المخزون",
               text: "سجّل كل اللي معاك هنا: اكتب العدد المتاح لكل لون ومقاس، أو زوّد الكمية اللي وصلت على الموجود. تقدر تضيف مقاس أو لون جديد للمنتج من نفس الصفحة. كل طلب بيخصم مخزونه تلقائيًا، والإلغاء بيرجّعه. صفر يعني نفد.",
             },
+            {
+              href: "/admin/settlements",
+              label: "تسويات الشحن (الكاش)",
+              text: "لما شركة الشحن تبعتلك كشف التحصيل (CSV أو نص)، الصقه هنا. إحنا نطابقه مع أوردرات الكاش المتسلّمة: مين مطابق، مين فيه فرق، ومين لسه متحصّلش — واعتمد التحصيل بضغطة يتسجل في الخزنة/البنك تلقائيًا.",
+            },
+            {
+              href: "/admin/protection",
+              label: "الحماية والملخص اليومي",
+              text: "محرك الحماية بيراقب كل أوردر جديد: أول أوردر كاش بمبلغ كبير، أوردرات متكررة، عميل مرتجع كتير — والعَلَم الأحمر بيوصلك فورًا. القائمة السوداء بترفض الأوردر قبل ما يتسجل. من هنا كمان تظبط إيميل الملخص اليومي وتبعته بزرار.",
+            },
           ]
         : [
             {
@@ -318,6 +332,16 @@ export default async function AdminHomePage() {
               href: "/admin/stock",
               label: "Stock",
               text: "Register everything you hold: type the available quantity per colour and size, or add the received quantity on top. You can add a new size or colour to a product from the same page. Every order deducts its stock automatically, and cancelling restores it. Zero means sold out.",
+            },
+            {
+              href: "/admin/settlements",
+              label: "COD settlement",
+              text: "When the courier sends its collection statement (CSV or text), paste it here. We match it to delivered COD orders: what matches, what differs in amount and what's still uncollected — approve collections in one click and they land in your cash/bank account.",
+            },
+            {
+              href: "/admin/protection",
+              label: "Protection & daily digest",
+              text: "The protection engine checks every new order: big first COD orders, repeat orders, customers with many returns — flagged orders alert you instantly. The blacklist refuses an order before it's saved. You can also set the daily digest email and send it with one button.",
             },
           ],
   };
@@ -499,6 +523,18 @@ export default async function AdminHomePage() {
               className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/75 transition hover:border-bone hover:text-bone"
             >
               {t.newOrders}
+            </Link>
+            <Link
+              href="/admin/settlements"
+              className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/75 transition hover:border-bone hover:text-bone"
+            >
+              {t.settlementsShortcut}
+            </Link>
+            <Link
+              href="/admin/protection"
+              className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/75 transition hover:border-bone hover:text-bone"
+            >
+              {t.protectionShortcut}
             </Link>
           </div>
         </div>

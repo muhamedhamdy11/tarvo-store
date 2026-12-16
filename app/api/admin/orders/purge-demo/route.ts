@@ -4,6 +4,7 @@ import { appendAudit, deleteOrder, listOrders } from "@/lib/orders/store";
 import { removeNotificationsByLinks } from "@/lib/notifications/store";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { adjustProductStock } from "@/lib/data";
+import { releasesStock } from "@/lib/orders/stock";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -32,7 +33,7 @@ export async function POST() {
   // Restore reserved stock for demo orders that actually deducted it.
   const restoreItems = demo
     .filter(
-      (o) => o.status !== "cancelled" && o.createdAt >= AUTO_STOCK_SINCE
+      (o) => !releasesStock(o.status) && o.createdAt >= AUTO_STOCK_SINCE
     )
     .flatMap((o) =>
       o.items.map((i) => ({

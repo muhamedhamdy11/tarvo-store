@@ -73,6 +73,19 @@ export function Reviews({ productId }: { productId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [productId]);
 
+  // Arriving from the automatic review-invite email: pre-fill the verified
+  // order number and email so the review publishes with a Verified badge.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const reviewOrder = params.get("reviewOrder");
+    const reviewEmail = params.get("reviewEmail");
+    if (reviewOrder) {
+      setOrderId(reviewOrder.toUpperCase());
+      setShowVerify(true);
+    }
+    if (reviewEmail) setEmail(reviewEmail);
+  }, []);
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy || !name.trim() || !text.trim()) return;

@@ -167,6 +167,8 @@ export default async function AdminOrdersPage() {
             total: o.total,
             status: o.status,
             itemsCount: o.items.reduce((n, i) => n + i.qty, 0),
+            ...(o.risk ? { risk: { level: o.risk.level, flags: o.risk.flags } } : {}),
+            ...(o.returnInfo ? { returnInfo: { reason: o.returnInfo.reason } } : {}),
           }))}
         />
       </div>

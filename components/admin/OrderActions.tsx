@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ADMIN_COPY, ADMIN_STATUSES, type AdminLang } from "@/lib/admin-copy";
-import type { OrderShipment, OrderStatus } from "@/lib/orders/types";
+import { RETURN_REASONS } from "@/lib/orders/types";
+import { RETURN_REASON_COPY } from "@/lib/orders/protection";
+import type { OrderReturnInfo, OrderShipment, OrderStatus, ReturnReason } from "@/lib/orders/types";
 
 export function OrderActions({
   orderId,
@@ -17,6 +19,7 @@ export function OrderActions({
   accounts,
   initialShipment,
   statusHistory,
+  initialReturnInfo,
 }: {
   orderId: string;
   initialStatus: OrderStatus;
@@ -29,6 +32,7 @@ export function OrderActions({
   accounts: Array<{ id: string; name: string }>;
   initialShipment?: OrderShipment;
   statusHistory?: Array<{ status: OrderStatus; atLabel: string }>;
+  initialReturnInfo?: OrderReturnInfo;
 }) {
   const c = ADMIN_COPY[lang];
   const router = useRouter();
@@ -53,8 +57,12 @@ export function OrderActions({
     initialShipment?.cost !== undefined ? String(initialShipment.cost) : ""
   );
   const [busyShip, setBusyShip] = useState(false);
+  const [returnReason, setReturnReason] = useState<ReturnReason>(
+    initialReturnInfo?.reason ?? "refused"
+  );
+  const [returnNote, setReturnNote] = useState(initialReturnInfo?.note ?? "");
 
-  const FLOW: OrderStatus[] = ["new", "packed", "shipped", "delivered"];
+  const FLOW: OrderStatus[] = ["new", "packed", "shipped", "in_transit", "delivered"];
   const flowIdx = FLOW.indexOf(initialStatus);
   const nextStatus =
     flowIdx >= 0 && flowIdx < FLOW.length - 1 ? FLOW[flowIdx + 1] : null;
@@ -63,9 +71,11 @@ export function OrderActions({
       ? c.nextPreparing
       : nextStatus === "shipped"
         ? c.nextHanded
-        : nextStatus === "delivered"
-          ? c.nextDelivered
-          : "";
+        : nextStatus === "in_transit"
+          ? c.nextInTransit
+          : nextStatus === "delivered"
+            ? c.nextDelivered
+            : "";
 
   const save = async (
     targetStatus: OrderStatus = status,
@@ -80,6 +90,9 @@ export function OrderActions({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           status: targetStatus,
+          ...(targetStatus === "returned"
+            ? { returnReason, returnNote }
+            : {}),
           ...(includeShipment
             ? { shipment: { carrier, trackingNumber, trackingUrl, cost: Number(shipCost) || 0 } }
             : {}),
@@ -275,6 +288,47 @@ export function OrderActions({
           </button>
         )}
       </div>
+
+      {status === "returned" && (
+        <div className="mt-4 rounded-[3px] border border-[#e0a08c]/30 bg-[#e0a08c]/[0.04] p-4">
+          <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
+            {c.returnTitle}
+          </p>
+          <p className="mt-2 text-[10.5px] leading-relaxed text-bone/60">
+            {c.returnHint}
+          </p>
+          <div className="mt-3 grid gap-3">
+            <select
+              value={returnReason}
+              onChange={(e) => setReturnReason(e.target.value as ReturnReason)}
+              className="field appearance-none pe-8"
+              aria-label={c.returnReasonLabel}
+            >
+              {RETURN_REASONS.map((reason) => (
+                <option key={reason} value={reason} className="bg-ink">
+                  {RETURN_REASON_COPY[reason][lang]}
+                </option>
+              ))}
+            </select>
+            <input
+              className="field"
+              value={returnNote}
+              onChange={(e) => setReturnNote(e.target.value)}
+              placeholder={c.returnNoteLabel}
+              aria-label={c.returnNoteLabel}
+              maxLength={300}
+              autoComplete="off"
+            />
+          </div>
+        </div>
+      )}
+
+      {initialReturnInfo && initialStatus === "returned" && (
+        <p className="mt-3 text-[10.5px] text-[#e0a08c]">
+          {c.returnTitle}: {RETURN_REASON_COPY[initialReturnInfo.reason]?.[lang] ?? initialReturnInfo.reason}
+          {initialReturnInfo.note ? ` · ${initialReturnInfo.note}` : ""}
+        </p>
+      )}
 
       {(message || error) && (
         <p className={`mt-3 text-[11px] ${error ? "text-[#e0a08c]" : "text-sand"}`}>

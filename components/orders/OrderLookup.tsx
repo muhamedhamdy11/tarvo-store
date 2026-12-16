@@ -31,7 +31,9 @@ const STATUS_KEYS = [
   "new",
   "packed",
   "shipped",
+  "in_transit",
   "delivered",
+  "returned",
   "cancelled",
 ] as const;
 
@@ -41,7 +43,9 @@ const STATUS_LABELS: Record<StatusKey, string> = {
   new: "track.status.new",
   packed: "track.status.packed",
   shipped: "track.status.shipped",
+  in_transit: "track.status.in_transit",
   delivered: "track.status.delivered",
+  returned: "track.status.returned",
   cancelled: "track.status.cancelled",
 };
 
@@ -251,12 +255,15 @@ export function OrderLookup() {
     { key: "new", descKey: "track.step.new" },
     { key: "packed", descKey: "track.step.packed" },
     { key: "shipped", descKey: "track.step.shipped" },
+    { key: "in_transit", descKey: "track.step.in_transit" },
     { key: "delivered", descKey: "track.step.delivered" },
   ] as const;
   const activeIndex = order
     ? Math.max(0, timeline.findIndex((step) => step.key === order.status))
     : 0;
-  const cancelled = order?.status === "cancelled";
+  // Cancelled and returned orders stop the progress timeline and show the
+  // closing message for their own status instead.
+  const cancelled = order?.status === "cancelled" || order?.status === "returned";
   const estimate = order
     ? deliveryEstimate(order.delivery, order.customer.governorate, lang, new Date(order.createdAt))
         .label
@@ -428,7 +435,13 @@ export function OrderLookup() {
                   {order.id}
                 </p>
               </div>
-              <span className="rounded-full border border-sand/35 px-3 py-1.5 text-[9px] tracking-[0.14em] text-sand uppercase">
+              <span
+                className={`rounded-full border px-3 py-1.5 text-[9px] tracking-[0.14em] uppercase ${
+                  order.status === "returned" || order.status === "cancelled"
+                    ? "border-[#c17a63]/40 text-[#c17a63]"
+                    : "border-sand/35 text-sand"
+                }`}
+              >
                 {t(STATUS_LABELS[status] as Parameters<typeof t>[0])}
               </span>
             </div>
@@ -492,7 +505,7 @@ export function OrderLookup() {
               </p>
               {cancelled ? (
                 <p className="text-[12px] leading-relaxed text-[#c17a63]">
-                  {t("track.next.cancelled")}
+                  {t(`track.next.${order!.status}` as Parameters<typeof t>[0])}
                 </p>
               ) : (
                 <ol className="relative space-y-5">

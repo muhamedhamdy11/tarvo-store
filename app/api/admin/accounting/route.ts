@@ -32,7 +32,8 @@ async function buildReport(state: AccountingState, month: string | null) {
     name: string; phone: string; email: string; governorate: string;
     ordersCount: number; totalSpent: number; lastOrderAt: string;
   }>();
-  const live = orders.filter((o) => o.status !== "cancelled");
+  // Cancelled and returned orders never count as live sales or profit.
+  const live = orders.filter((o) => o.status !== "cancelled" && o.status !== "returned");
   for (const o of [...live].sort((a, b) => a.createdAt.localeCompare(b.createdAt))) {
     const key = o.customer.email.trim().toLowerCase();
     const cur = custMap.get(key) ?? {
@@ -132,7 +133,9 @@ async function buildReport(state: AccountingState, month: string | null) {
     notifs = [];
   }
   const monthOrders = orders.filter((o) => inMonth(o.createdAt));
-  const cancelledInMonth = monthOrders.filter((o) => o.status === "cancelled");
+  const cancelledInMonth = monthOrders.filter(
+    (o) => o.status === "cancelled" || o.status === "returned"
+  );
   const collectionsInMonth = orders.filter(
     (o) => Boolean(o.collectedAt) && inMonth(o.collectedAt)
   );
