@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { PRODUCTS } from "@/lib/data";
 
 export const alt = "TARVO — Wear Your Everyday. Drop 001, made in Cairo.";
 export const size = { width: 1200, height: 630 };
@@ -148,8 +149,8 @@ export default async function OpengraphImage() {
             zIndex: 2,
           }}
         >
-          <span>06 pieces · 01 drop · EG</span>
-          <span style={{ color: "#c9ad8b" }}>tarvo.store</span>
+          <span>{PRODUCTS.length} pieces · 01 drop · EG</span>
+          <span style={{ color: "#c9ad8b" }}>TARVO · CAIRO</span>
         </div>
       </div>
     ),

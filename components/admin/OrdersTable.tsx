@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
+import { formatEGP, localizedNumber } from "@/lib/format";
 import type { OrderStatus } from "@/lib/orders/types";
 
 type Row = {
@@ -146,8 +147,12 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                         <span
                           title={
                             order.risk.level === "high"
-                              ? "High risk"
-                              : "Check order"
+                              ? lang === "ar"
+                                ? "خطر عالي — راجع الطلب قبل الشحن"
+                                : "High risk — review before shipping"
+                              : lang === "ar"
+                                ? "راجع الطلب"
+                                : "Check order"
                           }
                           className={`inline-block h-2 w-2 shrink-0 rounded-full ${
                             order.risk.level === "high" ? "bg-[#e0a08c]" : "bg-sand"
@@ -162,12 +167,12 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                       {order.customer.first} {order.customer.last}
                     </span>
                     <span className="block truncate text-[10px] text-bone/55">
-                      {order.customer.governorate} · {order.itemsCount}{" "}
+                      {order.customer.governorate} · {localizedNumber(order.itemsCount, lang)}{" "}
                       {c.items.toLowerCase()}
                       {order.risk
-                        ? ` · ${
-                            order.risk.flags.length
-                          } ${lang === "ar" ? "تنبيه" : "flag(s)"}`
+                        ? ` · ${localizedNumber(order.risk.flags.length, lang)} ${
+                            lang === "ar" ? "تنبيه" : "flag(s)"
+                          }`
                         : ""}
                     </span>
                   </span>
@@ -179,7 +184,7 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
                       order.payment}
                   </span>
                   <span className="num text-end text-[12px] tabular-nums text-bone/85 md:text-start">
-                    {new Intl.NumberFormat("en-EG").format(order.total)} EGP
+                    {formatEGP(order.total, lang)}
                   </span>
                   <span className="text-end md:text-start">
                     <span

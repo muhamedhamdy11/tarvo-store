@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useWishlist } from "@/lib/wishlist";
 import { useCatalog } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
+import { localizedNumber } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
 
 export function WishlistPage() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { ids, clear } = useWishlist();
   const products = useCatalog();
   const items = ids
@@ -39,12 +40,12 @@ export function WishlistPage() {
           <>
             <div className="mt-6 flex items-center justify-between">
               <p className="text-[11px] text-bone/65">
-                {items.length} {t("wishlist.count")}
+                {localizedNumber(items.length, lang)} {t("wishlist.count")}
               </p>
               <button
                 type="button"
                 onClick={clear}
-                className="text-[10px] tracking-[0.14em] text-bone/65 uppercase underline underline-offset-4 transition hover:text-bone"
+                className="inline-block py-2 text-[10px] tracking-[0.14em] text-bone/65 uppercase underline underline-offset-4 transition hover:text-bone"
               >
                 {t("wishlist.clear")}
               </button>

@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { BRAND, adjustProductStock, promoAmount, stockOf } from "@/lib/data";
+import { localizedNumber } from "@/lib/format";
 import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, listOrders, makeOrderId, updateOrder } from "@/lib/orders/store";
@@ -30,7 +31,6 @@ type Body = {
   payment?: "card" | "wallet" | "cod";
   promo?: string;
   note?: string;
-  cardLast4?: string;
   lang?: "ar" | "en";
   whatsappOptIn?: boolean;
 };
@@ -108,7 +108,7 @@ export async function POST(request: Request) {
 
   const isAr = body.lang === "ar";
   const fail = (en: string, ar: string, status = 400) =>
-    NextResponse.json({ message: isAr ? ar : en }, { status });
+    NextResponse.json({ ok: false, message: isAr ? ar : en }, { status });
 
   if (rateLimited(clientKey(request))) {
     return fail(
@@ -223,9 +223,14 @@ export async function POST(request: Request) {
       return fail("Invalid promo code.", "كود الخصم غير صحيح.");
     }
     if (rule.minItems && count < rule.minItems) {
+      const min = rule.minItems;
       return fail(
-        "This promo needs at least 3 pieces.",
-        "الكود ده محتاج ٣ قطع على الأقل."
+        `This promo needs at least ${min} ${min === 1 ? "piece" : "pieces"}.`,
+        min === 1
+          ? "الكود ده محتاج قطعة واحدة على الأقل."
+          : min === 2
+            ? "الكود ده محتاج قطعتين على الأقل."
+            : `الكود ده محتاج ${localizedNumber(min, "ar")} قطع على الأقل.`
       );
     }
     promoDef = rule;

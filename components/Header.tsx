@@ -7,7 +7,8 @@ import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
-import { socialLinks } from "@/lib/data";
+import { resolveSocialLinks } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { Logo, WordmarkBold } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
 
@@ -211,13 +212,16 @@ function LangToggle({ className }: { className?: string }) {
   const { lang, setLang } = useLang();
   return (
     <div
+      role="group"
+      aria-label={lang === "ar" ? "اللغة" : "Language"}
       className={cx("flex items-center gap-0.5", className)}
-      aria-label="Language"
     >
       <button
+        type="button"
         onClick={() => setLang("en")}
+        aria-pressed={lang === "en"}
         className={cx(
-          "rounded-full px-2 py-1 text-[10px] tracking-[0.12em] transition",
+          "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[10px] tracking-[0.12em] transition",
           lang === "en"
             ? "bg-bone text-ink"
             : "text-bone/50 hover:text-bone"
@@ -226,9 +230,11 @@ function LangToggle({ className }: { className?: string }) {
         EN
       </button>
       <button
+        type="button"
         onClick={() => setLang("ar")}
+        aria-pressed={lang === "ar"}
         className={cx(
-          "rounded-full px-2 py-1 text-[11px] transition",
+          "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[11px] transition",
           lang === "ar"
             ? "bg-bone text-ink"
             : "text-bone/50 hover:text-bone"
@@ -242,6 +248,8 @@ function LangToggle({ className }: { className?: string }) {
 
 export function Header() {
   const { t, lang, setLang } = useLang();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const { totals, setOpen } = useCart();
   const count = totals.count;
   const { ids: wishlistIds } = useWishlist();
@@ -272,6 +280,15 @@ export function Header() {
   useEffect(() => {
     setMenu(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   useEffect(() => {
     if (menu) {
@@ -315,7 +332,7 @@ export function Header() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Instagram"
-                className="hidden transition hover:text-bone sm:block"
+                className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
               >
                 <Icon name="instagram" className="h-3.5 w-3.5" />
               </a>
@@ -324,7 +341,7 @@ export function Header() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="WhatsApp"
-                className="hidden transition hover:text-bone sm:block"
+                className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
               >
                 <Icon name="whatsapp" className="h-3.5 w-3.5" />
               </a>
@@ -333,7 +350,7 @@ export function Header() {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Facebook"
-                className="hidden transition hover:text-bone sm:block"
+                className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
               >
                 <Icon name="facebook" className="h-3.5 w-3.5" />
               </a>
@@ -443,6 +460,8 @@ export function Header() {
 
       {/* Mobile menu */}
       <div
+        inert={!menu}
+        aria-hidden={!menu}
         className={cx(
           "fixed inset-0 z-[235] transition-[opacity,visibility] duration-500 lg:hidden",
           menu ? "visible opacity-100" : "invisible opacity-0"
@@ -504,22 +523,34 @@ export function Header() {
                   <p className="eyebrow mb-3">{t("footer.contact")}</p>
                   <a
                     href={socialLinks.instagramUrl}
-                    className="block text-sm text-bone/70"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block py-1.5 text-sm text-bone/70"
                   >
-                    @tarvo_eg
+                    {socialLinks.instagramLabel}
                   </a>
                   <a
-                    href="mailto:hello@tarvo.store"
-                    className="block text-sm text-bone/70"
+                    href={socialLinks.facebookUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block py-1.5 text-sm text-bone/70"
                   >
-                    hello@tarvo.store
+                    Facebook
+                  </a>
+                  <a
+                    href={socialLinks.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block py-1.5 text-sm text-bone/70"
+                  >
+                    WhatsApp · <span dir="ltr">{socialLinks.whatsappLabel}</span>
                   </a>
                 </div>
                 <div className="flex items-center gap-0.5">
                   <button
                     onClick={() => setLang("en")}
                     className={cx(
-                      "rounded-full px-2.5 py-1 text-[10px] tracking-[0.14em]",
+                      "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2.5 text-[10px] tracking-[0.14em]",
                       lang === "en" ? "bg-bone text-ink" : "text-bone/70"
                     )}
                   >
@@ -528,7 +559,7 @@ export function Header() {
                   <button
                     onClick={() => setLang("ar")}
                     className={cx(
-                      "rounded-full px-2.5 py-1 text-[11px]",
+                      "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2.5 text-[11px]",
                       lang === "ar" ? "bg-bone text-ink" : "text-bone/70"
                     )}
                   >
@@ -537,32 +568,32 @@ export function Header() {
                 </div>
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
+              <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-0 text-[9px] tracking-[0.16em] text-bone/55 uppercase">
                 <Link
                   href="/policies/shipping"
                   onClick={() => setMenu(false)}
-                  className="transition hover:text-bone"
+                  className="inline-block py-1.5 transition hover:text-bone"
                 >
                   {t("footer.shipping")}
                 </Link>
                 <Link
                   href="/policies/returns"
                   onClick={() => setMenu(false)}
-                  className="transition hover:text-bone"
+                  className="inline-block py-1.5 transition hover:text-bone"
                 >
                   {t("footer.returns")}
                 </Link>
                 <Link
                   href="/policies/privacy"
                   onClick={() => setMenu(false)}
-                  className="transition hover:text-bone"
+                  className="inline-block py-1.5 transition hover:text-bone"
                 >
                   {t("footer.privacy")}
                 </Link>
                 <Link
                   href="/policies/terms"
                   onClick={() => setMenu(false)}
-                  className="transition hover:text-bone"
+                  className="inline-block py-1.5 transition hover:text-bone"
                 >
                   {t("footer.terms")}
                 </Link>

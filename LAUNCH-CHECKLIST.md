@@ -69,7 +69,7 @@
 - [ ] `CRON_SECRET` = نص عشوائي طويل (الملخص اليومي مش هيشتغل من غيرها — `/api/cron/digest` بيرجع 503)
 - [ ] إيميل الملخص: يتحدد من `/admin/protection` أو `ORDER_NOTIFY_EMAIL` (نفس `RESEND_API_KEY`)
 - [ ] واتساب/تلجرام المالك موجودين بالفعل (`CALLMEBOT_API_KEY` أو `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` أو `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_NUMBER_ID` أو `NTFY_TOPIC`)
-- [ ] مفاتيح Paymob بلوحة Paymob: `PAYMOB_API_KEY` + `PAYMOB_INTEGRATION_ID_CARD` + `PAYMOB_INTEGRATION_ID_WALLET` + `PAYMOB_IFRAME_ID` + `PAYMOB_HMAC_SECRET`، وتوجيه الويب هوك لـ `https://<الدومين>/api/webhooks/paymob`، وتحويل `PAYMENT_MODE` و`NEXT_PUBLIC_PAYMENT_MODE` لـ `paymob`
+- [ ] مفاتيح Paymob بلوحة Paymob: `PAYMOB_API_KEY` + `PAYMOB_INTEGRATION_ID_CARD` + `PAYMOB_INTEGRATION_ID_WALLET` + `PAYMOB_IFRAME_ID` + `PAYMOB_HMAC_SECRET`، وتوجيه الويب هوك لـ `https://<الدومين>/api/webhooks/paymob`، وتحويل `PAYMENT_MODE` و`NEXT_PUBLIC_PAYMENT_MODE` لـ `paymob` (لازم الاتنين نفس القيمة). بعدها جرّب أوردر بكارت وأوردر بمحفظة: الكارت والمحفظة بيتدفعوا على صفحة Paymob نفسها، والطلب مايتعلّمش «مدفوع» غير لما الويب هوك الموقّع يوصل
 
 ## مراجعة الأمان والأداء (تقرير خارجي — اتراجعت على الكود)
 > معمول أصلًا: خصم المخزون التلقائي واسترجاعه عند الإلغاء (`c11303d`) · CSP Enforced مش Report-Only · كاش الكتالوج (مفيش قراءة DB في كل صفحة) · صور AVIF/WebP مضغوطة وأول صورة priority · جلسة الأدمن HMAC بمقارنة آمنة وتغيير الباسورد بيبطل الكوكيز المسروقة · رفع الصور للأدمن بس وSVG ممنوع.
@@ -91,7 +91,7 @@
 - [ ] التأكد إن ريبو GitHub **خاص** (رقم الواتساب في الكود رقم بيزنس معلن أصلًا على الموقع)
 
 وقت الإطلاق (مع الدومين/المنتجات):
-- [ ] ضبط `NEXT_PUBLIC_SITE_URL` على الدومين الرسمي (الfallback الحالي tarvo.store في sitemap/robots)
+- [ ] ضبط `NEXT_PUBLIC_SITE_URL` على الدومين الرسمي (الfallback الحالي `tarvo-store.vercel.app` في sitemap/robots/الميتاداتا)
 - [ ] Cloudflare Turnstile على فورمات التواصل والنشرة والتشيك أوت (الحدود الحالية: rate limit + honeypot)
 - [ ] إعادة هيكلة التخزين: المخزون وعداد استخدام الأكواد في أعداد ذرية (RPC/counters) بدل حفظ الكتالوج كامل — الخطر الحالي: طلبين متزامنين ممكن يضيّعوا تعديل متزامن (نافذة صغيرة، والقراءات دلوقتي متكاشرة)
 - [ ] قياس PageSpeed على الإنتاج قبل تقليل الخطوط (٤ عائلات حاليًا) ومراجعة البريلودر

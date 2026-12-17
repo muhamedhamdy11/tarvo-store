@@ -9,7 +9,7 @@ import {
 } from "@/lib/policies";
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
-import { socialLinks, BRAND } from "@/lib/data";
+import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -29,6 +29,7 @@ function Arrow({ className = "" }: { className?: string }) {
 export function PolicyIndex() {
   const { t, bi, lang } = useLang();
   const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const POLICIES = useMemo(
     () =>
       applyPolicyOverrides(
@@ -146,16 +147,10 @@ export function PolicyIndex() {
             </div>
             <div className="flex flex-wrap gap-2">
               <a
-                href={`mailto:${BRAND.email}`}
-                className="btn btn-bone !px-5 !py-3"
-              >
-                {t("policy.emailCta")}
-              </a>
-              <a
                 href={socialLinks.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-outline !px-5 !py-3"
+                className="btn btn-bone !px-5 !py-3"
               >
                 {t("policy.whatsappCta")}
               </a>

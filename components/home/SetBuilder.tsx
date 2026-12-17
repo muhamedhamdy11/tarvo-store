@@ -1,12 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { availableSize } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { availableSize, promoAmount } from "@/lib/data";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
-import { formatEGP } from "@/lib/format";
+import { formatEGP, localizedNumber } from "@/lib/format";
 import { ProductVisual } from "../ProductVisual";
 
 export function SetBuilder() {
@@ -14,8 +14,32 @@ export function SetBuilder() {
   const { addMany } = useCart();
   const { push } = useToast();
   const products = useCatalog();
+  const { promos } = useCatalogMeta();
   const [picked, setPicked] = useState<string[]>([]);
   const [sizes, setSizes] = useState<Record<string, string>>({});
+
+  const setRule = promos.find(
+    (p) =>
+      p.code === "SET15" &&
+      p.active &&
+      !(p.expiresAt && Date.parse(p.expiresAt) < Date.now()) &&
+      (p.minItems ?? 3) <= 3 &&
+      (p.amount || p.percent)
+  );
+  const setDiscountLabel = setRule
+    ? setRule.amount
+      ? formatEGP(setRule.amount, lang)
+      : `${localizedNumber(setRule.percent ?? 0, lang)}%`
+    : "";
+  const setCopy = setRule
+    ? t("home.setCopy").replace("{discount}", setDiscountLabel)
+    : bi({
+        en: "Choose any three pieces for your week. One decision, one week of outfits.",
+        ar: "اختار ٣ قطع لأسبوعك. قرار واحد، ولبس أسبوع كامل.",
+      });
+  const setAddLabel = setRule
+    ? t("home.setAdd").replace("{discount}", setDiscountLabel)
+    : bi({ en: "Add set to bag", ar: "ضيف الطقم للسلة" });
 
   const selected = useMemo(
     () => picked.map((id) => products.find((p) => p.id === id)!).filter(Boolean),
@@ -38,7 +62,7 @@ export function SetBuilder() {
   };
 
   const subtotal = selected.reduce((sum, p) => sum + p.price, 0);
-  const discount = Math.round(subtotal * 0.15);
+  const discount = setRule ? promoAmount(setRule, subtotal) : 0;
   const total = subtotal - discount;
   const ready = selected.length === 3;
 
@@ -66,7 +90,7 @@ export function SetBuilder() {
             <h2 className="display whitespace-pre-line text-h2">{t("home.setTitle")}</h2>
           </div>
           <div className="max-w-sm">
-            <p className="lead">{t("home.setCopy")}</p>
+            <p className="lead">{setCopy}</p>
             <div className="mt-5 flex items-center gap-3">
               <div className="flex -space-x-2 rtl:space-x-reverse">
                 {[0, 1, 2].map((i) => (
@@ -149,7 +173,11 @@ export function SetBuilder() {
                 <h3 className="text-[10px] tracking-[0.2em] text-bone/50 uppercase">
                   {t("home.setTitle").split("\n")[0]}
                 </h3>
-                <span className="badge border-sand/40 text-sand">−15%</span>
+                {setRule && (
+                  <span className="badge border-sand/40 text-sand">
+                    −{setRule.amount ? formatEGP(setRule.amount, lang) : `${localizedNumber(setRule.percent ?? 0, lang)}%`}
+                  </span>
+                )}
               </div>
 
               <div className="mt-5 space-y-2.5">
@@ -213,10 +241,12 @@ export function SetBuilder() {
                   <span>{t("common.subtotal")}</span>
                   <span className="num tabular-nums">{formatEGP(subtotal, lang)}</span>
                 </div>
-                <div className="flex justify-between text-sand">
-                  <span>{t("common.discount")} (15%)</span>
-                  <span className="num tabular-nums">−{formatEGP(discount, lang)}</span>
-                </div>
+                {setRule && (
+                  <div className="flex justify-between text-sand">
+                    <span>{t("common.discount")} ({setDiscountLabel})</span>
+                    <span className="num tabular-nums">−{formatEGP(discount, lang)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-[10px] text-bone/55">
                   <span>{t("common.shipping")}</span>
                   <span>{lang === "ar" ? "يُحسب عند الدفع" : "Calculated at checkout"}</span>
@@ -233,7 +263,7 @@ export function SetBuilder() {
                 disabled={!ready}
                 className="btn btn-bone mt-5 w-full"
               >
-                <span>{t("home.setAdd")}</span>
+                <span>{setAddLabel}</span>
                 <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
                   <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

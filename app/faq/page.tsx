@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Accordion } from "@/components/Accordion";
-import { buildFaq } from "@/components/home/Faq";
+import { buildFaq } from "@/lib/faq";
 import { getCatalogState } from "@/lib/catalog/store";
-import { BRAND, socialLinks } from "@/lib/data";
+import { BRAND, resolveSocialLinks } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +23,18 @@ export default async function FaqPage() {
   const ar = store.get("tarvo_lang")?.value !== "en";
   const state = await getCatalogState();
   const settings = state.settings;
+  const socialLinks = resolveSocialLinks(settings);
   const faq =
     settings.faq && settings.faq.length
       ? settings.faq
-      : buildFaq({
-          shippingFlat: settings.shippingFlat ?? BRAND.shippingFlat,
-          codFee: settings.codFee ?? BRAND.codFee,
-          expressFee: settings.expressFee ?? BRAND.expressFee,
-        });
+      : buildFaq(
+          {
+            shippingFlat: settings.shippingFlat ?? BRAND.shippingFlat,
+            codFee: settings.codFee ?? BRAND.codFee,
+            expressFee: settings.expressFee ?? BRAND.expressFee,
+          },
+          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
+        );
 
   return (
     <>

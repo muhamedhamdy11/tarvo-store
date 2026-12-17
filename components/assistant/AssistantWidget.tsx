@@ -114,9 +114,21 @@ export function AssistantWidget() {
       /* storage unavailable — teaser still fine */
     }
     if (seen) return;
-    const id = window.setTimeout(() => setTeaser(true), 1200);
+    const id = window.setTimeout(() => {
+      setTeaser(true);
+      markWelcomed();
+    }, 1200);
     return () => window.clearTimeout(id);
   }, [hidden]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -390,29 +402,28 @@ export function AssistantWidget() {
     >
       {/* Welcome teaser (once per session) */}
       {teaser && !open && (
-        <button
-          type="button"
-          onClick={openPanel}
-          className="group flex items-center gap-2.5 rounded-full border border-bone/15 bg-ink/95 py-2 pe-2 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md transition hover:border-sand/50"
-        >
-          <span className="text-[11.5px] leading-snug">
+        <div className="flex items-center gap-1 rounded-full border border-bone/15 bg-ink/95 py-1.5 pe-1.5 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md">
+          <button
+            type="button"
+            onClick={openPanel}
+            className="py-1 text-start text-[11.5px] leading-snug transition hover:text-sand"
+          >
             {ar ? "أنا TAVI — محتاج مساعدة في الستايل؟" : "I'm TAVI — need style help?"}
-          </span>
-          <span
-            role="button"
+          </button>
+          <button
+            type="button"
             aria-label={ar ? "إغلاق" : "Dismiss"}
-            onClick={(e) => {
-              e.stopPropagation();
+            onClick={() => {
               setTeaser(false);
               markWelcomed();
             }}
-            className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
           >
             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
             </svg>
-          </span>
-        </button>
+          </button>
+        </div>
       )}
 
       {/* Chat panel */}
@@ -613,7 +624,7 @@ export function AssistantWidget() {
               <button
                 type="button"
                 onClick={clearPrefs}
-                className="underline underline-offset-2 transition hover:text-sand"
+                className="px-1 py-1 underline underline-offset-2 transition hover:text-sand"
               >
                 {ar ? "امسح الذاكرة" : "Forget"}
               </button>

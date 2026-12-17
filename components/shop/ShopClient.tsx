@@ -158,8 +158,8 @@ export function ShopClient({
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">
           <p className="max-w-md text-[13px] leading-relaxed text-bone/70">
             {bi({
-              en: "Drop 001 is a closed, limited run. When a size sells out, it does not come back.",
-              ar: "تشكيلة ٠٠١ دفعة محدودة. أول ما مقاس يخلص، مش بيرجع.",
+              en: "Drop 001 is a small, limited run. If your size sells out, leave your contact and we'll tell you if it's back.",
+              ar: "تشكيلة ٠٠١ دفعة صغيرة ومحدودة. لو مقاسك خلص، سيب بياناتك وهنقولك أول ما يرجع.",
             })}
           </p>
           <Link href="/#standard" className="link-line text-bone/70">

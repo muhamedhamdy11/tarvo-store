@@ -2,15 +2,18 @@
 
 import { useEffect, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
+import { formatEGP, localizedNumber } from "@/lib/format";
 
 const DISMISS_KEY = "tarvo_welcome_dismissed_v1";
 const WELCOME_CODE = "FIRSTTIME";
 
 export function WelcomePromo() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const { promo, applyPromo } = useCart();
+  const { promos } = useCatalogMeta();
   const { push } = useToast();
   const [dismissed, setDismissed] = useState<boolean | null>(null);
 
@@ -23,6 +26,17 @@ export function WelcomePromo() {
   }, []);
 
   if (dismissed === null || dismissed || promo === WELCOME_CODE) return null;
+  const rule = promos.find(
+    (p) =>
+      p.code === WELCOME_CODE &&
+      p.active &&
+      !(p.expiresAt && Date.parse(p.expiresAt) < Date.now()) &&
+      (p.amount || p.percent)
+  );
+  if (!rule) return null;
+  const discount = rule.amount
+    ? formatEGP(rule.amount, lang)
+    : `${localizedNumber(rule.percent ?? 0, lang)}%`;
 
   const close = () => {
     try {
@@ -42,7 +56,9 @@ export function WelcomePromo() {
     <section className="relative z-30 border-b border-sand/25 bg-[#171310]">
       <div className="wrap flex items-center justify-between gap-4 py-3">
         <p className="text-[11.5px] leading-relaxed text-bone/75">
-          <span className="font-medium text-sand">{t("welcome.title")}</span>
+          <span className="font-medium text-sand">
+            {t("welcome.title").replace("{discount}", discount)}
+          </span>
           <span className="mx-2 text-bone/55">·</span>
           {t("welcome.copy")}{" "}
           <span
@@ -56,7 +72,7 @@ export function WelcomePromo() {
           <button
             type="button"
             onClick={apply}
-            className="text-[10px] tracking-[0.14em] text-sand uppercase underline underline-offset-4 transition hover:text-bone"
+            className="inline-block py-2 text-[10px] tracking-[0.14em] text-sand uppercase underline underline-offset-4 transition hover:text-bone"
           >
             {t("welcome.apply")}
           </button>

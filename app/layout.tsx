@@ -8,7 +8,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
-import { setSocialLinks, socialLinks } from "@/lib/data";
+import { resolveSocialLinks } from "@/lib/data";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { listAllReviews } from "@/lib/reviews/store";
 import { Header } from "@/components/Header";
@@ -56,15 +56,15 @@ export async function generateMetadata(): Promise<Metadata> {
   const tagline = ar ? "البس كل يوم" : "Wear Your Everyday";
   return {
     metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store"
+      process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app"
     ),
     title: {
       default: `TARVO — ${tagline}`,
       template: "%s — TARVO",
     },
     description: ar
-      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة مصر. التشكيلة ٠٠١ بدفعات صغيرة وخامات طبيعية."
-      : "Modern essentials. Everyday confidence. Minimal by design — made in Egypt. Drop 001 in small runs, natural fibres.",
+      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة مصر. التشكيلة ٠٠١ بدفعات صغيرة وخامات مختارة بعناية."
+      : "Modern essentials. Everyday confidence. Minimal by design — made in Egypt. Drop 001 in small runs, considered fabrics.",
     keywords: [
       "TARVO",
       "Egyptian fashion",
@@ -85,7 +85,10 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: { card: "summary_large_image" },
     icons: {
-      icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+      icon: [
+        { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+        { url: "/icon.svg", type: "image/svg+xml" },
+      ],
       apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
     },
   };
@@ -105,7 +108,7 @@ export default async function RootLayout({
 }) {
   const cookieStore = await cookies();
   const lang = cookieStore.get("tarvo_lang")?.value === "en" ? "en" : "ar";
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
+  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app").replace(/\/$/, "");
   const catalogState = await getCatalogState();
   const visibleCatalog = visibleProducts(catalogState.products);
   const allReviews = await listAllReviews().catch(() => []);
@@ -121,7 +124,7 @@ export default async function RootLayout({
     reviewAgg[k].avg = Math.round(reviewAgg[k].avg * 10) / 10;
   }
 
-  setSocialLinks(catalogState.settings);
+  const socialLinks = resolveSocialLinks(catalogState.settings);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -130,16 +133,18 @@ export default async function RootLayout({
     url: site,
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,
-    description:
-      "Modern everyday essentials, made in Cairo in small deliberate runs. Drop 001: six pieces.",
-    sameAs: [socialLinks.instagramUrl],
+    description: `Modern everyday essentials, made in Cairo in small deliberate runs. Drop 001: ${visibleCatalog.length} ${visibleCatalog.length === 1 ? "piece" : "pieces"}.`,
+    sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Cairo",
       addressCountry: "EG",
     },
     currenciesAccepted: "EGP",
-    paymentAccepted: "Card, Wallet, Cash on delivery",
+    paymentAccepted:
+      process.env.PAYMENT_MODE && process.env.PAYMENT_MODE !== "demo"
+        ? "Card, Wallet, Cash on delivery"
+        : "Cash on delivery",
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "EG",

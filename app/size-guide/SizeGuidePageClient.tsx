@@ -1,6 +1,6 @@
 "use client";
 
-import { socialLinks, SIZES_GUIDE } from "@/lib/data";
+import { resolveSocialLinks, SIZES_GUIDE } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta } from "@/lib/catalog/context";
 
@@ -66,6 +66,8 @@ function GuideTable({ kind }: { kind: "tops" | "bottoms" }) {
 
 export function SizeGuidePageClient() {
   const { t, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
 
   return (
     <section className="relative overflow-hidden pb-24 pt-[120px] md:pt-[136px]">

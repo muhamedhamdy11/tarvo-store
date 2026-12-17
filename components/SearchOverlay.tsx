@@ -60,7 +60,7 @@ export function SearchOverlay({
         .toLowerCase();
       return hay.includes(query);
     }).slice(0, 6);
-  }, [q]);
+  }, [q, products]);
 
   const suggestions = [
     { en: "Overshirt", ar: "أوفرشيرت" },
@@ -72,6 +72,8 @@ export function SearchOverlay({
 
   return (
     <div
+      inert={!open}
+      aria-hidden={!open}
       className={`fixed inset-0 z-[240] transition-[opacity,visibility] duration-500 ${
         open ? "visible opacity-100" : "invisible opacity-0"
       }`}

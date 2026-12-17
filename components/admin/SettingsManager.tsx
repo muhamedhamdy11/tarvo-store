@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { EDITABLE_TEXT_KEYS, SIZES_GUIDE, type StoreSettings } from "@/lib/data";
 import { applyPolicyOverrides, buildPolicies } from "@/lib/policies";
-import { buildFaq } from "@/components/home/Faq";
+import { buildFaq } from "@/lib/faq";
 import { STORE_DICTS } from "@/lib/i18n";
 import { cx } from "@/lib/format";
 
@@ -254,11 +254,14 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     (
       initial.faq?.length
         ? initial.faq
-        : buildFaq({
-            shippingFlat: initial.shippingFlat,
-            codFee: initial.codFee,
-            expressFee: initial.expressFee,
-          })
+        : buildFaq(
+            {
+              shippingFlat: initial.shippingFlat,
+              codFee: initial.codFee,
+              expressFee: initial.expressFee,
+            },
+            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
+          )
     ).map((f) => ({ qAr: f.q.ar, qEn: f.q.en, aAr: f.a.ar, aEn: f.a.en }))
   );
   const [matDraft, setMatDraft] = useState(() =>

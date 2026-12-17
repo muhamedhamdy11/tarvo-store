@@ -29,6 +29,7 @@ type Totals = {
   total: number;
   promoValid: boolean;
   promoError: "invalid" | "min" | null;
+  promoMinItems: number | null;
 };
 
 type CartCtx = {
@@ -45,6 +46,7 @@ type CartCtx = {
   promoInput: string;
   setPromoInput: (v: string) => void;
   applyPromo: (code: string) => "ok" | "invalid" | "min";
+  promoMinFor: (code: string) => number | null;
   removePromo: () => void;
   note: string;
   setNote: (v: string) => void;
@@ -182,7 +184,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           qty: 1,
         }));
       if (tracked.length) track("add_to_cart", { items: tracked });
-      if (promoMap["SET15"]) {
+      const setRule = promoMap["SET15"];
+      if (
+        setRule &&
+        incoming.length >= (setRule.minItems ?? 1)
+      ) {
         setPromo("SET15");
         setPromoInput("SET15");
       }
@@ -230,6 +236,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return null;
   }, [promo, count, promoMap]);
 
+  const promoMinItems = useMemo<number | null>(() => {
+    if (!promo) return null;
+    const min = promoMap[promo]?.minItems;
+    return typeof min === "number" && min > 0 ? min : null;
+  }, [promo, promoMap]);
+
   const discount = useMemo(() => {
     if (!promo) return 0;
     const rule = promoMap[promo];
@@ -256,6 +268,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [count, promoMap]
   );
 
+  const promoMinFor = useCallback(
+    (code: string) => {
+      const min = promoMap[code.trim().toUpperCase()]?.minItems;
+      return typeof min === "number" && min > 0 ? min : null;
+    },
+    [promoMap]
+  );
+
   const removePromo = useCallback(() => {
     setPromo("");
     setPromoInput("");
@@ -276,6 +296,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       promoInput,
       setPromoInput,
       applyPromo,
+      promoMinFor,
       removePromo,
       note,
       setNote,
@@ -288,6 +309,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         total,
         promoValid: Boolean(promo) && !promoError,
         promoError,
+        promoMinItems,
       },
     }),
     [
@@ -302,6 +324,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       promo,
       promoInput,
       applyPromo,
+      promoMinFor,
       removePromo,
       note,
       hydrated,
@@ -311,6 +334,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       shipping,
       total,
       promoError,
+      promoMinItems,
     ]
   );
 

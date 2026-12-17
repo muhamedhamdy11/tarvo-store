@@ -6,9 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { useToast } from "@/lib/toast";
-import { formatEGP, cx, itemCount } from "@/lib/format";
-import { socialLinks, availableSize } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { formatEGP, cx, itemCount, localizedNumber } from "@/lib/format";
+import { resolveSocialLinks, availableSize } from "@/lib/data";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import {
   clearRecentOrders,
@@ -52,6 +52,17 @@ const STATUS_LABELS: Record<StatusKey, string> = {
 export function OrderLookup() {
   const { t, lang, bi } = useLang();
   const products = useCatalog();
+  const { promos, settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
+  const activePromo = (p: (typeof promos)[number]) =>
+    p.active &&
+    !(p.expiresAt && Date.parse(p.expiresAt) < Date.now()) &&
+    Boolean(p.amount || p.percent);
+  const nextPromo =
+    promos.find((p) => p.code === "TARVO10" && activePromo(p)) ??
+    promos.find(
+      (p) => p.code !== "FIRSTTIME" && p.code !== "SET15" && activePromo(p)
+    );
   const byId = (id: string) => products.find((p) => p.id === id);
   const { add, setOpen } = useCart();
   const { push } = useToast();
@@ -305,7 +316,7 @@ export function OrderLookup() {
                   clearRecentOrders();
                   setRecent([]);
                 }}
-                className="text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
+                className="-my-2 py-2 text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
               >
                 {t("track.clear")}
               </button>
@@ -601,13 +612,24 @@ export function OrderLookup() {
                   {t("track.repairText")}
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => void copyCode("FIRSTTIME")}
-                    className="btn btn-outline min-w-[190px]"
-                  >
-                    <span>{t("track.nextCode")}: FIRSTTIME</span>
-                  </button>
+                  {nextPromo && (
+                    <button
+                      type="button"
+                      onClick={() => void copyCode(nextPromo.code)}
+                      className="btn btn-outline min-w-[190px]"
+                    >
+                      <span>
+                        {t("track.nextCode")
+                          .replace("{code}", nextPromo.code)
+                          .replace(
+                            "{discount}",
+                            nextPromo.amount
+                              ? formatEGP(nextPromo.amount, lang)
+                              : `${localizedNumber(nextPromo.percent ?? 0, lang)}%`
+                          )}
+                      </span>
+                    </button>
+                  )}
                   {order.items[0] && (
                     <Link
                       href={`/product/${order.items[0].slug}#reviews`}
@@ -760,7 +782,7 @@ export function OrderLookup() {
                   <button
                     type="button"
                     onClick={() => setExOpen(true)}
-                    className="text-[10px] tracking-[0.16em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
+                    className="inline-block py-1.5 text-[10px] tracking-[0.16em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
                   >
                     {t("exchange.title")}
                   </button>

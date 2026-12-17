@@ -2,20 +2,15 @@
 
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
-import { socialLinks } from "@/lib/data";
+import { resolveSocialLinks } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { openConsentManager } from "@/lib/analytics";
 import { Wordmark } from "./Logo";
 
 export function Footer() {
   const { t, lang } = useLang();
-
-  const waDigits = socialLinks.whatsappDigits;
-  const phoneLabel = (() => {
-    const national = waDigits.startsWith("20") ? `0${waDigits.slice(2)}` : waDigits;
-    return national.length === 11
-      ? `${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`
-      : national;
-  })();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
 
   const columns = [
     {
@@ -35,7 +30,7 @@ export function Footer() {
         { label: t("footer.track"), href: "/orders" },
         { label: t("footer.size"), href: "/size-guide" },
         { label: t("footer.faq"), href: "/faq" },
-        { label: t("footer.contact"), href: "mailto:hello@tarvo.store" },
+        { label: t("footer.contact"), href: socialLinks.whatsappUrl },
       ],
     },
     {
@@ -45,7 +40,7 @@ export function Footer() {
         { label: t("footer.materials"), href: "/#standard" },
         { label: t("footer.instagram"), href: socialLinks.instagramUrl },
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
-        { label: phoneLabel, href: `tel:+${waDigits}` },
+        { label: socialLinks.whatsappLabel, href: `tel:+${socialLinks.whatsappDigits}` },
         { label: t("footer.facebook"), href: socialLinks.facebookUrl },
       ],
     },
@@ -84,25 +79,25 @@ export function Footer() {
           <div className="grid grid-cols-3 gap-x-5 gap-y-10 sm:gap-10">
             {columns.map((col) => (
               <div key={col.title}>
-                <h4 className="mb-5 text-[9px] tracking-[0.22em] text-bone/60 uppercase">
+                <p className="mb-3.5 text-[9px] tracking-[0.22em] text-bone/60 uppercase">
                   {col.title}
-                </h4>
-                <ul className="space-y-2.5">
+                </p>
+                <ul className="space-y-1">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.href.startsWith("http") || link.href.startsWith("mailto") ? (
+                      {link.href.startsWith("http") || link.href.startsWith("tel:") ? (
                         <a
                           href={link.href}
                           target={link.href.startsWith("http") ? "_blank" : undefined}
-                          rel="noreferrer"
-                          className="text-[12.5px] text-bone/65 transition hover:text-bone"
+                          rel={link.href.startsWith("http") ? "noreferrer" : undefined}
+                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="text-[12.5px] text-bone/65 transition hover:text-bone"
+                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </Link>
@@ -125,29 +120,29 @@ export function Footer() {
 
             <nav
               aria-label={t("footer.legal")}
-              className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase"
+              className="flex flex-wrap items-center gap-x-5 gap-y-0 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase"
             >
               <Link
                 href="/policies/privacy"
-                className="transition hover:text-bone"
+                className="inline-block py-1.5 transition hover:text-bone"
               >
                 {t("footer.privacy")}
               </Link>
               <Link
                 href="/policies/terms"
-                className="transition hover:text-bone"
+                className="inline-block py-1.5 transition hover:text-bone"
               >
                 {t("footer.terms")}
               </Link>
               <Link
                 href="/policies"
-                className="transition hover:text-bone"
+                className="inline-block py-1.5 transition hover:text-bone"
               >
                 {t("footer.legal")}
               </Link>
               <button
                 onClick={openConsentManager}
-                className="uppercase transition hover:text-bone"
+                className="inline-block py-1.5 uppercase transition hover:text-bone"
               >
                 {t("footer.cookies")}
               </button>
@@ -167,7 +162,7 @@ export function Footer() {
             </div>
             <button
               onClick={scrollTop}
-              className="flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/70 uppercase transition hover:text-bone"
+              className="flex items-center gap-2 py-1.5 text-[9.5px] tracking-[0.16em] text-bone/70 uppercase transition hover:text-bone"
             >
               {t("footer.top")}
               <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">

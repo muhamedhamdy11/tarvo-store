@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { POLICY_SLUGS } from "@/lib/policies";
 
-const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(/\/$/, "");
+const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app").replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();

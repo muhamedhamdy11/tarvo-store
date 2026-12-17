@@ -51,7 +51,7 @@ function Panel({
           </p>
           <Link
             href={item.href}
-            className="group/link inline-flex shrink-0 items-center gap-3 text-[10px] tracking-[0.18em] text-bone uppercase"
+            className="group/link inline-flex shrink-0 items-center gap-3 py-2 text-[10px] tracking-[0.18em] text-bone uppercase"
           >
             {t("common.view")}
             <span className="grid h-9 w-9 place-items-center rounded-full border border-bone/25 transition group-hover/link:bg-bone group-hover/link:text-ink">
@@ -93,7 +93,8 @@ export function Lookbook() {
         <div className="relative mt-5 flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[3px] bg-paper p-8 text-ink sm:flex-row sm:items-center md:p-10">
           <div className="techgrid absolute inset-0 opacity-40" />
           <p className="display relative text-[clamp(1.8rem,3.4vw,3rem)] leading-[0.95]">
-            Six pieces. <span className="italic">One wardrobe.</span>
+            {t("home.editTitle").split("\n")[0]}{" "}
+            <span className="italic">{t("home.editTitle").split("\n")[1]}</span>
           </p>
           <Link href="/shop" className="btn btn-ink relative shrink-0">
             <span>{t("home.cta")}</span>

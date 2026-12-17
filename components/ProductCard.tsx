@@ -32,6 +32,9 @@ export function ProductCard({
       product.soldOutSizes?.includes(s) ||
       product.colors.every((c) => stockOf(c, s) === 0)
   ).length;
+  const sizeSoldOut = (size: string) =>
+    product.soldOutSizes?.includes(size) ||
+    product.colors.every((c) => stockOf(c, size) === 0);
   const { push } = useToast();
   const [pickSize, setPickSize] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -54,6 +57,7 @@ export function ProductCard({
   };
 
   const handleAdd = (size: string) => {
+    if (sizeSoldOut(size)) return;
     add(product.id, size, product.colors[0].name.en);
     track("add_to_cart", {
       items: [{ id: product.id, name: product.name.en, price: product.price, qty: 1 }],
@@ -114,16 +118,19 @@ export function ProductCard({
         <div className="quick-bar absolute inset-x-0 bottom-0 z-20 bg-[#f6f2ea]/92 px-3 py-3 backdrop-blur-md max-md:translate-y-0">
           {pickSize ? (
             <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  disabled={product.soldOutSizes?.includes(size)}
-                  onClick={() => handleAdd(size)}
-                  className={`min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone ${product.soldOutSizes?.includes(size) ? "cursor-not-allowed opacity-35 line-through hover:bg-transparent hover:text-ink" : ""}`}
-                >
-                  {size}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const out = sizeSoldOut(size);
+                return (
+                  <button
+                    key={size}
+                    disabled={out}
+                    onClick={() => handleAdd(size)}
+                    className={`min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone ${out ? "cursor-not-allowed opacity-35 line-through hover:bg-transparent hover:text-ink" : ""}`}
+                  >
+                    {size}
+                  </button>
+                );
+              })}
               <button
                 onClick={() => setPickSize(false)}
                 className="ms-1 px-2 text-[10px] text-ink/65 hover:text-ink"
@@ -180,13 +187,13 @@ export function ProductCard({
             <p
               className="mt-1.5 flex items-center gap-1.5 text-[10.5px] text-bone/60"
               role="img"
-              aria-label={`${agg.avg} / 5 · ${agg.count}`}
+              aria-label={`${localizedNumber(Number(agg.avg.toFixed(1)), lang)} / 5 · ${localizedNumber(agg.count, lang)} ${lang === "ar" ? "تقييم" : "reviews"}`}
             >
               <span aria-hidden="true" className="tracking-[0.08em] text-sand">
                 {"★".repeat(Math.round(agg.avg)) + "☆".repeat(5 - Math.round(agg.avg))}
               </span>
               <span className="num tabular-nums">
-                {agg.avg.toFixed(1)} ({agg.count})
+                {localizedNumber(Number(agg.avg.toFixed(1)), lang)} ({localizedNumber(agg.count, lang)})
               </span>
             </p>
           )}

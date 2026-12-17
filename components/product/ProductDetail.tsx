@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BRAND, type Product, WHATSAPP_URL, colorPhotos, stockOf } from "@/lib/data";
+import { BRAND, type Product, colorPhotos, resolveSocialLinks, stockOf } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -97,13 +97,14 @@ export function ProductDetail({ product }: { product: Product }) {
   const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
   const { reviews: reviewAgg, settings } = useCatalogMeta();
+  const whatsappUrl = resolveSocialLinks(settings).whatsappUrl;
   const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
   const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
   const waShareUrl = pageUrl
-    ? `${WHATSAPP_URL}?text=${encodeURIComponent(`${shareText}\n${pageUrl}?utm_source=whatsapp&utm_medium=share`)}`
+    ? `${whatsappUrl}?text=${encodeURIComponent(`${shareText}\n${pageUrl}?utm_source=whatsapp&utm_medium=share`)}`
     : undefined;
   const fbShareUrl = pageUrl
     ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${pageUrl}?utm_source=facebook&utm_medium=share`)}`
@@ -112,7 +113,7 @@ export function ProductDetail({ product }: { product: Product }) {
     lang === "ar"
       ? `مرحبًا تارفو، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
       : `Hi TARVO, I have a question about ${bi(product.name)}${effectiveSize ? ` — size ${effectiveSize}` : ""}, colour ${bi(color.name)}. Is it available?`;
-  const waAskUrl = `${WHATSAPP_URL}?text=${encodeURIComponent(waAskText)}`;
+  const waAskUrl = `${whatsappUrl}?text=${encodeURIComponent(waAskText)}`;
   const copyProductLink = async () => {
     const url = pageUrl || `${window.location.origin}/product/${product.slug}`;
     try {
@@ -236,12 +237,12 @@ export function ProductDetail({ product }: { product: Product }) {
     <>
       <section className="pb-28 pt-[120px] md:pt-[136px] lg:pb-24">
         <div className="wrap">
-          <nav className="flex items-center gap-2 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase">
-            <Link href="/" className="transition hover:text-bone">{lang === "ar" ? "الرئيسية" : "Home"}</Link>
-            <span className="text-bone/20">/</span>
-            <Link href="/shop" className="transition hover:text-bone">{t("product.breadcrumb")}</Link>
-            <span className="text-bone/20">/</span>
-            <span className="truncate text-bone/60">{bi(product.name)}</span>
+          <nav className="flex items-center gap-1.5 text-[9.5px] tracking-[0.14em] text-bone/60 uppercase" aria-label={lang === "ar" ? "مسار التنقل" : "Breadcrumb"}>
+            <Link href="/" className="inline-block py-1.5 transition hover:text-bone">{lang === "ar" ? "الرئيسية" : "Home"}</Link>
+            <span className="text-bone/20" aria-hidden>/</span>
+            <Link href="/shop" className="inline-block py-1.5 transition hover:text-bone">{t("product.breadcrumb")}</Link>
+            <span className="text-bone/20" aria-hidden>/</span>
+            <span className="truncate py-1.5 text-bone/60" aria-current="page">{bi(product.name)}</span>
           </nav>
 
           <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
@@ -474,7 +475,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     {!oneSize && (
                       <button
                         onClick={() => setGuide(true)}
-                        className="text-[9.5px] tracking-[0.1em] text-bone/50 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
+                        className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/50 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
                       >
                         {t("product.sizeGuide")}
                       </button>

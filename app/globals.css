@@ -397,6 +397,9 @@ html[dir="rtl"] .btn:hover .arrow {
 .link-line {
   position: relative;
   display: inline-block;
+  /* Extra top hit area without shifting text or underline */
+  padding-top: 7px;
+  margin-top: -7px;
   padding-bottom: 3px;
   font-size: 11px;
   letter-spacing: 0.16em;

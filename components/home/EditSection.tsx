@@ -24,7 +24,7 @@ export function EditSection() {
           </div>
           <div className="max-w-sm md:text-end">
             <p className="lead md:ms-auto">{t("home.editCopy")}</p>
-            <Link href="/shop" className="link-line mt-6 inline-block text-bone/70">
+            <Link href="/shop" className="link-line mt-4 inline-block text-bone/70">
               {t("home.allPieces")}
             </Link>
           </div>

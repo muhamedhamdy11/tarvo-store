@@ -114,13 +114,13 @@ export function ConsentAnalytics() {
               )}
               <button
                 onClick={() => choose("essential")}
-                className="text-[9.5px] tracking-[0.16em] text-bone/55 uppercase underline decoration-bone/20 underline-offset-4 transition hover:text-bone hover:decoration-bone/50"
+                className="inline-block py-1.5 text-[9.5px] tracking-[0.16em] text-bone/55 uppercase underline decoration-bone/20 underline-offset-4 transition hover:text-bone hover:decoration-bone/50"
               >
                 {configured ? t("consent.essential") : lang === "ar" ? "تمام" : "Got it"}
               </button>
               <Link
                 href="/policies/privacy"
-                className="text-[9.5px] tracking-[0.12em] text-bone/60 underline decoration-bone/15 underline-offset-4 transition hover:text-bone/80"
+                className="inline-block py-1.5 text-[9.5px] tracking-[0.12em] text-bone/60 underline decoration-bone/15 underline-offset-4 transition hover:text-bone/80"
               >
                 {t("consent.learn")}
               </Link>

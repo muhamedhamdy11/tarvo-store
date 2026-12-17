@@ -50,7 +50,7 @@ Try a promo at checkout: `TARVO10` (10%), `SET15` (15%, min 3 pieces), `FIRSTTIM
 Copy `.env.example` to `.env.local` and adjust:
 
 ```bash
-PAYMENT_MODE=demo          # demo | stripe | paymob
+PAYMENT_MODE=demo          # demo (COD only) | paymob (see below) | stripe (legacy)
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
 # Stripe
@@ -88,7 +88,7 @@ NEXT_PUBLIC_GA_ID=
 NEXT_PUBLIC_META_PIXEL_ID=
 ```
 
-`NEXT_PUBLIC_PAYMENT_MODE` (note the `NEXT_PUBLIC_` prefix) hides the demo notice in the UI when set to `live`. The server checks `PAYMENT_MODE`.
+`NEXT_PUBLIC_PAYMENT_MODE` mirrors `PAYMENT_MODE` (`demo` | `paymob`; legacy `stripe` also works). While it is `demo`, checkout is COD-only, card/wallet tabs are hidden, and the server rejects non-COD orders. The browser never collects card details — card and wallet payments redirect to the provider's hosted page.
 
 ### Newsletter
 
@@ -141,9 +141,8 @@ All copy is in `lib/policies.ts` as typed `{ en, ar }` blocks, shared with the s
 
 ### Demo mode (default)
 
-`PAYMENT_MODE=demo` runs the full checkout, validates every line server-side, computes shipping/promos/COD and returns an order snapshot. **No money moves and no card data is sent to the server.** The confirmation page is clearly labelled as a demo order.
+`PAYMENT_MODE=demo` runs the full checkout, validates every line server-side, computes shipping/promos/COD and returns an order snapshot. **Cash on delivery only; no online payment is offered and no card details are ever collected.** `PAYMENT_MODE=paymob` (with `NEXT_PUBLIC_PAYMENT_MODE=paymob` and the Paymob keys below) unlocks card and wallet tabs and redirects customers to Paymob's hosted page.
 
-- Test card: `4242 4242 4242 4242` · any future expiry · any CVC.
 - Order details live in `sessionStorage` (`tarvo_last_order`) and are cleared when a new order starts.
 - Nothing is persisted in a database. For a real launch, add a DB (see below).
 

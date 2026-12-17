@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { BRAND } from "@/lib/data";
+import { resolveSocialLinks } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { RotatingSeal } from "../Seal";
 import { Turnstile } from "@/components/security/Turnstile";
@@ -12,6 +13,8 @@ type State = "idle" | "sending" | "done" | "error" | "unavailable";
 
 export function Newsletter() {
   const { t, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const [email, setEmail] = useState("");
   const [company, setCompany] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -77,10 +80,12 @@ export function Newsletter() {
                     {t("home.newsUnavailable")}
                   </p>
                   <a
-                    href={`mailto:${BRAND.email}?subject=Newsletter`}
-                    className="mt-4 inline-flex items-center gap-2 text-[11px] tracking-[0.12em] text-ink uppercase underline decoration-ink/25 underline-offset-4 transition hover:decoration-ink"
+                    href={socialLinks.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="-mt-2 inline-flex items-center gap-2 py-2 text-[11px] tracking-[0.12em] text-ink uppercase underline decoration-ink/25 underline-offset-4 transition hover:decoration-ink"
                   >
-                    {BRAND.email}
+                    WhatsApp · <span dir="ltr">{socialLinks.whatsappLabel}</span>
                   </a>
                 </div>
               ) : (
@@ -148,7 +153,7 @@ export function Newsletter() {
                   <p className="mt-1.5 text-[10px] text-ink/65">
                     <Link
                       href="/policies/privacy"
-                      className="underline decoration-ink/20 underline-offset-3 transition hover:decoration-ink/60"
+                      className="inline-block py-1.5 underline decoration-ink/20 underline-offset-3 transition hover:decoration-ink/60"
                     >
                       {t("home.newsConsent")}
                     </Link>

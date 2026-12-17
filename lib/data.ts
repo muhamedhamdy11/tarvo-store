@@ -67,11 +67,19 @@ export const BRAND = {
   instagram: "tarvo_eg",
   whatsapp: "201104436579",
   facebook: "61597059797998",
-  email: "hello@tarvo.store",
   shippingFlat: 60,
   codFee: 25,
   expressFee: 120,
 };
+
+/** Egyptian mobile number formatted for display (010 4436 6579). */
+export function formatWhatsappDisplay(raw: string) {
+  const digits = raw.replace(/\D/g, "");
+  const national = digits.startsWith("20") ? `0${digits.slice(2)}` : digits;
+  return national.length === 11
+    ? `${national.slice(0, 4)} ${national.slice(4, 7)} ${national.slice(7)}`
+    : national;
+}
 
 export const WHATSAPP_URL = `https://wa.me/${(
   process.env.NEXT_PUBLIC_WHATSAPP || BRAND.whatsapp
@@ -212,17 +220,12 @@ export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
     .replace(/\/$/, "");
   return {
     whatsappDigits,
+    whatsappLabel: formatWhatsappDisplay(whatsappDigits),
     whatsappUrl: `https://wa.me/${whatsappDigits}`,
     instagramUrl: `https://www.instagram.com/${igHandle}`,
+    instagramLabel: `@${igHandle}`,
     facebookUrl: `https://www.facebook.com/${fbId}`,
   };
-}
-
-/** Live social links, synced from settings by the app shell. */
-export const socialLinks = resolveSocialLinks(null);
-
-export function setSocialLinks(settings?: Partial<StoreSettings> | null) {
-  Object.assign(socialLinks, resolveSocialLinks(settings));
 }
 
 /** Placeholder hero photograph — replace /public/media/hero-editorial.jpg. */
@@ -317,7 +320,10 @@ export const PRODUCTS: Product[] = [
       en: "A clean, single-pleat trouser with a fluid drape. High enough to sit right, wide enough to move — the quiet backbone of every look in this drop.",
       ar: "بنطلون بكسر واحد وقصة سايلة. خصر عالٍ ورجل واسعة تمنحك حرية الحركة — القطعة الأساسية الهادئة في كل إطلالة.",
     },
-    fit: { en: "High rise, wide leg. Hemmed at 104 cm.", ar: "وسط عالي ورجل واسعة. الطول ١٠٤ سم." },
+    fit: {
+      en: "High rise, wide leg. Full length 104 cm (outseam).",
+      ar: "وسط عالي ورجل واسعة. الطول الكلي ١٠٤ سم (من الخصر لأسفل الرجل).",
+    },
     modelFit: { en: "is 180 cm and wears 32", ar: "طوله ١٨٠ سم ولابس ٣٢" },
     fabric: { en: "68% wool, 30% polyester, 2% elastane", ar: "٦٨٪ صوف، ٣٠٪ بوليستر، ٢٪ إيلاستين" },
     care: { en: "Dry clean only. Steam to refresh.", ar: "تنظيف جاف فقط. بخّر للتجديد." },

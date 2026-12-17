@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
-import { socialLinks } from "@/lib/data";
+import { resolveSocialLinks } from "@/lib/data";
+import { useCatalogMeta } from "@/lib/catalog/context";
 import { cx } from "@/lib/format";
 
 function WhatsAppGlyph() {
@@ -55,6 +56,8 @@ function FacebookGlyph() {
  */
 export function SocialStack() {
   const { lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 

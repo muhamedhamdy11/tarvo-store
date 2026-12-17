@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
-import { formatEGP, cx } from "@/lib/format";
-import { BRAND, socialLinks } from "@/lib/data";
+import { formatEGP, cx, localizedNumber } from "@/lib/format";
+import { BRAND, resolveSocialLinks } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { deliveryEstimate } from "@/lib/delivery";
 import { Mark } from "./Logo";
@@ -24,12 +24,14 @@ export function CartDrawer() {
     promoInput,
     setPromoInput,
     applyPromo,
+    promoMinFor,
     removePromo,
     note,
     setNote,
   } = useCart();
   const { t, bi, lang, dir } = useLang();
   const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const codFee = settings?.codFee ?? BRAND.codFee;
   const { push } = useToast();
   const [promoError, setPromoError] = useState("");
@@ -103,7 +105,12 @@ export function CartDrawer() {
       setPromoError("");
       push(t("toast.promo"));
     } else if (result === "min") {
-      setPromoError(t("cart.promoMin"));
+      setPromoError(
+        t("cart.promoMin").replace(
+          "{count}",
+          localizedNumber(promoMinFor(promoInput) ?? totals.promoMinItems ?? 3, lang)
+        )
+      );
     } else {
       setPromoError(t("cart.promoInvalid"));
     }
@@ -208,7 +215,7 @@ export function CartDrawer() {
                               remove(line.key);
                               push(t("toast.removed"));
                             }}
-                            className="text-bone/55 transition hover:text-bone"
+                            className="-me-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center text-bone/55 transition hover:text-bone"
                             aria-label={t("common.remove")}
                           >
                             <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none">
@@ -304,14 +311,14 @@ export function CartDrawer() {
                         removePromo();
                         setPromoInput("");
                       }}
-                      className="text-[9.5px] tracking-[0.14em] text-sand uppercase underline underline-offset-4"
+                      className="-my-2 px-1 py-2 text-[9.5px] tracking-[0.14em] text-sand uppercase underline underline-offset-4"
                     >
                       {t("common.remove")}
                     </button>
                   ) : (
                     <button
                       type="submit"
-                      className="text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:text-bone"
+                      className="-my-2 px-1 py-2 text-[9.5px] tracking-[0.14em] text-bone/70 uppercase transition hover:text-bone"
                     >
                       {t("common.apply")}
                     </button>

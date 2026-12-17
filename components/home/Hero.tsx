@@ -129,7 +129,7 @@ export function Hero() {
                 </Link>
                 <Link
                   href="/#standard"
-                  className="hidden text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper sm:inline-block"
+                  className="hidden py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper sm:inline-block"
                 >
                   {t("home.cta2")}
                 </Link>
@@ -137,7 +137,7 @@ export function Hero() {
             </div>
           </div>
 
-          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] md:block">
+          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] md:block">
             {t("home.forHimHer")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>

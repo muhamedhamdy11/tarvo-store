@@ -11,8 +11,8 @@ import { track } from "@/lib/analytics";
 import { addRecentOrder } from "@/lib/checkout-storage";
 import { Mark } from "../Logo";
 import { ProductVisual } from "../ProductVisual";
-import { socialLinks, type Bi } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { resolveSocialLinks, type Bi } from "@/lib/data";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 
 type SnapItem = {
   id?: string;
@@ -44,6 +44,8 @@ const KEY = "tarvo_last_order";
 
 export function SuccessClient() {
   const { t, bi, lang } = useLang();
+  const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const products = useCatalog();
   const byId = (id: string) => products.find((p) => p.id === id);
   const { add, setOpen } = useCart();
@@ -182,7 +184,7 @@ export function SuccessClient() {
                 type="button"
                 onClick={copyOrder}
                 aria-label={bi({ en: "Copy order number", ar: "انسخ رقم الأوردر" })}
-                className="grid h-7 w-7 place-items-center rounded-full border border-bone/15 text-bone/70 transition hover:border-sand/60 hover:text-sand"
+                className="grid h-8 w-8 place-items-center rounded-full border border-bone/15 text-bone/70 transition hover:border-sand/60 hover:text-sand"
               >
                 <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" aria-hidden>
                   <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.1" />
@@ -196,7 +198,7 @@ export function SuccessClient() {
             <p className="mt-4">
               <Link
                 href={`/orders?order=${encodeURIComponent(ref)}`}
-                className="text-[10.5px] tracking-[0.1em] text-bone/55 underline decoration-bone/20 underline-offset-4 uppercase transition hover:text-bone"
+                className="inline-block py-2 text-[10.5px] tracking-[0.1em] text-bone/55 underline decoration-bone/20 underline-offset-4 uppercase transition hover:text-bone"
               >
                 {t("success.track")}
               </Link>
@@ -264,7 +266,7 @@ export function SuccessClient() {
               )}`}
               target="_blank"
               rel="noreferrer"
-              className="mt-4 inline-block text-[10.5px] text-bone/60 underline underline-offset-4 transition hover:text-bone"
+              className="-mt-2 inline-block py-2 text-[10.5px] text-bone/60 underline underline-offset-4 transition hover:text-bone"
             >
               {t("success.contact")}
             </a>

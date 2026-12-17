@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
-import { formatEGP, cx, itemCount } from "@/lib/format";
-import { socialLinks, BRAND } from "@/lib/data";
+import { formatEGP, cx, itemCount, localizedNumber } from "@/lib/format";
+import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
@@ -19,7 +19,8 @@ import {
 import { ProductVisual } from "../ProductVisual";
 import { Mark } from "../Logo";
 
-const DEMO = process.env.NEXT_PUBLIC_PAYMENT_MODE !== "live";
+const PAYMENT_UI_MODE = (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase();
+const DEMO = PAYMENT_UI_MODE === "demo";
 
 const GOVERNORATES = [
   { en: "Cairo", ar: "القاهرة" },
@@ -61,6 +62,7 @@ export function CheckoutClient() {
     promoInput,
     setPromoInput,
     applyPromo,
+    promoMinFor,
     removePromo,
     note,
     setNote,
@@ -69,6 +71,7 @@ export function CheckoutClient() {
     setOpen: setCartOpen,
   } = useCart();
   const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const catalog = useCatalog();
   const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const router = useRouter();
@@ -95,14 +98,10 @@ export function CheckoutClient() {
     postal: "",
     landmark: "",
     delivery: "standard" as "standard" | "express",
-    // Cash on delivery only while payments are demo — never ask for a
-    // real card number in a demo form. Online options return when live.
+    // Cash on delivery is the default until online payments are configured.
+    // Card/wallet are paid on the provider's page — we never collect card
+    // details on this site.
     payment: (DEMO ? "cod" : "card") as "card" | "wallet" | "cod",
-    wallet: "vodafone" as "vodafone" | "instapay",
-    cardNumber: "",
-    cardName: "",
-    exp: "",
-    cvc: "",
     agree: false,
     whatsappOptIn: false,
   });
@@ -118,8 +117,15 @@ export function CheckoutClient() {
   };
 
   const deliveryFee = form.delivery === "express" ? expressFee : totals.shipping;
-  const codFee = form.payment === "cod" ? 25 : 0;
+  const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
+  const promoErrorText = (kind: "invalid" | "min" | null, min?: number | null) =>
+    kind === "min"
+      ? t("cart.promoMin").replace(
+          "{count}",
+          localizedNumber(min ?? totals.promoMinItems ?? 3, lang)
+        )
+      : t("cart.promoInvalid");
   const estimate = deliveryEstimate(form.delivery, form.governorate, lang).label;
 
   const beginTracked = useRef(false);
@@ -164,14 +170,6 @@ export function CheckoutClient() {
     setSavedBanner(true);
   }, [hydrated]);
 
-  const cardBrand = useMemo(() => {
-    const d = form.cardNumber.replace(/\D/g, "");
-    if (/^4/.test(d)) return "VISA";
-    if (/^(5[1-5]|2[2-7])/.test(d)) return "MASTERCARD";
-    if (/^5078|^5061/.test(d)) return "MEEZA";
-    return "";
-  }, [form.cardNumber]);
-
   const focusFirstError = (list: Errors) => {
     const order = [
       "first",
@@ -182,10 +180,6 @@ export function CheckoutClient() {
       "city",
       "governorate",
       "postal",
-      "cardNumber",
-      "cardName",
-      "exp",
-      "cvc",
       "agree",
     ];
     const key = order.find((name) => list[name]);
@@ -218,22 +212,6 @@ export function CheckoutClient() {
 
   const validateStep3 = () => {
     const e: Errors = {};
-    if (form.payment === "card") {
-      const digits = form.cardNumber.replace(/\D/g, "");
-      if (digits.length < 15) e.cardNumber = t("checkout.requiredField");
-      if (!form.cardName.trim()) e.cardName = t("checkout.requiredField");
-      const m = form.exp.match(/^(\d{2}) \/ (\d{2})$/);
-      if (!m) {
-        e.exp = t("checkout.requiredField");
-      } else {
-        const month = Number(m[1]);
-        const year = Number(m[2]);
-        const now = new Date();
-        const cy = now.getFullYear() % 100;
-        if (month < 1 || month > 12 || year < cy) e.exp = t("checkout.requiredField");
-      }
-      if (!/^\d{3,4}$/.test(form.cvc)) e.cvc = t("checkout.requiredField");
-    }
     if (!form.agree) e.agree = t("checkout.requiredField");
     setErrors(e);
     if (Object.keys(e).length > 0) focusFirstError(e);
@@ -273,9 +251,7 @@ export function CheckoutClient() {
   const placeOrder = async () => {
     if (placing) return;
     if (totals.promoError) {
-      setPromoMessage(
-        totals.promoError === "min" ? t("cart.promoMin") : t("cart.promoInvalid")
-      );
+      setPromoMessage(promoErrorText(totals.promoError));
       return;
     }
     if (!validateStep3()) return;
@@ -335,7 +311,6 @@ export function CheckoutClient() {
           note,
           lang,
           whatsappOptIn: form.whatsappOptIn,
-          cardLast4: form.cardNumber.replace(/\D/g, "").slice(-4) || undefined,
         }),
       });
       const data = await res.json();
@@ -429,8 +404,8 @@ export function CheckoutClient() {
       result === "ok"
         ? ""
         : result === "min"
-          ? t("cart.promoMin")
-          : t("cart.promoInvalid")
+          ? promoErrorText("min", promoMinFor(promoInput))
+          : promoErrorText("invalid")
     );
   };
 
@@ -498,7 +473,7 @@ export function CheckoutClient() {
           <div>
             <Link
               href="/shop"
-              className="mb-4 inline-flex items-center gap-2 text-[9.5px] tracking-[0.16em] text-bone/65 uppercase transition hover:text-bone"
+              className="mb-4 inline-flex items-center gap-2 py-1.5 text-[9.5px] tracking-[0.16em] text-bone/65 uppercase transition hover:text-bone"
             >
               <svg viewBox="0 0 24 24" className="h-3 w-3 rtl:rotate-180" fill="none">
                 <path d="M19 12H5m6 6-6-6 6-6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -594,7 +569,7 @@ export function CheckoutClient() {
                           postal: "",
                         }));
                       }}
-                      className="text-[9.5px] tracking-[0.14em] text-sand uppercase underline underline-offset-4"
+                      className="inline-block py-1.5 text-[9.5px] tracking-[0.14em] text-sand uppercase underline underline-offset-4"
                     >
                       {bi({ en: "Start fresh", ar: "ابدأ من جديد" })}
                     </button>
@@ -826,8 +801,8 @@ export function CheckoutClient() {
                   <span className="dot-live mt-1.5" />
                   <p className="text-[11.5px] leading-relaxed text-bone/70">
                     {bi({
-                      en: "You'll get an SMS and an email with a tracking link as soon as the courier collects your order.",
-                      ar: "هيوصلك رابط التتبع على الموبايل والإيميل أول ما المندوب يستلم الطلب.",
+                      en: "You'll get a tracking email as soon as the courier collects your order — and you can follow it anytime from the Track Order page.",
+                      ar: "هيوصلك إيميل برابط التتبع أول ما المندوب يستلم الطلب، وتقدر تتابع طلبك في أي وقت من صفحة «تابع طلبك».",
                     })}
                   </p>
                 </div>
@@ -887,125 +862,17 @@ export function CheckoutClient() {
                   })}
                 </div>
 
-                {form.payment === "card" && (
-                  <div className="mt-6">
-                    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                      <div className="sm:col-span-2">
-                        <label className="field-label" htmlFor="cardNumber">{t("checkout.cardNumber")}</label>
-                        <div className="relative">
-                          <input
-                            id="cardNumber"
-                            className={cx("field card-field pe-16", errors.cardNumber && "field-error")}
-                            value={form.cardNumber}
-                            onChange={(e) =>
-                              set(
-                                "cardNumber",
-                                e.target.value
-                                  .replace(/\D/g, "")
-                                  .slice(0, 16)
-                                  .replace(/(.{4})/g, "$1 ")
-                                  .trim()
-                              )
-                            }
-                            placeholder="4242 4242 4242 4242"
-                            inputMode="numeric"
-                            autoComplete="cc-number"
-                          />
-                          {cardBrand && (
-                            <span className="absolute end-0 top-1/2 -translate-y-1/2 rounded border border-bone/15 px-1.5 py-0.5 text-[7.5px] tracking-[0.1em] text-bone/50">
-                              {cardBrand}
-                            </span>
-                          )}
-                        </div>
-                        {errors.cardNumber && <p className="mt-1 text-[10.5px] text-[#c17a63]">{errors.cardNumber}</p>}
-                      </div>
-                      <div className="sm:col-span-2">
-                        <label className="field-label" htmlFor="cardName">{t("checkout.cardName")}</label>
-                        <input
-                          id="cardName"
-                          className={cx("field", errors.cardName && "field-error")}
-                          value={form.cardName}
-                          onChange={(e) => set("cardName", e.target.value)}
-                          autoComplete="cc-name"
-                        />
-                        {errors.cardName && <p className="mt-1 text-[10.5px] text-[#c17a63]">{errors.cardName}</p>}
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="exp">{t("checkout.expiry")}</label>
-                        <input
-                          id="exp"
-                          className={cx("field card-field", errors.exp && "field-error")}
-                          value={form.exp}
-                          onChange={(e) => {
-                            const digits = e.target.value.replace(/\D/g, "").slice(0, 4);
-                            set("exp", digits.length > 2 ? `${digits.slice(0, 2)} / ${digits.slice(2)}` : digits);
-                          }}
-                          placeholder="MM / YY"
-                          inputMode="numeric"
-                          autoComplete="cc-exp"
-                        />
-                        {errors.exp && <p className="mt-1 text-[10.5px] text-[#c17a63]">{errors.exp}</p>}
-                      </div>
-                      <div>
-                        <label className="field-label" htmlFor="cvc">{t("checkout.cvc")}</label>
-                        <input
-                          id="cvc"
-                          className={cx("field card-field", errors.cvc && "field-error")}
-                          value={form.cvc}
-                          onChange={(e) => set("cvc", e.target.value.replace(/\D/g, "").slice(0, 4))}
-                          placeholder="123"
-                          inputMode="numeric"
-                          autoComplete="cc-csc"
-                        />
-                        {errors.cvc && <p className="mt-1 text-[10.5px] text-[#c17a63]">{errors.cvc}</p>}
-                      </div>
-                    </div>
-
-                    {DEMO && (
-                      <p className="mt-5 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/65">
-                        {t("checkout.demoNote")}
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {form.payment === "wallet" && (
-                  <div className="mt-6">
-                    <div className="grid grid-cols-2 gap-2">
-                      {[
-                        { key: "vodafone", label: "Vodafone Cash" },
-                        { key: "instapay", label: "InstaPay" },
-                      ].map((w) => (
-                        <button
-                          type="button"
-                          key={w.key}
-                          onClick={() => set("wallet", w.key as "vodafone" | "instapay")}
-                          className={cx(
-                            "rounded-[3px] border p-4 text-start text-[11.5px] transition",
-                            form.wallet === w.key ? "border-sand text-bone" : "border-bone/15 text-bone/55 hover:border-bone/35"
-                          )}
-                        >
-                          {w.label}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="mt-4 text-[11.5px] leading-relaxed text-bone/70">
-                      {t("checkout.walletCopy")}
-                    </p>
-                    {DEMO && (
-                      <p className="mt-3 rounded-[3px] border border-dashed border-bone/20 px-4 py-3 text-[10.5px] leading-relaxed text-bone/65">
-                        {bi({
-                          en: "Demo mode — wallet payment is simulated, no charge is made.",
-                          ar: "وضع تجريبي — محفظة المحاكاة لا تخصم أي مبلغ.",
-                        })}
-                      </p>
-                    )}
-                  </div>
+                {form.payment !== "cod" && (
+                  <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/65">
+                    {form.payment === "wallet"
+                      ? t("checkout.walletCopy")
+                      : t("checkout.cardCopy")}
+                  </p>
                 )}
 
                 {form.payment === "cod" && (
                   <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/50">
-                    {t("checkout.codCopy")}
+                    {t("checkout.codCopy").replace("{fee}", formatEGP(codFee, lang))}
                   </p>
                 )}
 
@@ -1077,7 +944,11 @@ export function CheckoutClient() {
                   {step === 3
                     ? placing
                       ? t("checkout.placing")
-                      : `${t("checkout.pay")} — ${formatEGP(grandTotal, lang)}`
+                      : `${
+                          DEMO || form.payment === "cod"
+                            ? t("checkout.pay")
+                            : t("checkout.continuePay")
+                        } — ${formatEGP(grandTotal, lang)}`
                     : t("common.continue")}
                 </span>
                 <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
@@ -1099,7 +970,7 @@ export function CheckoutClient() {
                   <button
                     type="button"
                     onClick={() => setCartOpen(true)}
-                    className="text-[9px] tracking-[0.12em] text-sand/80 uppercase underline underline-offset-4 transition hover:text-sand"
+                    className="inline-block py-1.5 text-[9px] tracking-[0.12em] text-sand/80 uppercase underline underline-offset-4 transition hover:text-sand"
                   >
                     {bi({ en: "Edit bag", ar: "تعديل السلة" })}
                   </button>
@@ -1138,9 +1009,7 @@ export function CheckoutClient() {
                     <span className="flex items-center gap-2 text-bone/50">
                       <span className="rounded border border-sand/40 px-1.5 py-0.5 text-[8.5px] text-sand">{promo}</span>
                       {totals.promoError
-                        ? totals.promoError === "min"
-                          ? t("cart.promoMin")
-                          : t("cart.promoInvalid")
+                        ? promoErrorText(totals.promoError)
                         : t("common.applied")}
                     </span>
                     <button
@@ -1149,7 +1018,7 @@ export function CheckoutClient() {
                         removePromo();
                         setPromoMessage("");
                       }}
-                      className="text-[9px] tracking-[0.1em] text-bone/65 uppercase underline underline-offset-4 hover:text-bone"
+                      className="inline-block py-1.5 text-[9px] tracking-[0.1em] text-bone/65 uppercase underline underline-offset-4 hover:text-bone"
                     >
                       {t("common.remove")}
                     </button>

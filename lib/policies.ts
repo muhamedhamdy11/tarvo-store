@@ -1,4 +1,12 @@
-import { BRAND, type Bi } from "./data";
+import {
+  BRAND,
+  formatWhatsappDisplay,
+  type Bi,
+} from "./data";
+
+const WHATSAPP_LABEL = formatWhatsappDisplay(
+  process.env.NEXT_PUBLIC_WHATSAPP || BRAND.whatsapp
+);
 
 export type PolicySection = {
   id: string;
@@ -112,8 +120,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Tracking your order", ar: "تتبّع طلبك" },
         body: [
           {
-            en: "When the courier collects your parcel, we send a tracking link by SMS and email. The courier will call you before arriving.",
-            ar: "عند استلام المندوب للشحنة، نرسل إليك رابط تتبع عبر رسالة نصية وبريد إلكتروني. وسيتصل بك المندوب قبل الوصول.",
+            en: "When the courier collects your parcel, we email you a tracking link and every step is on the order tracking page. The courier will also call you before arriving.",
+            ar: "عند استلام المندوب للشحنة، هنبعتلك رابط تتبع على الإيميل، وتقدر كمان تتابع كل خطوة من صفحة تتبع الطلب. والمندوب هيتصل بيك قبل الوصول.",
           },
         ],
       },
@@ -186,8 +194,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "How to start a return", ar: "كيفية بدء الإرجاع" },
         body: [
           {
-            en: "Message us on WhatsApp or email with your order number and the piece you want to return. We will arrange a courier pickup and send you a label.",
-            ar: "كلّمنا على واتساب أو ابعتلنا إيميل برقم الطلب والقطعة اللي عايز ترجّعها. هنرتّب استلام من المندوب ونبعتلك بوليصة الشحن.",
+            en: "Message us on WhatsApp with your order number and the piece you want to return. We will arrange a courier pickup and send you a label.",
+            ar: "كلّمنا على واتساب برقم الطلب والقطعة اللي عايز ترجّعها. هنرتّب استلام من المندوب ونبعتلك بوليصة الشحن.",
           },
         ],
         points: [
@@ -266,8 +274,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
-            en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, write to ${BRAND.email} and a person — not a bot — will reply.`,
-            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، ابعت على ${BRAND.email} وهيرد عليك حد من الفريق — مش روبوت.`,
+            en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
+            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },
@@ -374,8 +382,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Changes & contact", ar: "التغييرات والتواصل" },
         body: [
           {
-            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you by email. Questions: ${BRAND.email}.`,
-            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك بالبريد الإلكتروني. للأسئلة: ${BRAND.email}.`,
+            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you by email. Questions? Message us on WhatsApp at ${WHATSAPP_LABEL}.`,
+            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك بالبريد الإلكتروني. للأسئلة كلّمنا على واتساب على ${WHATSAPP_LABEL}.`,
           },
         ],
       },
@@ -484,8 +492,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Contact", ar: "التواصل" },
         body: [
           {
-            en: `Questions about an order or these terms: ${BRAND.email}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط: ${BRAND.email}. نرد من الأحد إلى الخميس، ١٠:٠٠–١٨:٠٠ بتوقيت القاهرة.`,
+            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، ١٠:٠٠–١٨:٠٠ بتوقيت القاهرة.`,
           },
         ],
       },

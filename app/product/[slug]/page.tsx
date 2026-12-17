@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getCatalogProducts } from "@/lib/catalog/store";
+import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
 
 export async function generateStaticParams() {
@@ -52,7 +53,13 @@ export default async function ProductPage({
   if (!product) notFound();
 
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo.store";
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo-store.vercel.app";
+
+  const inStock = product.sizes.some(
+    (s) =>
+      !product.soldOutSizes?.includes(s) &&
+      !product.colors.every((c) => stockOf(c, s) === 0)
+  );
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,7 +75,9 @@ export default async function ProductPage({
       "@type": "Offer",
       priceCurrency: "EGP",
       price: product.price,
-      availability: "https://schema.org/InStock",
+      availability: inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
       url: `${siteUrl}/product/${product.slug}`,
     },
   };

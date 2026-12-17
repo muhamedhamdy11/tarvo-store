@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "TARVO — Wear Your Everyday",
     short_name: "TARVO",
     description:
-      "Modern essentials, made in Cairo. Drop 001 — six pieces, small deliberate runs.",
+      "Modern essentials, made in Cairo. Drop 001 — small deliberate runs.",
     start_url: "/",
     display: "standalone",
     background_color: "#08080a",

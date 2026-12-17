@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { socialLinks, SIZES_GUIDE } from "@/lib/data";
+import { resolveSocialLinks, SIZES_GUIDE } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta } from "@/lib/catalog/context";
 
@@ -21,6 +21,7 @@ export function SizeGuide({
   const [weightStr, setWeightStr] = useState("");
   const [suggested, setSuggested] = useState<string | null>(null);
   const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
 
   useEffect(() => {
     if (!open) return;

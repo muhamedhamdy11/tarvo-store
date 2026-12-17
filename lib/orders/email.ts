@@ -1,9 +1,14 @@
 import type { Order, OrderStatus } from "./types";
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo.store").replace(
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app").replace(
   /\/$/,
   ""
 );
+const WA_DIGITS = (
+  process.env.NEXT_PUBLIC_WHATSAPP ||
+  process.env.WHATSAPP_NUMBER ||
+  "201104436579"
+).replace(/\D/g, "");
 
 const STATUS_LABEL: Record<OrderStatus, { en: string; ar: string }> = {
   new: { en: "Order received", ar: "تم استلام الطلب" },
@@ -241,7 +246,7 @@ export function customerEmail(order: Order) {
           <p style="margin:14px 0 0;color:#8a8275;font:400 10.5px/1.6 Helvetica,Arial,sans-serif">
             TARVO · ${esc(c.footer)}<br>
             <a href="https://instagram.com/tarvo_eg" style="color:#9a6b45;text-decoration:none">@tarvo_eg</a> ·
-            <a href="mailto:hello@tarvo.store" style="color:#9a6b45;text-decoration:none">hello@tarvo.store</a>
+            <a href="https://wa.me/${WA_DIGITS}" style="color:#9a6b45;text-decoration:none">WhatsApp</a>
           </p>
           ${order.paymentStatus === "demo" ? `<p style="margin:12px 0 0;color:#9a6b45;font:400 10.5px/1.6 Helvetica,Arial,sans-serif">${esc(c.demo)}</p>` : ""}
         </td></tr>

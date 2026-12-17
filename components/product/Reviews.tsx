@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
-import { cx } from "@/lib/format";
+import { cx, localizedNumber } from "@/lib/format";
 
 type Review = {
   id: string;
@@ -144,7 +144,7 @@ export function Reviews({ productId }: { productId: string }) {
           <div className="flex items-center gap-2">
             <Stars value={avg} className="h-4 w-4" />
             <span className="num text-[13px] tabular-nums text-bone/70">
-              {avg} · {reviews.length}
+              {localizedNumber(Number(avg.toFixed(1)), lang)} · {localizedNumber(reviews.length, lang)}
             </span>
           </div>
         )}
@@ -195,7 +195,7 @@ export function Reviews({ productId }: { productId: string }) {
               role="radio"
               aria-checked={rating === n}
               onClick={() => setRating(n)}
-              className="p-0.5 transition hover:scale-110"
+              className="p-1.5"
               aria-label={`${n}`}
             >
               <svg
@@ -233,7 +233,7 @@ export function Reviews({ productId }: { productId: string }) {
         <button
           type="button"
           onClick={() => setShowVerify((v) => !v)}
-          className="mt-3 text-[10.5px] text-bone/50 underline underline-offset-4 transition hover:text-bone"
+          className="mt-2 inline-block py-1.5 text-[10.5px] text-bone/50 underline underline-offset-4 transition hover:text-bone"
         >
           {t("reviews.verifyHint")}
         </button>

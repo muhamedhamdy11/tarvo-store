@@ -11,7 +11,7 @@ import {
 } from "@/lib/policies";
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
-import { socialLinks, BRAND } from "@/lib/data";
+import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -31,6 +31,7 @@ function Arrow({ className = "" }: { className?: string }) {
 export function PolicyView({ policy: policyProp }: { policy: Policy }) {
   const { t, bi, lang } = useLang();
   const { settings } = useCatalogMeta();
+  const socialLinks = resolveSocialLinks(settings);
   const POLICIES = useMemo(
     () =>
       applyPolicyOverrides(
@@ -125,7 +126,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/55">
             <Link
               href="/policies"
-              className="inline-flex items-center gap-2.5 transition hover:text-bone"
+              className="-my-2 inline-flex items-center gap-2.5 py-2 transition hover:text-bone"
             >
               <Arrow className="h-3 w-3 rotate-180 rtl:rotate-0" />
               {t("policy.back")}
@@ -175,7 +176,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                       <li key={section.id}>
                         <a
                           href={`#${section.id}`}
-                          className={`group flex gap-2.5 text-[10.5px] leading-relaxed transition ${
+                          className={`group flex gap-2.5 py-1 text-[10.5px] leading-relaxed transition ${
                             active === section.id
                               ? "text-sand"
                               : "text-bone/60 hover:text-bone/75"
@@ -199,10 +200,12 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                     {bi(POLICY_UPDATED)}
                   </p>
                   <a
-                    href={`mailto:${BRAND.email}`}
-                    className="mt-4 inline-flex items-center gap-2 text-[10.5px] text-sand/85 underline decoration-sand/30 underline-offset-4 transition hover:text-sand"
+                    href={socialLinks.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="-mt-2 inline-flex items-center gap-2 py-2 text-[10.5px] text-sand/85 underline decoration-sand/30 underline-offset-4 transition hover:text-sand"
                   >
-                    {BRAND.email}
+                    {socialLinks.whatsappLabel}
                   </a>
                 </div>
               </div>
@@ -263,7 +266,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                     <li key={section.id}>
                       <a
                         href={`#${section.id}`}
-                        className="flex gap-2.5 text-[11.5px] text-bone/70 transition hover:text-bone"
+                        className="flex gap-2.5 py-1.5 text-[11.5px] text-bone/70 transition hover:text-bone"
                       >
                         <span className="num text-[9px] text-sand/50">
                           {String(i + 1).padStart(2, "0")}
@@ -331,16 +334,10 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <a
-                      href={`mailto:${BRAND.email}`}
-                      className="btn btn-bone !px-5 !py-3"
-                    >
-                      {t("policy.emailCta")}
-                    </a>
-                    <a
                       href={socialLinks.whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn btn-outline !px-5 !py-3"
+                      className="btn btn-bone !px-5 !py-3"
                     >
                       {t("policy.whatsappCta")}
                     </a>

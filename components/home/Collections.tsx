@@ -79,7 +79,7 @@ export function Collections() {
           </div>
           <Link
             href="/shop"
-            className="group inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.14em] text-ink/70 uppercase underline decoration-ink/15 underline-offset-4 transition hover:text-ink"
+            className="group inline-flex items-center gap-2 py-2 text-[10px] font-medium tracking-[0.14em] text-ink/70 uppercase underline decoration-ink/15 underline-offset-4 transition hover:text-ink"
           >
             {t("collections.all")}
             <span className="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5">
