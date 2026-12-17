@@ -74,17 +74,16 @@ export function ProductCard({
         onMouseMove={onMove}
         onMouseLeave={onLeave}
       >
-        <div className={large ? "aspect-[4/5] md:aspect-[16/11]" : "aspect-[4/5]"}>
+        <div className={large ? "relative aspect-[4/5] md:aspect-[16/11]" : "relative aspect-[4/5]"}>
+          <div className="card-tone h-full w-full">
+            <ProductVisual product={product} index={index} alt={bi(product.imageAlt)} className="h-full w-full" />
+          </div>
           <Link
             href={`/product/${product.slug}`}
-            className="block h-full w-full"
+            className="absolute inset-0 z-10 block"
             data-cursor={t("common.view")}
             aria-label={bi(product.name)}
-          >
-            <div className="card-tone h-full w-full">
-              <ProductVisual product={product} index={index} className="h-full w-full" />
-            </div>
-          </Link>
+          />
         </div>
 
         <button

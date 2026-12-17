@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
+import { localizedNumber } from "@/lib/format";
 import { ProductCard } from "../ProductCard";
 
 type Gender = "all" | "men" | "women" | "unisex";
@@ -16,7 +17,7 @@ export function ShopClient({
   initialGender?: string;
   initialCategory?: string;
 }) {
-  const { t, bi } = useLang();
+  const { t, bi, lang } = useLang();
   const products = useCatalog();
   const { categories } = useCatalogMeta();
   const visibleCats = categories.filter((c) => !c.hidden && c.key !== "all");
@@ -109,7 +110,7 @@ export function ShopClient({
 
           <div className="flex shrink-0 items-center gap-4">
             <span className="text-[9.5px] tracking-[0.16em] text-bone/60 uppercase">
-              {filtered.length} {t("shop.count")}
+              {localizedNumber(filtered.length, lang)} {t("shop.count")}
             </span>
             <div className="relative">
               <select
@@ -148,11 +149,14 @@ export function ShopClient({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 md:gap-y-16">
+          <>
+            <h2 className="sr-only">{bi({ en: "Collection", ar: "التشكيلة" })}</h2>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 md:gap-y-16">
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}
-          </div>
+            </div>
+          </>
         )}
 
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">

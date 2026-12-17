@@ -227,7 +227,10 @@ export function ProductVisual({
       )}
 
       {showMeta && (
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start justify-between p-4 md:p-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start justify-between p-4 md:p-5"
+        >
           <span className={photo ? "art-meta !text-bone/70" : "art-meta"}>
             TARVO — D-001
           </span>
@@ -235,7 +238,10 @@ export function ProductVisual({
       )}
 
       {showMeta && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex items-end justify-between gap-3 p-4 md:p-5">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex items-end justify-between gap-3 p-4 md:p-5"
+        >
           <span className={photo ? "art-meta !text-bone/70" : "art-meta"}>
             {label || "Made in Cairo"}
           </span>
