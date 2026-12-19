@@ -61,6 +61,9 @@ export function SuccessClient() {
   const [walletManual, setWalletManual] = useState(false);
   const [origin, setOrigin] = useState("");
   const [ready, setReady] = useState(false);
+  const [receiptBusy, setReceiptBusy] = useState(false);
+  const [receiptDone, setReceiptDone] = useState(false);
+  const [receiptError, setReceiptError] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -95,6 +98,42 @@ export function SuccessClient() {
       : ref && snap
         ? `Hi TARVO, I've transferred ${snap.total} EGP for order ${ref} to Etisalat Cash — here's the screenshot.`
         : `Hi TARVO, I'd like to send my wallet transfer screenshot${ref ? ` for order ${ref}` : ""}.`;
+
+  const uploadReceipt = async (file: File | null | undefined) => {
+    if (!file || !snap || !ref || receiptBusy) return;
+    setReceiptError("");
+    setReceiptBusy(true);
+    try {
+      if (!file.type.startsWith("image/")) throw new Error("type");
+      const bitmap = await createImageBitmap(file);
+      const max = 1000;
+      const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("canvas");
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const image = canvas.toDataURL("image/jpeg", 0.72);
+      const res = await fetch("/api/orders/receipt", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order: ref, email: snap.email, image }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean } | null;
+      if (!res.ok || !data?.ok) throw new Error("upload");
+      setReceiptDone(true);
+    } catch {
+      setReceiptError(
+        bi({
+          en: "We couldn't upload that image. Try another photo, or send it on WhatsApp.",
+          ar: "مقدرناش نرفع الصورة. جرّب صورة تانية أو ابعتها على واتساب.",
+        })
+      );
+    }
+    setReceiptBusy(false);
+  };
 
   useEffect(() => {
     if (!snap) return;
@@ -303,6 +342,48 @@ export function SuccessClient() {
               >
                 <span>{t("success.manualSend")}</span>
               </a>
+              {snap && (
+                <div className="mt-4 border-t border-bone/10 pt-4">
+                  <p className="text-[10px] leading-relaxed text-bone/60">
+                    {bi({
+                      en: "Already transferred? Upload the screenshot here and we'll verify it.",
+                      ar: "حوّلت خلاص؟ ارفع صورة التحويل هنا وإحنا هنراجعها.",
+                    })}
+                  </p>
+                  {receiptDone ? (
+                    <p className="mt-2 text-[11px] text-sand">
+                      {bi({
+                        en: "Screenshot received — we'll verify the transfer and confirm your order.",
+                        ar: "وصلتنا الصورة — هنراجع التحويل ونأكد طلبك.",
+                      })}
+                    </p>
+                  ) : (
+                    <>
+                      <label className="btn btn-outline mt-3 w-full cursor-pointer">
+                        <span>
+                          {receiptBusy
+                            ? bi({ en: "Uploading…", ar: "جارٍ الرفع…" })
+                            : bi({ en: "Choose screenshot", ar: "اختار صورة التحويل" })}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          disabled={receiptBusy}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.currentTarget.value = "";
+                            void uploadReceipt(file);
+                          }}
+                        />
+                      </label>
+                      {receiptError && (
+                        <p className="mt-2 text-[10.5px] text-[#e0a08c]">{receiptError}</p>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

@@ -164,7 +164,7 @@ export function Footer() {
               {paymentBadges.map((m) => (
                 <span
                   key={m}
-                  className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/55"
+                  className="rounded border border-bone/12 px-2 py-1 text-[9px] tracking-[0.12em] text-bone/55"
                 >
                   {m}
                 </span>

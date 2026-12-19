@@ -169,7 +169,7 @@ export function Reviews({ productId }: { productId: string }) {
                 <span className="text-[12.5px] text-bone/85">{r.name}</span>
                 <Stars value={r.rating} />
                 {r.verified && (
-                  <span className="rounded-full border border-sand/40 px-2 py-0.5 text-[8.5px] tracking-[0.1em] text-sand uppercase">
+                  <span className="rounded-full border border-sand/40 px-2 py-0.5 text-[9.5px] tracking-[0.1em] text-sand uppercase">
                     {t("reviews.verified")}
                   </span>
                 )}

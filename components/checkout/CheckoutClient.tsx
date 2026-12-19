@@ -1125,7 +1125,7 @@ export function CheckoutClient() {
                     <li key={line.key} className="flex items-center gap-3 py-2.5">
                       <div className="relative h-[58px] w-[46px] shrink-0 overflow-hidden rounded-[2px]">
                         <ProductVisual product={product} color={color.hex} showMeta={false} className="h-full w-full" />
-                        <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-bone px-1 text-[8px] text-ink">
+                        <span className="absolute -end-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-bone px-1 text-[9px] text-ink">
                           {line.qty}
                         </span>
                       </div>
@@ -1148,7 +1148,7 @@ export function CheckoutClient() {
                 {promo ? (
                   <div className="flex items-center justify-between gap-3 text-[10.5px]">
                     <span className="flex items-center gap-2 text-bone/50">
-                      <span className="rounded border border-sand/40 px-1.5 py-0.5 text-[8.5px] text-sand">{promo}</span>
+                      <span className="rounded border border-sand/40 px-1.5 py-0.5 text-[9.5px] text-sand">{promo}</span>
                       {totals.promoError
                         ? promoErrorText(totals.promoError)
                         : t("common.applied")}

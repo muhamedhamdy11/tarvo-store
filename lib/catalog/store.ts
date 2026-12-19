@@ -10,6 +10,7 @@ import {
   DEFAULT_PROTECTION,
   DEFAULT_SETTINGS,
   EDITABLE_TEXT_KEYS,
+  MAX_COLOR_PHOTOS,
   PRODUCTS,
   type CategoryDef,
   type Product,
@@ -159,14 +160,14 @@ export function sanitizeProducts(input: unknown): Product[] {
       colorImages.pop();
     }
 
-    // Up to MAX_COLOR_PHOTOS (2) photos per colour. When present, the first
+    // Up to MAX_COLOR_PHOTOS photos per colour. When present, the first
     // photo also fills the legacy colorImages field so older reads keep working.
     const galleriesRaw = Array.isArray(r.colorGalleries) ? r.colorGalleries : [];
     const colorGalleries = galleriesRaw
       .slice(0, 12)
       .map((group) =>
         (Array.isArray(group) ? group : [])
-          .slice(0, 2)
+          .slice(0, MAX_COLOR_PHOTOS)
           .map((v) => cleanImagePath(v))
       );
     while (

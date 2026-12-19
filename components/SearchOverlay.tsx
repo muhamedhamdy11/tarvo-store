@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useCatalog } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { formatEGP } from "@/lib/format";
+import { matchesSearch } from "@/lib/search";
 import { ProductVisual } from "./ProductVisual";
 
 function SearchIcon({ className }: { className?: string }) {
@@ -42,7 +43,7 @@ export function SearchOverlay({
   }, [open, onClose]);
 
   const results = useMemo(() => {
-    const query = q.trim().toLowerCase();
+    const query = q.trim();
     if (!query) return [];
     return products.filter((p) => {
       const hay = [
@@ -55,16 +56,14 @@ export function SearchOverlay({
         p.story.en,
         p.story.ar,
         ...p.colors.flatMap((c) => [c.name.en, c.name.ar]),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return hay.includes(query);
+      ].join(" ");
+      return matchesSearch(hay, query);
     }).slice(0, 6);
   }, [q, products]);
 
   const suggestions = [
     { en: "Hoodie", ar: "هودي" },
-    { en: "Half-zip", ar: "نص زيب" },
+    { en: "Half-zip", ar: "نص سوستة" },
     { en: "Crewneck", ar: "كرو نك" },
     { en: "Sweatpants", ar: "بنطلون سويت" },
     { en: "Fleece", ar: "فليس" },

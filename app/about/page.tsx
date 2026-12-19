@@ -186,7 +186,7 @@ export default async function AboutPage() {
           </div>
 
           <div id="materials" className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
-            <span className="text-[8.5px] tracking-[0.22em] text-ink/65 uppercase">
+            <span className="text-[9.5px] tracking-[0.22em] text-ink/65 uppercase">
               {ar ? "فهرس الخامات" : "Material index"}
             </span>
             {materials.map((m) => (

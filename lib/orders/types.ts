@@ -124,9 +124,11 @@ export type Order = {
   /** Manual wallet snapshot (payment "wallet", mode "manual"). */
   walletNumber?: string;
   walletName?: string;
+  /** Transfer screenshot uploaded by the customer from the success page. */
+  paymentProof?: { image: string; uploadedAt: string };
   /** When the automatic review-invite email was sent. */
   reviewRequestedAt?: string;
 };
 
 /** Fields safe to show to the customer who proves they own the order. */
-export type PublicOrder = Omit<Order, "emails" | "mode">;
+export type PublicOrder = Omit<Order, "emails" | "mode" | "paymentProof">;

@@ -108,7 +108,7 @@ export function Collections() {
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-ink/10"
               />
               <div className="absolute inset-x-0 bottom-0 p-4 text-paper md:p-5">
-                <p className="text-[8px] tracking-[0.18em] text-paper/55 uppercase">
+                <p className="text-[9px] tracking-[0.18em] text-paper/55 uppercase">
                   {t(card.kicker as Parameters<typeof t>[0])}
                 </p>
                 <h3 className="mt-1.5 max-w-[16ch] font-sans text-[16px] font-bold leading-[1.05] tracking-[-0.02em] md:text-[20px]">

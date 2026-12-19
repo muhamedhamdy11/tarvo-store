@@ -78,16 +78,16 @@ export function Standard() {
               <div className="relative grid h-[380px] grid-cols-5 grid-rows-6 gap-2 md:h-[480px]">
                 <div className="tone relative col-span-3 row-span-6 overflow-hidden" style={{ "--tone": "#b7b5b0" } as React.CSSProperties}>
                   <Mark className="absolute start-1/2 top-1/2 h-[55%] w-[55%] -translate-x-1/2 -translate-y-1/2 text-ink/15 rtl:translate-x-1/2" strokeWidth={1} hole={false} />
-                  <span className="absolute start-4 top-4 text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
+                  <span className="absolute start-4 top-4 text-[9.5px] tracking-[0.2em] text-ink/65 uppercase">
                     {lang === "ar" ? "دراسة الخامة" : "Material study"}
                   </span>
-                  <span className="absolute bottom-4 start-4 text-[8.5px] tracking-[0.18em] text-ink/65 uppercase">
+                  <span className="absolute bottom-4 start-4 text-[9.5px] tracking-[0.18em] text-ink/65 uppercase">
                     {lang === "ar" ? "٠١ / فليس غني بالقطن" : "01 / Cotton-rich fleece"}
                   </span>
                   <div className="absolute end-4 top-4 h-24 w-px bg-ink/20" />
                 </div>
                 <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#e8e1d3" } as React.CSSProperties}>
-                  <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-ink/65 uppercase">
+                  <span className="absolute start-3 top-3 text-[9px] tracking-[0.18em] text-ink/65 uppercase">
                     {lang === "ar" ? "ملمس ناعم" : "Soft hand-feel"}
                   </span>
                   <div className="absolute inset-x-3 bottom-3 flex gap-1">
@@ -97,7 +97,7 @@ export function Standard() {
                   </div>
                 </div>
                 <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#2b2a28" } as React.CSSProperties}>
-                  <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-bone/55 uppercase">
+                  <span className="absolute start-3 top-3 text-[9px] tracking-[0.18em] text-bone/55 uppercase">
                     {lang === "ar" ? "ريـب" : "Rib"}
                   </span>
                   <RotatingSeal className="absolute -bottom-6 -end-6 h-24 w-24 text-bone/65" />
@@ -105,7 +105,7 @@ export function Standard() {
               </div>
             </div>
 
-            <div className="mt-3 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
+            <div className="mt-3 flex items-center justify-between text-[9.5px] tracking-[0.2em] text-ink/65 uppercase">
               <span>{lang === "ar" ? "TARVO — المعيار" : "TARVO — The standard"}</span>
               <span>{lang === "ar" ? "مصر" : "Egypt"}</span>
             </div>
@@ -133,7 +133,7 @@ export function Standard() {
 
         {materials && materials.length > 0 && (
           <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
-            <span className="text-[8.5px] tracking-[0.22em] text-ink/65 uppercase">
+            <span className="text-[9.5px] tracking-[0.22em] text-ink/65 uppercase">
               {lang === "ar" ? "فهرس الخامات" : "Material index"}
             </span>
             {materials.map((m) => (

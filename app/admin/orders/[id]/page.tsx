@@ -358,6 +358,31 @@ export default async function AdminOrderPage({
               </div>
             </div>
 
+            {order.paymentProof?.image && (
+              <div className="border border-sand/30 bg-[#0b0b0e] p-5 md:p-6">
+                <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
+                  {lang === "ar" ? "صورة تحويل المحفظة" : "Wallet transfer screenshot"}
+                </p>
+                <a
+                  href={order.paymentProof.image}
+                  download={`${order.id}-wallet-transfer.jpg`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-3 block overflow-hidden rounded-[2px] border border-bone/12"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={order.paymentProof.image}
+                    alt={lang === "ar" ? "صورة التحويل" : "Transfer screenshot"}
+                    className="w-full"
+                  />
+                </a>
+                <p className="mt-2 text-[10px] text-bone/60">
+                  {lang === "ar" ? "اترفعت" : "Uploaded"} · {fmtWhen(order.paymentProof.uploadedAt)}
+                </p>
+              </div>
+            )}
+
             <div className="border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
               <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
                 {c.orderProfitTitle}

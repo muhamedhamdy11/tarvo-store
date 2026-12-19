@@ -3,7 +3,7 @@ export type Bi = { en: string; ar: string };
 export type ColorOption = { name: Bi; hex: string; ring?: string; stock?: Record<string, number> };
 
 /** How many photos the dashboard allows per colour. */
-export const MAX_COLOR_PHOTOS = 2;
+export const MAX_COLOR_PHOTOS = 3;
 
 export type Product = {
   id: string;

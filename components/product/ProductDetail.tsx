@@ -285,7 +285,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   priority
                 />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-[#08080a]/35 to-transparent" />
-                <span className="absolute bottom-4 end-4 z-[3] rounded-full border border-bone/20 bg-ink/40 px-3 py-1 text-[8.5px] tracking-[0.18em] text-bone/70 uppercase backdrop-blur">
+                <span className="absolute bottom-4 end-4 z-[3] rounded-full border border-bone/20 bg-ink/40 px-3 py-1 text-[9.5px] tracking-[0.18em] text-bone/70 uppercase backdrop-blur">
                   {lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
                 </span>
               </button>
@@ -315,7 +315,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </button>
               </div>
 
-              <div className="mt-4 hidden items-center justify-between text-[8.5px] tracking-[0.18em] text-bone/55 uppercase md:flex">
+              <div className="mt-4 hidden items-center justify-between text-[9.5px] tracking-[0.18em] text-bone/55 uppercase md:flex">
                 <span>{t("product.lowStock")}</span>
                 <span>{product.drop} — {new Date().getFullYear()}</span>
               </div>

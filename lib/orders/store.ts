@@ -40,6 +40,7 @@ type OrderPatch = Partial<
     | "risk"
     | "returnInfo"
     | "reviewRequestedAt"
+    | "paymentProof"
   >
 >;
 
@@ -293,7 +294,13 @@ export async function appendAudit(line: Record<string, unknown>) {
 }
 
 export function toPublicOrder(order: Order): PublicOrder {
-  const { emails: _emails, mode: _mode, idempotencyKey: _idem, ...rest } = order;
+  const {
+    emails: _emails,
+    mode: _mode,
+    idempotencyKey: _idem,
+    paymentProof: _proof,
+    ...rest
+  } = order;
   return rest;
 }
 

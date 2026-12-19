@@ -804,6 +804,12 @@ export function OrderLookup() {
                       <p className="mt-1 text-[10.5px] leading-relaxed text-bone/65">
                         {exKind === "return" ? t("exchange.returnCopy") : t("exchange.copy")}
                       </p>
+                      <p className="mt-2 text-[10px] leading-relaxed text-bone/55">
+                        {bi({
+                          en: "Within 14 days of delivery · first exchange free · later exchanges 75 EGP · faulty or wrong pieces on us.",
+                          ar: "خلال ١٤ يوم من الاستلام · أول استبدال مجاني · الاستبدال اللي بعده ٧٥ ج.م · القطعة المعيبة أو الغلط علينا.",
+                        })}
+                      </p>
                     </div>
                     <div>
                       <label htmlFor="ex-kind" className="field-label">

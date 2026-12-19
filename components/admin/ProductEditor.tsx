@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Bi, CategoryDef, Product } from "@/lib/data";
+import { MAX_COLOR_PHOTOS } from "@/lib/data";
 import { formatEGP, cx } from "@/lib/format";
 import { MediaField } from "./MediaField";
 import { C, type Lang } from "./catalog-copy";
@@ -154,7 +155,7 @@ export function ProductEditor({
     if (!galleries[ci][0] && draft.colorImages?.[ci]) galleries[ci][0] = draft.colorImages[ci];
     while (galleries[ci].length <= pi) galleries[ci].push("");
     galleries[ci][pi] = url;
-    galleries[ci] = galleries[ci].slice(0, 2);
+    galleries[ci] = galleries[ci].slice(0, MAX_COLOR_PHOTOS);
 
     const colorImages = [...(draft.colorImages ?? [])];
     while (colorImages.length <= ci) colorImages.push("");
@@ -612,7 +613,7 @@ export function ProductEditor({
                     <p className="mt-2 text-[10.5px] text-[#e0a08c]">{errors[`color.${i}`]}</p>
                   )}
 
-                  <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  <div className="mt-4 grid gap-3 md:grid-cols-3">
                     <MediaField
                       compact
                       className="w-full"
@@ -630,6 +631,15 @@ export function ProductEditor({
                       value={photoAt(draft, i, 1)}
                       folder={`products/${draft.id}`}
                       onChange={(url) => setColorPhoto(i, 1, url)}
+                    />
+                    <MediaField
+                      compact
+                      className="w-full"
+                      lang={lang}
+                      label={c.colorPhoto3}
+                      value={photoAt(draft, i, 2)}
+                      folder={`products/${draft.id}`}
+                      onChange={(url) => setColorPhoto(i, 2, url)}
                     />
                   </div>
                   <p className="mt-2 text-[10px] leading-relaxed text-bone/60">{c.colorHint}</p>
