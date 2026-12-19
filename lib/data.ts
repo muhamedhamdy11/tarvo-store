@@ -245,11 +245,11 @@ export const PRODUCTS: Product[] = [
   {
     id: "hd-01",
     slug: "the-heavy-hoodie",
-    name: { en: "The Heavy Hoodie", ar: "هودي قطن ثقيل بقبعة مبطّنة" },
+    name: { en: "The Hoodie", ar: "الهودي" },
     subtitle: { en: "320 gsm fleece", ar: "فليس قطن ٣٢٠ جرام" },
     price: 1250,
     category: "tops",
-    gender: "unisex",
+    gender: "men",
     colors: [
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
@@ -288,11 +288,11 @@ export const PRODUCTS: Product[] = [
   {
     id: "hz-01",
     slug: "the-half-zip",
-    name: { en: "The Half-Zip", ar: "سويتشيرت نص زيب بياقة عالية" },
+    name: { en: "The Half-Zip", ar: "النص زيب" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 1100,
     category: "tops",
-    gender: "unisex",
+    gender: "women",
     colors: [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
@@ -331,11 +331,11 @@ export const PRODUCTS: Product[] = [
   {
     id: "cr-01",
     slug: "the-crewneck",
-    name: { en: "The Crewneck", ar: "سويتشيرت بياقة دائرية مضلّعة" },
+    name: { en: "The Crewneck", ar: "الكرو نك" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 850,
     category: "tops",
-    gender: "unisex",
+    gender: "women",
     colors: [
       { name: { en: "Taupe", ar: "توب" }, hex: "#7f7064" },
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
@@ -374,11 +374,11 @@ export const PRODUCTS: Product[] = [
   {
     id: "sw-01",
     slug: "the-wide-sweatpant",
-    name: { en: "The Wide Sweatpant", ar: "بنطلون سويت واسع بخصر مطاط" },
+    name: { en: "The Sweatpant", ar: "بنطلون السويت" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 950,
     category: "bottoms",
-    gender: "unisex",
+    gender: "men",
     colors: [
       { name: { en: "Grey Melange", ar: "رمادي ميلانج" }, hex: "#b7b5b0" },
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
