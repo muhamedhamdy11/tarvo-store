@@ -5,6 +5,7 @@ import { EDITABLE_TEXT_KEYS, SIZES_GUIDE, type StoreSettings } from "@/lib/data"
 import { applyPolicyOverrides, buildPolicies } from "@/lib/policies";
 import { buildFaq } from "@/lib/faq";
 import { STORE_DICTS } from "@/lib/i18n";
+import { manualWallet, normalizeWalletNumber } from "@/lib/manual-wallet";
 import { cx } from "@/lib/format";
 
 const C = {
@@ -15,6 +16,16 @@ const C = {
     codFee: "رسوم الكاش عند الاستلام (ج.م)",
     exchangeFee: "تكلفة الاستبدال بعد الأول (ج.م)",
     feesInvalid: "اكتب أرقام صحيحة (٠ أو أكتر).",
+    walletTitle: "محفظة اتصالات كاش (دفع احتياطي)",
+    walletHint:
+      "اختياري. لو مفعّل، صفحة الدفع هتعرض تحويل يدوي على محفظة اتصالات كاش جانب الدفع عند الاستلام: العميل يحوّل الإجمالي على رقم المحفظة ده، والطلب يفضل «في الانتظار» لحد ما تأكد التحويل من صفحة الطلب. سيب الرقم فاضي عشان الخيار يختفي.",
+    walletEnabledLabel: "تفعيل الدفع اليدوي على المحفظة",
+    walletNumber: "رقم محفظة النشاط",
+    walletNumberHint: "رقم موبايل مصري ١١ رقم — مثال: 01112345678",
+    walletName: "اسم المحفظة (اختياري)",
+    walletNameHint: "الاسم اللي بيظهر للعميل في تطبيق المحفظة وقت التحويل — مثال: TARVO.",
+    walletInvalid:
+      "اكتب رقم موبايل مصري صحيح (١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015) — أو سيبه فاضي.",
     socialsTitle: "روابط التواصل",
     socialsHint: "الروابط دي بتظهر في الموقع كله: الهيدر والفوتر والأزرار العائمة وTAVI. سيب الخانة فاضية عشان ترجع للافتراضي.",
     whatsapp: "رقم الواتساب (بصيغة دولية)",
@@ -89,6 +100,16 @@ const C = {
     codFee: "Cash-on-delivery fee (EGP)",
     exchangeFee: "Later exchange fee (EGP)",
     feesInvalid: "Enter valid numbers (0 or more).",
+    walletTitle: "Etisalat Cash wallet (backup payment)",
+    walletHint:
+      'Optional. When enabled, checkout offers a manual Etisalat Cash transfer next to cash on delivery: the customer sends the total to this wallet number and the order stays "pending" until you confirm the transfer from the order page. Leave the number empty to hide the option.',
+    walletEnabledLabel: "Enable manual wallet payments",
+    walletNumber: "Business wallet number",
+    walletNumberHint: "Egyptian mobile number, 11 digits — e.g. 01112345678",
+    walletName: "Wallet name (optional)",
+    walletNameHint: "The name customers see on the wallet app for verification — e.g. TARVO.",
+    walletInvalid:
+      "Enter a valid Egyptian mobile number (11 digits, starts with 010, 011, 012 or 015) — or leave it empty.",
     socialsTitle: "Social links",
     socialsHint: "Used across the whole site: header, footer, floating buttons and TAVI. Leave a field empty to fall back to the default.",
     whatsapp: "WhatsApp number (international)",
@@ -196,6 +217,11 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     instagram: initial.instagram ?? "",
     facebook: initial.facebook ?? "",
   });
+  const [wallet, setWallet] = useState({
+    enabled: initial.walletEnabled !== false,
+    number: initial.walletNumber ?? "",
+    name: initial.walletName ?? "",
+  });
   const [texts, setTexts] = useState<{ ar: Record<string, string>; en: Record<string, string> }>(() => {
     const init = (l: "ar" | "en") =>
       Object.fromEntries(EDITABLE_TEXT_KEYS.map((k) => [k, effectiveText(initial, l, k)]));
@@ -260,7 +286,8 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               codFee: initial.codFee,
               exchangeFee: initial.exchangeFee,
             },
-            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
+            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+            manualWallet(initial).active
           )
     ).map((f) => ({ qAr: f.q.ar, qEn: f.q.en, aAr: f.a.ar, aEn: f.a.en }))
   );
@@ -316,6 +343,26 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       return;
     }
     void save("fees", { ...current, shippingFlat, codFee, exchangeFee });
+  };
+
+  const saveWallet = () => {
+    const rawNumber = wallet.number.trim();
+    const number = normalizeWalletNumber(rawNumber);
+    if (rawNumber && !number) {
+      setError(c.walletInvalid);
+      return;
+    }
+    const name = wallet.name.trim().slice(0, 80);
+    void save("wallet", {
+      ...current,
+      ...(number
+        ? {
+            walletNumber: number,
+            walletEnabled: wallet.enabled,
+            ...(name ? { walletName: name } : {}),
+          }
+        : { walletNumber: undefined, walletEnabled: undefined, walletName: undefined }),
+    });
   };
 
   const saveSocials = () => {
@@ -643,6 +690,48 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               />
             </label>
           ))}
+        </div>
+      ))}
+
+      {sectionCard("wallet", c.walletTitle, c.walletHint, saveWallet, (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="field-label">{c.walletNumber}</span>
+            <input
+              type="text"
+              inputMode="tel"
+              dir="ltr"
+              value={wallet.number}
+              onChange={(e) => setWallet((w) => ({ ...w, number: e.target.value }))}
+              placeholder="01112345678"
+              className="field text-left"
+            />
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">
+              {c.walletNumberHint}
+            </span>
+          </label>
+          <label className="block">
+            <span className="field-label">{c.walletName}</span>
+            <input
+              type="text"
+              value={wallet.name}
+              onChange={(e) => setWallet((w) => ({ ...w, name: e.target.value }))}
+              placeholder="TARVO"
+              className="field"
+            />
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">
+              {c.walletNameHint}
+            </span>
+          </label>
+          <label className="flex cursor-pointer items-center gap-2.5 sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={wallet.enabled}
+              onChange={(e) => setWallet((w) => ({ ...w, enabled: e.target.checked }))}
+              className="h-4 w-4 accent-[#c9ad8b]"
+            />
+            <span className="text-[11.5px] text-bone/75">{c.walletEnabledLabel}</span>
+          </label>
         </div>
       ))}
 

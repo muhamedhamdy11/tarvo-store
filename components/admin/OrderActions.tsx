@@ -13,6 +13,10 @@ export function OrderActions({
   emailConfigured,
   lang,
   payment,
+  paymentStatus,
+  orderMode,
+  walletNumber,
+  walletName,
   collectedAt,
   collectedAmount,
   collectedLabel,
@@ -26,6 +30,10 @@ export function OrderActions({
   emailConfigured: boolean;
   lang: AdminLang;
   payment: string;
+  paymentStatus: string;
+  orderMode?: string;
+  walletNumber?: string;
+  walletName?: string;
   collectedAt?: string;
   collectedAmount?: number;
   collectedLabel?: string;
@@ -44,6 +52,9 @@ export function OrderActions({
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [collecting, setCollecting] = useState(false);
   const [collectMsg, setCollectMsg] = useState("");
+  const [walletPaid, setWalletPaid] = useState(paymentStatus === "paid");
+  const [walletBusy, setWalletBusy] = useState(false);
+  const [walletMsg, setWalletMsg] = useState("");
   const [resendMessage, setResendMessage] = useState("");
 
   const [carrier, setCarrier] = useState(initialShipment?.carrier ?? "");
@@ -159,6 +170,29 @@ export function OrderActions({
       setResendMessage(c.resendFailed);
     }
     setResending(false);
+  };
+
+  const confirmWalletTransfer = async () => {
+    setWalletBusy(true);
+    setWalletMsg("");
+    try {
+      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmWalletTransfer: true, accountId }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        setWalletPaid(true);
+        setWalletMsg(c.walletConfirmDone);
+        router.refresh();
+      } else {
+        setWalletMsg(c.saveFailed);
+      }
+    } catch {
+      setWalletMsg(c.saveFailed);
+    }
+    setWalletBusy(false);
   };
 
   const collect = async () => {
@@ -381,6 +415,56 @@ export function OrderActions({
           </p>
         )}
       </div>
+
+      {payment === "wallet" &&
+        orderMode === "manual" &&
+        (paymentStatus === "pending" || paymentStatus === "paid") && (
+        <div className="mt-6 border-t border-bone/10 pt-5">
+          <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
+            {c.walletTitle}
+          </p>
+          {walletNumber && (
+            <p className="mt-2 text-[11px] text-bone/60">
+              <span dir="ltr" className="num text-bone/85">{walletNumber}</span>
+              {walletName ? ` — ${walletName}` : ""}
+            </p>
+          )}
+          {walletPaid ? (
+            <p className="mt-3 text-[11.5px] text-sand">{walletMsg || c.walletConfirmPaid}</p>
+          ) : (
+            <>
+              <p className="mt-2 text-[10.5px] leading-relaxed text-bone/65">
+                {c.walletConfirmHint}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <select
+                  value={accountId}
+                  onChange={(e) => setAccountId(e.target.value)}
+                  className="field appearance-none pe-8 sm:w-[170px]"
+                  aria-label={c.account}
+                >
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id} className="bg-ink">
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  onClick={() => void confirmWalletTransfer()}
+                  disabled={walletBusy || !accountId}
+                  className="btn btn-outline min-w-[190px]"
+                >
+                  <span>{walletBusy ? c.walletConfirming : c.walletConfirmBtn}</span>
+                </button>
+              </div>
+              {walletMsg && (
+                <p className="mt-3 text-[11px] text-[#e0a08c]">{walletMsg}</p>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {payment === "cod" && (
         <div className="mt-6 border-t border-bone/10 pt-5">

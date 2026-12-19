@@ -2,7 +2,8 @@ export type FaqItem = { q: { en: string; ar: string }; a: { en: string; ar: stri
 
 export function buildFaq(
   fees: { shippingFlat: number; codFee: number; exchangeFee: number },
-  online = false
+  online = false,
+  manualWallet = false
 ): FaqItem[] {
   const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
   const payExtra = online
@@ -10,10 +11,15 @@ export function buildFaq(
         en: " You can also pay by mobile wallet (Vodafone Cash, Orange Cash, Etisalat Cash or WE Pay) from the checkout page.",
         ar: " وتقدر كمان تدفع بالمحفظة الإلكترونية (فودافون كاش، أورنج كاش، اتصالات كاش، أو WE Pay) من صفحة الدفع.",
       }
-    : {
-        en: " Mobile wallet payment is coming soon.",
-        ar: " والدفع بالمحفظة الإلكترونية جاي قريب.",
-      };
+    : manualWallet
+      ? {
+          en: " You can also pay by transferring the total to our Etisalat Cash wallet from the checkout page — send the transfer screenshot on WhatsApp with your order number, and the order is confirmed once we verify the transfer.",
+          ar: " وتقدر كمان تحوّل إجمالي طلبك على محفظة اتصالات كاش من صفحة الدفع — ابعت صورة التحويل على واتساب مع رقم الأوردر، والطلب بيتأكد بعد ما نراجع التحويل.",
+        }
+      : {
+          en: " Mobile wallet payment is coming soon.",
+          ar: " والدفع بالمحفظة الإلكترونية جاي قريب.",
+        };
   return [
   {
     q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },

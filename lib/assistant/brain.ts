@@ -43,6 +43,8 @@ export type AssistantCtx = {
   fees: { shippingFlat: number; codFee: number; exchangeFee: number };
   /** True when mobile-wallet checkout is live (NEXT_PUBLIC_PAYMENT_MODE != demo). */
   onlinePayments?: boolean;
+  /** True when the dashboard's manual Etisalat Cash wallet is enabled. */
+  manualWallet?: boolean;
   whatsapp?: string;
   prefs?: { size?: string; style?: "calm" | "bold"; gender?: "men" | "women" };
 };
@@ -466,19 +468,30 @@ export function answerQuestion(
 
   // ── Payment ───────────────────────────────────────────────────────────
   if (has(q, "ادفع", "الدفع", "كاش", "كارت", "محفظة", "عند الاستلام", "payment", "pay", "cod", "cash")) {
+    const walletAnswer = ctx.onlinePayments
+      ? L(
+          lang,
+          "أو بالمحفظة الإلكترونية من صفحة الدفع. مفيش دفع بالكارت.",
+          "or by mobile wallet from the checkout page. Cards aren't offered."
+        )
+      : ctx.manualWallet
+        ? L(
+            lang,
+            "أو بتحويل يدوي على محفظة اتصالات كاش من صفحة الدفع — الطلب بيتأكد بعد ما نراجع التحويل. مفيش دفع بالكارت.",
+            "or by manual Etisalat Cash transfer from the checkout page — the order is confirmed once we verify the transfer. Cards aren't offered."
+          )
+        : L(
+            lang,
+            "المحفظة الإلكترونية هتتفعل قريب — ومفيش دفع بالكارت.",
+            "Mobile wallet is coming soon — cards aren't offered."
+          );
     return {
       reply: {
-        text: ctx.onlinePayments
-          ? L(
-              lang,
-              `الدفع عند الاستلام كاش للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)})، أو بالمحفظة الإلكترونية من صفحة الدفع. مفيش دفع بالكارت. المبلغ النهائي بيظهر كامل قبل ما تأكد الطلب.`,
-              `Pay cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee), or by mobile wallet from the checkout page. Cards aren't offered. The exact total is shown before you confirm.`
-            )
-          : L(
-              lang,
-              `دلوقتي الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المحفظة الإلكترونية هتتفعل قريب — ومفيش دفع بالكارت. المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
-              `Right now it's cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). Mobile wallet is coming soon — cards aren't offered. The exact total is shown at checkout before you confirm.`
-            ),
+        text: L(
+          lang,
+          `الدفع عند الاستلام كاش للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)})، ${walletAnswer} المبلغ النهائي بيظهر كامل قبل ما تأكد الطلب.`,
+          `Pay cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee), ${walletAnswer} The exact total is shown before you confirm.`
+        ),
         links: [{ label: L(lang, "الشحن والتوصيل", "Shipping & delivery"), href: "/policies/shipping" }],
         suggestions: commonSuggestions(lang),
       },

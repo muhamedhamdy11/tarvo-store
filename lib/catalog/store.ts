@@ -17,6 +17,7 @@ import {
   type StoreSettings,
 } from "@/lib/data";
 import { normalizeBlacklistEntry } from "@/lib/orders/phone";
+import { normalizeWalletNumber } from "@/lib/manual-wallet";
 
 /**
  * Catalog store (products, storefront categories and promo codes — all
@@ -468,10 +469,19 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   const heroImgs = cleanImgs(imgRaw.heroSlides, 3);
   const collImgs = cleanImgs(imgRaw.collections, 4);
   const lookImgs = cleanImgs(imgRaw.lookbook, 3);
+  const walletNumber = normalizeWalletNumber(o.walletNumber);
+  const walletName = typeof o.walletName === "string" ? o.walletName.trim().slice(0, 80) : "";
   return {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
     exchangeFee: sanitizeFee(o.exchangeFee, DEFAULT_SETTINGS.exchangeFee),
+    ...(walletNumber
+      ? {
+          walletNumber,
+          walletEnabled: o.walletEnabled !== false,
+          ...(walletName ? { walletName } : {}),
+        }
+      : {}),
     ...(whatsappRaw.length >= 8 && whatsappRaw.length <= 15 ? { whatsapp: whatsappRaw } : {}),
     ...(instagramRaw && /^[A-Za-z0-9_.]{1,30}$/.test(instagramRaw) ? { instagram: instagramRaw } : {}),
     ...(facebookRaw && /^[A-Za-z0-9_.-]{1,100}$/.test(facebookRaw) ? { facebook: facebookRaw } : {}),

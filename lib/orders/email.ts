@@ -159,6 +159,40 @@ export function customerEmail(order: Order) {
   const rtl = order.lang === "ar";
   const dir = rtl ? "rtl" : "ltr";
   const align = rtl ? "right" : "left";
+  const manualWallet =
+    order.payment === "wallet" &&
+    order.paymentStatus === "pending" &&
+    order.mode === "manual" &&
+    Boolean(order.walletNumber);
+  const manualSubject = rtl
+    ? `استلمنا طلبك ${order.id} — بانتظار تحويل محفظة اتصالات كاش`
+    : `We received your TARVO order ${order.id} — wallet transfer pending`;
+  const manualIntro = rtl
+    ? "حجزنا لك القطع وطلبك محفوظ. فاضل خطوة واحدة: حوّل المبلغ على محفظة اتصالات كاش وابعتلنا صورة التحويل على واتساب، وأول ما نراجع التحويل هنأكد الطلب ونبدأ نجهّز قطعك."
+    : "We've reserved your pieces. One step left: transfer the total to our Etisalat Cash wallet and send us the screenshot on WhatsApp. Once we verify it, we'll confirm the order and start preparing your pieces.";
+  const walletWa = `https://wa.me/${WA_DIGITS}?text=${encodeURIComponent(
+    rtl
+      ? `مرحبًا تارفو، أنا حوّلت ${order.total} ج.م لطلب ${order.id} على محفظة اتصالات كاش — دي صورة التحويل.`
+      : `Hi TARVO, I've transferred ${order.total} EGP for order ${order.id} to Etisalat Cash — here's the screenshot.`
+  )}`;
+  const manualBox = manualWallet
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;background:#fff7ec;border:1px solid #e8d3b3">
+        <tr><td style="padding:16px" align="${align}">
+          <p style="margin:0 0 6px;color:#08080a;font:600 10px/1.5 Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase">${rtl ? "إتمام الدفع بمحفظة اتصالات كاش" : "Pay by Etisalat Cash"}</p>
+          <p style="margin:0 0 8px;color:#5c564c;font:400 12.5px/1.8 Helvetica,Arial,sans-serif">
+            ${rtl ? "حوّل" : "Transfer"} <strong style="color:#08080a">${egp(order.total)}</strong>
+            ${rtl ? "على رقم المحفظة" : "to wallet number"}
+            <strong dir="ltr" style="color:#08080a">${esc(order.walletNumber ?? "")}</strong>${order.walletName ? ` (${esc(order.walletName)})` : ""}
+          </p>
+          <p style="margin:0 0 10px;color:#5c564c;font:400 12px/1.7 Helvetica,Arial,sans-serif">
+            ${rtl
+              ? `بعد التحويل، ابعت صورة التحويل على واتساب مع رقم الأوردر <strong>${esc(order.id)}</strong>. مش هنعتبر الطلب مدفوع غير بعد ما نراجع التحويل.`
+              : `After transferring, send the screenshot on WhatsApp with your order number <strong>${esc(order.id)}</strong>. The order is only marked paid once we verify the transfer.`}
+          </p>
+          <a href="${walletWa}" style="display:inline-block;background:#08080a;color:#efe9de;text-decoration:none;padding:11px 18px;font:500 10px/1 Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase">${rtl ? "ابعت صورة التحويل" : "Send transfer screenshot"}</a>
+        </td></tr>
+      </table>`
+    : "";
   const payLabel =
     order.payment === "cod"
       ? c.cash
@@ -186,9 +220,11 @@ export function customerEmail(order: Order) {
   const trackUrl = `${SITE}/orders?order=${encodeURIComponent(order.id)}&email=${encodeURIComponent(order.customer.email)}`;
 
   return {
-    subject: rtl
-      ? `تأكيد طلبك ${order.id} — TARVO`
-      : `Your TARVO order ${order.id} is confirmed`,
+    subject: manualWallet
+      ? manualSubject
+      : rtl
+        ? `تأكيد طلبك ${order.id} — TARVO`
+        : `Your TARVO order ${order.id} is confirmed`,
     html: `<!doctype html>
 <html dir="${dir}" lang="${order.lang}">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -203,7 +239,7 @@ export function customerEmail(order: Order) {
         </td></tr>
         <tr><td style="padding:30px 28px 10px" align="${align}">
           <h1 style="margin:0;color:#08080a;font:400 30px/1.1 Georgia,serif">${esc(c.title)}</h1>
-          <p style="margin:12px 0 0;color:#5c564c;font:400 13.5px/1.7 Helvetica,Arial,sans-serif">${esc(c.intro)}</p>
+          <p style="margin:12px 0 0;color:#5c564c;font:400 13.5px/1.7 Helvetica,Arial,sans-serif">${esc(manualWallet ? manualIntro : c.intro)}</p>
           <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border-top:1px solid #e2dbce;border-bottom:1px solid #e2dbce">
             ${row(c.order, esc(order.id), true)}
             ${row(c.placed, esc(when(order, order.lang)))}
@@ -236,6 +272,7 @@ export function customerEmail(order: Order) {
             ${row(c.payment, payLabel)}
             ${row(c.delivery, deliveryLabel)}
           </table>
+          ${manualBox}
         </td></tr>
         <tr><td style="padding:22px 28px 0" align="${align}">
           <a href="${trackUrl}" style="display:inline-block;background:#08080a;color:#efe9de;text-decoration:none;padding:13px 22px;font:500 10px/1 Helvetica,Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase">${esc(c.track)}</a>
@@ -271,6 +308,9 @@ export function customerEmail(order: Order) {
       `${c.deliverTo}: ${order.customer.first} ${order.customer.last}, ${order.customer.address}, ${order.customer.city}, ${order.customer.governorate}`,
       `${c.payment}: ${payLabel}`,
       `${c.delivery}: ${deliveryLabel}`,
+      manualWallet
+        ? `${rtl ? "حوّل" : "Transfer"} ${egp(order.total)} ${rtl ? "على رقم محفظة اتصالات كاش" : "to the Etisalat Cash wallet"} ${order.walletNumber}${order.walletName ? ` (${order.walletName})` : ""} — ${rtl ? "وابعت صورة التحويل على واتساب مع رقم الأوردر" : "send the screenshot on WhatsApp with your order number"}: ${walletWa}`
+        : "",
       "",
       `${c.track}: ${trackUrl}`,
       c.trackHint,

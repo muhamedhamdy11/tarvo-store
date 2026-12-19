@@ -40,9 +40,9 @@ export async function POST(
     return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
   }
 
-  let body: { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
+  let body: { status?: unknown; resend?: unknown; collect?: unknown; confirmWalletTransfer?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
   try {
-    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
+    body = (await request.json()) as { status?: unknown; resend?: unknown; collect?: unknown; confirmWalletTransfer?: unknown; accountId?: unknown; shipment?: unknown; customer?: unknown; note?: unknown; returnReason?: unknown; returnNote?: unknown };
   } catch {
     return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   }
@@ -61,6 +61,54 @@ export async function POST(
       emailed: result.customer,
       order: next,
     });
+  }
+
+  if (body.confirmWalletTransfer) {
+    if (order.payment !== "wallet" || order.mode !== "manual") {
+      return NextResponse.json({ ok: false, code: "not_wallet_transfer" }, { status: 400 });
+    }
+    if (order.paymentStatus === "paid") {
+      return NextResponse.json({ ok: false, code: "already_paid" }, { status: 400 });
+    }
+    if (order.status === "cancelled" || order.status === "returned") {
+      return NextResponse.json({ ok: false, code: "order_closed" }, { status: 400 });
+    }
+    const accState = await getAccountingState();
+    const wanted = typeof body.accountId === "string" ? body.accountId : "";
+    const accountId = accState.accounts.some((a) => a.id === wanted)
+      ? wanted
+      : accState.accounts[0]?.id ?? "acc-cash";
+    const now = new Date().toISOString();
+    const next = await updateOrder(order.id, {
+      paymentStatus: "paid",
+      collectedAt: now,
+      collectedAmount: order.total,
+    });
+    if (!next) {
+      return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+    }
+    accState.entries.unshift({
+      id: `ent-wallet-${order.id}`,
+      accountId,
+      direction: "in",
+      amount: order.total,
+      category: order.lang === "ar" ? "تحويل محفظة اتصالات كاش" : "Etisalat Cash wallet transfer",
+      date: now.slice(0, 10),
+      note: order.id,
+    });
+    await saveAccountingState(accState).catch((e) =>
+      console.error("[orders] wallet treasury save failed", e)
+    );
+    await appendAudit({ action: "confirm_wallet", order: order.id, amount: order.total, accountId });
+    await appendNotification({
+      type: "collection",
+      title: {
+        en: `Wallet transfer confirmed for order ${order.id} — ${order.total} EGP`,
+        ar: `تم تأكيد تحويل المحفظة للأوردر ${order.id} — ${order.total} ج.م`,
+      },
+      link: `/admin/orders/${order.id}`,
+    });
+    return NextResponse.json({ ok: true, order: next, paid: true });
   }
 
   if (body.collect) {

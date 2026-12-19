@@ -7,6 +7,7 @@ import { useLang } from "@/lib/i18n";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { BRAND, recommendedSize, type Product } from "@/lib/data";
+import { manualWallet } from "@/lib/manual-wallet";
 import { cx, formatEGP } from "@/lib/format";
 import { Mark } from "@/components/Logo";
 import { track } from "@/lib/analytics";
@@ -305,6 +306,7 @@ export function AssistantWidget() {
           },
           onlinePayments:
             (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          manualWallet: manualWallet(settings).active,
           whatsapp: settings?.whatsapp,
           prefs,
         },

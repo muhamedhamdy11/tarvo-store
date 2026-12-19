@@ -121,6 +121,9 @@ export type Order = {
   risk?: OrderRisk;
   /** Set when the order is marked returned (refused / unreachable…). */
   returnInfo?: OrderReturnInfo;
+  /** Manual wallet snapshot (payment "wallet", mode "manual"). */
+  walletNumber?: string;
+  walletName?: string;
   /** When the automatic review-invite email was sent. */
   reviewRequestedAt?: string;
 };

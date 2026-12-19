@@ -12,6 +12,7 @@ import { addRecentOrder } from "@/lib/checkout-storage";
 import { Mark } from "../Logo";
 import { ProductVisual } from "../ProductVisual";
 import { resolveSocialLinks, type Bi } from "@/lib/data";
+import { manualWallet } from "@/lib/manual-wallet";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 
 type SnapItem = {
@@ -37,6 +38,8 @@ type Snapshot = {
   codFee: number;
   emailed?: boolean;
   createdAt?: string;
+  walletNumber?: string;
+  walletName?: string;
   items: SnapItem[];
 };
 
@@ -54,6 +57,7 @@ export function SuccessClient() {
   const [snap, setSnap] = useState<Snapshot | null>(null);
   const [orderId, setOrderId] = useState("");
   const [demo, setDemo] = useState(false);
+  const [walletManual, setWalletManual] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -61,6 +65,7 @@ export function SuccessClient() {
     const qOrder = params.get("order") || "";
     setOrderId(qOrder);
     setDemo(params.get("demo") === "1");
+    setWalletManual(params.get("wallet") === "manual");
     try {
       const raw = sessionStorage.getItem(KEY);
       if (raw) {
@@ -74,6 +79,18 @@ export function SuccessClient() {
   }, []);
 
   const ref = orderId || snap?.orderId || "";
+  const walletInfo = manualWallet(settings);
+  const isManualWallet = walletManual || snap?.mode === "manual";
+  const walletNumber = snap?.walletNumber || walletInfo.number;
+  const walletName = snap?.walletName || walletInfo.name;
+  const walletWaText =
+    lang === "ar"
+      ? ref && snap
+        ? `مرحبًا تارفو، أنا حوّلت ${snap.total} ج.م لطلب ${ref} على محفظة اتصالات كاش — دي صورة التحويل.`
+        : `مرحبًا تارفو، عايز أبعت صورة تحويل محفظة${ref ? ` لطلب ${ref}` : ""}.`
+      : ref && snap
+        ? `Hi TARVO, I've transferred ${snap.total} EGP for order ${ref} to Etisalat Cash — here's the screenshot.`
+        : `Hi TARVO, I'd like to send my wallet transfer screenshot${ref ? ` for order ${ref}` : ""}.`;
 
   useEffect(() => {
     if (!snap) return;
@@ -165,13 +182,17 @@ export function SuccessClient() {
           </div>
           <p className="eyebrow mt-7 justify-center">
             <span className="dot-live" />
-            {t("success.kicker")}
+            {isManualWallet
+              ? bi({ en: "Order saved", ar: "تم حفظ طلبك" })
+              : t("success.kicker")}
           </p>
           <h1 className="display mt-5 whitespace-pre-line text-[clamp(2.6rem,8vw,5.6rem)]">
-            {t("success.title")}
+            {isManualWallet
+              ? bi({ en: "One step\nleft.", ar: "فاضل\nخطوة واحدة." })
+              : t("success.title")}
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-[13.5px] leading-relaxed text-bone/55">
-            {t("success.copy")}
+            {isManualWallet ? t("success.manualCopy") : t("success.copy")}
           </p>
 
           {ref && (
@@ -203,6 +224,53 @@ export function SuccessClient() {
                 {t("success.track")}
               </Link>
             </p>
+          )}
+
+          {isManualWallet && walletNumber && (
+            <div className="mx-auto mt-8 max-w-xl rounded-[3px] border border-[#c9ad8b]/35 bg-[#c9ad8b]/[0.06] p-5 text-start">
+              <p className="display text-[17px] text-sand">
+                {bi({ en: "Complete the wallet transfer", ar: "إتمام التحويل على المحفظة" })}
+              </p>
+              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-3 rounded-[3px] border border-bone/12 bg-ink/40 px-4 py-3">
+                <div>
+                  <p className="text-[9px] tracking-[0.14em] text-bone/55 uppercase">
+                    {t("checkout.manualWalletNumber")}
+                  </p>
+                  <p
+                    dir="ltr"
+                    className="num mt-0.5 text-[19px] tabular-nums tracking-[0.08em] text-bone"
+                  >
+                    {walletNumber}
+                  </p>
+                  {walletName && (
+                    <p className="mt-0.5 text-[10.5px] text-bone/60">
+                      {t("checkout.manualWalletName")}: {walletName}
+                    </p>
+                  )}
+                </div>
+                {snap && (
+                  <div className="text-end">
+                    <p className="text-[9px] tracking-[0.14em] text-bone/55 uppercase">
+                      {t("success.manualAmount")}
+                    </p>
+                    <p className="num mt-0.5 text-[17px] tabular-nums text-sand">
+                      {formatEGP(snap.total, lang)}
+                    </p>
+                  </div>
+                )}
+              </div>
+              <p className="mt-3 text-[10.5px] text-bone/60">
+                {t("success.manualPending")}
+              </p>
+              <a
+                href={`${socialLinks.whatsappUrl}?text=${encodeURIComponent(walletWaText)}`}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-bone mt-4 w-full"
+              >
+                <span>{t("success.manualSend")}</span>
+              </a>
+            </div>
           )}
 
           {(demo || snap?.mode === "demo") && (
@@ -389,7 +457,9 @@ export function SuccessClient() {
                       {snap.payment === "cod"
                         ? t("checkout.codTab")
                         : snap.payment === "wallet"
-                          ? t("checkout.wallet")
+                          ? snap.mode === "manual"
+                            ? t("checkout.walletManual")
+                            : t("checkout.wallet")
                           : bi({ en: "Card (older order)", ar: "كارت (طلب أقدم)" })}
                     </span>
                     <span>

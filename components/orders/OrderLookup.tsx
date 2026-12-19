@@ -259,7 +259,13 @@ export function OrderLookup() {
     ? order.payment === "cod"
       ? t("checkout.codTab")
       : order.payment === "wallet"
-        ? t("checkout.wallet")
+        ? `${t("checkout.wallet")}${
+            order.paymentStatus === "paid"
+              ? ` — ${t("track.payPaid")}`
+              : order.paymentStatus === "pending"
+                ? ` — ${t("track.payPending")}`
+                : ""
+          }`
         : bi({ en: "Card (older order)", ar: "كارت (طلب أقدم)" })
     : "";
 

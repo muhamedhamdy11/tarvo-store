@@ -9,6 +9,7 @@ import { evaluateOrder, resolveProtection, riskFlagLabels } from "@/lib/orders/p
 import { sendOrderEmails } from "@/lib/orders/email";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 import { createPaymobPayment, paymobConfigured } from "@/lib/payments/paymob";
+import { manualWallet } from "@/lib/manual-wallet";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
@@ -255,12 +256,18 @@ export async function POST(request: Request) {
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 
   // Only "demo" and "paymob" are live modes. Demo (the default) takes cash on
-  // delivery only; online wallet unlocks with Paymob keys.
+  // delivery; online wallet unlocks with Paymob keys. Independently, the owner
+  // can enable a manual Etisalat Cash wallet (dashboard settings) as a backup:
+  // Paymob handles the wallet whenever it is configured, otherwise the manual
+  // transfer flow is used. Never record a fake paid order.
   const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob" ? "paymob" : "demo";
+  const manualWalletInfo = manualWallet(catalogState.settings);
+  const usePaymobWallet =
+    mode === "paymob" && payment === "wallet" && paymobConfigured();
+  const useManualWallet =
+    payment === "wallet" && !usePaymobWallet && manualWalletInfo.active;
 
-  // Demo mode: cash on delivery only — never record a fake wallet order as if
-  // it were paid. Mobile wallet unlocks with the Paymob gateway.
-  if (mode === "demo" && payment !== "cod") {
+  if (mode === "demo" && payment !== "cod" && !useManualWallet) {
     return fail(
       "Cash on delivery is the only payment method available right now. Mobile wallet is coming soon.",
       "الدفع عند الاستلام بس هو المتاح دلوقتي — المحفظة الإلكترونية لسه جاية قريب.",
@@ -268,7 +275,7 @@ export async function POST(request: Request) {
     );
   }
 
-  if (mode === "paymob" && payment === "wallet" && !paymobConfigured()) {
+  if (mode === "paymob" && payment === "wallet" && !usePaymobWallet && !useManualWallet) {
     return fail(
       "Mobile wallet payment is not configured yet. Add PAYMOB_INTEGRATION_ID_WALLET.",
       "الدفع بالمحفظة الإلكترونية لسه مش متظبط. ضيف إعدادات Paymob للمحفظة الأول.",
@@ -278,8 +285,9 @@ export async function POST(request: Request) {
 
   const createdAt = new Date().toISOString();
   // Cash on delivery is real money collected by the courier — it is never a
-  // demo order even while online payments still run in demo mode.
-  const orderMode = payment === "cod" ? "cod" : mode;
+  // demo order even while online payments still run in demo mode. Manual
+  // wallet orders are kept "pending" until the owner confirms the transfer.
+  const orderMode = payment === "cod" ? "cod" : usePaymobWallet ? "paymob" : "manual";
 
   // Order-protection engine: blacklist refuses the order outright; softer
   // rules flag it and alert the owner immediately (order still goes through).
@@ -307,8 +315,7 @@ export async function POST(request: Request) {
       createdAt,
       updatedAt: createdAt,
       status: "new",
-      paymentStatus:
-        payment === "cod" ? "cod" : mode === "demo" ? "demo" : "pending",
+      paymentStatus: payment === "cod" ? "cod" : "pending",
       mode: orderMode,
       lang: body.lang === "en" ? "en" : "ar",
       items,
@@ -319,6 +326,12 @@ export async function POST(request: Request) {
       promo,
       note: clean(body.note, 500),
       whatsappOptIn: body.whatsappOptIn === true,
+      ...(useManualWallet
+        ? {
+            walletNumber: manualWalletInfo.number,
+            ...(manualWalletInfo.name ? { walletName: manualWalletInfo.name } : {}),
+          }
+        : {}),
       subtotal,
       discount,
       deliveryFee,
@@ -356,10 +369,15 @@ export async function POST(request: Request) {
     }
     await appendNotification({
       type: "order",
-      title: {
-        en: `New order ${oid} — ${total} EGP`,
-        ar: `طلب جديد ${oid} — ${total} ج.م`,
-      },
+      title: useManualWallet
+        ? {
+            en: `New order ${oid} — ${total} EGP (wallet transfer pending)`,
+            ar: `طلب جديد ${oid} — ${total} ج.م (تحويل محفظة بانتظار التأكيد)`,
+          }
+        : {
+            en: `New order ${oid} — ${total} EGP`,
+            ar: `طلب جديد ${oid} — ${total} ج.م`,
+          },
       body: `${first} ${last} · ${phone}`,
       link: `/admin/orders/${oid}`,
     });
@@ -448,7 +466,7 @@ export async function POST(request: Request) {
 
   // Paymob mobile wallet: redirect to the wallet payment URL. The order is
   // only marked paid when the signed webhook confirms the amount.
-  if (mode === "paymob" && payment === "wallet" && !duplicate) {
+  if (usePaymobWallet && !duplicate) {
     const pay = await createPaymobPayment(order);
     if (!pay.ok) {
       return fail(
@@ -472,7 +490,7 @@ export async function POST(request: Request) {
   }
 
   let emailed = false;
-  if ((mode === "demo" || payment === "cod") && !duplicate) {
+  if ((mode === "demo" || useManualWallet || payment === "cod") && !duplicate) {
     const result = await sendOrderEmails(order);
     emailed = result.customer;
     if (result.customer || result.owner) {

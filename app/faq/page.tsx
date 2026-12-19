@@ -4,6 +4,7 @@ import { Accordion } from "@/components/Accordion";
 import { buildFaq } from "@/lib/faq";
 import { getCatalogState } from "@/lib/catalog/store";
 import { BRAND, resolveSocialLinks } from "@/lib/data";
+import { manualWallet } from "@/lib/manual-wallet";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,8 @@ export default async function FaqPage() {
             codFee: settings.codFee ?? BRAND.codFee,
             exchangeFee: settings.exchangeFee ?? BRAND.exchangeFee,
           },
-          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
+          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          manualWallet(settings).active
         );
 
   return (

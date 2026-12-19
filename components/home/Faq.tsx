@@ -3,6 +3,7 @@
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { resolveSocialLinks, BRAND } from "@/lib/data";
+import { manualWallet } from "@/lib/manual-wallet";
 import { buildFaq } from "@/lib/faq";
 import { Accordion } from "../Accordion";
 
@@ -19,7 +20,8 @@ export function Faq() {
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
-          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
+          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          manualWallet(settings).active
         );
 
   return (

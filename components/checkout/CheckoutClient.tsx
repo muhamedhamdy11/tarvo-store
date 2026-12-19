@@ -10,6 +10,7 @@ import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
+import { manualWallet } from "@/lib/manual-wallet";
 import {
   addRecentOrder,
   clearDetails,
@@ -71,11 +72,16 @@ export function CheckoutClient() {
     setOpen: setCartOpen,
   } = useCart();
   const { settings } = useCatalogMeta();
+  const manualInfo = manualWallet(settings);
+  // In demo mode (no gateway) the wallet tab is the manual Etisalat Cash
+  // transfer; in paymob mode it redirects to the wallet payment page.
+  const walletAvailable = !DEMO || manualInfo.active;
   const socialLinks = resolveSocialLinks(settings);
   const catalog = useCatalog();
   const router = useRouter();
 
   const [step, setStep] = useState(1);
+  const [walletCopied, setWalletCopied] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [placing, setPlacing] = useState(false);
   const [serverError, setServerError] = useState("");
@@ -223,6 +229,17 @@ export function CheckoutClient() {
     setPromoMessage("");
   };
 
+  const copyWalletNumber = async () => {
+    if (!manualInfo.number) return;
+    try {
+      await navigator.clipboard.writeText(manualInfo.number);
+      setWalletCopied(true);
+      window.setTimeout(() => setWalletCopied(false), 2000);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   useEffect(() => {
     if (!stepMounted.current) {
       stepMounted.current = true;
@@ -355,6 +372,9 @@ export function CheckoutClient() {
         codFee,
         emailed: Boolean(data.emailed),
         createdAt: data.snapshot?.createdAt,
+        ...(data.mode === "manual"
+          ? { walletNumber: manualInfo.number, walletName: manualInfo.name }
+          : {}),
         items: items.map(({ line, product }) => {
           const color = product.colors.find((c) => c.name.en === line.color) || product.colors[0];
           return {
@@ -382,7 +402,7 @@ export function CheckoutClient() {
       setPlaced(true);
       clear();
       router.push(
-        `/checkout/success?order=${data.orderId}${DEMO && form.payment !== "cod" ? "&demo=1" : ""}`
+        `/checkout/success?order=${data.orderId}${data.mode === "manual" ? "&wallet=manual" : ""}`
       );
     } catch {
       setServerError(t("checkout.error"));
@@ -783,14 +803,14 @@ export function CheckoutClient() {
                   {bi({ en: "Choose how you'd like to pay.", ar: "اختر طريقة الدفع." })}
                 </p>
 
-                <div className={cx("mt-7 grid gap-2", DEMO ? "grid-cols-1" : "grid-cols-2")}>
+                <div className={cx("mt-7 grid gap-2", walletAvailable ? "grid-cols-2" : "grid-cols-1")}>
                   {(
                     [
-                      { key: "wallet", label: t("checkout.wallet"), icon: "wallet" },
+                      { key: "wallet", label: DEMO ? t("checkout.walletManual") : t("checkout.wallet"), icon: "wallet" },
                       { key: "cod", label: t("checkout.codTab"), icon: "cash" },
                     ] as const
                   )
-                    .filter((p) => !DEMO || p.key === "cod")
+                    .filter((p) => walletAvailable || p.key === "cod")
                     .map((p) => {
                     const active = form.payment === p.key;
                     return (
@@ -822,10 +842,56 @@ export function CheckoutClient() {
                   })}
                 </div>
 
-                {form.payment === "wallet" && (
+                {form.payment === "wallet" && !DEMO && (
                   <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/65">
                     {t("checkout.walletCopy")}
                   </p>
+                )}
+
+                {form.payment === "wallet" && DEMO && manualInfo.active && (
+                  <div className="mt-6 rounded-[3px] border border-[#c9ad8b]/35 bg-[#c9ad8b]/[0.06] p-4 sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="text-[9px] tracking-[0.16em] text-bone/55 uppercase">
+                          {t("checkout.manualWalletNumber")}
+                        </p>
+                        <p
+                          dir="ltr"
+                          className="num mt-1 text-start text-[20px] tabular-nums tracking-[0.08em] text-sand"
+                        >
+                          {manualInfo.number}
+                        </p>
+                        {manualInfo.name && (
+                          <p className="mt-1 text-[10.5px] text-bone/60">
+                            {t("checkout.manualWalletName")}: {manualInfo.name}
+                          </p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void copyWalletNumber()}
+                        className="rounded-full border border-bone/20 px-4 py-2 text-[10px] tracking-[0.1em] text-bone/80 uppercase transition hover:border-sand hover:text-sand"
+                      >
+                        {walletCopied ? t("checkout.copied") : t("checkout.copy")}
+                      </button>
+                    </div>
+                    <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-bone/10 pt-3">
+                      <span className="text-[10px] tracking-[0.1em] text-bone/60 uppercase">
+                        {t("checkout.manualWalletAmount")}
+                      </span>
+                      <span className="num text-[17px] tabular-nums text-bone">
+                        {formatEGP(grandTotal, lang)}
+                      </span>
+                    </div>
+                    <ol className="mt-4 list-inside list-decimal space-y-2 text-[11.5px] leading-relaxed text-bone/70">
+                      <li>{t("checkout.manualWalletStep1")}</li>
+                      <li>{t("checkout.manualWalletStep2")}</li>
+                      <li>{t("checkout.manualWalletStep3")}</li>
+                    </ol>
+                    <p className="mt-3 border-t border-bone/10 pt-3 text-[10.5px] leading-relaxed text-bone/55">
+                      {t("checkout.manualWalletNote")}
+                    </p>
+                  </div>
                 )}
 
                 {form.payment === "cod" && (

@@ -453,6 +453,10 @@ export default async function AdminOrderPage({
               emailConfigured={emailConfigured}
               lang={lang}
               payment={order.payment}
+              paymentStatus={order.paymentStatus}
+              orderMode={order.mode}
+              walletNumber={order.walletNumber}
+              walletName={order.walletName}
               collectedAt={order.collectedAt}
               collectedAmount={order.collectedAmount}
               collectedLabel={collectedLabel}

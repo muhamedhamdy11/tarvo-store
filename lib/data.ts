@@ -135,6 +135,10 @@ export type StoreSettings = {
   /** Outgoing automation webhook (owner-provided URL, e.g. Make/n8n). */
   automationWebhookUrl?: string;
   automationWebhookSecret?: string;
+  /** Optional manual wallet transfer (backup to cash on delivery). */
+  walletEnabled?: boolean;
+  walletNumber?: string;
+  walletName?: string;
   /** Order-protection rules (blacklist, COD caps, repeat detection). */
   protection?: ProtectionConfig;
   /** Where the daily digest email goes (falls back to ORDER_NOTIFY_EMAIL). */
