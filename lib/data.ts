@@ -263,8 +263,8 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-hoodie"),
     imageAlt: {
-      en: "Black heavyweight TARVO hoodie on a warm studio backdrop",
-      ar: "هودي TARVO قطن ثقيل أسود على خلفية استوديو دافئة",
+      en: "Black TARVO hoodie on a hanger against a warm studio wall",
+      ar: "هودي TARVO أسود معلّق على شماعة على حيطة استوديو دافئة",
     },
     badge: { en: "The one", ar: "القطعة الأساسية" },
     story: {
@@ -310,8 +310,8 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-halfzip"),
     imageAlt: {
-      en: "Cream TARVO half-zip sweatshirt on a warm studio backdrop",
-      ar: "سويتشيرت TARVO نص زيب كريمي على خلفية استوديو دافئة",
+      en: "Cream TARVO half-zip sweatshirt on a neutral studio backdrop",
+      ar: "سويتشيرت TARVO نص سوستة كريمي على خلفية استوديو هادية",
     },
     badge: { en: "The layer", ar: "الطبقة العصرية" },
     story: {
@@ -357,8 +357,8 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: "/media/colors/cr-01-0.jpg",
     imageAlt: {
-      en: "Black TARVO crewneck sweatshirt on a warm studio backdrop",
-      ar: "سويتشيرت كرو نك TARVO أسود على خلفية استوديو دافئة",
+      en: "Black TARVO crewneck sweatshirt on a concrete studio backdrop",
+      ar: "سويتشيرت كرو نك TARVO أسود على خلفية استوديو خرسانية",
     },
     badge: { en: "Everyday", ar: "كل يوم" },
     story: {
@@ -404,8 +404,8 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-sweatpants"),
     imageAlt: {
-      en: "Grey wide-leg TARVO sweatpants on a warm studio backdrop",
-      ar: "بنطلون سويت TARVO واسع رمادي على خلفية استوديو دافئة",
+      en: "Grey wide-leg TARVO sweatpants on a hanger against a warm studio wall",
+      ar: "بنطلون سويت TARVO واسع رمادي معلّق على شماعة على حيطة استوديو دافئة",
     },
     badge: { en: "New", ar: "جديد" },
     story: {
@@ -478,8 +478,8 @@ export const LOOKBOOK = [
     kicker: { en: "Look 03", ar: "لوك ٠٣" },
     title: { en: "Soft on\nskin.", ar: "ناعم على\nالجسم." },
     copy: {
-      en: "The crewneck in taupe, brushed inside and out.",
-      ar: "الكرو نك بالتوب، مدبّر من برة وجوة.",
+      en: "The crewneck in black, brushed inside and out.",
+      ar: "الكرو نك بالأسود، مدبّر من برة وجوة.",
     },
     href: "/product/crewneck-sweatshirt",
   },

@@ -27,8 +27,8 @@ const CARDS = [
     kicker: "collections.c3k",
     title: "collections.c3t",
     href: "/shop?g=women",
-    en: "Taupe crewneck sweatshirt",
-    ar: "سويتشيرت كرو نك تاوب",
+    en: "Black crewneck sweatshirt",
+    ar: "سويتشيرت كرو نك أسود",
   },
   {
     image: "/media/p-sweatpants.jpg",
@@ -93,7 +93,7 @@ export function Collections() {
             <Link
               key={card.title}
               href={card.href}
-              className="group relative aspect-[4/3] overflow-hidden rounded-[6px] bg-ink xl:aspect-[7/5]"
+              className="group relative aspect-[3/4] overflow-hidden rounded-[6px] bg-ink"
               data-cursor={t("common.view")}
             >
               <Image
@@ -125,7 +125,7 @@ export function Collections() {
             </Link>
           ))}
 
-          <div className="relative col-span-2 flex aspect-[2/1] flex-col justify-between overflow-hidden rounded-[6px] bg-[#0b0b0d] p-6 text-paper xl:col-span-1 xl:aspect-[7/5]">
+          <div className="relative col-span-2 flex aspect-[2/1] flex-col justify-between overflow-hidden rounded-[6px] bg-[#0b0b0d] p-6 text-paper xl:col-span-1 xl:aspect-auto">
             <div
               aria-hidden
               className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-sand/20 blur-[70px]"
