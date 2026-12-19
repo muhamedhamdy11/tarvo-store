@@ -63,11 +63,11 @@ export function SearchOverlay({
   }, [q, products]);
 
   const suggestions = [
-    { en: "Overshirt", ar: "أوفرشيرت" },
-    { en: "Tee", ar: "تيشيرت" },
-    { en: "Trouser", ar: "بنطلون" },
-    { en: "Coat", ar: "كوت" },
-    { en: "Knit", ar: "تريكو" },
+    { en: "Hoodie", ar: "هودي" },
+    { en: "Half-zip", ar: "نص زيب" },
+    { en: "Crewneck", ar: "كرو نك" },
+    { en: "Sweatpants", ar: "بنطلون سويت" },
+    { en: "Fleece", ar: "فليس" },
   ];
 
   return (

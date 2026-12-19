@@ -13,12 +13,10 @@ type ArtKey =
   | "blazer";
 
 const ART_BY_ID: Record<string, ArtKey> = {
-  "ovs-01": "overshirt",
-  "tee-01": "tee",
-  "trs-01": "trouser",
-  "cot-01": "coat",
-  "knt-01": "knit",
-  "tote-01": "tote",
+  "hd-01": "knit",
+  "hz-01": "knit",
+  "cr-01": "knit",
+  "sw-01": "trouser",
 };
 
 function isDark(hex: string) {

@@ -238,7 +238,7 @@ export function ProductEditor({
         <div className="flex min-w-0 items-center gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={draft.image || "/media/p-tee.jpg"}
+            src={draft.image || "/media/p-hoodie.jpg"}
             alt=""
             className="h-16 w-14 shrink-0 rounded-[2px] object-cover ring-1 ring-bone/15 md:h-20 md:w-16"
           />

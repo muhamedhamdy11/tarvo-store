@@ -194,7 +194,7 @@ export function sanitizeProducts(input: unknown): Product[] {
     const imageRaw = str(r.image, 300);
     const image = /^(\/|https?:\/\/)/.test(imageRaw)
       ? imageRaw
-      : seed?.image || "/media/p-tee.jpg";
+      : seed?.image || "/media/p-hoodie.jpg";
 
     const categoryRaw = str(r.category, 40).toLowerCase();
     const category = SLUG_RE.test(categoryRaw)

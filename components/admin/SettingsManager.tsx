@@ -193,9 +193,9 @@ const LONG_KEYS = new Set([
   "footer.note",
 ]);
 
-const DEFAULT_HERO_IMGS = ["/media/p-tee.jpg", "/media/hero-editorial.jpg", "/media/material.jpg"];
-const DEFAULT_COLL_IMGS = ["/media/p-overshirt.jpg", "/media/p-coat.jpg", "/media/p-knit.jpg", "/media/p-tote.jpg"];
-const DEFAULT_LOOK_IMGS = ["/media/look-01.jpg", "/media/p-overshirt.jpg", "/media/p-knit.jpg"];
+const DEFAULT_HERO_IMGS = ["/media/hero-lineup.jpg", "/media/look-hoodie.jpg", "/media/look-sweatpants.jpg"];
+const DEFAULT_COLL_IMGS = ["/media/p-hoodie.jpg", "/media/p-halfzip.jpg", "/media/p-crewneck.jpg", "/media/p-sweatpants.jpg"];
+const DEFAULT_LOOK_IMGS = ["/media/look-01.jpg", "/media/look-02.jpg", "/media/look-03.jpg"];
 
 const smallBtn =
   "rounded-full border border-bone/20 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/75 uppercase transition hover:border-bone hover:text-bone disabled:opacity-30";

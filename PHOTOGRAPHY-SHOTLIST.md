@@ -15,30 +15,30 @@ flat/detail shot**. لكل قطعة: أمامي على الموديل · خلف�
 
 | File (same name) | Product | Model wears | Notes |
 | --- | --- | --- | --- |
-| `p-overshirt.jpg` | The Everyday Overshirt | M (180 cm) | Sand colour · twill texture macro |
-| `p-tee.jpg` | The Heavy Tee | M (178 cm) | Bone colour · collar detail |
-| `p-trouser.jpg` | The Wide Trouser | 32 (180 cm) | Charcoal · full-length to show drape |
-| `p-coat.jpg` | The Long Coat | S (172 cm) | Camel · below-knee length visible |
-| `p-knit.jpg` | The Ribbed Knit | S (170 cm) | Cream · rib texture macro |
-| `p-tote.jpg` | The Everyday Tote | — | Natural canvas · leather handles close-up |
+| `p-hoodie.jpg` | The Heavy Hoodie | M (180 cm) | Black · double hood + drawcord detail |
+| `p-halfzip.jpg` | The Half-Zip | M (178 cm) | Cream · stand collar + metal zip macro |
+| `p-crewneck.jpg` | The Crewneck | S (172 cm) | Taupe · 2×2 rib collar macro |
+| `p-sweatpants.jpg` | The Wide Sweatpant | M (180 cm) | Grey Melange · waistband + wide hem |
 
-Colourways (Sand/Bone/Charcoal…) are rendered from the hex values for
-swatches — shoot the hero colourway per piece; extra colourways are a bonus.
+Colourways (Black / Cream / Grey Melange / Taupe) are rendered from the hex
+values for swatches — shoot the hero colourway per piece; extra colourways are
+a bonus.
 
 ## Campaign / الحملة
 
 | File | Shot | Notes |
 | --- | --- | --- |
-| `hero-campaign.jpg` | Two models, concrete/sunlit wall | Wide composition, negative space top-left for headline |
-| `hero-editorial.jpg` | Single model silhouette, warm light | Overshirt or coat |
-| `look-01.jpg` | Women's look: coat/knit layered | Matches "Complete the look" pairings |
-| `look-02.jpg` | Men's look: overshirt + tee + trouser | Same |
-| `material.jpg` | Hands working fabric / atelier table | Cotton, merino, leather details |
+| `hero-lineup.jpg` | Four models, full lineup on one wall | Wide composition, negative space for the headline |
+| `look-hoodie.jpg` | Hoodie + sweatpants look | Single model, warm concrete light |
+| `look-sweatpants.jpg` | Sweatpants detail on two models | Waistband, drape and wide hem visible |
+| `look-01.jpg` | Half-zip look | Matches "Complete the look" pairings |
+| `look-02.jpg` | Hoodie look | Same |
+| `look-03.jpg` | Crewneck look | Same |
 
 ## Look pairings to capture together / توليفات اللوكات
 
-Overshirt+tee+trouser+tote · coat+knit+trouser · tee+trouser ·
-knit+trouser+tote — these also power the on-site "Complete the look" rail,
+Hoodie+sweatpants · half-zip+sweatpants+crewneck · crewneck+sweatpants ·
+hoodie+half-zip — these also power the on-site "Complete the look" rail,
 so one frame per pairing doubles as campaign content.
 
 ## Delivery specs / مواصفات التسليم

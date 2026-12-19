@@ -8,22 +8,22 @@ import { useLang } from "@/lib/i18n";
 
 const SLIDES = [
   {
-    src: "/media/p-tee.jpg",
-    en: "Everyday heavy tee in warm studio light",
-    ar: "التيشيرت اليومي الثقيل في ضوء استوديو دافئ",
-    position: "50% 58%",
+    src: "/media/hero-lineup.jpg",
+    en: "TARVO Collection 001 lineup on models",
+    ar: "تشكيلة TARVO ٠٠١ على الموديلز",
+    position: "50% 35%",
   },
   {
-    src: "/media/hero-editorial.jpg",
-    en: "Overshirt silhouette in warm afternoon light",
-    ar: "أوفرشيرت في ضوء العصر",
-    position: "50% 12%",
+    src: "/media/look-hoodie.jpg",
+    en: "Heavy black hoodie on a model",
+    ar: "هودي أسود ثقيل على موديل",
+    position: "50% 18%",
   },
   {
-    src: "/media/material.jpg",
-    en: "Sand cotton twill fabric texture in warm light",
-    ar: "ملمس قماش قطن بيج في ضوء دافئ",
-    position: "50% 50%",
+    src: "/media/look-sweatpants.jpg",
+    en: "Grey and black wide sweatpants",
+    ar: "بنطلون سويت واسع رمادي وأسود",
+    position: "50% 45%",
   },
 ];
 
