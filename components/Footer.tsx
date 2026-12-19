@@ -36,8 +36,8 @@ export function Footer() {
     {
       title: t("footer.about"),
       links: [
-        { label: t("footer.story"), href: "/#standard" },
-        { label: t("footer.materials"), href: "/#standard" },
+        { label: t("footer.story"), href: "/about" },
+        { label: t("footer.materials"), href: "/about#materials" },
         { label: t("footer.instagram"), href: socialLinks.instagramUrl },
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
         { label: socialLinks.whatsappLabel, href: `tel:+${socialLinks.whatsappDigits}` },

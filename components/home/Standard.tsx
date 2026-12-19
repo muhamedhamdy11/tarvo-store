@@ -74,19 +74,19 @@ export function Standard() {
             <div className="relative overflow-hidden rounded-[3px] bg-[#ded2be] p-3 md:p-4">
               <div className="techgrid absolute inset-0 opacity-40" />
               <div className="relative grid h-[380px] grid-cols-5 grid-rows-6 gap-2 md:h-[480px]">
-                <div className="tone relative col-span-3 row-span-6 overflow-hidden" style={{ "--tone": "#c4a582" } as React.CSSProperties}>
+                <div className="tone relative col-span-3 row-span-6 overflow-hidden" style={{ "--tone": "#b7b5b0" } as React.CSSProperties}>
                   <Mark className="absolute start-1/2 top-1/2 h-[55%] w-[55%] -translate-x-1/2 -translate-y-1/2 text-ink/15 rtl:translate-x-1/2" strokeWidth={1} hole={false} />
                   <span className="absolute start-4 top-4 text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
                     {lang === "ar" ? "دراسة الخامة" : "Material study"}
                   </span>
                   <span className="absolute bottom-4 start-4 text-[8.5px] tracking-[0.18em] text-ink/65 uppercase">
-                    {lang === "ar" ? "٠١ / تويل — ٢٤٠ جرام" : "01 / Twill — 240 GSM"}
+                    {lang === "ar" ? "٠١ / فليس مدبّر — ٣٢٠ جرام" : "01 / Brushed fleece — 320 GSM"}
                   </span>
                   <div className="absolute end-4 top-4 h-24 w-px bg-ink/20" />
                 </div>
-                <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#e8dfcf" } as React.CSSProperties}>
+                <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#e8e1d3" } as React.CSSProperties}>
                   <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-ink/65 uppercase">
-                    {lang === "ar" ? "جيرسي بيج" : "Bone jersey"}
+                    {lang === "ar" ? "فليس ٣٠٠ جرام" : "Fleece 300 GSM"}
                   </span>
                   <div className="absolute inset-x-3 bottom-3 flex gap-1">
                     {Array.from({ length: 8 }).map((_, i) => (
@@ -94,9 +94,9 @@ export function Standard() {
                     ))}
                   </div>
                 </div>
-                <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#26262a" } as React.CSSProperties}>
+                <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#2b2a28" } as React.CSSProperties}>
                   <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-bone/55 uppercase">
-                    {lang === "ar" ? "صوف فحمي" : "Charcoal wool"}
+                    {lang === "ar" ? "ريـب ٢×٢" : "2×2 rib"}
                   </span>
                   <RotatingSeal className="absolute -bottom-6 -end-6 h-24 w-24 text-bone/65" />
                 </div>
