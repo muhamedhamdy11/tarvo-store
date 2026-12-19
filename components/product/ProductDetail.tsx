@@ -222,6 +222,22 @@ export function ProductDetail({ product }: { product: Product }) {
   const variantSrc =
     variantPhotos[Math.min(photoIdx, variantPhotos.length - 1)] ??
     product.image;
+  // Display SKU: TAR-C001-<type>-<colour>-<size> (inventory code).
+  const skuType: Record<string, string> = {
+    "hd-01": "HOD",
+    "hz-01": "HZS",
+    "cr-01": "CRN",
+    "sw-01": "WSP",
+  };
+  const skuColor: Record<string, string> = {
+    Black: "BLK",
+    "Grey Melange": "GRY",
+    Cream: "CRM",
+    Taupe: "TPE",
+  };
+  const sku = `TAR-C001-${skuType[product.id] ?? product.id.toUpperCase()}-${
+    skuColor[color.name.en] ?? "CLR"
+  }${effectiveSize ? `-${effectiveSize}` : ""}`;
   // Dated estimate must not render during SSR/hydration: SSG pages are
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
@@ -382,6 +398,9 @@ export function ProductDetail({ product }: { product: Product }) {
               </h1>
               <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
                 {bi(product.subtitle)} · {product.drop}
+              </p>
+              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/45 uppercase">
+                SKU: {sku}
               </p>
 
               <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">

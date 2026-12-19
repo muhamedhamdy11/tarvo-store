@@ -244,8 +244,8 @@ export const HERO_IMAGE_ALT: Bi = {
 export const PRODUCTS: Product[] = [
   {
     id: "hd-01",
-    slug: "the-heavy-hoodie",
-    name: { en: "Oversized Hoodie", ar: "هودي أوفرسايز" },
+    slug: "oversized-hoodie",
+    name: { en: "Oversized Hoodie", ar: "هودي أوفرسايز للجنسين" },
     subtitle: { en: "320 gsm fleece", ar: "فليس قطن ٣٢٠ جرام" },
     price: 1250,
     category: "tops",
@@ -291,8 +291,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "hz-01",
-    slug: "the-half-zip",
-    name: { en: "Half-Zip Sweatshirt", ar: "سويتشيرت نص زيب" },
+    slug: "half-zip-sweatshirt",
+    name: { en: "Half-Zip Sweatshirt", ar: "سويتشيرت نص سوستة للجنسين" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 1100,
     category: "tops",
@@ -338,8 +338,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "cr-01",
-    slug: "the-crewneck",
-    name: { en: "Crewneck Sweatshirt", ar: "سويتشيرت كرو نك" },
+    slug: "crewneck-sweatshirt",
+    name: { en: "Crewneck Sweatshirt", ar: "سويتشيرت كرو نك للجنسين" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 850,
     category: "tops",
@@ -385,8 +385,8 @@ export const PRODUCTS: Product[] = [
   },
   {
     id: "sw-01",
-    slug: "the-wide-sweatpant",
-    name: { en: "Wide Sweatpants", ar: "بنطلون سويت واسع" },
+    slug: "wide-leg-sweatpants",
+    name: { en: "Wide-Leg Sweatpants", ar: "بنطلون سويت واسع للجنسين" },
     subtitle: { en: "300 gsm fleece", ar: "فليس قطن ٣٠٠ جرام" },
     price: 950,
     category: "bottoms",
@@ -459,7 +459,7 @@ export const LOOKBOOK = [
       en: "The half-zip over grey fleece, made for the in-between days.",
       ar: "النص زيب فوق الفليس الرمادي، معمول لأيام اللي بين الحر والبرد.",
     },
-    href: "/product/the-half-zip",
+    href: "/product/half-zip-sweatshirt",
   },
   {
     id: "lk-2",
@@ -470,7 +470,7 @@ export const LOOKBOOK = [
       en: "The hoodie with real weight to it, from the first wear.",
       ar: "الهودي بوزن حقيقي، من أول لبسة.",
     },
-    href: "/product/the-heavy-hoodie",
+    href: "/product/oversized-hoodie",
   },
   {
     id: "lk-3",
@@ -481,7 +481,7 @@ export const LOOKBOOK = [
       en: "The crewneck in taupe, brushed inside and out.",
       ar: "الكرو نك بالتوب، مدبّر من برة وجوة.",
     },
-    href: "/product/the-crewneck",
+    href: "/product/crewneck-sweatshirt",
   },
 ];
 

@@ -31,13 +31,39 @@ export async function generateMetadata({
     const lastSpace = cut.lastIndexOf(" ");
     return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
   };
+  const siteUrl =
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo-store.vercel.app";
+  const colors = product.colors.map((c) => pick(c.name)).join(" / ");
+  const keywords = [
+    product.name.en,
+    product.name.ar,
+    `${product.name.en} for Men & Women`,
+    "TARVO",
+    "TARVO Egypt",
+    colors,
+    ...(product.category === "bottoms"
+      ? ["Wide-Leg Sweatpants", "Baggy Sweatpants", "بنطلون سويت واسع", "بنطلون رياضي واسع"]
+      : ["Fleece Sweatshirt", "Streetwear Egypt", "سويتشيرت فليس", "ملابس رجالي وحريمي"]),
+  ];
   return {
-    title: name,
-    description: clip(story + (fabric ? ` ${fabric}` : "")),
+    title: {
+      absolute: ar
+        ? `${name} | TARVO Egypt`
+        : `${name} for Men & Women | TARVO Egypt`,
+    },
+    description: clip(
+      ar
+        ? `${story} ${fabric} — دفع عند الاستلام، توصيل ٣–٥ أيام عمل لكل محافظات مصر، واستبدال ١٤ يوم.`
+        : `${story} ${fabric} — cash on delivery, 3–5 working day delivery across Egypt, and 14-day exchanges.`,
+      300
+    ),
+    keywords,
+    alternates: { canonical: `${siteUrl}/product/${product.slug}` },
     openGraph: {
       title: `${name} — TARVO`,
       description: clip(story),
       type: "website",
+      url: `${siteUrl}/product/${product.slug}`,
       images: [product.image],
     },
   };
