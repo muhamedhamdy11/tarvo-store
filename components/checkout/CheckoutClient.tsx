@@ -71,7 +71,7 @@ export function CheckoutClient() {
     hydrated,
     setOpen: setCartOpen,
   } = useCart();
-  const { settings } = useCatalogMeta();
+  const { settings, promos } = useCatalogMeta();
   const manualInfo = manualWallet(settings);
   // In demo mode (no gateway) the wallet tab is the manual Etisalat Cash
   // transfer; in paymob mode it redirects to the wallet payment page.
@@ -124,6 +124,34 @@ export function CheckoutClient() {
   const deliveryFee = totals.shipping;
   const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
+  // Next tier of the multi-piece offer (e.g. SET15 at 3 pieces), only while
+  // nothing is applied yet.
+  const nextTier =
+    !promo && !totals.promoError
+      ? promos
+          .filter(
+            (p) =>
+              p.active &&
+              (p.minItems ?? 0) > totals.count &&
+              (p.amount || p.percent) &&
+              !(p.expiresAt && Date.parse(p.expiresAt) < Date.now())
+          )
+          .sort((a, b) => (a.minItems ?? 0) - (b.minItems ?? 0))[0]
+      : undefined;
+  const tierNudge = nextTier
+    ? bi({
+        en: `Add ${localizedNumber((nextTier.minItems ?? 0) - totals.count, lang)} more and unlock ${
+          nextTier.amount
+            ? formatEGP(nextTier.amount, lang)
+            : `${localizedNumber(nextTier.percent ?? 0, lang)}%`
+        } off (code ${nextTier.code}).`,
+        ar: `ضيف ${localizedNumber((nextTier.minItems ?? 0) - totals.count, lang)} كمان وهتفتح خصم ${
+          nextTier.amount
+            ? formatEGP(nextTier.amount, lang)
+            : `${localizedNumber(nextTier.percent ?? 0, lang)}%`
+        } (كود ${nextTier.code}).`,
+      })
+    : "";
   const promoErrorText = (kind: "invalid" | "min" | null, min?: number | null) =>
     kind === "min"
       ? t("cart.promoMin").replace(
@@ -372,6 +400,7 @@ export function CheckoutClient() {
         codFee,
         emailed: Boolean(data.emailed),
         createdAt: data.snapshot?.createdAt,
+        customerFirst: form.first.trim(),
         ...(data.mode === "manual"
           ? { walletNumber: manualInfo.number, walletName: manualInfo.name }
           : {}),
@@ -900,6 +929,55 @@ export function CheckoutClient() {
                   </p>
                 )}
 
+                <div className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4">
+                  <p className="text-[9px] tracking-[0.16em] text-bone/55 uppercase">
+                    {bi({ en: "Review your order", ar: "راجع طلبك" })}
+                  </p>
+                  <dl className="mt-3 space-y-1.5 text-[11px] leading-relaxed">
+                    <div className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-bone/45">
+                        {t("checkout.first")} {t("checkout.last")}
+                      </dt>
+                      <dd className="truncate text-bone/80">
+                        {form.first} {form.last}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-bone/45">{t("checkout.phone")}</dt>
+                      <dd dir="ltr" className="num text-bone/80">{form.phone}</dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-bone/45">{t("checkout.address")}</dt>
+                      <dd className="text-end text-bone/80">
+                        {form.address}
+                        {form.city ? `، ${form.city}` : ""}
+                        {(() => {
+                          const gov = GOVERNORATES.find((g) => g.en === form.governorate);
+                          return gov ? `، ${bi(gov)}` : "";
+                        })()}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-4">
+                      <dt className="shrink-0 text-bone/45">{bi({ en: "Payment", ar: "الدفع" })}</dt>
+                      <dd className="text-bone/80">
+                        {form.payment === "cod"
+                          ? t("checkout.codTab")
+                          : DEMO && manualInfo.active
+                            ? t("checkout.walletManual")
+                            : t("checkout.wallet")}
+                      </dd>
+                    </div>
+                    <div className="flex items-baseline justify-between gap-4 border-t border-bone/10 pt-2.5">
+                      <dt className="text-[9px] tracking-[0.16em] text-bone/55 uppercase">
+                        {t("common.total")}
+                      </dt>
+                      <dd className="num text-[18px] tabular-nums text-sand">
+                        {formatEGP(grandTotal, lang)}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
                 <div className="mt-6">
                   <label className="flex cursor-pointer items-start gap-3 text-[11px] leading-relaxed text-bone/70">
                     <input
@@ -1093,6 +1171,13 @@ export function CheckoutClient() {
                   <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-bone/50">
                     {note}
                   </p>
+                </div>
+              )}
+
+              {tierNudge && (
+                <div className="mb-3 flex items-start gap-2.5 rounded-[3px] border border-sand/25 bg-sand/[0.05] px-3 py-2.5 text-[10.5px] leading-relaxed text-sand/90">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sand" aria-hidden />
+                  <span>{tierNudge}</span>
                 </div>
               )}
 

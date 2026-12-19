@@ -38,6 +38,7 @@ type Snapshot = {
   codFee: number;
   emailed?: boolean;
   createdAt?: string;
+  customerFirst?: string;
   walletNumber?: string;
   walletName?: string;
   items: SnapItem[];
@@ -58,6 +59,7 @@ export function SuccessClient() {
   const [orderId, setOrderId] = useState("");
   const [demo, setDemo] = useState(false);
   const [walletManual, setWalletManual] = useState(false);
+  const [origin, setOrigin] = useState("");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export function SuccessClient() {
     setOrderId(qOrder);
     setDemo(params.get("demo") === "1");
     setWalletManual(params.get("wallet") === "manual");
+    setOrigin(window.location.origin);
     try {
       const raw = sessionStorage.getItem(KEY);
       if (raw) {
@@ -79,6 +82,7 @@ export function SuccessClient() {
   }, []);
 
   const ref = orderId || snap?.orderId || "";
+  const firstName = snap?.customerFirst?.trim() || "";
   const walletInfo = manualWallet(settings);
   const isManualWallet = walletManual || snap?.mode === "manual";
   const walletNumber = snap?.walletNumber || walletInfo.number;
@@ -161,6 +165,23 @@ export function SuccessClient() {
     }
   };
 
+  const shareText =
+    lang === "ar"
+      ? `شوف TARVO — ملابس كل يوم مصنوعة في مصر: ${origin}`
+      : `Check out TARVO — everyday clothes made in Egypt: ${origin}`;
+  const shareWaUrl = origin
+    ? `${socialLinks.whatsappUrl}?text=${encodeURIComponent(shareText)}`
+    : "";
+  const copySite = async () => {
+    if (!origin) return;
+    try {
+      await navigator.clipboard.writeText(origin);
+      push(t("toast.copied"));
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
   const steps = [
     { t: t("success.s1"), c: t("success.s1c") },
     { t: t("success.s2"), c: t("success.s2c") },
@@ -193,6 +214,18 @@ export function SuccessClient() {
           </h1>
           <p className="mx-auto mt-5 max-w-lg text-[13.5px] leading-relaxed text-bone/55">
             {isManualWallet ? t("success.manualCopy") : t("success.copy")}
+          </p>
+
+          <p className="mx-auto mt-4 max-w-lg text-[12px] leading-relaxed text-sand/90">
+            {firstName
+              ? bi({
+                  en: `Welcome in, ${firstName} — your order is saved and we're taking care of it.`,
+                  ar: `نورتنا يا ${firstName} — طلبك اتحفظ وإحنا هنعتني بيه.`,
+                })
+              : bi({
+                  en: "Welcome in — your order is saved and we're taking care of it.",
+                  ar: "نورتنا — طلبك اتحفظ وإحنا هنعتني بيه.",
+                })}
           </p>
 
           {ref && (
@@ -324,6 +357,55 @@ export function SuccessClient() {
                   />
                 </svg>
               </Link>
+            </div>
+
+            <div className="mt-8 border-t border-bone/10 pt-5">
+              <p className="text-[9.5px] tracking-[0.18em] text-bone/60 uppercase">
+                {bi({ en: "Tell your people", ar: "قول لأصحابك" })}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {shareWaUrl && (
+                  <a
+                    href={shareWaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-2 text-[10.5px] font-medium text-[#4ce080] transition hover:bg-[#25D366]/20"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                      <path
+                        d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    {bi({ en: "Share on WhatsApp", ar: "شارك على واتساب" })}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void copySite()}
+                  className="inline-flex items-center gap-2 rounded-full border border-bone/20 px-4 py-2 text-[10.5px] text-bone/75 transition hover:border-sand hover:text-sand"
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                    <path
+                      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {bi({ en: "Copy the link", ar: "انسخ اللينك" })}
+                </button>
+              </div>
             </div>
 
             <a
@@ -491,6 +573,9 @@ export function SuccessClient() {
 
             <p className={cx("mt-4 px-1 text-center text-[10px] text-bone/55")}>
               {t("common.madeIn")}
+            </p>
+            <p className="mt-2 px-1 text-center text-[11px] text-bone/60">
+              {bi({ en: "Come back soon — we'll be here.", ar: "نورتنا — مستنيك تاني." })}
             </p>
           </aside>
         </div>
