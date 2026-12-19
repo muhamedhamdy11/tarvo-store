@@ -181,7 +181,7 @@ export function Footer() {
         TARVO
       </div>
       <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-ink to-transparent" />
-      <span className="sr-only">{lang === "ar" ? "تارفو" : "TARVO"}</span>
+      <span className="sr-only">{lang === "ar" ? "TARVO" : "TARVO"}</span>
     </footer>
   );
 }

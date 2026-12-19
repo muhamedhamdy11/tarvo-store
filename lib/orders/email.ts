@@ -172,7 +172,7 @@ export function customerEmail(order: Order) {
     : "We've reserved your pieces. One step left: transfer the total to our Etisalat Cash wallet and send us the screenshot on WhatsApp. Once we verify it, we'll confirm the order and start preparing your pieces.";
   const walletWa = `https://wa.me/${WA_DIGITS}?text=${encodeURIComponent(
     rtl
-      ? `مرحبًا تارفو، أنا حوّلت ${order.total} ج.م لطلب ${order.id} على محفظة اتصالات كاش — دي صورة التحويل.`
+      ? `مرحبًا TARVO، أنا حوّلت ${order.total} ج.م لطلب ${order.id} على محفظة اتصالات كاش — دي صورة التحويل.`
       : `Hi TARVO, I've transferred ${order.total} EGP for order ${order.id} to Etisalat Cash — here's the screenshot.`
   )}`;
   const manualBox = manualWallet

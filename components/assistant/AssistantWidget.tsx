@@ -447,7 +447,7 @@ export function AssistantWidget() {
               </p>
               <p className="flex items-center gap-1.5 text-[10px] text-bone/60">
                 <span className="dot-live" />
-                {ar ? "متصل · مساعد تارفو الذكي" : "Online · TARVO AI"}
+                {ar ? "متصل · مساعد TARVO الذكي" : "Online · TARVO AI"}
               </p>
             </div>
             <button

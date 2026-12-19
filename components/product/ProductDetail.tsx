@@ -110,7 +110,7 @@ export function ProductDetail({ product }: { product: Product }) {
     : undefined;
   const waAskText =
     lang === "ar"
-      ? `مرحبًا تارفو، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
+      ? `مرحبًا TARVO، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
       : `Hi TARVO, I have a question about ${bi(product.name)}${effectiveSize ? ` — size ${effectiveSize}` : ""}, colour ${bi(color.name)}. Is it available?`;
   const waAskUrl = `${whatsappUrl}?text=${encodeURIComponent(waAskText)}`;
   const copyProductLink = async () => {

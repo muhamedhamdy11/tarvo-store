@@ -90,8 +90,8 @@ export function SuccessClient() {
   const walletWaText =
     lang === "ar"
       ? ref && snap
-        ? `مرحبًا تارفو، أنا حوّلت ${snap.total} ج.م لطلب ${ref} على محفظة اتصالات كاش — دي صورة التحويل.`
-        : `مرحبًا تارفو، عايز أبعت صورة تحويل محفظة${ref ? ` لطلب ${ref}` : ""}.`
+        ? `مرحبًا TARVO، أنا حوّلت ${snap.total} ج.م لطلب ${ref} على محفظة اتصالات كاش — دي صورة التحويل.`
+        : `مرحبًا TARVO، عايز أبعت صورة تحويل محفظة${ref ? ` لطلب ${ref}` : ""}.`
       : ref && snap
         ? `Hi TARVO, I've transferred ${snap.total} EGP for order ${ref} to Etisalat Cash — here's the screenshot.`
         : `Hi TARVO, I'd like to send my wallet transfer screenshot${ref ? ` for order ${ref}` : ""}.`;
@@ -411,7 +411,7 @@ export function SuccessClient() {
             <a
               href={`${socialLinks.whatsappUrl}?text=${encodeURIComponent(
                 lang === "ar"
-                  ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${ref}.`
+                  ? `مرحبًا TARVO، أحتاج مساعدة بشأن الطلب ${ref}.`
                   : `Hi TARVO, I need help with order ${ref}.`
               )}`}
               target="_blank"

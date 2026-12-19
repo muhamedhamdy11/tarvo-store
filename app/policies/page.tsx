@@ -10,11 +10,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: ar ? "السياسات" : "Policies",
     description: ar
-      ? "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في تارفو."
+      ? "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في TARVO."
       : "The fine print, made readable. Shipping and delivery, returns and exchanges, privacy and cookies, and the terms of sale for TARVO.",
     alternates: { canonical: "/policies" },
     openGraph: {
-      title: ar ? "تارفو — السياسات" : "TARVO — Policies",
+      title: ar ? "TARVO — السياسات" : "TARVO — Policies",
       description: ar
         ? "الشحن، الاسترجاع، الخصوصية وشروط البيع — بكلام واضح."
         : "Shipping, returns, privacy and terms of sale — written in plain language.",

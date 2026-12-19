@@ -198,7 +198,7 @@ const whatsappLink = (lang: Lang, digits: string, contextMsg?: string) => {
   const text =
     contextMsg ??
     (lang === "ar"
-      ? "مرحبًا تارفو، محتاج مساعدة."
+      ? "مرحبًا TARVO، محتاج مساعدة."
       : "Hi TARVO, I need some help.");
   return { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `https://wa.me/${digits}?text=${encodeURIComponent(text)}` };
 };
@@ -519,7 +519,7 @@ export function answerQuestion(
     return {
       reply: {
         text: L(lang, "تابعنا على إنستجرام — بننزل العروض والأكواد هناك أول ما تطلع.", "Follow us on Instagram — offers and codes are posted there first."),
-        links: [{ label: L(lang, "إنستجرام تارفو", "TARVO on Instagram"), href: "https://www.instagram.com/tarvo_eg" }],
+        links: [{ label: L(lang, "إنستجرام TARVO", "TARVO on Instagram"), href: "https://www.instagram.com/tarvo_eg" }],
         suggestions: commonSuggestions(lang),
       },
       nextState: idle,
@@ -562,7 +562,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "تارفو علامة أونلاين من القاهرة — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
+          "TARVO علامة أونلاين من القاهرة — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
           "TARVO is an online label from Cairo — we sell here and ship all across Egypt. For anything about your order, WhatsApp us anytime."
         ),
         links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],

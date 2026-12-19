@@ -267,7 +267,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
-            ar: `تارفو علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
+            ar: `TARVO علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },
@@ -397,7 +397,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "These terms apply when you order from TARVO. By placing an order you accept them, along with our shipping, returns and privacy policies.",
-            ar: "الشروط دي بتنطبق لما تطلب من تارفو. ولما تأكد الطلب إنت كده موافق عليها، مع سياسات الشحن والاسترجاع والخصوصية.",
+            ar: "الشروط دي بتنطبق لما تطلب من TARVO. ولما تأكد الطلب إنت كده موافق عليها، مع سياسات الشحن والاسترجاع والخصوصية.",
           },
         ],
       },
@@ -455,7 +455,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "The TARVO name, the T mark, our product designs, photography and copy belong to us. Please do not reproduce them commercially without written permission.",
-            ar: "اسم تارفو وعلامة T وتصميمات منتجاتنا وصورنا ونصوصنا ملك لنا. من فضلك ما تعيدش إنتاجها تجاريًا من غير إذن مكتوب مننا.",
+            ar: "اسم TARVO وعلامة T وتصميمات منتجاتنا وصورنا ونصوصنا ملك لنا. من فضلك ما تعيدش إنتاجها تجاريًا من غير إذن مكتوب مننا.",
           },
         ],
       },

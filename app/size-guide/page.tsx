@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: ar ? "دليل المقاسات" : "Size guide",
     description: ar
-      ? "جداول مقاسات تارفو بالسنتيمتر للقطع العلوية والسفلية."
+      ? "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية."
       : "TARVO size charts in centimetres for tops and bottoms.",
   };
 }

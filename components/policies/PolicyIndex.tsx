@@ -63,7 +63,7 @@ export function PolicyIndex() {
       <div className="wrap relative">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-bone/10 pb-4 text-[9px] uppercase tracking-[0.18em] text-bone/55">
           <span>
-            {lang === "ar" ? "تارفو" : "TARVO"} / {t("footer.legal")}
+            {lang === "ar" ? "TARVO" : "TARVO"} / {t("footer.legal")}
           </span>
           <span>
             {t("policy.updated")} · {bi(POLICY_UPDATED)}

@@ -289,7 +289,7 @@ export function OrderLookup() {
   const helpUrl = order
     ? `${socialLinks.whatsappUrl}?text=${encodeURIComponent(
         lang === "ar"
-          ? `مرحبًا تارفو، أحتاج مساعدة بشأن الطلب ${order.id}.`
+          ? `مرحبًا TARVO، أحتاج مساعدة بشأن الطلب ${order.id}.`
           : `Hi TARVO, I need help with order ${order.id}.`
       )}`
     : socialLinks.whatsappUrl;

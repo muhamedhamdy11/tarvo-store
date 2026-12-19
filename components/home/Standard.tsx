@@ -104,7 +104,7 @@ export function Standard() {
             </div>
 
             <div className="mt-3 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
-              <span>{lang === "ar" ? "تارفو — المعيار" : "TARVO — The standard"}</span>
+              <span>{lang === "ar" ? "TARVO — المعيار" : "TARVO — The standard"}</span>
               <span>{lang === "ar" ? "القاهرة، مصر — ٣٠.٠٤° شمالًا" : "Cairo, EG — 30.04° N"}</span>
             </div>
           </div>

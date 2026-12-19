@@ -132,7 +132,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
               {t("policy.back")}
             </Link>
             <span>
-              {lang === "ar" ? "تارفو" : "TARVO"} — {t("footer.legal")}
+              {lang === "ar" ? "TARVO" : "TARVO"} — {t("footer.legal")}
             </span>
           </div>
 
@@ -381,7 +381,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
 
               <div className="mt-10 flex items-center gap-3 text-[8.5px] uppercase tracking-[0.16em] text-bone/20">
                 <Mark className="h-4 w-4 text-sand/35" hole={false} strokeWidth={2.6} />
-                {lang === "ar" ? "تارفو — القاهرة" : "TARVO — Cairo"}
+                {lang === "ar" ? "TARVO — القاهرة" : "TARVO — Cairo"}
               </div>
             </article>
           </div>

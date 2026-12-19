@@ -645,8 +645,10 @@ async function getCatalogStateUncached(): Promise<CatalogState> {
  * Cross-request Data Cache (one Supabase/file read per tag invalidation,
  * instead of one full read per pageview) + per-request React cache.
  * Every save revalidates the tag, so dashboard edits still apply instantly.
+ * The key is versioned so a deployment that changes the catalog shape starts
+ * from a fresh read instead of an older cached entry.
  */
-const getCatalogStateCached = unstable_cache(getCatalogStateUncached, ["catalog-state"], {
+const getCatalogStateCached = unstable_cache(getCatalogStateUncached, ["catalog-state-v2"], {
   tags: ["catalog"],
 });
 

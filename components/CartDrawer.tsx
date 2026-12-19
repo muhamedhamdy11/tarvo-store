@@ -89,7 +89,7 @@ export function CartDrawer() {
   }, [lang]);
 
   const shareText = [
-    lang === "ar" ? "مرحبًا تارفو، هذه القطع في سلة التسوق الخاصة بي:" : "Hi TARVO, here's my bag:",
+    lang === "ar" ? "مرحبًا TARVO، هذه القطع في سلة التسوق الخاصة بي:" : "Hi TARVO, here's my bag:",
     ...items.map(
       ({ line, product }) =>
         `• ${bi(product.name)} — ${line.size} ×${line.qty} — ${formatEGP(product.price * line.qty, lang)}`
