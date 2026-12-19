@@ -243,7 +243,7 @@ const en = {
   "checkout.wallet": "Mobile wallet",
   "checkout.codTab": "Cash",
   "checkout.walletCopy": "You'll be redirected to your wallet to approve the payment.",
-  "checkout.walletManual": "Etisalat Cash wallet",
+  "checkout.walletManual": "Wallet",
   "checkout.walletManualCopy":
     "Transfer your order total to the store's Etisalat Cash wallet, then send the transfer screenshot on WhatsApp with your order number. We confirm the order once we verify the transfer.",
   "checkout.manualWalletNumber": "Wallet number",
@@ -703,7 +703,7 @@ const ar: Dict = {
   "checkout.wallet": "محفظة إلكترونية",
   "checkout.codTab": "كاش",
   "checkout.walletCopy": "هنحوّلك لمحفظتك عشان توافق على الدفع.",
-  "checkout.walletManual": "محفظة اتصالات كاش",
+  "checkout.walletManual": "محفظة",
   "checkout.walletManualCopy":
     "حوّل إجمالي طلبك على محفظة اتصالات كاش بتاعة النشاط، وابعت صورة التحويل على واتساب مع رقم الأوردر. الطلب بيتأكد بعد ما نراجع التحويل.",
   "checkout.manualWalletNumber": "رقم المحفظة",

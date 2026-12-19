@@ -18,9 +18,7 @@ export function Footer() {
     ...(payment?.onlineWallet
       ? [lang === "ar" ? "محفظة إلكترونية" : "MOBILE WALLET"]
       : []),
-    ...(manualActive
-      ? [lang === "ar" ? "محفظة اتصالات كاش" : "ETISALAT CASH WALLET"]
-      : []),
+    ...(manualActive ? [lang === "ar" ? "محفظة" : "WALLET"] : []),
     lang === "ar" ? "الدفع عند الاستلام" : "CASH ON DELIVERY",
   ];
 
