@@ -713,8 +713,8 @@ export function CheckoutClient() {
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/65">
                   {bi({
-                    en: "One straightforward delivery option: 1–3 working days in Cairo & Giza, 3–5 working days across the rest of Egypt.",
-                    ar: "طريقة توصيل واحدة واضحة: ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
+                    en: "One straightforward delivery option: 1–3 working days in Cairo & Giza, 3–5 working days across the rest of Egypt. Some remote areas may take a day or two extra.",
+                    ar: "طريقة توصيل واحدة واضحة: ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة.",
                   })}
                 </p>
 

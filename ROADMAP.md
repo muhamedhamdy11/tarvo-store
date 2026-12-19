@@ -162,7 +162,7 @@ UGC wall (needs real customers/photos).
   (Dec 2026): the browser sends an Idempotency-Key per exact basket+buyer
   attempt, the server dedupes by key under a per-key lock before creating
   the order, incrementing promo usage or sending emails; the exchange fee is
-  single-sourced from settings.exchangeFee (default BRAND.exchangeFee 60 EGP)
+  single-sourced from settings.exchangeFee (default BRAND.exchangeFee 75 EGP)
   on server and client. Full
   customer-to-dashboard order drill (Dec 2026): PDP → bag → 3-step checkout
   → discount code → cash on delivery → success page → order appeared in

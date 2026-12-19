@@ -18,8 +18,8 @@ export function buildFaq(
   {
     q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },
     a: {
-      en: "Delivery takes 3–5 working days across Egypt, and 1–3 working days in Cairo and Giza. We start preparing your order on the first working day after you confirm it.",
-      ar: "التوصيل بياخد ٣–٥ أيام عمل لكل محافظات مصر، والقاهرة والجيزة ١–٣ أيام عمل. وبنبدأ نجهّز طلبك أول يوم عمل بعد ما تأكده.",
+      en: "Delivery takes 3–5 working days across Egypt, and 1–3 working days in Cairo and Giza. Some remote areas may take a day or two extra. We start preparing your order on the first working day after you confirm it.",
+      ar: "التوصيل بياخد ٣–٥ أيام عمل لكل محافظات مصر، والقاهرة والجيزة ١–٣ أيام عمل. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة. وبنبدأ نجهّز طلبك أول يوم عمل بعد ما تأكده.",
     },
   },
   {

@@ -70,7 +70,7 @@ export const BRAND = {
   shippingFlat: 60,
   codFee: 25,
   /** Fee for a second (or later) exchange — the owner sets this in the dashboard. */
-  exchangeFee: 60,
+  exchangeFee: 75,
 };
 
 /** Egyptian mobile number formatted for display (010 4436 6579). */

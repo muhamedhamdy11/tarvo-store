@@ -435,8 +435,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `الشحن ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات.`,
-          `Shipping is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.`
+          `الشحن ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة.`,
+          `Shipping is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt. Some remote areas may take a day or two extra.`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
         suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the heavy tee?", "How do returns work?", "Track my order"],
@@ -451,8 +451,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${formatEGP(ctx.fees.exchangeFee, lang)}. ورد المبلغ خلال ١٤ يوم كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.`,
-          `You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free; later exchanges are ${formatEGP(ctx.fees.exchangeFee, lang)}. Refunds are sent within 14 days of us receiving the piece, at the latest. You can request an exchange or return right from your tracking page.`
+          `تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${formatEGP(ctx.fees.exchangeFee, lang)}. ولو هترجّع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد — والقطع المعيبة على نفقتنا. ورد المبلغ خلال ١٤ يوم كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.`,
+          `You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free; later exchanges are ${formatEGP(ctx.fees.exchangeFee, lang)}. Returning for a refund deducts the return shipping fee from the refund — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest. You can request an exchange or return right from your tracking page.`
         ),
         links: [
           { label: L(lang, "سياسة الاسترجاع والاستبدال", "Returns policy"), href: "/policies/returns" },
