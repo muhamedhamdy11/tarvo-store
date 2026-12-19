@@ -33,7 +33,7 @@ a bonus.
 | `look-sweatpants.jpg` | Sweatpants detail on two models | Waistband, drape and wide hem visible |
 | `look-01.jpg` | Half-zip look | Matches "Complete the look" pairings |
 | `look-02.jpg` | Hoodie look | Same |
-| `look-03.jpg` | Crewneck look | Same |
+| `p-crewneck.jpg` | Crewneck flat-lay (also Look 03) | Same |
 
 ## Look pairings to capture together / توليفات اللوكات
 

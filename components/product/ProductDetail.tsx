@@ -260,9 +260,9 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="truncate py-1.5 text-bone/60" aria-current="page">{bi(product.name)}</span>
           </nav>
 
-          <div className="mt-6 grid gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
+          <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
             {/* Gallery */}
-            <div className="md:sticky md:top-[124px] md:self-start lg:top-[132px]">
+            <div className="min-w-0 md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <button
                 type="button"
                 onClick={() => setLightbox(true)}

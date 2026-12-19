@@ -357,8 +357,8 @@ export const PRODUCTS: Product[] = [
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: "/media/colors/cr-01-0.jpg",
     imageAlt: {
-      en: "TARVO crewneck colour card",
-      ar: "كارت ألوان كرو نك TARVO",
+      en: "Black TARVO crewneck sweatshirt on a warm studio backdrop",
+      ar: "سويتشيرت كرو نك TARVO أسود على خلفية استوديو دافئة",
     },
     badge: { en: "Everyday", ar: "كل يوم" },
     story: {
@@ -474,7 +474,7 @@ export const LOOKBOOK = [
   },
   {
     id: "lk-3",
-    image: img("look-03"),
+    image: img("p-crewneck"),
     kicker: { en: "Look 03", ar: "لوك ٠٣" },
     title: { en: "Soft on\nskin.", ar: "ناعم على\nالجسم." },
     copy: {

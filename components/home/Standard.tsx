@@ -110,7 +110,7 @@ export function Standard() {
           </div>
         </div>
 
-        <div className="mt-16 grid gap-0 border-t border-ink/15 md:grid-cols-3 md:gap-8">
+        <div className="mt-16 grid grid-cols-1 gap-0 border-t border-ink/15 md:grid-cols-3 md:gap-8">
           {PILLARS.map((p, i) => (
             <div
               key={p.n}

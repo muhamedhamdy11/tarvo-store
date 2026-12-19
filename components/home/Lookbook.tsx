@@ -82,7 +82,7 @@ export function Lookbook() {
           </p>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
           {LOOKBOOK.map((item, i) => (
             <div key={item.id} className="aspect-[4/5] w-full md:aspect-[3/4]">
               <Panel index={i} panelKey={`0${i + 1}`} />

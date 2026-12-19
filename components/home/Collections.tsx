@@ -23,12 +23,12 @@ const CARDS = [
     ar: "سويتشيرت نص زيب كريمي",
   },
   {
-    image: "/media/look-03.jpg",
+    image: "/media/p-crewneck.jpg",
     kicker: "collections.c3k",
     title: "collections.c3t",
     href: "/shop?g=women",
-    en: "Crewneck sweatshirt on a model",
-    ar: "سويتشيرت كرو نك على موديل",
+    en: "Taupe crewneck sweatshirt",
+    ar: "سويتشيرت كرو نك تاوب",
   },
   {
     image: "/media/p-sweatpants.jpg",
