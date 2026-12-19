@@ -12,23 +12,35 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Inbound courier status updates. The courier company POSTs here with
- * header `x-courier-secret: <COURIER_INBOUND_SECRET>` and a JSON body:
+ * Inbound courier status updates. The courier company POSTs here with either
+ * header `x-courier-secret: <COURIER_INBOUND_SECRET>` or
+ * `Authorization: Bearer <COURIER_INBOUND_SECRET>` and a JSON body:
  *   { "orderId": "TRV-…", "trackingNumber": "…", "status": "delivered" }
  * Either orderId or trackingNumber identifies the order. Mapped statuses:
  * delivered → order delivered (+ customer email); in_transit /
- * out_for_delivery → order shipped; failed/returned are recorded on the
- * shipment for the monthly report without changing the order status.
+ * out_for_delivery → order shipped; failed is recorded on the shipment and
+ * alerts the owner without changing the order status or stock (stock stays
+ * reserved until the owner cancels or marks the order returned); returned →
+ * order returned.
  */
+function secretMatches(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
 export async function POST(request: Request) {
   const secret = process.env.COURIER_INBOUND_SECRET?.trim();
   if (!secret) {
     return NextResponse.json({ ok: false, code: "not_configured" }, { status: 503 });
   }
-  const provided = request.headers.get("x-courier-secret") ?? "";
-  const a = Buffer.from(provided);
-  const b = Buffer.from(secret);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) {
+  const headerSecret = request.headers.get("x-courier-secret")?.trim() ?? "";
+  const authorization = request.headers.get("authorization")?.trim() ?? "";
+  const bearer = /^bearer\s+/i.test(authorization)
+    ? authorization.replace(/^bearer\s+/i, "").trim()
+    : "";
+  const provided = headerSecret || bearer;
+  if (!provided || !secretMatches(provided, secret)) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
 
@@ -108,6 +120,26 @@ export async function POST(request: Request) {
     ...(targetStatus ? { statusFrom: order.status, statusTo: targetStatus } : {}),
   });
 
+  if (mapped === "failed" && !terminal) {
+    // Failed delivery attempt: keep the order status and reserved stock as-is
+    // (the owner decides whether to retry, cancel or mark it returned), but
+    // surface it clearly so nothing slips through. Notify once per distinct
+    // raw status so repeated courier pings don't spam the feed.
+    const alreadyAlerted =
+      order.shipment?.courierStatus === "failed" &&
+      order.shipment?.courierStatusRaw === rawStatus;
+    if (!alreadyAlerted) {
+      await appendNotification({
+        type: "status",
+        title: {
+          en: `Courier couldn't deliver order ${order.id} — ${rawStatus}. Order status unchanged; stock still reserved.`,
+          ar: `شركة الشحن مقدرتش توصّل الطلب ${order.id} — ${rawStatus}. حالة الطلب زي ما هي والمخزون لسه محجوز.`,
+        },
+        link: `/admin/orders/${order.id}`,
+      });
+    }
+  }
+
   if (targetStatus) {
     await syncStockForStatus(order, order.status, targetStatus).catch((error) =>
       console.error("[courier] stock sync failed", order.id, error)
@@ -137,5 +169,11 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, orderId: order.id, mapped, status: targetStatus });
+  return NextResponse.json({
+    ok: true,
+    orderId: order.id,
+    mapped,
+    status: targetStatus,
+    orderStatus: next.status,
+  });
 }

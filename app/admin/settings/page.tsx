@@ -9,6 +9,7 @@ import { NotificationsBell } from "@/components/admin/NotificationsBell";
 import { ADMIN_COPY, type AdminLang } from "@/lib/admin-copy";
 import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { getCatalogState } from "@/lib/catalog/store";
+import { paymobConfigured } from "@/lib/payments/paymob";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +57,9 @@ export default async function AdminSettingsPage() {
   }
 
   const state = await getCatalogState();
+  const onlineWallet =
+    (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob" &&
+    paymobConfigured();
 
   return (
     <section className="pb-24 pt-[112px] md:pt-[128px]">
@@ -81,7 +85,7 @@ export default async function AdminSettingsPage() {
             <AdminLogout label={c0.signOut} />
           </div>
         </div>
-        <SettingsManager lang={lang} initial={state.settings} />
+        <SettingsManager lang={lang} initial={state.settings} onlineWallet={onlineWallet} />
       </div>
     </section>
   );

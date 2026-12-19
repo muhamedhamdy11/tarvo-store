@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/orders/auth";
 import { appendAudit, deleteOrder, listOrders } from "@/lib/orders/store";
 import { removeNotificationsByLinks } from "@/lib/notifications/store";
-import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
+import { mutateCatalogState } from "@/lib/catalog/store";
 import { adjustProductStock } from "@/lib/data";
 import { releasesStock } from "@/lib/orders/stock";
 
@@ -45,13 +45,13 @@ export async function POST() {
       }))
     );
   if (restoreItems.length > 0) {
-    const state = await getCatalogState();
-    const adj = adjustProductStock(state.products, restoreItems, 1);
-    if (adj.changed) {
-      await saveCatalogState({ products: adj.products }).catch((error) =>
-        console.error("[purge-demo] stock restore failed", error)
-      );
-    }
+    await mutateCatalogState((state) => {
+      const adj = adjustProductStock(state.products, restoreItems, 1);
+      return {
+        next: adj.changed ? { ...state, products: adj.products } : null,
+        result: null,
+      };
+    }).catch((error) => console.error("[purge-demo] stock restore failed", error));
   }
 
   const ids: string[] = [];

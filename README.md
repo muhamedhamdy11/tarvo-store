@@ -68,7 +68,9 @@ ORDERS_DIR=                  # optional; defaults to .data/
 ADMIN_PASSWORD=              # required for /admin/orders
 
 # Transactional email (Resend)
-ORDER_EMAIL_FROM="TARVO <orders@tarvo.store>"
+# Until a custom domain is verified in Resend, keep the Resend test sender
+# (onboarding@resend.dev) or your verified sender. Brand contact email: tarvo.eg@gmail.com
+ORDER_EMAIL_FROM="TARVO <onboarding@resend.dev>"
 ORDER_NOTIFY_EMAIL=
 
 # Newsletter (pick one: webhook or Resend)
@@ -86,6 +88,12 @@ NEXT_PUBLIC_META_PIXEL_ID=
 `NEXT_PUBLIC_PAYMENT_MODE` mirrors `PAYMENT_MODE` (`demo` | `paymob`). While it is `demo`, online wallets are disabled unless the owner enables the manual backup wallet; the server rejects wallet orders. The browser never collects card details — mobile-wallet payments redirect to the provider's page.
 
 **Manual Etisalat Cash wallet (backup to COD):** Dashboard → Settings → *Etisalat Cash wallet (backup payment)* stores `walletNumber`, `walletName` and `walletEnabled` in the catalog settings (`StoreSettings`). When enabled, checkout offers a manual Etisalat Cash transfer in addition to cash on delivery (even in `demo` mode): the order is created with `mode: "manual"`, `paymentStatus: "pending"` and the wallet snapshot, the customer gets the wallet number + WhatsApp screenshot step on the success page and receipt email, and the owner confirms the transfer from the order page (which marks it `paid` and records the amount in the treasury). If Paymob is configured, the Paymob wallet flow takes precedence. No environment variables are needed for the manual wallet.
+
+**Pausing orders:** Dashboard → Settings → fees section → *Pause new orders*. While `orderingPaused` is on, the header and product pages show a pause notice, checkout is replaced by a pause page with WhatsApp + shop buttons, and `POST /api/checkout` rejects new orders with `503`. Existing orders, tracking and the dashboard keep working.
+
+**Courier webhook:** `POST /api/webhooks/courier` accepts `COURIER_INBOUND_SECRET` via `x-courier-secret: <secret>` or `Authorization: Bearer <secret>`. `delivered` marks the order delivered, `in_transit`/`out_for_delivery` marks it shipped, `returned` records a courier return, and `failed` records the failed attempt and alerts the owner without changing the order status or releasing reserved stock (the owner decides whether to retry, cancel or mark it returned).
+
+**Admin login throttle:** failed `/api/admin/session` attempts are limited to 8 per IP per 10 minutes. The durable counter lives in Supabase table `admin_login_attempts` + RPC `bump_admin_login_attempt` (run the updated `supabase/schema.sql` once); an in-memory per-instance limiter stays active as a fallback if that table isn't migrated yet.
 
 ### Newsletter
 
@@ -260,4 +268,4 @@ The placeholder shoot is already wired through `next/image`. Replace the files i
 
 ---
 
-© 2026 TARVO. Designed and made in Cairo.
+© 2026 TARVO. Designed in Egypt.

@@ -168,7 +168,7 @@ export function SuccessClient() {
   const shareText =
     lang === "ar"
       ? `شوف TARVO — ملابس كل يوم مصنوعة في مصر: ${origin}`
-      : `Check out TARVO — everyday clothes made in Egypt: ${origin}`;
+      : `Check out TARVO — everyday essentials: ${origin}`;
   const shareWaUrl = origin
     ? `${socialLinks.whatsappUrl}?text=${encodeURIComponent(shareText)}`
     : "";

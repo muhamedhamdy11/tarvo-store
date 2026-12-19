@@ -31,6 +31,7 @@ export function CartDrawer() {
   } = useCart();
   const { t, bi, lang, dir } = useLang();
   const { settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const socialLinks = resolveSocialLinks(settings);
   const codFee = settings?.codFee ?? BRAND.codFee;
   const { push } = useToast();
@@ -389,16 +390,25 @@ export function CartDrawer() {
                 })}
               </p>
 
-              <Link
-                href="/checkout"
-                onClick={() => setOpen(false)}
-                className="btn btn-bone mt-5 w-full"
-              >
-                <span>{t("cart.checkout")}</span>
-                <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
-                  <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </Link>
+              {paused ? (
+                <p className="mt-5 rounded-[3px] border border-sand/40 bg-sand/[0.08] px-4 py-3 text-center text-[11.5px] leading-relaxed text-sand">
+                  {bi({
+                    en: "New orders are paused for now — we'll be back soon. Your bag is saved.",
+                    ar: "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. السلة محفوظة عندك.",
+                  })}
+                </p>
+              ) : (
+                <Link
+                  href="/checkout"
+                  onClick={() => setOpen(false)}
+                  className="btn btn-bone mt-5 w-full"
+                >
+                  <span>{t("cart.checkout")}</span>
+                  <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                    <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </Link>
+              )}
               <a
                 href={shareUrl}
                 target="_blank"

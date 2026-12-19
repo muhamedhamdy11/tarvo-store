@@ -20,9 +20,6 @@ import {
 import { ProductVisual } from "../ProductVisual";
 import { Mark } from "../Logo";
 
-const PAYMENT_UI_MODE = (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase();
-const DEMO = PAYMENT_UI_MODE === "demo";
-
 const GOVERNORATES = [
   { en: "Cairo", ar: "القاهرة" },
   { en: "Giza", ar: "الجيزة" },
@@ -71,11 +68,15 @@ export function CheckoutClient() {
     hydrated,
     setOpen: setCartOpen,
   } = useCart();
-  const { settings, promos } = useCatalogMeta();
+  const { settings, promos, payment } = useCatalogMeta();
   const manualInfo = manualWallet(settings);
-  // In demo mode (no gateway) the wallet tab is the manual Etisalat Cash
-  // transfer; in paymob mode it redirects to the wallet payment page.
-  const walletAvailable = !DEMO || manualInfo.active;
+  // Server-resolved availability: online Paymob wallet only when Paymob mode
+  // is on with keys configured; otherwise the manual Etisalat Cash transfer
+  // when the owner enabled a wallet number. COD is always offered.
+  const onlineWallet = payment?.onlineWallet === true;
+  const manualActive = manualInfo.active;
+  const walletAvailable = onlineWallet || manualActive;
+  const paused = settings?.orderingPaused === true;
   const socialLinks = resolveSocialLinks(settings);
   const catalog = useCatalog();
   const router = useRouter();
@@ -390,7 +391,9 @@ export function CheckoutClient() {
       const snapshot = {
         orderId: data.orderId,
         total: data.total ?? data.snapshot?.total ?? grandTotal,
-        mode: data.mode || "demo",
+        mode:
+          data.mode ||
+          (onlineWallet ? "paymob" : form.payment === "cod" ? "cod" : "manual"),
         email: form.email,
         payment: form.payment,
         delivery: "standard",
@@ -514,6 +517,36 @@ export function CheckoutClient() {
     );
   }
 
+  if (paused) {
+    return (
+      <section className="wrap flex min-h-[78vh] flex-col items-center justify-center pt-[132px] text-center">
+        <Mark className="h-14 w-14 text-sand/50" />
+        <h1 className="display mt-6 text-[clamp(2rem,5vw,3.2rem)]">
+          {bi({ en: "Orders are paused for now.", ar: "استقبال الأوردرات متوقف مؤقتًا." })}
+        </h1>
+        <p className="mt-3 max-w-md text-[13px] leading-relaxed text-bone/70">
+          {bi({
+            en: "We've paused new orders for a short while and we'll be back soon. Your bag is still saved on this device — or message us on WhatsApp and we'll help.",
+            ar: "وقفنا استقبال الأوردرات الجديدة شوية وهنرجع قريب. السلة لسه محفوظة عندك على الجهاز — أو كلمنا على واتساب وهنساعدك.",
+          })}
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/shop" className="btn btn-bone">
+            <span>{t("cart.continue")}</span>
+          </Link>
+          <a
+            href={socialLinks.whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/55 px-5 py-3 text-[11px] font-medium tracking-[0.08em] text-[#8fe6b0] uppercase transition hover:bg-[#25D366] hover:text-white"
+          >
+            WhatsApp
+          </a>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="pb-24 pt-[132px] md:pt-[148px]">
       <div className="wrap">
@@ -535,7 +568,9 @@ export function CheckoutClient() {
               <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" strokeWidth="1.2" />
               <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.2" />
             </svg>
-            {t("checkout.secure")}
+            <p className="text-[9px] tracking-[0.14em] text-bone/60 uppercase">
+              {bi({ en: "Secure connection", ar: "اتصال آمن" })}
+            </p>
           </div>
         </div>
 
@@ -835,7 +870,11 @@ export function CheckoutClient() {
                 <div className={cx("mt-7 grid gap-2", walletAvailable ? "grid-cols-2" : "grid-cols-1")}>
                   {(
                     [
-                      { key: "wallet", label: DEMO ? t("checkout.walletManual") : t("checkout.wallet"), icon: "wallet" },
+                      {
+                        key: "wallet",
+                        label: onlineWallet ? t("checkout.wallet") : t("checkout.walletManual"),
+                        icon: "wallet",
+                      },
                       { key: "cod", label: t("checkout.codTab"), icon: "cash" },
                     ] as const
                   )
@@ -871,13 +910,13 @@ export function CheckoutClient() {
                   })}
                 </div>
 
-                {form.payment === "wallet" && !DEMO && (
+                {form.payment === "wallet" && onlineWallet && (
                   <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/65">
                     {t("checkout.walletCopy")}
                   </p>
                 )}
 
-                {form.payment === "wallet" && DEMO && manualInfo.active && (
+                {form.payment === "wallet" && !onlineWallet && manualActive && (
                   <div className="mt-6 rounded-[3px] border border-[#c9ad8b]/35 bg-[#c9ad8b]/[0.06] p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -962,9 +1001,9 @@ export function CheckoutClient() {
                       <dd className="text-bone/80">
                         {form.payment === "cod"
                           ? t("checkout.codTab")
-                          : DEMO && manualInfo.active
-                            ? t("checkout.walletManual")
-                            : t("checkout.wallet")}
+                          : onlineWallet
+                            ? t("checkout.wallet")
+                            : t("checkout.walletManual")}
                       </dd>
                     </div>
                     <div className="flex items-baseline justify-between gap-4 border-t border-bone/10 pt-2.5">
@@ -1047,7 +1086,7 @@ export function CheckoutClient() {
                     ? placing
                       ? t("checkout.placing")
                       : `${
-                          DEMO || form.payment === "cod"
+                          !onlineWallet || form.payment === "cod"
                             ? t("checkout.pay")
                             : t("checkout.continuePay")
                         } — ${formatEGP(grandTotal, lang)}`
@@ -1216,7 +1255,7 @@ export function CheckoutClient() {
                 <span className="text-bone/55">{estimate}</span>
               </p>
 
-              {!DEMO && (
+              {onlineWallet ? (
                 <div className="mt-5 flex flex-wrap items-center gap-1.5">
                   {["VODAFONE CASH", "ORANGE CASH", "ETISALAT CASH", "WE PAY"].map((m) => (
                     <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
@@ -1224,7 +1263,13 @@ export function CheckoutClient() {
                     </span>
                   ))}
                 </div>
-              )}
+              ) : manualActive ? (
+                <div className="mt-5 flex flex-wrap items-center gap-1.5">
+                  <span className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
+                    ETISALAT CASH
+                  </span>
+                </div>
+              ) : null}
             </div>
 
             <div className="mt-4 flex items-center justify-between px-1 text-[10px] text-bone/60">

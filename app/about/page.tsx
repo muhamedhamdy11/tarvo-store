@@ -12,29 +12,29 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: ar ? "حكايتنا" : "Our story",
     description: ar
-      ? "TARVO — ملابس كل يوم مصنوعة في مصر بعناية: خامات تقيلة، تشطيب نضيف، ومقاسات صادقة."
-      : "TARVO — everyday clothes made in Egypt with care: heavy fabrics, clean finishing, honest sizing.",
+      ? "TARVO — ملابس كل يوم بسيطة بتصميم مصري: خامات مختارة بعناية، وتشطيب نضيف، ومقاسات واضحة."
+      : "TARVO — everyday essentials, simply designed in Egypt: considered fabrics, clean finishing and clear sizing.",
   };
 }
 
 const AR_PILLARS = [
   {
     n: "01",
-    title: "الوزن اللي يتحس",
+    title: "خامة تتلبس كل يوم",
     copy:
-      "فليس قطني مدبّر ٣٢٠ و٣٠٠ جرام — تقيل في الإيد، بيلين مع الغسيل، وبيحافظ على شكله بدل ما يبوظ بعد أول مرة.",
+      "فليس غني بالقطن، ناعم ومريح — خامة مختارة بعناية تتلبس وتتغسل وتفضل مريحة. المواصفات التفصيلية لكل قطعة موجودة في صفحتها.",
   },
   {
     n: "02",
     title: "التشطيب الأول",
     copy:
-      "ريـب مضلّع مابتلتويش، سحّابة معدن، دروستربج بأطراف معدن، وتطريز نضيف — التفاصيل الصغيرة هي الفرق.",
+      "ريـب نضيف، وسحّابة، ودروستربج، وتفاصيل TARVO — التفاصيل الصغيرة هي الفرق.",
   },
   {
     n: "03",
     title: "مقاسات صادقة",
     copy:
-      "جدول مقاسات حقيقي بطول الموديل، واستبدال ١٤ يوم (الأول مجاني). لو المقاس مش مظبوط، بنظبطه معاك.",
+      "جدول مقاسات حقيقي بالسنتيمتر، واستبدال خلال ١٤ يوم (الأول مجاني). لو المقاس مش مظبوط، بنظبطه معاك.",
   },
   {
     n: "04",
@@ -47,21 +47,21 @@ const AR_PILLARS = [
 const EN_PILLARS = [
   {
     n: "01",
-    title: "Weight you can feel",
+    title: "Made for every day",
     copy:
-      "Brushed cotton fleece at 320 and 300 gsm — heavy in the hand, softer with every wash, and it keeps its shape instead of collapsing after the first one.",
+      "Cotton-rich fleece, soft and comfortable — a fabric picked to be worn, washed and still feel right. Each piece's detailed specs live on its product page.",
   },
   {
     n: "02",
     title: "Finish first",
     copy:
-      "Rib that doesn't twist, a metal zip, drawcords with metal tips, clean embroidery. The small details are the difference.",
+      "Clean rib, a zip, a drawcord and TARVO details. The small details are the difference.",
   },
   {
     n: "03",
     title: "Honest sizing",
     copy:
-      "A real size chart with model heights, and 14-day exchanges (the first one free). If the size isn't right, we fix it with you.",
+      "A real size chart in centimetres, and 14-day exchanges (the first one free). If the size isn't right, we fix it with you.",
   },
   {
     n: "04",
@@ -72,17 +72,13 @@ const EN_PILLARS = [
 ];
 
 const AR_MATERIALS = [
-  { name: "فليس قطن مدبّر", spec: "٣٢٠ جرام", hex: "#121214" },
-  { name: "فليس قطن مدبّر", spec: "٣٠٠ جرام", hex: "#b7b5b0" },
-  { name: "ريـب ٢×٢", spec: "أكمام ووسط", hex: "#e8e1d3" },
-  { name: "سحّابة معدن", spec: "نص زيب", hex: "#7f7064" },
+  { name: "فليس غني بالقطن", spec: "الخامة الأساسية", hex: "#121214" },
+  { name: "ريـب", spec: "ياقة وأكمام ووسط", hex: "#e8e1d3" },
 ];
 
 const EN_MATERIALS = [
-  { name: "Brushed cotton fleece", spec: "320 gsm", hex: "#121214" },
-  { name: "Brushed cotton fleece", spec: "300 gsm", hex: "#b7b5b0" },
-  { name: "2×2 rib", spec: "cuffs & hem", hex: "#e8e1d3" },
-  { name: "Metal zip", spec: "half-zip", hex: "#7f7064" },
+  { name: "Cotton-rich fleece", spec: "main fabric", hex: "#121214" },
+  { name: "Rib", spec: "collar, cuffs & hem", hex: "#e8e1d3" },
 ];
 
 export default async function AboutPage() {
@@ -141,13 +137,13 @@ export default async function AboutPage() {
                 ["٤", "قطع في التشكيلة"],
                 ["١٤", "يوم استبدال"],
                 ["٣–٥", "أيام توصيل"],
-                ["القاهرة", "صناعة مصرية"],
+                ["مصر", "تصميم وتشغيل"],
               ]
             : [
                 ["4", "pieces in the collection"],
                 ["14", "day exchanges"],
                 ["3–5", "day delivery"],
-                ["Cairo", "made in Egypt"],
+                ["Egypt", "designed & run"],
               ]
           ).map(([big, small]) => (
             <div key={small}>

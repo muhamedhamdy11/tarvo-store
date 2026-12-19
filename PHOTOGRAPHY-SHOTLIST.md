@@ -13,27 +13,27 @@ the center-safe area for mobile crops.
 For every piece shoot: **front on model · back on model · fabric close-up ·
 flat/detail shot**. لكل قطعة: أمامي على الموديل · خلفي · كلوز-أب للخامة · تفصيلة.
 
-| File (same name) | Product | Model wears | Notes |
-| --- | --- | --- | --- |
-| `p-hoodie.jpg` | The Heavy Hoodie | M (180 cm) | Black · double hood + drawcord detail |
-| `p-halfzip.jpg` | The Half-Zip | M (178 cm) | Cream · stand collar + metal zip macro |
-| `p-crewneck.jpg` | The Crewneck | S (172 cm) | Taupe · 2×2 rib collar macro |
-| `p-sweatpants.jpg` | The Wide Sweatpant | M (180 cm) | Grey Melange · waistband + wide hem |
+| File (same name) | Product | Notes |
+| --- | --- | --- |
+| `p-hoodie.jpg` | Oversized Hoodie | Black · hood + drawcord detail |
+| `p-halfzip.jpg` | Half-Zip Sweatshirt | Cream · stand collar + metal zip macro |
+| `p-crewneck.jpg` | Crewneck Sweatshirt | Black · rib collar macro |
+| `p-sweatpants.jpg` | Wide-Leg Sweatpants | Grey Melange · waistband + wide hem |
 
-Colourways (Black / Cream / Grey Melange / Taupe) are rendered from the hex
-values for swatches — shoot the hero colourway per piece; extra colourways are
-a bonus.
+Colourways for Collection 001: **Black / Grey Melange / Cream** (no Taupe).
+Per-colour photos live in `public/media/colors/<product>-<0|1|2>.jpg`.
 
 ## Campaign / الحملة
 
 | File | Shot | Notes |
 | --- | --- | --- |
-| `hero-lineup.jpg` | Four models, full lineup on one wall | Wide composition, negative space for the headline |
-| `look-hoodie.jpg` | Hoodie + sweatpants look | Single model, warm concrete light |
-| `look-sweatpants.jpg` | Sweatpants detail on two models | Waistband, drape and wide hem visible |
-| `look-01.jpg` | Half-zip look | Matches "Complete the look" pairings |
-| `look-02.jpg` | Hoodie look | Same |
-| `p-crewneck.jpg` | Crewneck flat-lay (also Look 03) | Same |
+| `hero-lineup.jpg` | Four pieces side by side on one dark canvas (2560×1440) | Wide composition, negative space for the headline |
+| `hero-lineup-m.jpg` | Phone/tablet hero: same four pieces in a 2×2 grid (1080×1080) | Square, shown below the headline |
+| `look-hoodie.jpg` / `look-hoodie-m.jpg` | Hoodie in Black / Grey Melange / Cream (desktop 16:9 card row · mobile square row) | Same three colourways in both files |
+| `look-sweatpants.jpg` / `look-sweatpants-m.jpg` | Wide-leg sweatpants in Black / Grey Melange / Cream (desktop · mobile square) | Same three colourways in both files |
+| `look-01.jpg` | Half-Zip Sweatshirt (Cream) | Matches "Complete the look" pairings |
+| `look-02.jpg` | Oversized Hoodie (Black) | Same |
+| `p-crewneck.jpg` | Crewneck Sweatshirt (Black, also Look 03) | Same |
 
 ## Look pairings to capture together / توليفات اللوكات
 

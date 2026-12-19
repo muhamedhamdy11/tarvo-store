@@ -164,6 +164,9 @@ export function ProductVisual({
   const key = ART_BY_ID[product.id] || "tee";
   const Flat = FLATS[key];
   const photo = view === "photo" && Boolean(product.image);
+  // On real product photos the garment already carries the brand mark, so
+  // keep the image clean; the corner captions only belong on flat artwork.
+  const showOverlayMeta = showMeta && !photo;
 
   return (
     <div
@@ -190,7 +193,7 @@ export function ProductVisual({
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(20,16,10,0.16),transparent_28%,transparent_72%,rgba(20,16,10,0.2))]"
           />
-          {showMeta && (
+          {showOverlayMeta && (
             <>
               <div
                 aria-hidden
@@ -224,7 +227,7 @@ export function ProductVisual({
         </>
       )}
 
-      {showMeta && (
+      {showOverlayMeta && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-[2] flex items-start justify-between p-4 md:p-5"
@@ -235,13 +238,13 @@ export function ProductVisual({
         </div>
       )}
 
-      {showMeta && (
+      {showOverlayMeta && (
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] flex items-end justify-between gap-3 p-4 md:p-5"
         >
           <span className={photo ? "art-meta !text-bone/70" : "art-meta"}>
-            {label || "Made in Cairo"}
+            {label || "Drop 001"}
           </span>
           <span
             className={cx(
@@ -250,7 +253,7 @@ export function ProductVisual({
             )}
           >
             {(product.fabric?.en ?? "").split("·")[0].split(",")[0].trim().slice(0, 32) ||
-              "Made in Egypt"}
+              "TARVO"}
           </span>
         </div>
       )}

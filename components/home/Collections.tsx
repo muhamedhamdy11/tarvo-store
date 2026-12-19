@@ -11,8 +11,8 @@ const CARDS = [
     kicker: "collections.c1k",
     title: "collections.c1t",
     href: "/shop?g=men",
-    en: "Black heavyweight hoodie",
-    ar: "هودي قطن ثقيل أسود",
+    en: "Black hoodie",
+    ar: "هودي أسود",
   },
   {
     image: "/media/p-halfzip.jpg",

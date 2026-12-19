@@ -1,4 +1,5 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { cache } from "react";
@@ -475,6 +476,7 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
     exchangeFee: sanitizeFee(o.exchangeFee, DEFAULT_SETTINGS.exchangeFee),
+    ...(o.orderingPaused === true ? { orderingPaused: true } : {}),
     ...(walletNumber
       ? {
           walletNumber,
@@ -561,7 +563,40 @@ export function sanitizePromos(input: unknown): PromoDef[] {
   return out;
 }
 
+export type CatalogMutationResult<T> = { next: CatalogState | null; result: T };
+
 type RawState = { products?: unknown; categories?: unknown; promos?: unknown; settings?: unknown };
+
+type RawVersion = { rev: string | null; updatedAt: string | null };
+
+/**
+ * Thrown when a catalog write could not be committed because another writer
+ * changed the row first (after all retries) or the store was unreachable.
+ */
+export class CatalogConflictError extends Error {
+  constructor(message = "catalog_conflict") {
+    super(message);
+    this.name = "CatalogConflictError";
+  }
+}
+
+function stateFromRaw(raw: RawState): CatalogState {
+  let products: Product[];
+  try {
+    products =
+      Array.isArray(raw.products) && raw.products.length
+        ? sanitizeProducts(raw.products)
+        : cloneSeed();
+  } catch {
+    products = cloneSeed();
+  }
+  return {
+    products,
+    categories: sanitizeCategories(raw.categories),
+    promos: sanitizePromos(raw.promos),
+    settings: sanitizeSettings(raw.settings),
+  };
+}
 
 async function readRawState(): Promise<RawState> {
   if (useSupabase) {
@@ -589,30 +624,68 @@ async function readRawState(): Promise<RawState> {
   }
 }
 
-async function writeRawState(state: CatalogState): Promise<CatalogState> {
-  const payload = {
+function payloadOf(state: CatalogState, rev: string) {
+  return {
     products: state.products,
     categories: state.categories,
     promos: state.promos,
     settings: state.settings,
+    rev,
   };
+}
+
+/** Strict read used by mutations: throws instead of silently seeding. */
+async function readRawWithVersionStrict(): Promise<{ raw: RawState; version: RawVersion }> {
+  if (useSupabase) {
+    const { data, error } = await db()
+      .from("catalog")
+      .select("data, updated_at")
+      .eq("id", "main")
+      .maybeSingle();
+    if (error) throw new CatalogConflictError("catalog_read_failed");
+    if (!data) return { raw: {}, version: { rev: null, updatedAt: null } };
+    const raw = (data.data ?? {}) as RawState & { rev?: unknown };
+    return {
+      raw,
+      version: {
+        rev: typeof raw.rev === "string" && raw.rev ? raw.rev : null,
+        updatedAt: typeof data.updated_at === "string" ? data.updated_at : null,
+      },
+    };
+  }
+  try {
+    const raw = JSON.parse(await readFile(FILE, "utf8")) as RawState & {
+      updatedAt?: unknown;
+      rev?: unknown;
+    };
+    return {
+      raw,
+      version: {
+        rev: typeof raw.rev === "string" && raw.rev ? raw.rev : null,
+        updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : null,
+      },
+    };
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      return { raw: {}, version: { rev: null, updatedAt: null } };
+    }
+    throw new CatalogConflictError("catalog_read_failed");
+  }
+}
+
+async function writeRawState(state: CatalogState): Promise<CatalogState> {
+  const rev = randomUUID();
+  const payload = payloadOf(state, rev);
   if (useSupabase) {
     const { error } = await db()
       .from("catalog")
-      .upsert(
-        {
-          id: "main",
-          data: payload,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "id" }
-      );
+      .upsert({ id: "main", data: payload, updated_at: new Date().toISOString() }, { onConflict: "id" });
     if (error) throw error;
     return state;
   }
 
   await mkdir(DATA_DIR, { recursive: true });
-  const tmp = `${FILE}.${process.pid}.tmp`;
+  const tmp = `${FILE}.${process.pid}.${rev}.tmp`;
   await writeFile(
     tmp,
     JSON.stringify({ version: 1, ...payload, updatedAt: new Date().toISOString() }),
@@ -622,24 +695,95 @@ async function writeRawState(state: CatalogState): Promise<CatalogState> {
   return state;
 }
 
-async function getCatalogStateUncached(): Promise<CatalogState> {
-  const raw = await readRawState();
-  let products: Product[];
-  try {
-    products =
-      Array.isArray(raw.products) && raw.products.length
-        ? sanitizeProducts(raw.products)
-        : cloneSeed();
-  } catch {
-    products = cloneSeed();
+/** Compare-and-swap write for Supabase; returns false on a lost race. */
+async function writeRawWithVersion(
+  state: CatalogState,
+  version: RawVersion
+): Promise<boolean> {
+  const rev = randomUUID();
+  const payload = payloadOf(state, rev);
+  const now = new Date().toISOString();
+  if (version.rev === null && version.updatedAt === null) {
+    const { error } = await db()
+      .from("catalog")
+      .insert({ id: "main", data: payload, updated_at: now });
+    if (!error) return true;
+    // 23505 = unique_violation: another writer created the row first.
+    if ((error as { code?: string }).code === "23505") return false;
+    throw error;
   }
-  return {
-    products,
-    categories: sanitizeCategories(raw.categories),
-    promos: sanitizePromos(raw.promos),
-    settings: sanitizeSettings(raw.settings),
-  };
+  let query = db()
+    .from("catalog")
+    .update({ data: payload, updated_at: now })
+    .eq("id", "main");
+  query =
+    version.rev !== null
+      ? query.eq("data->>rev", version.rev)
+      : query.eq("updated_at", version.updatedAt ?? "");
+  const { data, error } = await query.select("id");
+  if (error) throw error;
+  return Array.isArray(data) && data.length > 0;
 }
+
+async function getCatalogStateUncached(): Promise<CatalogState> {
+  return stateFromRaw(await readRawState());
+}
+
+/**
+ * Atomic read-modify-write for the catalog. The mutator receives a fresh,
+ * uncached state and returns `{ next, result }` — `next: null` skips the
+ * write. In production the write is a compare-and-swap on the row's revision
+ * (stored in `data.rev`), so a concurrent stock reservation, promo use or
+ * dashboard save makes the other writer re-run its mutator against the fresh
+ * state instead of silently overwriting it. Locally an in-process queue
+ * serialises mutations and the file is replaced atomically.
+ *
+ * The mutator may be called more than once on contention and should be pure
+ * with respect to `state` (all side-effects belong in `result` handling).
+ */
+export async function mutateCatalogState<T>(
+  mutate: (
+    state: CatalogState
+  ) => Promise<{ next: CatalogState | null; result: T }> | { next: CatalogState | null; result: T },
+  options?: { retries?: number }
+): Promise<T> {
+  if (!useSupabase) {
+    const run = localMutationChain.then(async () => {
+      const { raw } = await readRawWithVersionStrict();
+      const state = stateFromRaw(raw);
+      const { next, result } = await mutate(state);
+      if (next) {
+        await writeRawState(next);
+        revalidateTag("catalog");
+      }
+      return result;
+    });
+    localMutationChain = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }
+
+  const retries = Math.max(1, options?.retries ?? 12);
+  for (let attempt = 0; attempt < retries; attempt += 1) {
+    const { raw, version } = await readRawWithVersionStrict();
+    const state = stateFromRaw(raw);
+    const { next, result } = await mutate(state);
+    if (!next) return result;
+    const ok = await writeRawWithVersion(next, version);
+    if (ok) {
+      revalidateTag("catalog");
+      return result;
+    }
+    await new Promise((resolve) =>
+      setTimeout(resolve, 10 + Math.floor(Math.random() * 40) + attempt * 10)
+    );
+  }
+  throw new CatalogConflictError("catalog_busy");
+}
+
+let localMutationChain: Promise<void> = Promise.resolve();
 
 /**
  * Cross-request Data Cache (one Supabase/file read per tag invalidation,
@@ -666,29 +810,29 @@ export function visibleProducts(products: Product[]): Product[] {
 }
 
 export async function saveCatalogState(input: {
-  products: unknown;
+  products?: unknown;
   categories?: unknown;
   promos?: unknown;
   settings?: unknown;
 }): Promise<CatalogState> {
-  const current = await getCatalogState();
-  const saved = await writeRawState({
-    products: sanitizeProducts(input.products),
-    categories:
-      input.categories !== undefined
-        ? sanitizeCategories(input.categories)
-        : current.categories,
-    promos:
-      input.promos !== undefined
-        ? sanitizePromos(input.promos)
-        : current.promos,
-    settings:
-      input.settings !== undefined
-        ? sanitizeSettings(input.settings)
-        : current.settings,
+  // Validate outside the retry loop so bad payloads fail fast.
+  const nextProducts =
+    input.products !== undefined ? sanitizeProducts(input.products) : undefined;
+  const nextCategories =
+    input.categories !== undefined ? sanitizeCategories(input.categories) : undefined;
+  const nextPromos = input.promos !== undefined ? sanitizePromos(input.promos) : undefined;
+  const nextSettings =
+    input.settings !== undefined ? sanitizeSettings(input.settings) : undefined;
+
+  return mutateCatalogState((current) => {
+    const next: CatalogState = {
+      products: nextProducts ?? current.products,
+      categories: nextCategories ?? current.categories,
+      promos: nextPromos ?? current.promos,
+      settings: nextSettings ?? current.settings,
+    };
+    return { next, result: next };
   });
-  revalidateTag("catalog");
-  return saved;
 }
 
 /**
@@ -702,12 +846,11 @@ export async function saveCatalogProducts(input: unknown): Promise<Product[]> {
 
 /** Full reset to the seed defaults (products + categories + promos). */
 export async function resetCatalogState(): Promise<CatalogState> {
-  const saved = await writeRawState({
+  const seed: CatalogState = {
     products: cloneSeed(),
     categories: cloneSeedCategories(),
     promos: cloneSeedPromos(),
     settings: sanitizeSettings(null),
-  });
-  revalidateTag("catalog");
-  return saved;
+  };
+  return mutateCatalogState(() => ({ next: seed, result: seed }));
 }

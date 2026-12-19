@@ -9,7 +9,7 @@ import { Accordion } from "../Accordion";
 
 export function Faq() {
   const { t, bi, lang } = useLang();
-  const { settings } = useCatalogMeta();
+  const { settings, payment } = useCatalogMeta();
   const socialLinks = resolveSocialLinks(settings);
   const FAQ =
     settings?.faq && settings.faq.length
@@ -20,7 +20,7 @@ export function Faq() {
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
-          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          payment?.onlineWallet === true,
           manualWallet(settings).active
         );
 
@@ -63,11 +63,11 @@ export function Faq() {
           <div className="lg:col-span-8">
             <Accordion items={FAQ} />
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[10px] tracking-[0.14em] text-ink/65 uppercase">
-              <span>{bi({ en: "Secure payments", ar: "دفع آمن" })}</span>
+              <span>{bi({ en: "Cash on delivery", ar: "الدفع عند الاستلام" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
               <span>{bi({ en: "14-day exchanges", ar: "استبدال خلال ١٤ يوم" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
-              <span>{bi({ en: "Made in Egypt", ar: "صُنع في مصر" })}</span>
+              <span>{bi({ en: "Designed in Egypt", ar: "مصمّم في مصر" })}</span>
             </div>
           </div>
         </div>

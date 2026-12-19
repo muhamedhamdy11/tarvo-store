@@ -34,10 +34,14 @@ export async function generateMetadata({
   const siteUrl =
     process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo-store.vercel.app";
   const colors = product.colors.map((c) => pick(c.name)).join(" / ");
+  const genderEn =
+    product.gender === "men" ? "Men" : product.gender === "women" ? "Women" : "Unisex";
+  const genderAr =
+    product.gender === "men" ? "رجالي" : product.gender === "women" ? "نسائي" : "للجنسين";
   const keywords = [
     product.name.en,
     product.name.ar,
-    `${product.name.en} for Men & Women`,
+    `${product.name.en} for ${genderEn}`,
     "TARVO",
     "TARVO Egypt",
     colors,
@@ -49,7 +53,7 @@ export async function generateMetadata({
     title: {
       absolute: ar
         ? `${name} | TARVO Egypt`
-        : `${name} for Men & Women | TARVO Egypt`,
+        : `${name} for ${genderEn} | TARVO Egypt`,
     },
     description: clip(
       ar

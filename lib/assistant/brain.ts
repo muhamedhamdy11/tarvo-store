@@ -41,10 +41,12 @@ export type AssistantCtx = {
   promos: PromoDef[];
   categories: CategoryDef[];
   fees: { shippingFlat: number; codFee: number; exchangeFee: number };
-  /** True when mobile-wallet checkout is live (NEXT_PUBLIC_PAYMENT_MODE != demo). */
+  /** True when online mobile-wallet checkout (Paymob) is live (PAYMENT_MODE=paymob + keys). */
   onlinePayments?: boolean;
   /** True when the dashboard's manual Etisalat Cash wallet is enabled. */
   manualWallet?: boolean;
+  /** True when the owner paused new orders from the dashboard. */
+  orderingPaused?: boolean;
   whatsapp?: string;
   prefs?: { size?: string; style?: "calm" | "bold"; gender?: "men" | "women" };
 };
@@ -294,12 +296,8 @@ export function answerQuestion(
   if (state.flow === "style_pref") {
     const bold = has(q, "جريء", "جريئ", "يلفت", "ملفت", "bold", "statement");
     const calm = has(q, "هادي", "هادئ", "بسيط", "minimal", "calm", "ساده", "سادة");
-    const bySlug = new Map(products.map((p) => [p.slug, p]));
-    const picks = bold && !calm
-      ? ["the-long-coat", "the-everyday-overshirt", "the-wide-trouser"]
-      : ["the-heavy-tee", "the-ribbed-knit", "the-everyday-tote"];
-    const found = picks.map((s) => bySlug.get(s)).filter((p): p is Product => Boolean(p));
-    const list = found.length ? found : bold && !calm ? [...products].slice(-3) : products.slice(0, 3);
+    const picks = bold && !calm ? [...products].reverse().slice(0, 3) : products.slice(0, 3);
+    const list = picks.length ? picks : bold && !calm ? [...products].slice(-3) : products.slice(0, 3);
     return {
       reply: {
         text: L(
@@ -431,6 +429,28 @@ export function answerQuestion(
     return { reply: { text: trackAskId(lang) }, nextState: { flow: "track_order" } };
   }
 
+  // ── Ordering paused by the owner ──────────────────────────────────────
+  if (
+    ctx.orderingPaused &&
+    has(q, "اطلب", "أطلب", "اشتري", "أشتري", "شراء", "السلة", "الكارت", "checkout", "place an order", "order now", "buy")
+  ) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "استقبال الأوردرات الجديدة متوقف مؤقتًا دلوقتي — بنرجع قريب إن شاء الله. تقدر تتفرج على التشكيلة وتسألني عن أي قطعة أو مقاس، أو تكلمنا على واتساب.",
+          "New orders are paused for now — we'll be back soon. You can still browse the collection and ask me about any piece or size, or message us on WhatsApp."
+        ),
+        links: [
+          { label: L(lang, "شوف التشكيلة", "Browse the collection"), href: "/shop" },
+          whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp),
+        ],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
   // ── Shipping ──────────────────────────────────────────────────────────
   if (has(q, "شحن", "توصيل", "يوصل", "يصل", "امتى يوصل", "مدة التوصيل", "shipping", "delivery", "arrive", "how long")) {
     return {
@@ -441,7 +461,7 @@ export function answerQuestion(
           `Shipping is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt. Some remote areas may take a day or two extra.`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
-        suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the heavy tee?", "How do returns work?", "Track my order"],
+        suggestions: lang === "ar" ? ["بكام الهودي؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the hoodie?", "How do returns work?", "Track my order"],
       },
       nextState: idle,
     };
@@ -482,8 +502,8 @@ export function answerQuestion(
           )
         : L(
             lang,
-            "المحفظة الإلكترونية هتتفعل قريب — ومفيش دفع بالكارت.",
-            "Mobile wallet is coming soon — cards aren't offered."
+            "الدفع عند الاستلام بس دلوقتي — مفيش دفع بالمحفظة أو الكارت.",
+            "Cash on delivery only for now — no wallet or card payments."
           );
     return {
       reply: {
@@ -511,7 +531,7 @@ export function answerQuestion(
             `عندنا كود ترحيب لأول طلب: ${welcome.code} — خصم ${val}. اكتبه في السلة وقت الشراء وهيتخصم على طول.`,
             `We have a welcome code for your first order: ${welcome.code} — ${val} off. Type it in your bag at checkout and it applies instantly.`
           ),
-          suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الشحن بكام؟"] : ["How much is the heavy tee?", "Shipping cost?"],
+          suggestions: lang === "ar" ? ["بكام الهودي؟", "الشحن بكام؟"] : ["How much is the hoodie?", "Shipping cost?"],
         },
         nextState: idle,
       };
@@ -562,8 +582,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "TARVO علامة أونلاين من القاهرة — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
-          "TARVO is an online label from Cairo — we sell here and ship all across Egypt. For anything about your order, WhatsApp us anytime."
+          "TARVO علامة أونلاين مصرية — بنبيع من الموقع ده وبنشحن لكل محافظات مصر. لأي سؤال عن طلبك كلمنا واتساب في أي وقت.",
+          "TARVO is an Egyptian online label — we sell here and ship all across Egypt. For anything about your order, WhatsApp us anytime."
         ),
         links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
         suggestions: commonSuggestions(lang),
@@ -590,7 +610,7 @@ export function answerQuestion(
 
   // ── Outfit suggestions ────────────────────────────────────────────────
   if (has(q, "طقم", "تنسيق", "تناسق", "اكمل الاطلاله", "أكمل الإطلالة", "outfit", "complete the look", "what goes with", "يمشي مع", "يتناسق")) {
-    const base = products.find((p) => p.slug === "the-everyday-overshirt") ?? products[0];
+    const base = products.find((p) => p.slug === "oversized-hoodie") ?? products[0];
     const ids = base ? COMPLETE_LOOKS[base.id] ?? [] : [];
     const set = [base, ...ids.map((id) => products.find((p) => p.id === id))].filter(
       (p): p is Product => Boolean(p)
@@ -615,12 +635,8 @@ export function answerQuestion(
   if (has(q, "ستايلي", "الاقي ستايل", "ألاقي ستايل", "find my style", "my style", "محتار اشتري", "محتار اختار", "محتار أختار", "help me choose", "ساعدني اختار", "ساعدني أختار", "مش عارف اختار", "دورلي على حاجه", "دورلي على حاجة", "دور لي على", "find something", "show me something", "help me pick")) {
     if (ctx.prefs?.style) {
       const prefBold = ctx.prefs.style === "bold";
-      const bySlug = new Map(products.map((p) => [p.slug, p]));
-      const slugs = prefBold
-        ? ["the-long-coat", "the-everyday-overshirt", "the-wide-trouser"]
-        : ["the-heavy-tee", "the-ribbed-knit", "the-everyday-tote"];
-      const found = slugs.map((s) => bySlug.get(s)).filter((p): p is Product => Boolean(p));
-      const list = found.length ? found : prefBold ? [...products].slice(-3) : products.slice(0, 3);
+      const picks = prefBold ? [...products].reverse().slice(0, 3) : products.slice(0, 3);
+      const list = picks.length ? picks : products.slice(0, 3);
       return {
         reply: {
           text: L(

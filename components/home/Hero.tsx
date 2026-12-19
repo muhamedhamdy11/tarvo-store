@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useCatalogMeta } from "@/lib/catalog/context";
@@ -9,21 +8,21 @@ import { useLang } from "@/lib/i18n";
 const SLIDES = [
   {
     src: "/media/hero-lineup.jpg",
-    en: "TARVO Collection 001 lineup on models",
-    ar: "تشكيلة TARVO ٠٠١ على الموديلز",
-    position: "50% 35%",
+    mobile: "/media/hero-lineup-m.jpg",
+    en: "TARVO Collection 001 — hoodie, half-zip, crewneck and wide-leg sweatpants",
+    ar: "تشكيلة TARVO ٠٠١ — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
   },
   {
     src: "/media/look-hoodie.jpg",
-    en: "Heavy black hoodie on a model",
-    ar: "هودي أسود ثقيل على موديل",
-    position: "50% 18%",
+    mobile: "/media/look-hoodie-m.jpg",
+    en: "TARVO oversized hoodie in black, grey and cream",
+    ar: "هودي TARVO الأوفرسايز بالأسود والرمادي والكريمي",
   },
   {
     src: "/media/look-sweatpants.jpg",
-    en: "Grey and black wide sweatpants",
-    ar: "بنطلون سويت واسع رمادي وأسود",
-    position: "50% 45%",
+    mobile: "/media/look-sweatpants-m.jpg",
+    en: "TARVO wide-leg sweatpants in black, grey and cream",
+    ar: "بنطلون سويت واسع من TARVO بالأسود والرمادي والكريمي",
   },
 ];
 
@@ -32,7 +31,7 @@ export function Hero() {
   const { settings } = useCatalogMeta();
   const slides = SLIDES.map((s, i) => {
     const custom = settings?.homeImages?.heroSlides?.[i];
-    return custom ? { ...s, src: custom } : s;
+    return custom ? { ...s, src: custom, mobile: custom } : s;
   });
   const [slide, setSlide] = useState(0);
 
@@ -40,159 +39,227 @@ export function Hero() {
     setSlide((value) => (value + dir + SLIDES.length) % SLIDES.length);
   };
 
-  return (
-    <section className="relative bg-paper pt-[104px] md:pt-[112px]">
-      <div className="relative h-[calc(100svh-104px)] min-h-[560px] max-h-[790px] w-full overflow-hidden bg-ink md:h-[calc(100svh-112px)]">
-        {slides.map((item, index) => (
-          <Image
-            key={item.src}
-            src={item.src}
-            alt={lang === "ar" ? item.ar : item.en}
-            fill
-            priority={index === 0}
-            sizes="100vw"
-            className="object-cover transition-opacity duration-700"
-            style={{
-              objectPosition: item.position,
-              opacity: index === slide ? 1 : 0,
-            }}
+  const arrows = (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={() => move(-1)}
+        aria-label={lang === "ar" ? "السابق" : "Previous look"}
+        className="grid h-9 w-9 place-items-center rounded-full border border-paper/30 text-inherit transition hover:border-paper hover:bg-paper hover:text-ink"
+      >
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+          <path
+            d="M19 12H5m6 6-6-6 6-6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
           />
-        ))}
+        </svg>
+      </button>
+      <button
+        type="button"
+        onClick={() => move(1)}
+        aria-label={lang === "ar" ? "التالي" : "Next look"}
+        className="grid h-9 w-9 place-items-center rounded-full border border-paper/30 text-inherit transition hover:border-paper hover:bg-paper hover:text-ink"
+      >
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+          <path
+            d="M5 12h14m-6-6 6 6-6 6"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+  );
 
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)] rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)]"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)]"
-        />
+  return (
+    <section className="relative bg-ink pt-[104px] lg:bg-paper lg:pt-[112px]">
+      <div className="relative flex flex-col bg-ink lg:block lg:h-[calc(100svh-112px)] lg:max-h-[790px] lg:min-h-[560px] lg:w-full lg:overflow-hidden">
+        {/* Mobile / tablet: headline first, photo grid right underneath */}
+        <div className="wrap relative z-10 pb-5 pt-6 text-paper lg:hidden">
+          <span
+            dir="ltr"
+            className="inline-block font-sans text-[15px] font-extrabold leading-none tracking-[-0.04em] text-paper/85"
+          >
+            TARVO
+          </span>
 
-        <div className="relative z-10 flex h-full flex-col">
-          <div className="wrap flex flex-1 items-center py-12 md:py-16">
-            <div className="max-w-[660px]">
-              <span
-                dir="ltr"
-                className="inline-block font-sans text-[15px] font-extrabold leading-none tracking-[-0.04em] text-paper/85"
-              >
-                TARVO
-              </span>
-
-              <p className="mt-4 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase">
-                <span className="h-px w-8 bg-sand/70" />
-                {t("home.kicker")}
-              </p>
-
-              <h1
-                className={
-                  lang === "ar"
-                    ? "mt-4 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] font-bold leading-[1.08] text-paper"
-                    : "mt-4 font-sans text-[clamp(2.9rem,7vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
-                }
-              >
-                <span className="block">
-                  {t("home.line1")} {t("home.line2")}
-                  {lang === "ar" && <span className="text-sand">.</span>}
-                </span>
-                {lang !== "ar" && (
-                  <span className="block">
-                    {t("home.line3")}
-                    <span className="text-sand">.</span>
-                  </span>
-                )}
-              </h1>
-
-              <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/65 md:text-[15px]">
-                {t("home.heroSub")}
-              </p>
-
-              <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-                <Link
-                  href="/shop"
-                  className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
-                  data-cursor={t("common.view")}
-                >
-                  <span>{t("home.cta")}</span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    fill="none"
-                  >
-                    <path
-                      d="M5 12h14m-6-6 6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </Link>
-                <Link
-                  href="/#standard"
-                  className="hidden py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper sm:inline-block"
-                >
-                  {t("home.cta2")}
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] md:block">
-            {t("home.forHimHer")}
-            <span className="mt-3 block h-px w-16 bg-paper/40" />
+          <p className="mt-3 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase">
+            <span className="h-px w-8 bg-sand/70" />
+            {t("home.kicker")}
           </p>
 
-          <div className="wrap flex items-end justify-between gap-6 pb-32 md:pb-28">
-            <div className="flex items-center gap-4 text-paper">
-              <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
-                0{slide + 1}{" "}
-                <span className="text-paper/30">/ 0{SLIDES.length}</span>
+          <h1
+            className={
+              lang === "ar"
+                ? "mt-3 font-kufi text-[clamp(2.35rem,10vw,3.6rem)] font-bold leading-[1.08] text-paper"
+                : "mt-3 font-sans text-[clamp(2.4rem,10vw,3.8rem)] font-extrabold uppercase leading-[0.9] tracking-[-0.045em] text-paper"
+            }
+          >
+            <span className="block">
+              {t("home.line1")} {t("home.line2")}
+              {lang === "ar" && <span className="text-sand">.</span>}
+            </span>
+            {lang !== "ar" && (
+              <span className="block">
+                {t("home.line3")}
+                <span className="text-sand">.</span>
               </span>
-              <span className="hidden h-px w-12 bg-paper/25 sm:block" />
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => move(-1)}
-                  aria-label={lang === "ar" ? "السابق" : "Previous look"}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-paper/30 transition hover:border-paper hover:bg-paper hover:text-ink"
+            )}
+          </h1>
+
+          <p className="mt-3 max-w-sm text-[12.5px] leading-relaxed text-paper/65 sm:text-[13.5px]">
+            {t("home.heroSub")}
+          </p>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <Link
+              href="/shop"
+              className="inline-flex h-11 items-center gap-3 rounded-full bg-sand px-6 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
+            >
+              <span>{t("home.cta")}</span>
+              <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                <path
+                  d="M5 12h14m-6-6 6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <Link
+              href="/#standard"
+              className="py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
+            >
+              {t("home.cta2")}
+            </Link>
+          </div>
+        </div>
+
+        {/* Media: stacked square art on phones/tablets, full-bleed on desktop */}
+        <div className="relative aspect-square w-full overflow-hidden bg-ink lg:absolute lg:inset-0 lg:aspect-auto lg:h-full">
+          {slides.map((item, index) => (
+            <picture
+              key={`${item.src}-${item.mobile}`}
+              className="absolute inset-0 block h-full w-full"
+            >
+              <source media="(min-width: 1024px)" srcSet={item.src} />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={item.mobile}
+                alt={lang === "ar" ? item.ar : item.en}
+                fetchPriority={index === 0 ? "high" : undefined}
+                loading={index === 0 ? "eager" : "lazy"}
+                decoding="async"
+                className="h-full w-full object-cover object-[50%_50%] transition-opacity duration-700"
+                style={{ opacity: index === slide ? 1 : 0 }}
+              />
+            </picture>
+          ))}
+
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)] lg:block rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)] lg:block"
+          />
+
+          {/* Desktop overlay */}
+          <div className="relative z-10 hidden h-full flex-col text-paper lg:flex">
+            <div className="wrap flex flex-1 items-center py-16">
+              <div className="max-w-[660px]">
+                <span
+                  dir="ltr"
+                  className="inline-block font-sans text-[15px] font-extrabold leading-none tracking-[-0.04em] text-paper/85"
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    fill="none"
-                  >
-                    <path
-                      d="M19 12H5m6 6-6-6 6-6"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => move(1)}
-                  aria-label={lang === "ar" ? "التالي" : "Next look"}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-paper/30 transition hover:border-paper hover:bg-paper hover:text-ink"
+                  TARVO
+                </span>
+
+                <p className="mt-4 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase">
+                  <span className="h-px w-8 bg-sand/70" />
+                  {t("home.kicker")}
+                </p>
+
+                <h1
+                  className={
+                    lang === "ar"
+                      ? "mt-4 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] font-bold leading-[1.08] text-paper"
+                      : "mt-4 font-sans text-[clamp(2.9rem,7vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
+                  }
                 >
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-3.5 w-3.5 rtl:rotate-180"
-                    fill="none"
+                  <span className="block">
+                    {t("home.line1")} {t("home.line2")}
+                    {lang === "ar" && <span className="text-sand">.</span>}
+                  </span>
+                  {lang !== "ar" && (
+                    <span className="block">
+                      {t("home.line3")}
+                      <span className="text-sand">.</span>
+                    </span>
+                  )}
+                </h1>
+
+                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/65 md:text-[15px]">
+                  {t("home.heroSub")}
+                </p>
+
+                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+                  <Link
+                    href="/shop"
+                    className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
+                    data-cursor={t("common.view")}
                   >
-                    <path
-                      d="M5 12h14m-6-6 6 6-6 6"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
+                    <span>{t("home.cta")}</span>
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                      <path
+                        d="M5 12h14m-6-6 6 6-6 6"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </Link>
+                  <Link
+                    href="/#standard"
+                    className="inline-block py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
+                  >
+                    {t("home.cta2")}
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] lg:block">
+              {t("home.forHimHer")}
+              <span className="mt-3 block h-px w-16 bg-paper/40" />
+            </p>
+
+            <div className="wrap flex items-end justify-between gap-6 pb-28">
+              <div className="flex items-center gap-4 text-paper">
+                <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
+                  0{slide + 1} <span className="text-paper/30">/ 0{SLIDES.length}</span>
+                </span>
+                <span className="hidden h-px w-12 bg-paper/25 sm:block" />
+                {arrows}
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Mobile / tablet controls — centred between the floating docks */}
+        <div className="wrap flex items-center justify-center gap-5 bg-ink py-3.5 text-paper lg:hidden">
+          <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
+            0{slide + 1} <span className="text-paper/30">/ 0{SLIDES.length}</span>
+          </span>
+          {arrows}
         </div>
       </div>
     </section>

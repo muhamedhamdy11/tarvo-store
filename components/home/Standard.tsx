@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta, useCatalog } from "@/lib/catalog/context";
+import { BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
 import { RotatingSeal } from "../Seal";
 
@@ -18,6 +19,7 @@ export function Standard() {
   const { settings } = useCatalogMeta();
   const products = useCatalog();
   const materials = settings?.materials;
+  const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
   const arDigits = (s: string) =>
     lang === "ar" ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
 
@@ -58,8 +60,8 @@ export function Standard() {
             </div>
             <p className="mt-2 text-[10px] tracking-[0.06em] text-ink/60">
               {lang === "ar"
-                ? "باقي محافظات مصر ٣–٥ أيام عمل — والشحن ٦٠ ج.م لكل المحافظات."
-                : "3–5 working days elsewhere in Egypt — flat 60 EGP shipping nationwide."}
+                ? `باقي محافظات مصر ٣–٥ أيام عمل — والشحن ${arDigits(String(shippingFlat))} ج.م لكل المحافظات.`
+                : `3–5 working days elsewhere in Egypt — flat ${shippingFlat} EGP shipping nationwide.`}
             </p>
 
             <Link href="/shop" className="btn btn-ink mt-8" data-reveal>
@@ -80,13 +82,13 @@ export function Standard() {
                     {lang === "ar" ? "دراسة الخامة" : "Material study"}
                   </span>
                   <span className="absolute bottom-4 start-4 text-[8.5px] tracking-[0.18em] text-ink/65 uppercase">
-                    {lang === "ar" ? "٠١ / فليس مدبّر — ٣٢٠ جرام" : "01 / Brushed fleece — 320 GSM"}
+                    {lang === "ar" ? "٠١ / فليس غني بالقطن" : "01 / Cotton-rich fleece"}
                   </span>
                   <div className="absolute end-4 top-4 h-24 w-px bg-ink/20" />
                 </div>
                 <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#e8e1d3" } as React.CSSProperties}>
                   <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-ink/65 uppercase">
-                    {lang === "ar" ? "فليس ٣٠٠ جرام" : "Fleece 300 GSM"}
+                    {lang === "ar" ? "ملمس ناعم" : "Soft hand-feel"}
                   </span>
                   <div className="absolute inset-x-3 bottom-3 flex gap-1">
                     {Array.from({ length: 8 }).map((_, i) => (
@@ -96,7 +98,7 @@ export function Standard() {
                 </div>
                 <div className="tone col-span-2 row-span-3 relative overflow-hidden" style={{ "--tone": "#2b2a28" } as React.CSSProperties}>
                   <span className="absolute start-3 top-3 text-[8px] tracking-[0.18em] text-bone/55 uppercase">
-                    {lang === "ar" ? "ريـب ٢×٢" : "2×2 rib"}
+                    {lang === "ar" ? "ريـب" : "Rib"}
                   </span>
                   <RotatingSeal className="absolute -bottom-6 -end-6 h-24 w-24 text-bone/65" />
                 </div>
@@ -105,7 +107,7 @@ export function Standard() {
 
             <div className="mt-3 flex items-center justify-between text-[8.5px] tracking-[0.2em] text-ink/65 uppercase">
               <span>{lang === "ar" ? "TARVO — المعيار" : "TARVO — The standard"}</span>
-              <span>{lang === "ar" ? "القاهرة، مصر — ٣٠.٠٤° شمالًا" : "Cairo, EG — 30.04° N"}</span>
+              <span>{lang === "ar" ? "مصر" : "Egypt"}</span>
             </div>
           </div>
         </div>

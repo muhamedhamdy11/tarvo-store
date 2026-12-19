@@ -97,6 +97,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const zeroStockSizes = product.sizes.filter((s) => stockOf(color, s) === 0);
   const catalog = useCatalog();
   const { reviews: reviewAgg, settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const whatsappUrl = resolveSocialLinks(settings).whatsappUrl;
   const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
   const agg = reviewAgg?.[product.id];
@@ -183,6 +184,7 @@ export function ProductDetail({ product }: { product: Product }) {
   }, [product.id, product.name.en, product.price]);
 
   const doAdd = () => {
+    if (paused) return;
     if (!oneSize && !size) {
       setErr(true);
       document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -201,6 +203,7 @@ export function ProductDetail({ product }: { product: Product }) {
   };
 
   const doBuyNow = () => {
+    if (paused) return;
     if (!oneSize && !size) {
       setErr(true);
       document.getElementById("size-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -389,7 +392,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   {t("home.kicker")}
                 </span>
                 <span className="text-[9px] tracking-[0.18em] text-bone/60 uppercase">
-                  {lang === "ar" ? "صنع في مصر" : "Made in Egypt"}
+                  {lang === "ar" ? "مصمّم في مصر" : "Designed in Egypt"}
                 </span>
               </div>
 
@@ -557,6 +560,13 @@ export function ProductDetail({ product }: { product: Product }) {
                 </div>
                 )}
 
+                {paused ? (
+                  <div className="rounded-[3px] border border-sand/40 bg-sand/[0.08] px-4 py-3.5 text-[11.5px] leading-relaxed text-sand">
+                    {lang === "ar"
+                      ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تكلمنا على واتساب لأي استفسار عن القطعة أو المقاس."
+                      : "New orders are paused for now — we'll be back soon. Message us on WhatsApp for anything about this piece or sizing."}
+                  </div>
+                ) : (
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3">
@@ -602,6 +612,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span>{t("common.buyNow")}</span>
                   </button>
                 </div>
+                )}
 
                 <div className="flex flex-wrap items-center gap-2">
                   <a
@@ -811,6 +822,11 @@ export function ProductDetail({ product }: { product: Product }) {
               </p>
             </div>
           </div>
+          {paused ? (
+            <p className="text-[11.5px] text-sand">
+              {lang === "ar" ? "الأوردرات متوقفة مؤقتًا — بنرجع قريب." : "Orders are paused for now — back soon."}
+            </p>
+          ) : (
           <div className="flex shrink-0 items-center gap-3">
             <button onClick={doAdd} className="btn btn-bone !px-6 !py-3">
               <span>{oneSize || size ? t("common.add") : t("common.selectSize")}</span>
@@ -819,6 +835,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <span>{t("common.buyNow")}</span>
             </button>
           </div>
+          )}
         </div>
       </div>
 
@@ -831,9 +848,15 @@ export function ProductDetail({ product }: { product: Product }) {
             </p>
             <p className="num text-[15px] tabular-nums">{formatEGP(product.price, lang)}</p>
           </div>
-          <button onClick={doAdd} className="btn btn-bone shrink-0 !px-6 !py-3">
-            <span>{oneSize ? t("common.add") : size ? t("common.add") : t("common.selectSize")}</span>
-          </button>
+          {paused ? (
+            <p className="shrink-0 text-[11px] text-sand">
+              {lang === "ar" ? "الأوردرات متوقفة مؤقتًا" : "Orders paused for now"}
+            </p>
+          ) : (
+            <button onClick={doAdd} className="btn btn-bone shrink-0 !px-6 !py-3">
+              <span>{oneSize ? t("common.add") : size ? t("common.add") : t("common.selectSize")}</span>
+            </button>
+          )}
         </div>
       </div>
 

@@ -249,6 +249,7 @@ function LangToggle({ className }: { className?: string }) {
 export function Header() {
   const { t, lang, setLang } = useLang();
   const { settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const socialLinks = resolveSocialLinks(settings);
   const { totals, setOpen } = useCart();
   const count = totals.count;
@@ -314,8 +315,14 @@ export function Header() {
         <div className="border-b border-white/10 bg-ink text-bone/70">
           <div className="wrap flex h-8 items-center justify-between gap-6 text-[9.5px] tracking-[0.1em] md:h-9">
             <span className="flex min-w-0 items-center gap-2">
-              <Icon name="truck" className="h-4 w-4 shrink-0 text-sand" />
-              <span className="truncate">{t("home.barShip")}</span>
+              <Icon name={paused ? "returns" : "truck"} className="h-4 w-4 shrink-0 text-sand" />
+              <span className="truncate">
+                {paused
+                  ? lang === "ar"
+                    ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
+                    : "New orders are paused for now — back soon"
+                  : t("home.barShip")}
+              </span>
             </span>
             <span className="hidden items-center gap-2 md:flex">
               <Icon name="returns" className="h-3.5 w-3.5 text-sand" />

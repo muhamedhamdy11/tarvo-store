@@ -114,7 +114,7 @@ function copyFor(lang: "en" | "ar"): Copy {
         card: "كارت (طلب أقدم)",
         wallet: "محفظة إلكترونية",
         cash: "الدفع عند الاستلام",
-        footer: "اتعمل بحب في القاهرة.",
+        footer: "مصمّم في مصر.",
       }
     : {
         kicker: "Order confirmed",
@@ -143,7 +143,7 @@ function copyFor(lang: "en" | "ar"): Copy {
         card: "Card (older order)",
         wallet: "Mobile wallet",
         cash: "Cash on delivery",
-        footer: "Made with care in Cairo.",
+        footer: "Designed in Egypt.",
       };
 }
 
@@ -288,7 +288,7 @@ export function customerEmail(order: Order) {
           ${order.paymentStatus === "demo" ? `<p style="margin:12px 0 0;color:#9a6b45;font:400 10.5px/1.6 Helvetica,Arial,sans-serif">${esc(c.demo)}</p>` : ""}
         </td></tr>
       </table>
-      <p style="margin:14px 0 0;color:#8a8275;font:400 10px/1.5 Helvetica,Arial,sans-serif">© 2026 TARVO · Cairo</p>
+      <p style="margin:14px 0 0;color:#8a8275;font:400 10px/1.5 Helvetica,Arial,sans-serif">© 2026 TARVO · Egypt</p>
     </td></tr>
   </table>
 </body></html>`,

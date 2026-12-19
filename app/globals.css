@@ -1258,3 +1258,17 @@ html[lang="ar"] .art-meta {
     animation: none;
   }
 }
+
+/* Floating docks (TAVI + socials) step above the cookie bar on phones */
+.floating-dock {
+  transition: bottom 0.35s var(--ease);
+}
+
+@media (max-width: 767px) {
+  html[data-consent-open="true"] .floating-dock:not(.dock-raised) {
+    bottom: 96px !important;
+  }
+  html[data-consent-open="true"] .floating-dock.dock-raised {
+    bottom: 168px !important;
+  }
+}

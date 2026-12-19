@@ -5,6 +5,7 @@ import { buildFaq } from "@/lib/faq";
 import { getCatalogState } from "@/lib/catalog/store";
 import { BRAND, resolveSocialLinks } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
+import { paymobConfigured } from "@/lib/payments/paymob";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,9 @@ export default async function FaqPage() {
   const state = await getCatalogState();
   const settings = state.settings;
   const socialLinks = resolveSocialLinks(settings);
+  const onlineWallet =
+    (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob" &&
+    paymobConfigured();
   const faq =
     settings.faq && settings.faq.length
       ? settings.faq
@@ -34,7 +38,7 @@ export default async function FaqPage() {
             codFee: settings.codFee ?? BRAND.codFee,
             exchangeFee: settings.exchangeFee ?? BRAND.exchangeFee,
           },
-          (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          onlineWallet,
           manualWallet(settings).active
         );
 

@@ -44,8 +44,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
     label: { en: "Shipping", ar: "الشحن" },
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
-      en: "Made in Cairo, delivered across Egypt. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days in the rest of Egypt.",
-      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. التوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
+      en: "Designed in Egypt, delivered across Egypt. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days in the rest of Egypt.",
+      ar: "مصمّم في مصر، ويصل إلى جميع أنحاء مصر. التوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
     },
     reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
     stats: [
@@ -214,8 +214,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Refunds", ar: "استرداد المبلغ" },
         body: [
           {
-            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 14 days at the latest — by mobile wallet or bank transfer, whichever you prefer. If you paid by mobile wallet, the refund goes back to the same wallet.",
-            ar: "بعد ما القطعة توصل الاستوديو وتعدي فحص سريع، بنرجّع المبلغ خلال ١٤ يوم كحد أقصى — على المحفظة الإلكترونية أو تحويل بنكي، اللي تحبه. ولو كنت دفعت بالمحفظة، المبلغ بيرجع لنفس المحفظة.",
+            en: "Once the piece reaches us and passes a quick inspection, we refund within 14 days at the latest — in cash or by wallet transfer to the number you used, whichever suits you. If you paid by wallet, the refund goes back to that wallet.",
+            ar: "بعد ما القطعة توصلنا وتعدي فحص سريع، بنرجّع المبلغ خلال ١٤ يوم كحد أقصى — كاش أو تحويل محفظة على الرقم اللي استخدمته، اللي يريحك. ولو كنت دفعت بالمحفظة، المبلغ بيرجع لنفس المحفظة.",
           },
         ],
       },
@@ -266,8 +266,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
-            en: `TARVO is an independent label based in Cairo, Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
-            ar: `TARVO علامة مستقلة مقرّها القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
+            en: `TARVO is an independent label based in Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
+            ar: `TARVO علامة مستقلة مقرّها مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },
@@ -282,8 +282,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         ],
         points: [
           {
-            en: "We never store your payment credentials — online payments are handled by our payment provider.",
-            ar: "مش بنخزّن بيانات الدفع بتاعتك — المدفوعات أونلاين بتتم عن طريق مزوّد الدفع.",
+            en: "We never ask for or store your card details or wallet PIN. Cash on delivery is paid to the courier; manual wallet transfers are verified by us from the transfer you send on WhatsApp.",
+            ar: "مش بنطلب ولا بنخزّن بيانات الكارت أو الرقم السري للمحفظة. الدفع عند الاستلام بيتدفع للمندوب كاش، والتحويل على المحفظة بنراجعه إحنا من صورة التحويل اللي بتبعتها على واتساب.",
           },
           {
             en: "Technical data (browser, device, approximate location) is used only in aggregate.",
@@ -330,8 +330,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who we share it with", ar: "مع من نشاركها" },
         body: [
           {
-            en: "Only the people who help us run the shop: the courier delivering your parcel, the payment provider processing your payment, our email provider, and our analytics providers if you agree. They may only use the data to do that job.",
-            ar: "فقط مع من يساعدوننا في تشغيل المتجر: مندوب التوصيل، مزوّد الدفع، مزوّد البريد الإلكتروني، ومزوّدو التحليلات عند موافقتك. ولا يجوز لهم استخدام البيانات إلا لأداء مهامهم.",
+            en: "Only the people who help us run the shop: the courier delivering your parcel, our email provider, and our analytics providers if you agree. If online wallet payment is enabled, the payment provider also processes it. They may only use the data for that job.",
+            ar: "فقط مع من يساعدوننا في تشغيل المتجر: مندوب التوصيل، مزوّد البريد الإلكتروني، ومزوّدو التحليلات عند موافقتك. ولو الدفع الإلكتروني بالمحفظة مفعّل، مزوّد الدفع بيعالجه كمان. ولا يجوز لهم استخدام البيانات إلا لأداء مهامهم.",
           },
         ],
       },
@@ -364,8 +364,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Security", ar: "الأمان" },
         body: [
           {
-            en: "The shop runs over HTTPS. Access to order data is limited to the people who need it, and payment data never touches our servers in full.",
-            ar: "يعمل المتجر عبر HTTPS. ويقتصر الوصول إلى بيانات الطلبات على من يحتاجونها، ولا تصل بيانات الدفع إلى خوادمنا كاملة أبدًا.",
+            en: "The shop runs over HTTPS. Access to order data is limited to the people who need it. We never ask for card details or wallet PINs. If an online wallet payment is enabled, it happens on the payment provider's page; manual wallet transfers are checked against the screenshot you send us.",
+            ar: "يعمل المتجر عبر HTTPS. ويقتصر الوصول إلى بيانات الطلبات على من يحتاجونها. ومش بنطلب بيانات الكارت أو الرقم السري للمحفظة أبدًا. ولو الدفع الإلكتروني بالمحفظة مفعّل، بيتم على صفحة مزوّد الدفع؛ أما التحويل اليدوي فبنراجعه من صورة التحويل اللي بتبعتها.",
           },
         ],
       },
@@ -424,8 +424,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
             ar: "جميع الأسعار بالجنيه المصري وتشمل أي ضرائب مطبقة. وتظهر رسوم الشحن والدفع عند الاستلام منفصلة عند إتمام الشراء قبل الدفع.",
           },
           {
-            en: "We may change prices, but never after you have placed an order. Online payments are taken by our payment provider; we do not store your payment credentials.",
-            ar: "ممكن نغيّر الأسعار، بس مش بعد ما تأكد طلبك. والمدفوعات أونلاين بتتم عن طريق مزوّد الدفع؛ ومش بنخزّن بيانات الدفع بتاعتك.",
+            en: "We may change prices, but never after you have placed an order. Cash on delivery is paid to the courier. If online wallet payment is offered, it is taken by our payment provider or verified manually — we never store card details or wallet PINs.",
+            ar: "ممكن نغيّر الأسعار، بس مش بعد ما تأكد طلبك. الدفع عند الاستلام بيتدفع للمندوب كاش. ولو الدفع بالمحفظة متاح، بيتم عن طريق مزوّد الدفع أو تحويل يدوي بنراجعه — ومش بنخزّن بيانات الكارت أو الرقم السري للمحفظة.",
           },
         ],
       },
@@ -444,8 +444,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Product information", ar: "معلومات المنتج" },
         body: [
           {
-            en: "We describe every piece as accurately as we can. Natural fibres and hand-finished details vary slightly — that is part of the material, not a defect. Screens render colour differently; if a colour matters, ask us for a photo in daylight.",
-            ar: "نصف كل قطعة بأكبر قدر ممكن من الدقة. وتختلف الألياف الطبيعية والتفاصيل اليدوية قليلًا — وهذا جزء من طبيعة الخامة وليس عيبًا. وتختلف الشاشات في عرض الألوان؛ فإذا كان اللون مهمًا لك، اطلب منا صورة في ضوء النهار.",
+            en: "We describe every piece as accurately as we can. Fabric texture and finish can vary slightly between pieces — that is not a defect. Screens render colour differently; if a colour matters, ask us for a photo in daylight.",
+            ar: "نصف كل قطعة بأكبر قدر ممكن من الدقة. وملمس الخامة والتشطيب ممكن يختلفوا بشكل بسيط من قطعة للتانية — ده مش عيب. وتختلف الشاشات في عرض الألوان؛ فإذا كان اللون مهمًا لك، اطلب منا صورة في ضوء النهار.",
           },
         ],
       },

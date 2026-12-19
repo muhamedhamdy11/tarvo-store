@@ -14,11 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = items.length;
   const description = count
     ? ar
-      ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع مختارة بدفعات صغيرة في القاهرة: ${names.join("، ")}.`
-      : `Shop TARVO Drop 001 — ${count} ${count === 1 ? "piece" : "pieces"} made in small runs in Cairo: ${names.join(", ")}.`
+      ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
+      : `Shop TARVO Drop 001 — ${count} ${count === 1 ? "piece" : "pieces"} in small deliberate runs: ${names.join(", ")}.`
     : ar
-      ? "تسوّق تشكيلة TARVO — قطع مختارة بدفعات صغيرة في القاهرة."
-      : "Shop the TARVO collection — small-run pieces made in Cairo.";
+      ? "تسوّق تشكيلة TARVO — قطع بدفعات صغيرة."
+      : "Shop the TARVO collection — small-run pieces.";
   return {
     title: ar ? "التشكيلة" : "The drop",
     description,

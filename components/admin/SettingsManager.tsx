@@ -16,6 +16,8 @@ const C = {
     codFee: "رسوم الكاش عند الاستلام (ج.م)",
     exchangeFee: "تكلفة الاستبدال بعد الأول (ج.م)",
     feesInvalid: "اكتب أرقام صحيحة (٠ أو أكتر).",
+    pauseLabel: "إيقاف استقبال الأوردرات مؤقتًا",
+    pauseHint: "لو مفعّل، زر الشراء وصفحة الدفع هيقفلوا برسالة واضحة للعميل إن الأوردرات متوقفة مؤقتًا — والمنتجات تفضل ظاهرة في المتجر. شيل العلامة أول ما ترجع تستقبل أوردرات.",
     walletTitle: "محفظة اتصالات كاش (دفع احتياطي)",
     walletHint:
       "اختياري. لو مفعّل، صفحة الدفع هتعرض تحويل يدوي على محفظة اتصالات كاش جانب الدفع عند الاستلام: العميل يحوّل الإجمالي على رقم المحفظة ده، والطلب يفضل «في الانتظار» لحد ما تأكد التحويل من صفحة الطلب. سيب الرقم فاضي عشان الخيار يختفي.",
@@ -33,7 +35,7 @@ const C = {
     instagram: "حساب إنستجرام",
     instagramHint: "اسم المستخدم بس — مثال: tarvo_eg",
     facebook: "صفحة فيسبوك",
-    facebookHint: "رقم الصفحة أو اسمها — مثال: 61597059797998",
+    facebookHint: "رقم الصفحة أو اسمها — مثال: 61597059798",
     socialsInvalid: "راجع صيغة الروابط: الواتساب أرقام بس (٨–١٥ رقم)، والإنستجرام اسم مستخدم صح.",
     barTitle: "شريط الإعلان العلوي",
     barHint: "النصوص اللي شريطها أسود فوق الموقع في كل صفحة.",
@@ -100,6 +102,8 @@ const C = {
     codFee: "Cash-on-delivery fee (EGP)",
     exchangeFee: "Later exchange fee (EGP)",
     feesInvalid: "Enter valid numbers (0 or more).",
+    pauseLabel: "Pause new orders temporarily",
+    pauseHint: "When on, buying buttons and checkout close with a clear customer message that orders are paused for now — products stay visible in the shop. Untick as soon as you're ready to take orders again.",
     walletTitle: "Etisalat Cash wallet (backup payment)",
     walletHint:
       'Optional. When enabled, checkout offers a manual Etisalat Cash transfer next to cash on delivery: the customer sends the total to this wallet number and the order stays "pending" until you confirm the transfer from the order page. Leave the number empty to hide the option.',
@@ -117,7 +121,7 @@ const C = {
     instagram: "Instagram handle",
     instagramHint: "Username only — e.g. tarvo_eg",
     facebook: "Facebook page",
-    facebookHint: "Page ID or username — e.g. 61597059797998",
+    facebookHint: "Page ID or username — e.g. 61597059798",
     socialsInvalid: "Check the formats: WhatsApp digits only (8–15), Instagram a valid username.",
     barTitle: "Announcement bar",
     barHint: "The texts in the dark bar on top of every page.",
@@ -204,7 +208,15 @@ function effectiveText(settings: StoreSettings, lang: "ar" | "en", key: string):
   return settings.texts?.[lang]?.[key] ?? STORE_DICTS[lang][key as keyof (typeof STORE_DICTS)["ar"]] ?? "";
 }
 
-export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreSettings }) {
+export function SettingsManager({
+  lang,
+  initial,
+  onlineWallet,
+}: {
+  lang: Lang;
+  initial: StoreSettings;
+  onlineWallet?: boolean;
+}) {
   const c: Copy = C[lang];
   const [current, setCurrent] = useState<StoreSettings>(initial);
   const [fees, setFees] = useState({
@@ -217,6 +229,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     instagram: initial.instagram ?? "",
     facebook: initial.facebook ?? "",
   });
+  const [paused, setPaused] = useState(initial.orderingPaused === true);
   const [wallet, setWallet] = useState({
     enabled: initial.walletEnabled !== false,
     number: initial.walletNumber ?? "",
@@ -286,7 +299,8 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               codFee: initial.codFee,
               exchangeFee: initial.exchangeFee,
             },
-            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+            onlineWallet ??
+              (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
             manualWallet(initial).active
           )
     ).map((f) => ({ qAr: f.q.ar, qEn: f.q.en, aAr: f.a.ar, aEn: f.a.en }))
@@ -342,7 +356,13 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
       setError(c.feesInvalid);
       return;
     }
-    void save("fees", { ...current, shippingFlat, codFee, exchangeFee });
+    void save("fees", {
+      ...current,
+      shippingFlat,
+      codFee,
+      exchangeFee,
+      ...(paused ? { orderingPaused: true } : { orderingPaused: undefined }),
+    });
   };
 
   const saveWallet = () => {
@@ -690,6 +710,18 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               />
             </label>
           ))}
+          <label className="flex cursor-pointer items-start gap-2.5 sm:col-span-3">
+            <input
+              type="checkbox"
+              checked={paused}
+              onChange={(e) => setPaused(e.target.checked)}
+              className="mt-0.5 h-4 w-4 accent-[#b4543e]"
+            />
+            <span>
+              <span className="block text-[11.5px] text-bone/85">{c.pauseLabel}</span>
+              <span className="mt-0.5 block text-[10px] leading-relaxed text-bone/50">{c.pauseHint}</span>
+            </span>
+          </label>
         </div>
       ))}
 
@@ -769,7 +801,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
               dir="ltr"
               value={socials.facebook}
               onChange={(e) => setSocials((s) => ({ ...s, facebook: e.target.value }))}
-              placeholder="61597059797998"
+              placeholder="61597059798"
               className="field text-left"
             />
             <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.facebookHint}</span>

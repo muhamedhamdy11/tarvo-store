@@ -25,6 +25,8 @@ export type CatalogMeta = {
   reviews?: Record<string, { count: number; avg: number }>;
   /** Dashboard store settings (fees, socials, text overrides) — resolved. */
   settings?: StoreSettings;
+  /** Server-resolved payment availability (never trust client env alone). */
+  payment?: { onlineWallet: boolean };
 };
 
 export const CatalogMetaContext = createContext<CatalogMeta>({

@@ -9,7 +9,7 @@ import {
 } from "@/lib/accounting/store";
 import { listOrders } from "@/lib/orders/store";
 import { listNotifications } from "@/lib/notifications/store";
-import { getCatalogProducts, saveCatalogProducts } from "@/lib/catalog/store";
+import { getCatalogProducts, mutateCatalogState } from "@/lib/catalog/store";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -227,7 +227,6 @@ export async function PUT(request: Request) {
     // Weighted-average cost: refresh catalog costPrice for products linked
     // in purchase lines (simple average weighted by purchased quantities).
     try {
-      const catalog = await getCatalogProducts();
       const weighted = new Map<string, { qty: number; cost: number }>();
       for (const pur of saved.purchases) {
         for (const line of pur.lines) {
@@ -238,18 +237,26 @@ export async function PUT(request: Request) {
           weighted.set(line.productId, cur);
         }
       }
-      let costChanged = false;
-      const updated = catalog.map((p) => {
-        const w = weighted.get(p.id);
-        if (!w || w.qty <= 0) return p;
-        const avg = Math.round((w.cost / w.qty) * 100) / 100;
-        if (avg > 0 && avg !== (p.costPrice ?? 0)) {
-          costChanged = true;
-          return { ...p, costPrice: avg };
-        }
-        return p;
-      });
-      if (costChanged) await saveCatalogProducts(updated);
+      if (weighted.size > 0) {
+        // Atomic: only costPrice is touched, on the fresh product list.
+        await mutateCatalogState((state) => {
+          let costChanged = false;
+          const updated = state.products.map((p) => {
+            const w = weighted.get(p.id);
+            if (!w || w.qty <= 0) return p;
+            const avg = Math.round((w.cost / w.qty) * 100) / 100;
+            if (avg > 0 && avg !== (p.costPrice ?? 0)) {
+              costChanged = true;
+              return { ...p, costPrice: avg };
+            }
+            return p;
+          });
+          return {
+            next: costChanged ? { ...state, products: updated } : null,
+            result: null,
+          };
+        });
+      }
     } catch (error) {
       console.error("[accounting] weighted cost update failed", error);
     }

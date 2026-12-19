@@ -94,8 +94,8 @@ export function SocialStack() {
   return (
     <div
       className={cx(
-        "fixed start-4 z-[214] flex flex-col items-center gap-2.5 md:start-7",
-        clearMobileCta ? "bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
+        "floating-dock fixed start-4 z-[214] flex flex-col items-center gap-2.5 md:start-7",
+        clearMobileCta ? "dock-raised bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
       )}
     >
       <div

@@ -62,7 +62,7 @@ export function Preloader() {
       <div className="pl-inner">
         <div className="mb-10 flex items-center justify-between">
           <span className="eyebrow !text-[9px]">TARVO — DROP 001</span>
-          <span className="font-brand text-[11px] text-bone/60">CAIRO</span>
+          <span className="font-brand text-[11px] text-bone/60">EGYPT</span>
         </div>
 
         <div className="flex flex-col items-center">

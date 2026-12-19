@@ -4,13 +4,23 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { resolveSocialLinks } from "@/lib/data";
 import { useCatalogMeta } from "@/lib/catalog/context";
+import { manualWallet } from "@/lib/manual-wallet";
 import { openConsentManager } from "@/lib/analytics";
 import { Wordmark } from "./Logo";
 
 export function Footer() {
   const { t, lang } = useLang();
-  const { settings } = useCatalogMeta();
+  const { settings, payment } = useCatalogMeta();
   const socialLinks = resolveSocialLinks(settings);
+  // Payment badges mirror what checkout actually offers right now.
+  const manualActive = manualWallet(settings).active;
+  const paymentBadges = [
+    ...(payment?.onlineWallet
+      ? [lang === "ar" ? "محفظة إلكترونية" : "MOBILE WALLET"]
+      : []),
+    ...(manualActive ? [lang === "ar" ? "اتصالات كاش" : "ETISALAT CASH"] : []),
+    lang === "ar" ? "الدفع عند الاستلام" : "CASH ON DELIVERY",
+  ];
 
   const columns = [
     {
@@ -151,7 +161,7 @@ export function Footer() {
 
           <div className="mt-6 flex flex-col gap-4 border-t border-bone/[0.06] pt-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              {["CASH"].map((m) => (
+              {paymentBadges.map((m) => (
                 <span
                   key={m}
                   className="rounded border border-bone/12 px-2 py-1 text-[7.5px] tracking-[0.12em] text-bone/55"

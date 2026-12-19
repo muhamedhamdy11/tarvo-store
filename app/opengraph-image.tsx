@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { PRODUCTS } from "@/lib/data";
 
-export const alt = "TARVO — Wear Your Everyday. Drop 001, made in Cairo.";
+export const alt = "TARVO — Wear Your Everyday. Drop 001.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -12,6 +12,10 @@ export default async function OpengraphImage() {
     path.join(process.cwd(), "app/fonts/BodoniModa-700.woff")
   );
   const bodoni = new Uint8Array(file).buffer;
+  const hoodieFile = await readFile(
+    path.join(process.cwd(), "public/media/p-hoodie.jpg")
+  );
+  const hoodieSrc = `data:image/jpeg;base64,${hoodieFile.toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -42,34 +46,39 @@ export default async function OpengraphImage() {
             display: "flex",
           }}
         />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={hoodieSrc}
+          alt=""
+          width={340}
+          height={430}
+          style={{
+            position: "absolute",
+            right: 96,
+            bottom: 0,
+            width: 340,
+            height: 430,
+            objectFit: "cover",
+            objectPosition: "50% 35%",
+            borderTopLeftRadius: 170,
+            borderTopRightRadius: 170,
+            border: "1px solid rgba(246,242,234,0.35)",
+          }}
+        />
         <div
           style={{
             position: "absolute",
             right: 96,
             bottom: 0,
-            width: 330,
-            height: 400,
-            borderTopLeftRadius: 165,
-            borderTopRightRadius: 165,
-            background: "linear-gradient(180deg, #d8bf9c 0%, #b08d63 100%)",
-            opacity: 0.85,
+            width: 340,
+            height: 150,
+            background:
+              "linear-gradient(180deg, rgba(8,8,10,0) 0%, rgba(8,8,10,0.85) 100%)",
+            borderBottomLeftRadius: 0,
+            borderBottomRightRadius: 0,
             display: "flex",
           }}
-        >
-          <div
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              top: 0,
-              bottom: 0,
-              borderTopLeftRadius: 165,
-              borderTopRightRadius: 165,
-              border: "1px solid rgba(246,242,234,0.35)",
-              display: "flex",
-            }}
-          />
-        </div>
+        />
 
         <div
           style={{
@@ -84,7 +93,7 @@ export default async function OpengraphImage() {
           }}
         >
           <span>Tarvo — Drop 001</span>
-          <span>Cairo, Egypt</span>
+          <span>Egypt</span>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", zIndex: 2 }}>
@@ -150,7 +159,7 @@ export default async function OpengraphImage() {
           }}
         >
           <span>{PRODUCTS.length} pieces · 01 drop · EG</span>
-          <span style={{ color: "#c9ad8b" }}>TARVO · CAIRO</span>
+          <span style={{ color: "#c9ad8b" }}>TARVO · EGYPT</span>
         </div>
       </div>
     ),

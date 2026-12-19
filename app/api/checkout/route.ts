@@ -2,17 +2,29 @@ import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { BRAND, adjustProductStock, promoAmount, stockOf } from "@/lib/data";
 import { localizedNumber } from "@/lib/format";
-import { getCatalogState, saveCatalogState } from "@/lib/catalog/store";
+import { getCatalogState, mutateCatalogState } from "@/lib/catalog/store";
 import { appendNotification } from "@/lib/notifications/store";
 import { createOrder, findOrderByIdempotencyKey, getOrder, listOrders, makeOrderId, updateOrder } from "@/lib/orders/store";
 import { evaluateOrder, resolveProtection, riskFlagLabels } from "@/lib/orders/protection";
 import { sendOrderEmails } from "@/lib/orders/email";
+import { syncStockForStatus } from "@/lib/orders/stock";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 import { createPaymobPayment, paymobConfigured } from "@/lib/payments/paymob";
 import { manualWallet } from "@/lib/manual-wallet";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
+
+/** Customer-facing rejection raised inside the atomic stock/promo reservation. */
+class OrderRejected extends Error {
+  constructor(
+    public en: string,
+    public ar: string,
+    public status = 409
+  ) {
+    super(en);
+  }
+}
 
 type IncomingItem = { id: string; size: string; color: string; qty: number };
 
@@ -141,6 +153,14 @@ export async function POST(request: Request) {
   const catalogState = await getCatalogState();
   const catalog = catalogState.products;
 
+  if (catalogState.settings.orderingPaused === true) {
+    return fail(
+      "We've paused new orders for a short while. Please try again soon, or message us on WhatsApp and we'll help.",
+      "وقفنا استقبال الأوردرات الجديدة شوية. جرب تاني قريب، أو كلّمنا على واتساب وهنساعدك.",
+      503
+    );
+  }
+
   for (const raw of body.items) {
     const product = catalog.find((p) => p.id === clean(raw.id, 40) && !p.hidden);
     const qty = Math.floor(Number(raw.qty));
@@ -221,7 +241,6 @@ export async function POST(request: Request) {
 
   const promo = clean(body.promo, 30).toUpperCase();
   let discount = 0;
-  let promoDef: (typeof catalogState.promos)[number] | undefined;
   if (promo) {
     const rule = catalogState.promos.find((p) => p.code === promo);
     const expired = Boolean(
@@ -244,7 +263,6 @@ export async function POST(request: Request) {
             : `الكود ده محتاج ${localizedNumber(min, "ar")} قطع على الأقل.`
       );
     }
-    promoDef = rule;
     discount = promoAmount(rule, subtotal);
   }
 
@@ -269,8 +287,8 @@ export async function POST(request: Request) {
 
   if (mode === "demo" && payment !== "cod" && !useManualWallet) {
     return fail(
-      "Cash on delivery is the only payment method available right now. Mobile wallet is coming soon.",
-      "الدفع عند الاستلام بس هو المتاح دلوقتي — المحفظة الإلكترونية لسه جاية قريب.",
+      "Cash on delivery is the only payment method available right now. Choose cash on delivery at checkout.",
+      "الدفع عند الاستلام بس هو المتاح دلوقتي. اختار الدفع عند الاستلام وقت الطلب.",
       503
     );
   }
@@ -309,7 +327,156 @@ export async function POST(request: Request) {
   const risk = protection.risk;
 
   const createOnce = async (): Promise<Order> => {
-    const oid = await uniqueOrderId();
+    // Atomically re-validate and reserve stock + promo usage against the
+    // fresh catalog. Concurrent checkouts for the last piece: only the first
+    // reservation commits, the other gets a clean "sold out" answer (never a
+    // silent clamp to zero) and no order is saved.
+    const reservationItems = lines.map((l) => ({
+      id: l.id,
+      size: l.size,
+      colorEn: l.color,
+      qty: l.qty,
+    }));
+    let reservedWrite = false;
+    const reserve = await mutateCatalogState((state): {
+      next: typeof state | null;
+      result:
+        | { ok: true; wrote: boolean }
+        | { ok: false; en: string; ar: string };
+    } => {
+      for (const l of lines) {
+        const product = state.products.find((p) => p.id === l.id);
+        if (!product || product.hidden) {
+          return {
+            next: null,
+            result: {
+              ok: false as const,
+              en: "A piece in your bag is no longer available. Please review your bag.",
+              ar: "في قطعة في سلتك مش متاحة دلوقتي. راجع سلتك تاني.",
+            },
+          };
+        }
+        if (product.soldOutSizes?.includes(l.size)) {
+          return {
+            next: null,
+            result: { ok: false as const, en: "This size is sold out.", ar: "المقاس ده خلص." },
+          };
+        }
+        const colorOption = product.colors.find((c) => c.name.en === l.color);
+        if (!colorOption) {
+          return {
+            next: null,
+            result: { ok: false as const, en: "Invalid colour.", ar: "اللون غير صحيح." },
+          };
+        }
+        const left = stockOf(colorOption, l.size);
+        if (left !== undefined && l.qty > left) {
+          return {
+            next: null,
+            result: {
+              ok: false as const,
+              en:
+                left === 0
+                  ? "This size just sold out. Please remove it from your bag to continue."
+                  : `Only ${left} left in this size — please reduce the quantity.`,
+              ar:
+                left === 0
+                  ? "المقاس ده خلص دلوقتي. شيله من سلتك عشان تكمّل."
+                  : `فاضل ${localizedNumber(left, "ar")} بس بالمقاس ده — قلّل الكمية.`,
+            },
+          };
+        }
+        if (product.price !== l.price) {
+          return {
+            next: null,
+            result: {
+              ok: false as const,
+              en: "A price changed while you were checking out. Please review your bag and try again.",
+              ar: "في سعر اتغيّر وإنت بتكمّل الطلب. راجع سلتك وجرب تاني.",
+            },
+          };
+        }
+      }
+
+      let freshPromo: (typeof state.promos)[number] | undefined;
+      if (promo) {
+        const rule = state.promos.find((p) => p.code === promo);
+        const expired = Boolean(rule?.expiresAt && Date.parse(rule.expiresAt) < Date.now());
+        const exhausted = Boolean(rule?.maxUses && (rule.usedCount ?? 0) >= rule.maxUses);
+        if (!rule || !rule.active || expired || exhausted) {
+          return {
+            next: null,
+            result: { ok: false as const, en: "Invalid promo code.", ar: "كود الخصم غير صحيح." },
+          };
+        }
+        if (promoAmount(rule, subtotal) !== discount) {
+          return {
+            next: null,
+            result: {
+              ok: false as const,
+              en: "This promo code changed while you were checking out. Please review your bag and try again.",
+              ar: "كود الخصم اتغيّر وإنت بتكمّل الطلب. راجع سلتك وجرب تاني.",
+            },
+          };
+        }
+        freshPromo = rule;
+      }
+
+      const adj = adjustProductStock(state.products, reservationItems, -1);
+      if (!adj.changed && !freshPromo) {
+        return { next: null, result: { ok: true, wrote: false } };
+      }
+      const next = {
+        ...state,
+        products: adj.products,
+        promos: freshPromo
+          ? state.promos.map((p) =>
+              p.code === freshPromo!.code
+                ? { ...p, usedCount: (p.usedCount ?? 0) + 1 }
+                : p
+            )
+          : state.promos,
+      };
+      return { next, result: { ok: true, wrote: true } };
+    });
+
+    if (!reserve.ok) throw new OrderRejected(reserve.en, reserve.ar);
+    reservedWrite = reserve.wrote;
+
+    const rollbackReservation = async () => {
+      if (!reservedWrite) return;
+      reservedWrite = false;
+      await mutateCatalogState((state) => {
+        const adj = adjustProductStock(state.products, reservationItems, 1);
+        const promos = promo
+          ? state.promos.map((p) =>
+              p.code === promo && (p.usedCount ?? 0) > 0
+                ? { ...p, usedCount: (p.usedCount ?? 1) - 1 }
+                : p
+            )
+          : state.promos;
+        const promosChanged = promo
+          ? state.promos.some((p, i) => p.usedCount !== promos[i].usedCount)
+          : false;
+        return {
+          next:
+            adj.changed || promosChanged
+              ? { ...state, products: adj.products, promos }
+              : null,
+          result: null,
+        };
+      }).catch((error) =>
+        console.error("[checkout] reservation rollback failed", error)
+      );
+    };
+
+    let oid: string;
+    try {
+      oid = await uniqueOrderId();
+    } catch (error) {
+      await rollbackReservation();
+      throw error;
+    }
     const ord: Order = {
       id: oid,
       createdAt,
@@ -341,31 +508,12 @@ export async function POST(request: Request) {
       statusHistory: [{ status: "new", at: createdAt }],
       ...(risk ? { risk } : {}),
     };
-    await createOrder(ord);
-    // One catalog save for both side-effects: promo usage + stock reserve.
-    const stockAdj = adjustProductStock(
-      catalogState.products,
-      ord.items.map((i) => ({
-        id: i.id,
-        size: i.size,
-        colorEn: i.color.en,
-        colorHex: i.hex,
-        qty: i.qty,
-      })),
-      -1
-    );
-    if (promoDef || stockAdj.changed) {
-      await saveCatalogState({
-        products: stockAdj.products,
-        categories: catalogState.categories,
-        promos: catalogState.promos.map((p) =>
-          promoDef && p.code === promoDef.code
-            ? { ...p, usedCount: (p.usedCount ?? 0) + 1 }
-            : p
-        ),
-      }).catch((error) =>
-        console.error("[checkout] promo/stock save failed", error)
-      );
+    try {
+      await createOrder(ord);
+    } catch (error) {
+      // Never keep stock held / promo burned for an order that wasn't saved.
+      await rollbackReservation();
+      throw error;
     }
     await appendNotification({
       type: "order",
@@ -380,7 +528,7 @@ export async function POST(request: Request) {
           },
       body: `${first} ${last} · ${phone}`,
       link: `/admin/orders/${oid}`,
-    });
+    }).catch((error) => console.error("[checkout] notification failed", error));
     if (risk) {
       await appendNotification({
         type: "risk",
@@ -390,7 +538,7 @@ export async function POST(request: Request) {
         },
         body: `${first} ${last} · ${phone} — ${riskFlagLabels(risk.flags, "ar").join(" · ")}`,
         link: `/admin/orders/${oid}`,
-      });
+      }).catch((error) => console.error("[checkout] risk notification failed", error));
     }
     return ord;
   };
@@ -411,6 +559,9 @@ export async function POST(request: Request) {
       order = await createOnce();
     }
   } catch (error) {
+    if (error instanceof OrderRejected) {
+      return fail(error.en, error.ar, error.status);
+    }
     console.error("[checkout] order store failed", error);
     return fail(
       "We couldn't save your order, so nothing was charged. Please try again, or message us on WhatsApp.",
@@ -469,6 +620,12 @@ export async function POST(request: Request) {
   if (usePaymobWallet && !duplicate) {
     const pay = await createPaymobPayment(order);
     if (!pay.ok) {
+      // Release the reserved stock/promo and cancel the unpaid order so a
+      // failed gateway hand-off doesn't leave a phantom pending order.
+      await updateOrder(id, { status: "cancelled" }).catch((error) =>
+        console.error("[checkout] could not cancel unpaid paymob order", error)
+      );
+      await syncStockForStatus(order, "new", "cancelled");
       return fail(
         pay.code === "network"
           ? "Payment provider unreachable. Please try again in a moment."

@@ -46,7 +46,8 @@ export function AssistantWidget() {
   const { lang } = useLang();
   const pathname = usePathname();
   const products = useCatalog();
-  const { promos, categories, settings } = useCatalogMeta();
+  const { promos, categories, settings, payment } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const { add, addMany } = useCart();
 
   const [open, setOpen] = useState(false);
@@ -130,6 +131,21 @@ export function AssistantWidget() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
+
+  // The welcome nudge is only a short hello — it bows out on its own so it
+  // never sits over the product photography.
+  useEffect(() => {
+    if (!teaser) return;
+    const id = window.setTimeout(() => {
+      setTeaser(false);
+      try {
+        window.sessionStorage.setItem(WELCOME_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+    }, 9000);
+    return () => window.clearTimeout(id);
+  }, [teaser]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -292,7 +308,7 @@ export function AssistantWidget() {
 
     setTyping(true);
     window.setTimeout(() => {
-      const ans = answerQuestion(
+      const rawAns = answerQuestion(
         text,
         {
           lang,
@@ -304,14 +320,28 @@ export function AssistantWidget() {
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
-          onlinePayments:
-            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
+          onlinePayments: payment?.onlineWallet === true,
           manualWallet: manualWallet(settings).active,
+          orderingPaused: paused,
           whatsapp: settings?.whatsapp,
           prefs,
         },
         aState
       );
+      // While orders are paused, say so up front on every answer so nothing
+      // TAVI suggests (add to bag, checkout…) reads as live ordering.
+      const ans = paused
+        ? {
+            ...rawAns,
+            reply: {
+              ...rawAns.reply,
+              text:
+                (lang === "ar"
+                  ? "ملحوظة: استقبال الأوردرات الجديدة متوقف مؤقتًا دلوقتي. "
+                  : "Note: new orders are paused for now. ") + rawAns.reply.text,
+            },
+          }
+        : rawAns;
       setTyping(false);
       setAState(ans.nextState);
       pushAssistant(ans.reply);
@@ -400,13 +430,13 @@ export function AssistantWidget() {
   return (
     <div
       className={cx(
-        "fixed end-4 z-[215] flex flex-col items-end gap-3 md:end-7",
-        clearMobileCta ? "bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
+        "floating-dock fixed end-4 z-[215] flex flex-col items-end gap-3 md:end-7",
+        clearMobileCta ? "dock-raised bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
       )}
     >
-      {/* Welcome teaser (once per session) */}
+      {/* Welcome teaser (once per session, desktop only, auto-dismisses) */}
       {teaser && !open && (
-        <div className="flex items-center gap-1 rounded-full border border-bone/15 bg-ink/95 py-1.5 pe-1.5 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md">
+        <div className="hidden items-center gap-1 rounded-full border border-bone/15 bg-ink/95 py-1.5 pe-1.5 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md md:flex">
           <button
             type="button"
             onClick={openPanel}
@@ -508,19 +538,21 @@ export function AssistantWidget() {
                             >
                               {ar ? "عرض" : "View"}
                             </Link>
-                            <button
-                              type="button"
-                              onClick={() => quickAdd(p)}
-                              disabled={Boolean(added[p.id])}
-                              className={cx(
-                                "flex-1 rounded-full px-2 py-1.5 text-[10px] font-semibold transition",
-                                added[p.id]
-                                  ? "bg-sand/25 text-sand"
-                                  : "bg-sand text-ink hover:bg-paper"
-                              )}
-                            >
-                              {added[p.id] ? (ar ? "اتضافت ✓" : "Added ✓") : ar ? "ضيف" : "Add"}
-                            </button>
+                            {!paused && (
+                              <button
+                                type="button"
+                                onClick={() => quickAdd(p)}
+                                disabled={Boolean(added[p.id])}
+                                className={cx(
+                                  "flex-1 rounded-full px-2 py-1.5 text-[10px] font-semibold transition",
+                                  added[p.id]
+                                    ? "bg-sand/25 text-sand"
+                                    : "bg-sand text-ink hover:bg-paper"
+                                )}
+                              >
+                                {added[p.id] ? (ar ? "اتضافت ✓" : "Added ✓") : ar ? "ضيف" : "Add"}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -528,7 +560,7 @@ export function AssistantWidget() {
                   </div>
                 )}
 
-                {msg.addAll && msg.products && msg.products.length > 1 && (
+                {!paused && msg.addAll && msg.products && msg.products.length > 1 && (
                   <button
                     type="button"
                     onClick={() => quickAddAll(msg.products ?? [])}

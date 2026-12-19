@@ -54,6 +54,16 @@ export function ConsentAnalytics() {
     flushQueue();
   }, [consent]);
 
+  // Let the floating docks (TAVI, socials) step up while the notice is open
+  // on phones so nothing covers the buttons.
+  useEffect(() => {
+    if (open) document.documentElement.dataset.consentOpen = "true";
+    else delete document.documentElement.dataset.consentOpen;
+    return () => {
+      delete document.documentElement.dataset.consentOpen;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (consent !== "all") return;
     if (lastPath.current === pathname) return;
@@ -82,50 +92,53 @@ export function ConsentAnalytics() {
       aria-modal="false"
       aria-labelledby="consent-title"
     >
-      <div className="consent-card mx-auto max-w-[660px] overflow-hidden rounded-[4px] border border-bone/15 bg-[#0b0b0d]/95 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl">
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-sand/60 to-transparent" />
-        <div className="flex items-start gap-4 px-5 py-4 md:px-6 md:py-5">
-          <span className="mt-1 hidden h-9 w-9 shrink-0 place-items-center rounded-full border border-sand/25 text-sand sm:grid">
-            <Mark className="h-5 w-5" hole={false} strokeWidth={2.6} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p
-              id="consent-title"
-              className="display text-[19px] leading-tight md:text-[21px]"
+      <div className="consent-card mx-auto flex max-w-[760px] items-center gap-3 overflow-hidden rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-2.5 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:gap-4 sm:px-5 sm:py-3">
+        <span className="hidden h-9 w-9 shrink-0 place-items-center rounded-full border border-sand/25 text-sand md:grid">
+          <Mark className="h-5 w-5" hole={false} strokeWidth={2.6} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p
+            id="consent-title"
+            className="text-[12px] font-semibold leading-tight text-bone sm:text-[13px]"
+          >
+            {t("consent.title")}
+          </p>
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] leading-snug text-bone/50 sm:line-clamp-2 sm:text-[11px]">
+            {configured ? t("consent.copy") : t("consent.preview")}
+          </p>
+          {configured && (
+            <Link
+              href="/policies/privacy"
+              className="mt-0.5 hidden text-[10px] text-bone/55 underline decoration-bone/20 underline-offset-4 transition hover:text-bone sm:inline-block"
             >
-              {t("consent.title")}
-            </p>
-            <p className="mt-2 max-w-[58ch] text-[11.5px] leading-relaxed text-bone/50">
-              {t("consent.copy")}
-            </p>
-            {!configured && (
-              <p className="mt-2 max-w-[58ch] text-[10.5px] leading-relaxed text-bone/60">
-                {t("consent.preview")}
-              </p>
-            )}
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-              {configured && (
-                <button
-                  onClick={() => choose("all")}
-                  className="btn btn-bone !px-4 !py-2 !text-[9px]"
-                >
-                  {t("consent.accept")}
-                </button>
-              )}
-              <button
-                onClick={() => choose("essential")}
-                className="inline-block py-1.5 text-[9.5px] tracking-[0.16em] text-bone/55 uppercase underline decoration-bone/20 underline-offset-4 transition hover:text-bone hover:decoration-bone/50"
-              >
-                {configured ? t("consent.essential") : lang === "ar" ? "تمام" : "Got it"}
-              </button>
-              <Link
-                href="/policies/privacy"
-                className="inline-block py-1.5 text-[9.5px] tracking-[0.12em] text-bone/60 underline decoration-bone/15 underline-offset-4 transition hover:text-bone/80"
-              >
-                {t("consent.learn")}
-              </Link>
-            </div>
-          </div>
+              {t("consent.learn")}
+            </Link>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {configured && (
+            <button
+              type="button"
+              onClick={() => choose("all")}
+              className="rounded-full bg-bone px-4 py-2 text-[11px] font-semibold text-ink transition hover:bg-sand"
+            >
+              {t("consent.accept")}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => choose("essential")}
+            className="rounded-full border border-bone/25 px-3.5 py-2 text-[11px] font-medium text-bone/85 transition hover:border-bone hover:text-bone"
+          >
+            {configured ? t("consent.essential") : lang === "ar" ? "تمام" : "Got it"}
+          </button>
+          <Link
+            href="/policies/privacy"
+            className="hidden shrink-0 px-1 text-[10.5px] text-bone/60 underline decoration-bone/20 underline-offset-4 transition hover:text-bone md:inline-block"
+            aria-label={t("consent.learn")}
+          >
+            {lang === "ar" ? "سياسة الخصوصية" : "Privacy"}
+          </Link>
         </div>
       </div>
     </div>

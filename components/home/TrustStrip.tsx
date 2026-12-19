@@ -2,6 +2,8 @@
 
 import { Wordmark } from "../Logo";
 import { useLang } from "@/lib/i18n";
+import { useCatalogMeta } from "@/lib/catalog/context";
+import { manualWallet } from "@/lib/manual-wallet";
 
 function Icon({ name }: { name: "delivery" | "payment" | "support" | "returns" }) {
   if (name === "delivery") {
@@ -40,14 +42,41 @@ function Icon({ name }: { name: "delivery" | "payment" | "support" | "returns" }
 }
 
 export function TrustStrip() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const { settings, payment } = useCatalogMeta();
+  const online = payment?.onlineWallet === true;
+  const manual = manualWallet(settings).active;
+  const paymentTitle = online
+    ? lang === "ar"
+      ? "كاش أو محفظة إلكترونية"
+      : "Cash or mobile wallet"
+    : lang === "ar"
+      ? "الدفع عند الاستلام"
+      : "Cash on delivery";
+  const paymentCopy = online
+    ? lang === "ar"
+      ? "ادفع للمندوب كاش أو بالمحفظة وقت الطلب"
+      : "Pay the courier in cash, or by wallet at checkout"
+    : manual
+      ? lang === "ar"
+        ? "أو حوّل على محفظة اتصالات كاش — بنراجع التحويل يدويًا"
+        : "Or transfer by Etisalat Cash — verified by hand"
+      : t("trust.paymentc");
   const items: Array<{
     icon: "delivery" | "payment" | "support" | "returns";
     title: Parameters<typeof t>[0];
     copy: Parameters<typeof t>[0];
+    customTitle?: string;
+    customCopy?: string;
   }> = [
     { icon: "delivery", title: "trust.delivery", copy: "trust.deliveryc" },
-    { icon: "payment", title: "trust.payment", copy: "trust.paymentc" },
+    {
+      icon: "payment",
+      title: "trust.payment",
+      copy: "trust.paymentc",
+      customTitle: paymentTitle,
+      customCopy: paymentCopy,
+    },
     { icon: "support", title: "trust.support", copy: "trust.supportc" },
     { icon: "returns", title: "trust.returns", copy: "trust.returnsc" },
   ];
@@ -61,8 +90,8 @@ export function TrustStrip() {
               <Icon name={item.icon} />
             </span>
             <div>
-              <p className="text-[12px] font-semibold leading-tight text-bone/90">{t(item.title)}</p>
-              <p className="mt-1 text-[10px] leading-snug text-bone/65">{t(item.copy)}</p>
+              <p className="text-[12px] font-semibold leading-tight text-bone/90">{item.customTitle ?? t(item.title)}</p>
+              <p className="mt-1 text-[10px] leading-snug text-bone/65">{item.customCopy ?? t(item.copy)}</p>
             </div>
           </div>
         ))}
@@ -77,8 +106,8 @@ export function TrustStrip() {
               <Icon name={item.icon} />
             </span>
             <div>
-              <p className="text-[12px] font-semibold leading-tight text-bone/90">{t(item.title)}</p>
-              <p className="mt-1 text-[10px] leading-snug text-bone/65">{t(item.copy)}</p>
+              <p className="text-[12px] font-semibold leading-tight text-bone/90">{item.customTitle ?? t(item.title)}</p>
+              <p className="mt-1 text-[10px] leading-snug text-bone/65">{item.customCopy ?? t(item.copy)}</p>
             </div>
           </div>
         ))}

@@ -10,6 +10,8 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { resolveSocialLinks } from "@/lib/data";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
+import { paymobConfigured } from "@/lib/payments/paymob";
+import { manualWallet } from "@/lib/manual-wallet";
 import { listAllReviews } from "@/lib/reviews/store";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -63,22 +65,22 @@ export async function generateMetadata(): Promise<Metadata> {
       template: "%s — TARVO",
     },
     description: ar
-      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — صناعة مصر. التشكيلة ٠٠١ بدفعات صغيرة وخامات مختارة بعناية."
-      : "Modern essentials. Everyday confidence. Minimal by design — made in Egypt. Drop 001 in small runs, considered fabrics.",
+      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر."
+      : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 in small runs, from Egypt.",
     keywords: [
       "TARVO",
       "Egyptian fashion",
       "minimal clothing Egypt",
       "everyday essentials",
-      "Cairo brand",
+      "Egyptian label",
       "ملابس مصرية",
       "مينيمال",
     ],
     openGraph: {
       title: `TARVO — ${tagline}`,
       description: ar
-        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — صناعة مصر."
-        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — made in Egypt.",
+        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر."
+        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — from Egypt.",
       type: "website",
       locale: ar ? "ar_EG" : "en_US",
       siteName: "TARVO",
@@ -125,6 +127,18 @@ export default async function RootLayout({
   }
 
   const socialLinks = resolveSocialLinks(catalogState.settings);
+  // Single source of truth for which payment methods are actually live:
+  // online wallet only when Paymob mode is on AND its keys are configured;
+  // manual Etisalat Cash only when the owner enabled a valid wallet number.
+  const onlineWallet =
+    (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob" &&
+    paymobConfigured();
+  const manualWalletActive = manualWallet(catalogState.settings).active;
+  const paymentAccepted = [
+    ...(onlineWallet ? ["Mobile wallet"] : []),
+    ...(manualWalletActive ? ["Etisalat Cash"] : []),
+    "Cash on delivery",
+  ].join(", ");
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -133,18 +147,14 @@ export default async function RootLayout({
     url: site,
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,
-    description: `Modern everyday essentials, made in Cairo in small deliberate runs. Drop 001: ${visibleCatalog.length} ${visibleCatalog.length === 1 ? "piece" : "pieces"}.`,
+    description: `Modern everyday essentials in small deliberate runs. Drop 001: ${visibleCatalog.length} ${visibleCatalog.length === 1 ? "piece" : "pieces"}.`,
     sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl],
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Cairo",
       addressCountry: "EG",
     },
     currenciesAccepted: "EGP",
-    paymentAccepted:
-      (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob"
-        ? "Mobile wallet, Cash on delivery"
-        : "Cash on delivery",
+    paymentAccepted,
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",
       applicableCountry: "EG",
@@ -177,6 +187,7 @@ export default async function RootLayout({
             promos: catalogState.promos,
             reviews: reviewAgg,
             settings: catalogState.settings,
+            payment: { onlineWallet },
           }}
         >
           <Preloader />

@@ -89,3 +89,46 @@ create table if not exists public.tavi_log (
 alter table public.tavi_log enable row level security;
 
 grant select, insert, update, delete on public.tavi_log to service_role;
+
+-- Persistent admin-login throttle (failed password attempts per IP).
+-- Kept only server-side; the storefront never reads it.
+create table if not exists public.admin_login_attempts (
+  ip text primary key,
+  count integer not null default 0,
+  reset_at timestamptz not null
+);
+
+alter table public.admin_login_attempts enable row level security;
+
+grant select, insert, update, delete on public.admin_login_attempts to service_role;
+
+create or replace function public.bump_admin_login_attempt(
+  p_ip text,
+  p_window interval default interval '10 minutes'
+)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  new_count integer;
+begin
+  insert into public.admin_login_attempts (ip, count, reset_at)
+  values (p_ip, 1, now() + p_window)
+  on conflict (ip) do update
+    set count = case
+          when public.admin_login_attempts.reset_at < now() then 1
+          else public.admin_login_attempts.count + 1
+        end,
+        reset_at = case
+          when public.admin_login_attempts.reset_at < now() then now() + p_window
+          else public.admin_login_attempts.reset_at
+        end
+  returning count into new_count;
+  return new_count;
+end
+$$;
+
+revoke all on function public.bump_admin_login_attempt(text, interval) from public, anon, authenticated;
+grant execute on function public.bump_admin_login_attempt(text, interval) to service_role;

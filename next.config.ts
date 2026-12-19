@@ -67,6 +67,7 @@ const nextConfig: NextConfig = {
             value: [
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net https://challenges.cloudflare.com",
+              "script-src-attr 'none'",
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://*.supabase.co https://*.supabase.in https://www.facebook.com https://connect.facebook.net",
               "font-src 'self' data:",
@@ -79,6 +80,7 @@ const nextConfig: NextConfig = {
               "base-uri 'self'",
               "object-src 'none'",
               "frame-ancestors 'none'",
+              "upgrade-insecure-requests",
               "report-uri /api/csp-report",
             ].join("; "),
           },

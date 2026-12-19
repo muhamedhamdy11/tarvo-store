@@ -46,7 +46,7 @@ export async function PUT(request: Request) {
       body.reset === true
         ? await resetCatalogState()
         : await saveCatalogState({
-            products: body.products ?? (await getCatalogState()).products,
+            products: body.products,
             categories: body.categories,
             promos: body.promos,
             settings: body.settings,

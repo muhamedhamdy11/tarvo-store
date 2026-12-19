@@ -23,7 +23,9 @@
   one-tap WhatsApp handoff message (number saved in the admin browser).
 - API-ready: outbound webhook POSTs shipment JSON to COURIER_WEBHOOK_URL
   (see lib/courier); inbound POST /api/webhooks/courier accepts courier
-  status updates (x-courier-secret) and syncs delivered/shipped back.
+  status updates (x-courier-secret header or Authorization: Bearer token) and
+  syncs delivered/returned/in-transit back; `failed` records the attempt and
+  notifies the owner without changing order status or reserved stock.
 - When a company is chosen: set the three COURIER_* env vars (or keep
   using the sheet/WhatsApp channels — they work with zero integration).
 

@@ -8,8 +8,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: ar ? "إتمام الشراء" : "Checkout",
     description: ar
-      ? "دفع آمن عند الاستلام — ادفع كاش لما طلبك يوصل."
-      : "Secure checkout — cash on delivery, pay when your order arrives.",
+      ? "أكمل طلبك — الدفع عند الاستلام، ادفع كاش لما طلبك يوصل."
+      : "Checkout — cash on delivery, pay when your order arrives.",
     robots: { index: false, follow: false },
   };
 }
