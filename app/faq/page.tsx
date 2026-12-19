@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { Accordion } from "@/components/Accordion";
 import { buildFaq } from "@/lib/faq";
@@ -31,7 +31,7 @@ export default async function FaqPage() {
           {
             shippingFlat: settings.shippingFlat ?? BRAND.shippingFlat,
             codFee: settings.codFee ?? BRAND.codFee,
-            expressFee: settings.expressFee ?? BRAND.expressFee,
+            exchangeFee: settings.exchangeFee ?? BRAND.exchangeFee,
           },
           (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
         );

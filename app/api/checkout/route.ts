@@ -27,8 +27,10 @@ type Body = {
     governorate?: string;
     postal?: string;
   };
+  // "express" is accepted only so pre-retirement cached checkouts don't break;
+  // every new order is standard delivery.
   delivery?: "standard" | "express";
-  payment?: "card" | "wallet" | "cod";
+  payment?: "wallet" | "cod";
   promo?: string;
   note?: string;
   lang?: "ar" | "en";
@@ -204,9 +206,17 @@ export async function POST(request: Request) {
     );
   }
 
-  const delivery = body.delivery === "express" ? "express" : "standard";
-  const payment =
-    body.payment === "wallet" || body.payment === "cod" ? body.payment : "card";
+  // One delivery option only: standard (1–3 working days Cairo & Giza,
+  // 3–5 elsewhere). Any legacy "express" value from a cached page is ignored.
+  const delivery = "standard" as const;
+  // Cash on delivery or mobile wallet only — cards are not offered.
+  if ((body.payment as string | undefined) === "card") {
+    return fail(
+      "Card payments aren't available. Choose cash on delivery or mobile wallet.",
+      "الدفع بالكارت مش متاح. اختار الدفع عند الاستلام أو المحفظة الإلكترونية."
+    );
+  }
+  const payment = body.payment === "wallet" ? "wallet" : "cod";
 
   const promo = clean(body.promo, 30).toUpperCase();
   let discount = 0;
@@ -240,41 +250,28 @@ export async function POST(request: Request) {
   const afterDiscount = subtotal - discount;
   const fees = catalogState.settings;
   const standardShipping = fees.shippingFlat;
-  const deliveryFee = delivery === "express" ? fees.expressFee : standardShipping;
+  const deliveryFee = standardShipping;
   const codFee = payment === "cod" ? fees.codFee : 0;
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 
-  const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase();
+  // Only "demo" and "paymob" are live modes. Demo (the default) takes cash on
+  // delivery only; online wallet unlocks with Paymob keys.
+  const mode = (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob" ? "paymob" : "demo";
 
-  // Demo mode: cash on delivery only — never record a fake card/wallet
-  // order as if it were paid. Online methods unlock with the gateway.
+  // Demo mode: cash on delivery only — never record a fake wallet order as if
+  // it were paid. Mobile wallet unlocks with the Paymob gateway.
   if (mode === "demo" && payment !== "cod") {
     return fail(
-      "Cash on delivery is the only payment method available right now.",
-      "الدفع عند الاستلام بس هو المتاح دلوقتي — الكارت والمحفظة لسه بيجهّزوا.",
+      "Cash on delivery is the only payment method available right now. Mobile wallet is coming soon.",
+      "الدفع عند الاستلام بس هو المتاح دلوقتي — المحفظة الإلكترونية لسه جاية قريب.",
       503
     );
   }
 
-  if (mode === "paymob" && payment !== "cod") {
-    const method = payment === "wallet" ? "wallet" : "card";
-    if (!paymobConfigured(method)) {
-      return fail(
-        method === "card"
-          ? "Card payment is not configured yet. Add PAYMOB_INTEGRATION_ID_CARD and PAYMOB_IFRAME_ID."
-          : "Wallet payment is not configured yet. Add PAYMOB_INTEGRATION_ID_WALLET.",
-        method === "card"
-          ? "الدفع بالكارت لسه مش متظبط. ضيف إعدادات Paymob للكارت الأول."
-          : "الدفع بالمحفظة لسه مش متظبط. ضيف إعدادات Paymob للمحفظة الأول.",
-        503
-      );
-    }
-  }
-
-  if (mode === "stripe" && !process.env.STRIPE_SECRET_KEY) {
+  if (mode === "paymob" && payment === "wallet" && !paymobConfigured()) {
     return fail(
-      "Payments are not configured yet. Set STRIPE_SECRET_KEY.",
-      "الدفع مش متظبط لحد الآن. ضيف مفتاح Stripe الأول.",
+      "Mobile wallet payment is not configured yet. Add PAYMOB_INTEGRATION_ID_WALLET.",
+      "الدفع بالمحفظة الإلكترونية لسه مش متظبط. ضيف إعدادات Paymob للمحفظة الأول.",
       503
     );
   }
@@ -449,64 +446,10 @@ export async function POST(request: Request) {
         mode: orderMode,
       };
 
-  if (mode === "stripe" && payment !== "cod" && !duplicate) {
-    const key = process.env.STRIPE_SECRET_KEY;
-    const origin =
-      process.env.NEXT_PUBLIC_SITE_URL ||
-      request.headers.get("origin") ||
-      "http://localhost:3000";
-
-    const params = new URLSearchParams();
-    params.set("mode", "payment");
-    params.set("success_url", `${origin}/checkout/success?order=${id}&paid=1`);
-    params.set("cancel_url", `${origin}/checkout?cancelled=1`);
-    params.set("customer_email", email);
-    params.set("client_reference_id", id);
-    params.set("metadata[order_id]", id);
-    params.set("line_items[0][quantity]", "1");
-    params.set("line_items[0][price_data][currency]", "egp");
-    params.set(
-      "line_items[0][price_data][unit_amount]",
-      String(Math.round(total * 100))
-    );
-    params.set(
-      "line_items[0][price_data][product_data][name]",
-      `TARVO order ${id}`
-    );
-
-    try {
-      const stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${key}`,
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: params.toString(),
-      });
-      const data = (await stripeRes.json()) as { url?: string; error?: { message?: string } };
-      if (!stripeRes.ok || !data.url) {
-        return fail(
-          data.error?.message || "Payment could not be started.",
-          "مقدرناش نبدأ عملية الدفع. جرب تاني أو اختار طريقة دفع تانية.",
-          502
-        );
-      }
-      return NextResponse.json({ ok: true, orderId: id, mode, checkoutUrl: data.url, snapshot });
-    } catch {
-      return fail(
-        "Payment provider unreachable.",
-        "بوابة الدفع مش متاحة دلوقتي. جرب تاني بعد شوية.",
-        502
-      );
-    }
-  }
-
-  // Paymob (cards + mobile wallets): redirect to the Paymob iframe/wallet
-  // URL. The order is only marked paid when the signed webhook confirms the
-  // amount — same rule as Stripe above.
-  if (mode === "paymob" && payment !== "cod" && !duplicate) {
-    const method = payment === "wallet" ? "wallet" : "card";
-    const pay = await createPaymobPayment(order, method);
+  // Paymob mobile wallet: redirect to the wallet payment URL. The order is
+  // only marked paid when the signed webhook confirms the amount.
+  if (mode === "paymob" && payment === "wallet" && !duplicate) {
+    const pay = await createPaymobPayment(order);
     if (!pay.ok) {
       return fail(
         pay.code === "network"
@@ -539,7 +482,7 @@ export async function POST(request: Request) {
     }
   }
 
-  // Demo mode — no charge is made. Card data never reaches this endpoint.
+  // Demo / COD orders — no online charge is made.
   return NextResponse.json({
     ok: true,
     orderId: id,

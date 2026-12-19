@@ -14,7 +14,7 @@ The storefront is fully bilingual (Arabic first, RTL by default, English on dema
 | Styling | Tailwind CSS v4 + a hand-written design system in `app/globals.css` |
 | Fonts | Bodoni Moda (Latin display), Inter (Latin UI), IBM Plex Sans Arabic (Arabic UI), Noto Kufi Arabic (Arabic display) — all via `next/font` |
 | State | React context + `localStorage` (cart, promo, note, language cookie) |
-| Payments | Demo mode by default; documented seams for Stripe and Paymob |
+| Payments | Cash on delivery by default; mobile-wallet seam via Paymob (no cards at launch) |
 | Visuals | Curated placeholder photography in `/public/media` (swap in real shoot later) with bespoke SVG “fashion flats” as the fallback |
 
 No UI, animation or state libraries. Everything is first-party so the bundle stays lean and the look stays singular.
@@ -50,18 +50,13 @@ Try a promo at checkout: `TARVO10` (10%), `SET15` (15%, min 3 pieces), `FIRSTTIM
 Copy `.env.example` to `.env.local` and adjust:
 
 ```bash
-PAYMENT_MODE=demo          # demo (COD only) | paymob (see below) | stripe (legacy)
+PAYMENT_MODE=demo          # demo (cash on delivery only) | paymob (mobile wallet, see below)
+NEXT_PUBLIC_PAYMENT_MODE=demo
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
-# Stripe
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=      # from `stripe listen` or the Dashboard webhook
-
-# Paymob
+# Paymob (mobile wallets only)
 PAYMOB_API_KEY=
-PAYMOB_INTEGRATION_ID_CARD=
 PAYMOB_INTEGRATION_ID_WALLET=
-PAYMOB_IFRAME_ID=
 PAYMOB_HMAC_SECRET=
 
 # Contact
@@ -88,7 +83,7 @@ NEXT_PUBLIC_GA_ID=
 NEXT_PUBLIC_META_PIXEL_ID=
 ```
 
-`NEXT_PUBLIC_PAYMENT_MODE` mirrors `PAYMENT_MODE` (`demo` | `paymob`; legacy `stripe` also works). While it is `demo`, checkout is COD-only, card/wallet tabs are hidden, and the server rejects non-COD orders. The browser never collects card details — card and wallet payments redirect to the provider's hosted page.
+`NEXT_PUBLIC_PAYMENT_MODE` mirrors `PAYMENT_MODE` (`demo` | `paymob`). While it is `demo`, checkout is cash-on-delivery only, the wallet tab is hidden, and the server rejects wallet orders. The browser never collects card details — mobile-wallet payments redirect to the provider's page.
 
 ### Newsletter
 
@@ -141,27 +136,20 @@ All copy is in `lib/policies.ts` as typed `{ en, ar }` blocks, shared with the s
 
 ### Demo mode (default)
 
-`PAYMENT_MODE=demo` runs the full checkout, validates every line server-side, computes shipping/promos/COD and returns an order snapshot. **Cash on delivery only; no online payment is offered and no card details are ever collected.** `PAYMENT_MODE=paymob` (with `NEXT_PUBLIC_PAYMENT_MODE=paymob` and the Paymob keys below) unlocks card and wallet tabs and redirects customers to Paymob's hosted page.
+`PAYMENT_MODE=demo` runs the full checkout, validates every line server-side, computes shipping/promos/COD and returns an order snapshot. **Cash on delivery only; no online payment is offered and no card details are ever collected.** `PAYMENT_MODE=paymob` (with `NEXT_PUBLIC_PAYMENT_MODE=paymob` and the Paymob keys below) adds the mobile-wallet tab and redirects customers to Paymob's wallet page. Cards are not offered at launch.
 
 - Order details live in `sessionStorage` (`tarvo_last_order`) and are cleared when a new order starts.
 - Nothing is persisted in a database. For a real launch, add a DB (see below).
 
-### Stripe
+### Paymob (Egypt — mobile wallets)
 
-1. Create a Stripe account and set `PAYMENT_MODE=stripe`, `STRIPE_SECRET_KEY=sk_...`.
-2. `app/api/checkout/route.ts` creates a Checkout Session with the server-validated total and redirects to Stripe.
-3. Add a webhook pointing at `/api/webhooks/stripe` for `checkout.session.completed`, `checkout.session.expired` and `checkout.session.async_payment_failed`, then set `STRIPE_WEBHOOK_SECRET` to its signing secret. The handler verifies the signature, marks the order `paid` and sends the confirmation email. Locally: `stripe listen --forward-to localhost:3000/api/webhooks/stripe`.
-4. Set `NEXT_PUBLIC_SITE_URL` to the public origin so success/cancel URLs resolve.
-
-### Paymob (Egypt)
-
-Paymob is the natural choice for Egyptian cards, Meeza, wallets and ValU. The current route returns a clear 503 until keys are added. To finish it:
+Paymob's wallet integration covers Vodafone Cash, Orange Cash, Etisalat Cash and WE Pay; card integrations are intentionally not required. The route returns a clear 503 until `PAYMOB_API_KEY` and `PAYMOB_INTEGRATION_ID_WALLET` are added. Flow (all server-side, implemented in `lib/payments/paymob.ts`):
 
 1. Authenticate → get an auth token.
 2. Create an order → get `order_id`.
-3. Request a payment key for the chosen integration (card / wallet).
-4. Redirect to `https://accept.paymob.com/api/acceptance/iframes/{IFRAME_ID}?payment_token={token}`.
-5. Verify the callback with the HMAC secret before fulfilling.
+3. Request a payment key for the wallet integration (`PAYMOB_INTEGRATION_ID_WALLET`).
+4. Call `/acceptance/payments/pay` with the customer's phone → redirect to the returned wallet URL.
+5. Verify `/api/webhooks/paymob` HMAC-SHA512 with `PAYMOB_HMAC_SECRET` before marking the order paid (amount and currency must match).
 
 Keep all of this server-side. Never expose integration keys to the browser.
 
@@ -172,7 +160,7 @@ Keep all of this server-side. Never expose integration keys to the browser.
 1. Push the repository to GitHub.
 2. Import it at [vercel.com/new](https://vercel.com/new). Framework preset: **Next.js**. No build tweaks needed.
 3. Add the environment variables from `.env.example` in **Project → Settings → Environment Variables**.
-4. Set `NEXT_PUBLIC_SITE_URL` to your production URL (for absolute links, sitemap and Stripe returns).
+4. Set `NEXT_PUBLIC_SITE_URL` to your production URL (for absolute links, sitemap and wallet return URLs).
 5. Deploy. Add the custom domain in **Settings → Domains**.
 
 > Before taking real orders on Vercel, replace the file order store or mount a persistent volume. Serverless filesystems are ephemeral; the app detects a failed write and refuses the order rather than losing it.
@@ -246,7 +234,7 @@ The placeholder shoot is already wired through `next/image`. Replace the files i
 
 - Server-side re-pricing of every cart line, size and colour (a tampered client cannot change prices).
 - Egyptian mobile + email validation on both client and server.
-- Free shipping over 2,500 EGP, flat 60 EGP otherwise, +120 EGP express, +25 EGP cash handling.
+- Flat 60 EGP standard shipping across Egypt (1–3 working days Cairo & Giza, 3–5 elsewhere), +25 EGP cash handling, configurable in the dashboard.
 - Promo rules shared between client UX and server enforcement.
 - `robots.txt`, `sitemap.xml` (including policies), product JSON-LD, canonical metadata, favicon.
 - Branded Open Graph / Twitter share image (1200×630, generated at build), Apple touch icon and web manifest.
@@ -262,7 +250,7 @@ The placeholder shoot is already wired through `next/image`. Replace the files i
 
 1. Activate Supabase in production (create the project, run `supabase/schema.sql`, set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY`) — the store code already supports it.
 2. Catalog dashboard on Supabase (products, prices, promos and collections editable from `/admin`) once production storage is live.
-2. Paymob webhook/HMAC verification (Stripe is already wired) and refund handling.
+2. Paymob wallet webhook live testing and refund handling.
 3. Real product photography and a 15-second campaign film for the hero.
 4. Inventory counts per size, with “sold out” states wired to the data.
 5. Instagram feed (the brand lives on `@tarvo_eg`) and WhatsApp order updates.

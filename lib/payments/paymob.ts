@@ -2,19 +2,17 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Order } from "@/lib/orders/types";
 
 /**
- * Paymob Accept adapter (Egypt: cards + mobile wallets) — env-gated so the
- * checkout unlocks the moment the owner adds merchant keys:
+ * Paymob Accept adapter — mobile wallets only (cards are not offered at
+ * launch). Env-gated so checkout unlocks the moment the owner adds keys:
  *
  *   PAYMOB_API_KEY
- *   PAYMOB_INTEGRATION_ID_CARD
  *   PAYMOB_INTEGRATION_ID_WALLET
- *   PAYMOB_IFRAME_ID
  *   PAYMOB_HMAC_SECRET          (for /api/webhooks/paymob)
  *
- * Flow: auth token → register order → payment key → redirect the customer
- * to the iframe (card) or wallet pay endpoint. A payment only counts as
- * paid when the signed webhook arrives and the amount matches the order.
- * Keys stay server-side; the browser only receives Paymob's redirect URL.
+ * Flow: auth token → register order → payment key → wallet pay endpoint →
+ * redirect the customer. A payment only counts as paid when the signed
+ * webhook arrives and the amount matches the order. Keys stay server-side;
+ * the browser only receives Paymob's redirect URL.
  */
 
 const BASE = (
@@ -25,15 +23,11 @@ export type PaymobResult =
   | { ok: true; redirectUrl: string; paymobOrderId: number }
   | { ok: false; code: "not_configured" | "network" | "provider_error"; detail?: string };
 
-export function paymobConfigured(method: "card" | "wallet"): boolean {
-  const apiKey = process.env.PAYMOB_API_KEY?.trim();
-  if (!apiKey) return false;
-  if (method === "card") {
-    return Boolean(
-      process.env.PAYMOB_INTEGRATION_ID_CARD?.trim() && process.env.PAYMOB_IFRAME_ID?.trim()
-    );
-  }
-  return Boolean(process.env.PAYMOB_INTEGRATION_ID_WALLET?.trim());
+export function paymobConfigured(): boolean {
+  return Boolean(
+    process.env.PAYMOB_API_KEY?.trim() &&
+      process.env.PAYMOB_INTEGRATION_ID_WALLET?.trim()
+  );
 }
 
 function cents(amount: number) {
@@ -54,18 +48,11 @@ async function jsonFetch(
   return { ok: res.ok, status: res.status, data };
 }
 
-/** Create the Paymob payment and return the URL to redirect the customer to. */
-export async function createPaymobPayment(
-  order: Order,
-  method: "card" | "wallet"
-): Promise<PaymobResult> {
+/** Create the Paymob wallet payment and return the URL to redirect the customer to. */
+export async function createPaymobPayment(order: Order): Promise<PaymobResult> {
   const apiKey = process.env.PAYMOB_API_KEY?.trim();
-  const integrationId =
-    method === "card"
-      ? process.env.PAYMOB_INTEGRATION_ID_CARD?.trim()
-      : process.env.PAYMOB_INTEGRATION_ID_WALLET?.trim();
-  const iframeId = process.env.PAYMOB_IFRAME_ID?.trim();
-  if (!apiKey || !integrationId || (method === "card" && !iframeId)) {
+  const integrationId = process.env.PAYMOB_INTEGRATION_ID_WALLET?.trim();
+  if (!apiKey || !integrationId) {
     return { ok: false, code: "not_configured" };
   }
   const amountCents = cents(order.total);
@@ -93,7 +80,7 @@ export async function createPaymobPayment(
       return { ok: false, code: "provider_error", detail: "order" };
     }
 
-    // 3) Payment key (billing data is required by Paymob even for cards).
+    // 3) Payment key (billing data is required by Paymob for wallets).
     const customer = order.customer;
     const keyRes = await jsonFetch(`${BASE}/acceptance/payment_keys`, {
       auth_token: authToken,
@@ -121,14 +108,6 @@ export async function createPaymobPayment(
     if (!keyRes.ok || !paymentToken) {
       console.error("[paymob] payment key failed", keyRes.status, JSON.stringify(keyRes.data).slice(0, 200));
       return { ok: false, code: "provider_error", detail: "payment_key" };
-    }
-
-    if (method === "card") {
-      return {
-        ok: true,
-        paymobOrderId,
-        redirectUrl: `${BASE}/acceptance/iframes/${encodeURIComponent(iframeId!)}?payment_token=${encodeURIComponent(paymentToken)}`,
-      };
     }
 
     // 4) Mobile wallet: Paymob triggers the wallet payment and returns a redirect.

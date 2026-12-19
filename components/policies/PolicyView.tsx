@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -38,7 +38,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
         buildPolicies({
           shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
           codFee: settings?.codFee ?? BRAND.codFee,
-          expressFee: settings?.expressFee ?? BRAND.expressFee,
+          exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
         }),
         settings?.policies
       ),

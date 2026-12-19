@@ -142,7 +142,7 @@ export function Hero() {
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>
 
-          <div className="wrap flex items-end justify-between gap-6 pb-24 md:pb-28">
+          <div className="wrap flex items-end justify-between gap-6 pb-32 md:pb-28">
             <div className="flex items-center gap-4 text-paper">
               <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
                 0{slide + 1}{" "}

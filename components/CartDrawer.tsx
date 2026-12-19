@@ -82,7 +82,7 @@ export function CartDrawer() {
   // Same hydration guard as the PDP: start generic, fill the dated
   // estimate in only after mount (the drawer is SSR'd into every page).
   const [estimate, setEstimate] = useState(
-    lang === "ar" ? "٢–٤ أيام عمل" : "2–4 working days"
+    lang === "ar" ? "٣–٥ أيام عمل" : "3–5 working days"
   );
   useEffect(() => {
     setEstimate(deliveryEstimate("standard", "", lang).label);

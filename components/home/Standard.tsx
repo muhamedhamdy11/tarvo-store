@@ -50,12 +50,17 @@ export function Standard() {
                 </div>
               </div>
               <div>
-                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">{arDigits("2–4")}</div>
+                <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">{arDigits("1–3")}</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
-                  {lang === "ar" ? "أيام توصيل" : "day delivery"}
+                  {lang === "ar" ? "أيام توصيل · القاهرة والجيزة" : "day delivery · Cairo & Giza"}
                 </div>
               </div>
             </div>
+            <p className="mt-2 text-[10px] tracking-[0.06em] text-ink/60">
+              {lang === "ar"
+                ? "باقي محافظات مصر ٣–٥ أيام عمل — والشحن ٦٠ ج.م لكل المحافظات."
+                : "3–5 working days elsewhere in Egypt — flat 60 EGP shipping nationwide."}
+            </p>
 
             <Link href="/shop" className="btn btn-ink mt-8" data-reveal>
               <span>{t("home.cta")}</span>

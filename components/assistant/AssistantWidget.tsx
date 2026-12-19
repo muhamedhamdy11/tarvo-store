@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -301,8 +301,10 @@ export function AssistantWidget() {
           fees: {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
             codFee: settings?.codFee ?? BRAND.codFee,
-            expressFee: settings?.expressFee ?? BRAND.expressFee,
+            exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
+          onlinePayments:
+            (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
           whatsapp: settings?.whatsapp,
           prefs,
         },

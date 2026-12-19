@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { useMemo } from "react";
@@ -36,7 +36,7 @@ export function PolicyIndex() {
         buildPolicies({
           shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
           codFee: settings?.codFee ?? BRAND.codFee,
-          expressFee: settings?.expressFee ?? BRAND.expressFee,
+          exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
         }),
         settings?.policies
       ),

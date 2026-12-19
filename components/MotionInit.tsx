@@ -2,32 +2,16 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { useLang } from "@/lib/i18n";
 
+/**
+ * Optional scroll parallax only.
+ *
+ * Entrance reveals are pure CSS (`[data-reveal]` in globals.css) so page
+ * content is always visible even before hydration, without IntersectionObserver
+ * and on every phone/browser. Never gate readability on this component.
+ */
 export function MotionInit() {
   const pathname = usePathname();
-  const { lang } = useLang();
-
-  useEffect(() => {
-    const els = Array.from(
-      document.querySelectorAll<HTMLElement>("[data-reveal], .clip-reveal")
-    ).filter((el) => !el.classList.contains("is-in"));
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("is-in");
-            io.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -7% 0px" }
-    );
-
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, [pathname, lang]);
 
   useEffect(() => {
     const els = Array.from(

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta } from "@/lib/catalog/context";
@@ -17,7 +17,7 @@ export function Faq() {
           {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
             codFee: settings?.codFee ?? BRAND.codFee,
-            expressFee: settings?.expressFee ?? BRAND.expressFee,
+            exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
           (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
         );

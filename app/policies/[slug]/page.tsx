@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PolicyView } from "@/components/policies/PolicyView";
@@ -16,7 +16,7 @@ async function resolvePolicy(slug: PolicySlug) {
     buildPolicies({
       shippingFlat: state.settings.shippingFlat,
       codFee: state.settings.codFee,
-      expressFee: state.settings.expressFee,
+      exchangeFee: state.settings.exchangeFee,
     }),
     state.settings.policies
   );

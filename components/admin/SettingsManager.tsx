@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { EDITABLE_TEXT_KEYS, SIZES_GUIDE, type StoreSettings } from "@/lib/data";
@@ -10,10 +10,10 @@ import { cx } from "@/lib/format";
 const C = {
   ar: {
     feesTitle: "الشحن والرسوم",
-    feesHint: "الأرقام دي هي اللي العميل بيدفعها فعليًا — بتشتغل فورًا في السلة والدفع وTAVI والسياسات والأسئلة الشائعة.",
+    feesHint: "الأرقام دي هي اللي العميل بيدفعها فعليًا — الشحن، ورسوم الدفع عند الاستلام، وتكلفة أي استبدال بعد الأول (أول استبدال مجاني دايمًا). بتشتغل فورًا في السلة والدفع وTAVI والسياسات والأسئلة الشائعة.",
     shippingFlat: "الشحن العادي (ج.م)",
     codFee: "رسوم الكاش عند الاستلام (ج.م)",
-    expressFee: "التوصيل السريع (ج.م)",
+    exchangeFee: "تكلفة الاستبدال بعد الأول (ج.م)",
     feesInvalid: "اكتب أرقام صحيحة (٠ أو أكتر).",
     socialsTitle: "روابط التواصل",
     socialsHint: "الروابط دي بتظهر في الموقع كله: الهيدر والفوتر والأزرار العائمة وTAVI. سيب الخانة فاضية عشان ترجع للافتراضي.",
@@ -84,10 +84,10 @@ const C = {
   en: {
     title: "Store settings",
     feesTitle: "Shipping & fees",
-    feesHint: "These are the exact amounts customers pay — they apply instantly in the bag, checkout, TAVI, policies and FAQ.",
+    feesHint: "These are the exact amounts customers pay — shipping, the cash-on-delivery fee, and the fee for any exchange after the first (the first exchange is always free). They apply instantly in the bag, checkout, TAVI, policies and FAQ.",
     shippingFlat: "Standard shipping (EGP)",
     codFee: "Cash-on-delivery fee (EGP)",
-    expressFee: "Express delivery (EGP)",
+    exchangeFee: "Later exchange fee (EGP)",
     feesInvalid: "Enter valid numbers (0 or more).",
     socialsTitle: "Social links",
     socialsHint: "Used across the whole site: header, footer, floating buttons and TAVI. Leave a field empty to fall back to the default.",
@@ -189,7 +189,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
   const [fees, setFees] = useState({
     shippingFlat: String(initial.shippingFlat),
     codFee: String(initial.codFee),
-    expressFee: String(initial.expressFee),
+    exchangeFee: String(initial.exchangeFee),
   });
   const [socials, setSocials] = useState({
     whatsapp: initial.whatsapp ?? "",
@@ -216,7 +216,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     buildPolicies({
       shippingFlat: initial.shippingFlat,
       codFee: initial.codFee,
-      expressFee: initial.expressFee,
+      exchangeFee: initial.exchangeFee,
     }),
     initial.policies
   );
@@ -258,7 +258,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
             {
               shippingFlat: initial.shippingFlat,
               codFee: initial.codFee,
-              expressFee: initial.expressFee,
+              exchangeFee: initial.exchangeFee,
             },
             (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo"
           )
@@ -310,12 +310,12 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
     };
     const shippingFlat = parse(fees.shippingFlat);
     const codFee = parse(fees.codFee);
-    const expressFee = parse(fees.expressFee);
-    if (shippingFlat === null || codFee === null || expressFee === null) {
+    const exchangeFee = parse(fees.exchangeFee);
+    if (shippingFlat === null || codFee === null || exchangeFee === null) {
       setError(c.feesInvalid);
       return;
     }
-    void save("fees", { ...current, shippingFlat, codFee, expressFee });
+    void save("fees", { ...current, shippingFlat, codFee, exchangeFee });
   };
 
   const saveSocials = () => {
@@ -628,7 +628,7 @@ export function SettingsManager({ lang, initial }: { lang: Lang; initial: StoreS
             [
               ["shippingFlat", c.shippingFlat],
               ["codFee", c.codFee],
-              ["expressFee", c.expressFee],
+              ["exchangeFee", c.exchangeFee],
             ] as const
           ).map(([key, label]) => (
             <label key={key} className="block">

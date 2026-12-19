@@ -69,7 +69,8 @@ export const BRAND = {
   facebook: "61597059797998",
   shippingFlat: 60,
   codFee: 25,
-  expressFee: 120,
+  /** Fee for a second (or later) exchange — the owner sets this in the dashboard. */
+  exchangeFee: 60,
 };
 
 /** Egyptian mobile number formatted for display (010 4436 6579). */
@@ -101,7 +102,8 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
 export type StoreSettings = {
   shippingFlat: number;
   codFee: number;
-  expressFee: number;
+  /** Charged for a second exchange; the first one is always free. */
+  exchangeFee: number;
   whatsapp?: string;
   instagram?: string;
   facebook?: string;
@@ -163,7 +165,7 @@ export const DEFAULT_PROTECTION: ProtectionConfig = {
 export const DEFAULT_SETTINGS: StoreSettings = {
   shippingFlat: BRAND.shippingFlat,
   codFee: BRAND.codFee,
-  expressFee: BRAND.expressFee,
+  exchangeFee: BRAND.exchangeFee,
 };
 
 /** i18n keys the dashboard may override (announcement bar + homepage). */

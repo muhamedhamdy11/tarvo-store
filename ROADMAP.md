@@ -108,6 +108,15 @@ UGC wall (needs real customers/photos).
 - Still later: inventory counts per size, sales-based bestseller badges.
 
 ## 6) Launch order (owner plan, Dec 2026)
+> **Superseded Dec 2026:** delivery promise is now 3–5 working days
+> nationwide (Cairo & Giza 1–3), no "before 2pm" promise, no express
+> shipping and no free-shipping threshold; returns stay 14 days (refund
+> within 14 days, return shipping deducted), first exchange free within
+> 14 days, later exchanges pay `exchangeFee` set by the owner in the
+> dashboard (default 60 EGP); payments are cash on delivery + mobile
+> wallet only (no card; Stripe removed) and TAVI/FAQs/policies all read
+> these live settings. No GCC/"الخليج" plans in site copy.
+
 1. Paperwork & suppliers first (owner), with lawyer review of the 60 EGP
    return-shipping deduction and accountant confirmation of the online-sale
    registration timeline.
@@ -152,8 +161,9 @@ UGC wall (needs real customers/photos).
  similar windows, all returning 429 code "rate"). Checkout is now idempotent
   (Dec 2026): the browser sends an Idempotency-Key per exact basket+buyer
   attempt, the server dedupes by key under a per-key lock before creating
-  the order, incrementing promo usage or sending emails; express fee is
-  single-sourced from BRAND.expressFee on server and client. Full
+  the order, incrementing promo usage or sending emails; the exchange fee is
+  single-sourced from settings.exchangeFee (default BRAND.exchangeFee 60 EGP)
+  on server and client. Full
   customer-to-dashboard order drill (Dec 2026): PDP → bag → 3-step checkout
   → discount code → cash on delivery → success page → order appeared in
   /admin/orders → status moved to processing → customer tracking showed the
@@ -161,7 +171,7 @@ UGC wall (needs real customers/photos).
   accounting both counted the order. Fixed during the drill: COD orders were
   being marked demo while PAYMENT_MODE=demo (customers saw a “demo order”
   note and accounting excluded them). COD is now always a real order
-  (paymentStatus/mode “cod”); only simulated card/wallet orders stay demo.
+  (paymentStatus/mode “cod”); legacy simulated card/wallet orders stay demo.
   Order lifecycle drill (Dec 2026): packed → bulk courier handoff (carrier,
   per-order cost, tracking number, Excel/WhatsApp handoff sheet) → shipped →
   delivered → COD collection into the treasury → cancellation; customer

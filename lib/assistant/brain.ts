@@ -40,7 +40,9 @@ export type AssistantCtx = {
   products: Product[];
   promos: PromoDef[];
   categories: CategoryDef[];
-  fees: { shippingFlat: number; codFee: number; expressFee: number };
+  fees: { shippingFlat: number; codFee: number; exchangeFee: number };
+  /** True when mobile-wallet checkout is live (NEXT_PUBLIC_PAYMENT_MODE != demo). */
+  onlinePayments?: boolean;
   whatsapp?: string;
   prefs?: { size?: string; style?: "calm" | "bold"; gender?: "men" | "women" };
 };
@@ -433,8 +435,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `الشحن العادي ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر وبياخد ٢–٤ أيام عمل. التوصيل السريع ${formatEGP(ctx.fees.expressFee, lang)} وبيوصل تاني يوم في القاهرة والجيزة. بنجهّز الطلب في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس).`,
-          `Standard delivery is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt, 2–4 working days. Express is ${formatEGP(ctx.fees.expressFee, lang)} and arrives next day in Cairo & Giza. Orders before 2pm (Sun–Thu) are packed the same day.`
+          `الشحن ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات.`,
+          `Shipping is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
         suggestions: lang === "ar" ? ["بكام التيشيرت القطني؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the heavy tee?", "How do returns work?", "Track my order"],
@@ -449,8 +451,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، ورد المبلغ خلال ٧ أيام كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.",
-          "You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free, and refunds land within 7 days of us receiving the piece. You can request an exchange or return right from your tracking page."
+          `تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${formatEGP(ctx.fees.exchangeFee, lang)}. ورد المبلغ خلال ١٤ يوم كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.`,
+          `You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free; later exchanges are ${formatEGP(ctx.fees.exchangeFee, lang)}. Refunds are sent within 14 days of us receiving the piece, at the latest. You can request an exchange or return right from your tracking page.`
         ),
         links: [
           { label: L(lang, "سياسة الاسترجاع والاستبدال", "Returns policy"), href: "/policies/returns" },
@@ -466,11 +468,17 @@ export function answerQuestion(
   if (has(q, "ادفع", "الدفع", "كاش", "كارت", "محفظة", "عند الاستلام", "payment", "pay", "cod", "cash")) {
     return {
       reply: {
-        text: L(
-          lang,
-          `دلوقتي الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد — والدفع بالكارت والمحفظة جاي قريب.`,
-          `Right now it's cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). The exact total is shown at checkout before you confirm — card and wallet payments are coming soon.`
-        ),
+        text: ctx.onlinePayments
+          ? L(
+              lang,
+              `الدفع عند الاستلام كاش للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)})، أو بالمحفظة الإلكترونية من صفحة الدفع. مفيش دفع بالكارت. المبلغ النهائي بيظهر كامل قبل ما تأكد الطلب.`,
+              `Pay cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee), or by mobile wallet from the checkout page. Cards aren't offered. The exact total is shown before you confirm.`
+            )
+          : L(
+              lang,
+              `دلوقتي الدفع كاش عند الاستلام للمندوب (رسوم تحصيل ${formatEGP(ctx.fees.codFee, lang)}). المحفظة الإلكترونية هتتفعل قريب — ومفيش دفع بالكارت. المبلغ النهائي بيظهر كامل في صفحة الدفع قبل ما تأكد.`,
+              `Right now it's cash on delivery to the courier (${formatEGP(ctx.fees.codFee, lang)} collection fee). Mobile wallet is coming soon — cards aren't offered. The exact total is shown at checkout before you confirm.`
+            ),
         links: [{ label: L(lang, "الشحن والتوصيل", "Shipping & delivery"), href: "/policies/shipping" }],
         suggestions: commonSuggestions(lang),
       },

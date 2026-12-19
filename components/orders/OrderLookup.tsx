@@ -254,12 +254,13 @@ export function OrderLookup() {
     return "";
   };
 
+  // "card" and "express" only appear on orders placed before they were retired.
   const paymentLabel = order
     ? order.payment === "cod"
       ? t("checkout.codTab")
       : order.payment === "wallet"
         ? t("checkout.wallet")
-        : t("checkout.card")
+        : bi({ en: "Card (older order)", ar: "كارت (طلب أقدم)" })
     : "";
 
   const timeline = [
@@ -749,7 +750,7 @@ export function OrderLookup() {
                 <p>
                   <span className="text-bone/55">{t("track.delivery")}: </span>
                   {order.delivery === "express"
-                    ? t("checkout.express")
+                    ? bi({ en: "Express delivery (older order)", ar: "توصيل سريع (طلب أقدم)" })
                     : t("checkout.standard")}
                 </p>
                 {!cancelled && order.status !== "delivered" && (

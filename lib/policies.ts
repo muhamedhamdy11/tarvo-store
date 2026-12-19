@@ -33,7 +33,7 @@ const updated = { en: "December 2026", ar: "ديسمبر ٢٠٢٦" } as Bi;
 
 export const POLICY_UPDATED = updated;
 
-export type PolicyFees = { shippingFlat: number; codFee: number; expressFee: number };
+export type PolicyFees = { shippingFlat: number; codFee: number; exchangeFee: number };
 
 const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
@@ -44,18 +44,18 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
     label: { en: "Shipping", ar: "الشحن" },
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
-      en: "Made in Cairo, delivered across Egypt. Orders before 2pm Sunday to Thursday leave the studio the same day; Friday and Saturday orders leave on Sunday morning.",
-      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. الطلبات قبل الثانية ظهرًا من الأحد إلى الخميس تغادر الاستوديو في اليوم نفسه، وطلبات الجمعة والسبت تغادر صباح الأحد.",
+      en: "Made in Cairo, delivered across Egypt. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days in the rest of Egypt.",
+      ar: "مصنوع في القاهرة، ويصل إلى جميع أنحاء مصر. التوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
     },
     reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
     stats: [
       {
-        value: { en: "2–4", ar: "٢–٤" },
-        label: { en: "working days · standard delivery", ar: "أيام عمل · التوصيل العادي" },
+        value: { en: "3–5", ar: "٣–٥" },
+        label: { en: "working days · across Egypt", ar: "أيام عمل · لكل محافظات مصر" },
       },
       {
-        value: { en: "Next day", ar: "اليوم التالي" },
-        label: { en: "express · Cairo & Giza", ar: "توصيل سريع · القاهرة والجيزة" },
+        value: { en: "1–3", ar: "١–٣" },
+        label: { en: "working days · Cairo & Giza", ar: "أيام عمل · القاهرة والجيزة" },
       },
       {
         value: { en: String(fees.shippingFlat), ar: arNum(fees.shippingFlat) },
@@ -78,22 +78,18 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "How long it takes", ar: "مدة التوصيل" },
         body: [
           {
-            en: "Orders placed before 2pm Sunday to Thursday are packed the same day. Orders placed on Friday or Saturday leave the studio on Sunday morning.",
-            ar: "تُجهَّز الطلبات المُقدَّمة قبل الثانية ظهرًا من الأحد إلى الخميس في اليوم نفسه. وتُشحن طلبات الجمعة والسبت صباح الأحد.",
+            en: "We start preparing your order on the first working day after you confirm it. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days across the rest of Egypt.",
+            ar: "بنبدأ تجهيز طلبك أول يوم عمل بعد ما تأكده. والتوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
           },
           {
-            en: "Standard delivery takes 2–4 working days across Egypt, and next working day in Cairo and Giza with express. Remote areas may take one or two extra days; we will always tell you if that happens.",
-            ar: "التوصيل العادي يستغرق ٢–٤ أيام عمل في جميع أنحاء مصر، ويوم عمل واحد في القاهرة والجيزة مع التوصيل السريع. قد تستغرق المناطق البعيدة يومًا أو يومين إضافيين؛ وسنعلمك بذلك دائمًا.",
+            en: "Some remote areas may take a day or two extra. If that happens with your order, we will tell you.",
+            ar: "بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة. ولو حصل كده مع طلبك، هنقولك.",
           },
         ],
         points: [
           {
-            en: "Express is available for Cairo and Giza only.",
-            ar: "التوصيل السريع متاح للقاهرة والجيزة فقط.",
-          },
-          {
             en: "Working days exclude Fridays, Saturdays and public holidays.",
-            ar: "لا تشمل أيام العمل أيامَ الجمعة والسبت والإجازات الرسمية.",
+            ar: "أيام العمل ما بتشملش الجمعة والسبت والإجازات الرسمية.",
           },
         ],
       },
@@ -107,11 +103,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
-            ar: "يظهر المبلغ الدقيق دائمًا عند إتمام الشراء قبل الدفع. لا نضيف رسوم تغليف أو رسومًا خفية.",
-          },
-          {
-            en: `Express delivery in Cairo and Giza is ${fees.expressFee} EGP.`,
-            ar: `التوصيل السريع في القاهرة والجيزة بـ${fees.expressFee} ج.م.`,
+            ar: "المبلغ بالظبط بيظهر دايمًا في صفحة الدفع قبل ما تدفع. ومش بنضيف رسوم تغليف أو رسوم مخفية.",
           },
         ],
       },
@@ -170,8 +162,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         label: { en: "exchange is free", ar: "استبدال مجاني" },
       },
       {
-        value: { en: "7", ar: "٧" },
-        label: { en: "days max for refunds", ar: "أيام كحد أقصى لاسترداد المبلغ" },
+        value: { en: "14", ar: "١٤" },
+        label: { en: "days max for refunds", ar: "يوم كحد أقصى لاسترداد المبلغ" },
       },
     ],
     sections: [
@@ -205,11 +197,11 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
           },
           {
             en: `Return shipping is ${fees.shippingFlat} EGP, deducted from the refund.`,
-            ar: `رسوم شحن الإرجاع ${arNum(fees.shippingFlat)} ج.م، وتُخصم من المبلغ المسترد.`,
+            ar: `رسوم شحن الإرجاع ${arNum(fees.shippingFlat)} ج.م، وبتتخصم من المبلغ المسترد.`,
           },
           {
-            en: `Your first exchange is free. Subsequent exchanges are ${fees.shippingFlat} EGP.`,
-            ar: `الاستبدال الأول مجاني. تكلفة الاستبدالات التالية ${arNum(fees.shippingFlat)} ج.م.`,
+            en: `Your first exchange is free. Every later exchange is ${fees.exchangeFee} EGP.`,
+            ar: `أول استبدال مجاني. وكل استبدال بعده بـ${arNum(fees.exchangeFee)} ج.م.`,
           },
           {
             en: "Faulty pieces are always our cost — return shipping and replacement.",
@@ -222,8 +214,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Refunds", ar: "استرداد المبلغ" },
         body: [
           {
-            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 7 days at the latest. As orders are currently cash on delivery, refunds are sent by bank transfer or wallet — we will ask which you prefer. (When card payments launch, card orders will be refunded to the original card.)",
-            ar: "بعد ما القطعة توصل الاستوديو وتعدي فحص سريع، بنرجّع المبلغ خلال ٧ أيام كحد أقصى. ولأن الطلبات حاليًا الدفع عند الاستلام، الاسترداد بيتم بتحويل بنكي أو محفظة — وهنسألك تحب أنهو. (ولما الدفع بالكارت يتشغّل، استرداد طلبات الكارت هيرجع على الكارت نفسه.)",
+            en: "Once the piece reaches the studio and passes a quick inspection, we refund within 14 days at the latest — by mobile wallet or bank transfer, whichever you prefer. If you paid by mobile wallet, the refund goes back to the same wallet.",
+            ar: "بعد ما القطعة توصل الاستوديو وتعدي فحص سريع، بنرجّع المبلغ خلال ١٤ يوم كحد أقصى — على المحفظة الإلكترونية أو تحويل بنكي، اللي تحبه. ولو كنت دفعت بالمحفظة، المبلغ بيرجع لنفس المحفظة.",
           },
         ],
       },
@@ -290,8 +282,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         ],
         points: [
           {
-            en: "We never store full card numbers — payments are handled by our payment provider.",
-            ar: "لا نخزّن أرقام البطاقات كاملة أبدًا — تتم معالجة المدفوعات لدى مزوّد الدفع.",
+            en: "We never store your payment credentials — online payments are handled by our payment provider.",
+            ar: "مش بنخزّن بيانات الدفع بتاعتك — المدفوعات أونلاين بتتم عن طريق مزوّد الدفع.",
           },
           {
             en: "Technical data (browser, device, approximate location) is used only in aggregate.",
@@ -432,8 +424,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
             ar: "جميع الأسعار بالجنيه المصري وتشمل أي ضرائب مطبقة. وتظهر رسوم الشحن والدفع عند الاستلام منفصلة عند إتمام الشراء قبل الدفع.",
           },
           {
-            en: "We may change prices, but never after you have placed an order. Payment is taken by our payment provider; we do not store your full card details.",
-            ar: "يجوز لنا تغيير الأسعار، لكن لا نفعل ذلك بعد إتمام طلبك. تتم المدفوعات بواسطة مزوّد الدفع؛ ولا نخزّن تفاصيل بطاقتك كاملة.",
+            en: "We may change prices, but never after you have placed an order. Online payments are taken by our payment provider; we do not store your payment credentials.",
+            ar: "ممكن نغيّر الأسعار، بس مش بعد ما تأكد طلبك. والمدفوعات أونلاين بتتم عن طريق مزوّد الدفع؛ ومش بنخزّن بيانات الدفع بتاعتك.",
           },
         ],
       },
@@ -505,7 +497,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
 export const POLICIES = buildPolicies({
   shippingFlat: BRAND.shippingFlat,
   codFee: BRAND.codFee,
-  expressFee: BRAND.expressFee,
+  exchangeFee: BRAND.exchangeFee,
 });
 
 export type PolicyOverride = {

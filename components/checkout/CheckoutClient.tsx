@@ -73,7 +73,6 @@ export function CheckoutClient() {
   const { settings } = useCatalogMeta();
   const socialLinks = resolveSocialLinks(settings);
   const catalog = useCatalog();
-  const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const router = useRouter();
 
   const [step, setStep] = useState(1);
@@ -97,11 +96,11 @@ export function CheckoutClient() {
     governorate: "",
     postal: "",
     landmark: "",
-    delivery: "standard" as "standard" | "express",
-    // Cash on delivery is the default until online payments are configured.
-    // Card/wallet are paid on the provider's page — we never collect card
-    // details on this site.
-    payment: (DEMO ? "cod" : "card") as "card" | "wallet" | "cod",
+    // Standard delivery only: 1–3 working days in Cairo & Giza, 3–5 elsewhere.
+    delivery: "standard" as const,
+    // Cash on delivery is the default; mobile wallet is the only online method
+    // and unlocks once the gateway is configured. No cards, at first.
+    payment: "cod" as "wallet" | "cod",
     agree: false,
     whatsappOptIn: false,
   });
@@ -116,7 +115,7 @@ export function CheckoutClient() {
     });
   };
 
-  const deliveryFee = form.delivery === "express" ? expressFee : totals.shipping;
+  const deliveryFee = totals.shipping;
   const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
   const promoErrorText = (kind: "invalid" | "min" | null, min?: number | null) =>
@@ -126,7 +125,7 @@ export function CheckoutClient() {
           localizedNumber(min ?? totals.promoMinItems ?? 3, lang)
         )
       : t("cart.promoInvalid");
-  const estimate = deliveryEstimate(form.delivery, form.governorate, lang).label;
+  const estimate = deliveryEstimate("standard", form.governorate, lang).label;
 
   const beginTracked = useRef(false);
   useEffect(() => {
@@ -269,7 +268,7 @@ export function CheckoutClient() {
           qty: line.qty,
         })),
         promo,
-        delivery: form.delivery,
+        delivery: "standard",
         payment: form.payment,
         email: form.email,
         phone: form.phone,
@@ -305,7 +304,7 @@ export function CheckoutClient() {
             governorate: form.governorate,
             postal: form.postal,
           },
-          delivery: form.delivery,
+          delivery: "standard",
           payment: form.payment,
           promo,
           note,
@@ -349,7 +348,7 @@ export function CheckoutClient() {
         mode: data.mode || "demo",
         email: form.email,
         payment: form.payment,
-        delivery: form.delivery,
+        delivery: "standard",
         deliveryFee,
         subtotal: totals.subtotal,
         discount: totals.discount,
@@ -713,57 +712,25 @@ export function CheckoutClient() {
               <div>
                 <h2 className="display text-[26px] md:text-[30px]">{t("checkout.deliveryTitle")}</h2>
                 <p className="mt-2 text-[12px] text-bone/65">
-                  {bi({ en: "Packed the same day for orders before 2pm (Sunday to Thursday); Friday and Saturday orders leave on Sunday morning.", ar: "بنجهّز طلبك في نفس اليوم للطلبات قبل ٢ الظهر (الأحد–الخميس)، وطلبات الجمعة والسبت بتطلع صباح الأحد." })}
+                  {bi({
+                    en: "One straightforward delivery option: 1–3 working days in Cairo & Giza, 3–5 working days across the rest of Egypt.",
+                    ar: "طريقة توصيل واحدة واضحة: ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
+                  })}
                 </p>
 
-                <div className="mt-8 space-y-3">
-                  {(
-                    [
-                      {
-                        key: "standard",
-                        title: t("checkout.standard"),
-                        sub: t("checkout.standardTime"),
-                        price: totals.shipping,
-                      },
-                      {
-                        key: "express",
-                        title: t("checkout.express"),
-                        sub: t("checkout.expressTime"),
-                        price: expressFee,
-                      },
-                    ] as const
-                  ).map((opt) => {
-                    const active = form.delivery === opt.key;
-                    return (
-                      <button
-                        type="button"
-                        key={opt.key}
-                        onClick={() => set("delivery", opt.key)}
-                        className={cx(
-                          "flex w-full items-center gap-4 rounded-[4px] border p-4 text-start transition md:p-5",
-                          active ? "border-sand bg-sand/[0.06]" : "border-bone/15 hover:border-bone/35"
-                        )}
-                      >
-                        <span
-                          className={cx(
-                            "grid h-5 w-5 shrink-0 place-items-center rounded-full border",
-                            active ? "border-sand" : "border-bone/30"
-                          )}
-                        >
-                          {active && <span className="h-2.5 w-2.5 rounded-full bg-sand" />}
-                        </span>
-                        <span className="flex-1">
-                          <span className="block text-[13px]">{opt.title}</span>
-                          <span className="mt-0.5 block text-[10px] tracking-[0.04em] text-bone/65">
-                            {opt.sub}
-                          </span>
-                        </span>
-                        <span className="num text-[12px] tabular-nums text-bone/70">
-                          {opt.price === 0 ? t("common.free") : formatEGP(opt.price, lang)}
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="mt-8 flex w-full items-center gap-4 rounded-[4px] border border-sand bg-sand/[0.06] p-4 text-start md:p-5">
+                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-sand">
+                    <span className="h-2.5 w-2.5 rounded-full bg-sand" />
+                  </span>
+                  <span className="flex-1">
+                    <span className="block text-[13px]">{t("checkout.standard")}</span>
+                    <span className="mt-0.5 block text-[10px] tracking-[0.04em] text-bone/65">
+                      {t("checkout.standardTime")}
+                    </span>
+                  </span>
+                  <span className="num text-[12px] tabular-nums text-bone/70">
+                    {totals.shipping === 0 ? t("common.free") : formatEGP(totals.shipping, lang)}
+                  </span>
                 </div>
 
                 <p className="mt-4 flex items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-bone/65">
@@ -816,10 +783,9 @@ export function CheckoutClient() {
                   {bi({ en: "Choose how you'd like to pay.", ar: "اختر طريقة الدفع." })}
                 </p>
 
-                <div className={cx("mt-7 grid gap-2", DEMO ? "grid-cols-1" : "grid-cols-3")}>
+                <div className={cx("mt-7 grid gap-2", DEMO ? "grid-cols-1" : "grid-cols-2")}>
                   {(
                     [
-                      { key: "card", label: t("checkout.card"), icon: "card" },
                       { key: "wallet", label: t("checkout.wallet"), icon: "wallet" },
                       { key: "cod", label: t("checkout.codTab"), icon: "cash" },
                     ] as const
@@ -838,12 +804,6 @@ export function CheckoutClient() {
                         )}
                         data-active={active}
                       >
-                        {p.icon === "card" && (
-                          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-                            <rect x="2.5" y="5" width="19" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.2" />
-                            <path d="M2.5 9.5h19" stroke="currentColor" strokeWidth="1.2" />
-                          </svg>
-                        )}
                         {p.icon === "wallet" && (
                           <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
                             <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 16.5z" stroke="currentColor" strokeWidth="1.2" />
@@ -862,11 +822,9 @@ export function CheckoutClient() {
                   })}
                 </div>
 
-                {form.payment !== "cod" && (
+                {form.payment === "wallet" && (
                   <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/65">
-                    {form.payment === "wallet"
-                      ? t("checkout.walletCopy")
-                      : t("checkout.cardCopy")}
+                    {t("checkout.walletCopy")}
                   </p>
                 )}
 
@@ -1109,7 +1067,7 @@ export function CheckoutClient() {
 
               {!DEMO && (
                 <div className="mt-5 flex flex-wrap items-center gap-1.5">
-                  {["VISA", "MASTERCARD", "MEEZA", "INSTAPAY"].map((m) => (
+                  {["VODAFONE CASH", "ORANGE CASH", "ETISALAT CASH", "WE PAY"].map((m) => (
                     <span key={m} className="rounded border border-bone/12 px-1.5 py-1 text-[7px] tracking-[0.1em] text-bone/55">
                       {m}
                     </span>

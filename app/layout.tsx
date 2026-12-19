@@ -142,8 +142,8 @@ export default async function RootLayout({
     },
     currenciesAccepted: "EGP",
     paymentAccepted:
-      process.env.PAYMENT_MODE && process.env.PAYMENT_MODE !== "demo"
-        ? "Card, Wallet, Cash on delivery"
+      (process.env.PAYMENT_MODE || "demo").toLowerCase() === "paymob"
+        ? "Mobile wallet, Cash on delivery"
         : "Cash on delivery",
     hasMerchantReturnPolicy: {
       "@type": "MerchantReturnPolicy",

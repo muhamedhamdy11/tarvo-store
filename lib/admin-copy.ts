@@ -158,11 +158,11 @@ export const ADMIN_COPY = {
       cancelled: "Cancelled",
     },
     paymentLabels: {
-      card: "Card",
-      wallet: "Wallet",
+      card: "Card (older order)",
+      wallet: "Mobile wallet",
       cod: "Cash on delivery",
     },
-    deliveryLabels: { standard: "Standard", express: "Express" },
+    deliveryLabels: { standard: "Standard", express: "Express (older order)" },
     paymentStatusLabels: {
       demo: "Demo",
       pending: "Pending",
@@ -328,11 +328,11 @@ export const ADMIN_COPY = {
       cancelled: "تم الإلغاء",
     },
     paymentLabels: {
-      card: "كارت",
-      wallet: "محفظة",
-      cod: "عند الاستلام",
+      card: "كارت (طلب أقدم)",
+      wallet: "محفظة إلكترونية",
+      cod: "كاش عند الاستلام",
     },
-    deliveryLabels: { standard: "عادي", express: "سريع" },
+    deliveryLabels: { standard: "عادي", express: "سريع (طلب أقدم)" },
     paymentStatusLabels: {
       demo: "تجريبي",
       pending: "في الانتظار",

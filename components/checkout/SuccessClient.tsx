@@ -390,10 +390,12 @@ export function SuccessClient() {
                         ? t("checkout.codTab")
                         : snap.payment === "wallet"
                           ? t("checkout.wallet")
-                          : t("checkout.card")}
+                          : bi({ en: "Card (older order)", ar: "كارت (طلب أقدم)" })}
                     </span>
                     <span>
-                      {snap.delivery === "express" ? t("checkout.express") : t("checkout.standard")}
+                      {snap.delivery === "express"
+                        ? bi({ en: "Express delivery (older order)", ar: "توصيل سريع (طلب أقدم)" })
+                        : t("checkout.standard")}
                     </span>
                   </div>
                 </>

@@ -1,25 +1,25 @@
 export type FaqItem = { q: { en: string; ar: string }; a: { en: string; ar: string } };
 
 export function buildFaq(
-  fees: { shippingFlat: number; codFee: number; expressFee: number },
+  fees: { shippingFlat: number; codFee: number; exchangeFee: number },
   online = false
 ): FaqItem[] {
   const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
   const payExtra = online
     ? {
-        en: " Card and mobile wallet payments are also available at checkout.",
-        ar: " والدفع بالكارت والمحفظة متاح كمان في صفحة الدفع.",
+        en: " You can also pay by mobile wallet (Vodafone Cash, Orange Cash, Etisalat Cash or WE Pay) from the checkout page.",
+        ar: " وتقدر كمان تدفع بالمحفظة الإلكترونية (فودافون كاش، أورنج كاش، اتصالات كاش، أو WE Pay) من صفحة الدفع.",
       }
     : {
-        en: " Card and wallet payments are coming soon.",
-        ar: " والدفع بالكارت والمحفظة جاي قريب.",
+        en: " Mobile wallet payment is coming soon.",
+        ar: " والدفع بالمحفظة الإلكترونية جاي قريب.",
       };
   return [
   {
     q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },
     a: {
-      en: `Orders placed before 2pm Sunday to Thursday are packed the same day; Friday and Saturday orders leave on Sunday morning. Delivery takes 2–4 working days across Egypt, with next-day express in Cairo and Giza available at checkout for ${fees.expressFee} EGP.`,
-      ar: `الطلبات قبل ٢ الظهر من الأحد للخميس بتتجهّز في نفس اليوم، وطلبات الجمعة والسبت بتطلع صباح الأحد. التوصيل بياخد ٢–٤ أيام عمل لكل محافظات مصر، والتوصيل السريع بيوصلك تاني يوم في القاهرة والجيزة بـ${arNum(fees.expressFee)} ج.م من صفحة الدفع.`,
+      en: "Delivery takes 3–5 working days across Egypt, and 1–3 working days in Cairo and Giza. We start preparing your order on the first working day after you confirm it.",
+      ar: "التوصيل بياخد ٣–٥ أيام عمل لكل محافظات مصر، والقاهرة والجيزة ١–٣ أيام عمل. وبنبدأ نجهّز طلبك أول يوم عمل بعد ما تأكده.",
     },
   },
   {
@@ -32,8 +32,8 @@ export function buildFaq(
   {
     q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
-      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free (additional exchanges are ${fees.shippingFlat} EGP); refunds are sent within 7 days of us receiving the piece, at the latest.`,
-      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني (واللي بعده بـ${arNum(fees.shippingFlat)} ج.م)، وردّ المبلغ بيتم خلال ٧ أيام كحد أقصى من استلامنا القطعة.`,
+      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
+      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
     },
   },
   {
@@ -46,15 +46,15 @@ export function buildFaq(
   {
     q: { en: "Do you ship outside Egypt?", ar: "بتشحنوا بره مصر؟" },
     a: {
-      en: "Not yet. Drop 001 ships inside Egypt only. The GCC is next — join the list and you'll hear first.",
-      ar: "لسه. تشكيلة ٠٠١ بتتشحن داخل مصر بس. الخطوة الجاية دول الخليج — انضم للقائمة وتبقى أول واحد يعرف.",
+      en: "Not yet — we ship inside Egypt only for now. Join the list and you'll hear first if that changes.",
+      ar: "لسه — بنشحن داخل مصر بس دلوقتي. انضم للقائمة وتبقى أول واحد يعرف لو حصل تغيير.",
     },
   },
   {
     q: { en: "Can I change the size?", ar: "ينفع أغيّر المقاس؟" },
     a: {
-      en: `Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; additional exchanges are ${fees.shippingFlat} EGP.`,
-      ar: `أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ${arNum(fees.shippingFlat)} ج.م.`,
+      en: `Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP.`,
+      ar: `أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ${arNum(fees.exchangeFee)} ج.م.`,
     },
   },
   {

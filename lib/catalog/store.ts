@@ -471,7 +471,7 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   return {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
-    expressFee: sanitizeFee(o.expressFee, DEFAULT_SETTINGS.expressFee),
+    exchangeFee: sanitizeFee(o.exchangeFee, DEFAULT_SETTINGS.exchangeFee),
     ...(whatsappRaw.length >= 8 && whatsappRaw.length <= 15 ? { whatsapp: whatsappRaw } : {}),
     ...(instagramRaw && /^[A-Za-z0-9_.]{1,30}$/.test(instagramRaw) ? { instagram: instagramRaw } : {}),
     ...(facebookRaw && /^[A-Za-z0-9_.-]{1,100}$/.test(facebookRaw) ? { facebook: facebookRaw } : {}),

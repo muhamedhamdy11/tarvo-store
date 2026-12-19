@@ -99,7 +99,6 @@ export function ProductDetail({ product }: { product: Product }) {
   const { reviews: reviewAgg, settings } = useCatalogMeta();
   const whatsappUrl = resolveSocialLinks(settings).whatsappUrl;
   const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
-  const expressFee = settings?.expressFee ?? BRAND.expressFee;
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
@@ -227,7 +226,7 @@ export function ProductDetail({ product }: { product: Product }) {
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
   const [estimate, setEstimate] = useState(
-    lang === "ar" ? "٢–٤ أيام عمل" : "2–4 working days"
+    lang === "ar" ? "٣–٥ أيام عمل" : "3–5 working days"
   );
   useEffect(() => {
     setEstimate(deliveryEstimate("standard", "", lang).label);
@@ -641,8 +640,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن ${formatEGP(shippingFlat, lang)} — والتوصيل السريع ${formatEGP(expressFee, lang)} بدل العادي في القاهرة والجيزة.`
-                    : `Shipping ${formatEGP(shippingFlat, lang)} — express is ${formatEGP(expressFee, lang)} instead of standard, in Cairo & Giza.`}
+                    ? `الشحن ${formatEGP(shippingFlat, lang)} لكل محافظات مصر — القاهرة والجيزة خلال ١–٣ أيام عمل، وباقي المحافظات ٣–٥ أيام عمل.`
+                    : `Shipping ${formatEGP(shippingFlat, lang)} across Egypt — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 
                 <p className="max-w-lg text-[13.5px] leading-relaxed text-bone/60">

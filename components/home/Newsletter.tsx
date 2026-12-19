@@ -90,20 +90,24 @@ export function Newsletter() {
                 </div>
               ) : (
                 <form onSubmit={submit} noValidate>
+                  <label
+                    htmlFor="newsletter-email"
+                    className="mb-1 block text-[9.5px] tracking-[0.16em] text-ink/65 uppercase"
+                  >
+                    {t("home.newsPlaceholder")}
+                  </label>
                   <div className="relative border-b border-ink/30 focus-within:border-ink">
-                    <label htmlFor="newsletter-email" className="sr-only">
-                      {lang === "ar" ? "الإيميل" : "Email"}
-                    </label>
                     <input
                       id="newsletter-email"
                       type="email"
+                      dir="ltr"
                       value={email}
                       onChange={(e) => {
                         setEmail(e.target.value);
                         if (state === "error") setState("idle");
                       }}
-                      placeholder={t("home.newsPlaceholder")}
-                      className="w-full bg-transparent py-4 pe-16 text-[15px] text-ink placeholder:text-ink/60 focus:outline-none"
+                      placeholder="name@example.com"
+                      className="w-full bg-transparent py-4 ps-16 text-left text-[15px] text-ink placeholder:text-[#6f6a60] placeholder:opacity-100 focus:outline-none"
                       aria-invalid={state === "error"}
                       aria-describedby="newsletter-status"
                       disabled={state === "sending"}

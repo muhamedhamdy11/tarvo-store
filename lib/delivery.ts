@@ -20,12 +20,14 @@ export function deliveryEstimate(
   lang: "ar" | "en",
   base = new Date()
 ) {
+  // New orders are standard only: 1–3 working days in Cairo & Giza, 3–5
+  // elsewhere. "express" is kept for orders placed before the option was
+  // retired, so their tracking page still shows the window they were promised.
+  const cairo = isCairoGiza(governorate);
   const from =
-    delivery === "express" ? addWorkingDays(base, 1) : addWorkingDays(base, 2);
+    delivery === "express" ? addWorkingDays(base, 1) : addWorkingDays(base, cairo ? 1 : 3);
   const to =
-    delivery === "express"
-      ? addWorkingDays(base, isCairoGiza(governorate) ? 1 : 2)
-      : addWorkingDays(base, 4);
+    delivery === "express" ? addWorkingDays(base, 2) : addWorkingDays(base, cairo ? 3 : 5);
 
   const formatter = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
     weekday: "short",
