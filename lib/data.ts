@@ -251,7 +251,7 @@ export const PRODUCTS: Product[] = [
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1250,
     category: "tops",
-    gender: "men",
+    gender: "unisex",
     colors: [
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
       { name: { en: "Grey Melange", ar: "رمادي ميلانج" }, hex: "#b7b5b0" },
@@ -297,7 +297,7 @@ export const PRODUCTS: Product[] = [
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1100,
     category: "tops",
-    gender: "women",
+    gender: "unisex",
     colors: [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
@@ -343,7 +343,7 @@ export const PRODUCTS: Product[] = [
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 850,
     category: "tops",
-    gender: "women",
+    gender: "unisex",
     colors: [
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },
       { name: { en: "Grey Melange", ar: "رمادي ميلانج" }, hex: "#b7b5b0" },
@@ -389,7 +389,7 @@ export const PRODUCTS: Product[] = [
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 950,
     category: "bottoms",
-    gender: "men",
+    gender: "unisex",
     colors: [
       { name: { en: "Grey Melange", ar: "رمادي ميلانج" }, hex: "#b7b5b0" },
       { name: { en: "Black", ar: "أسود" }, hex: "#121214" },

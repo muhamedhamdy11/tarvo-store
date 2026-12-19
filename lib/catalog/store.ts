@@ -792,7 +792,7 @@ let localMutationChain: Promise<void> = Promise.resolve();
  * The key is versioned so a deployment that changes the catalog shape starts
  * from a fresh read instead of an older cached entry.
  */
-const getCatalogStateCached = unstable_cache(getCatalogStateUncached, ["catalog-state-v3"], {
+const getCatalogStateCached = unstable_cache(getCatalogStateUncached, ["catalog-state-v4"], {
   tags: ["catalog"],
 });
 
