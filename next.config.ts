@@ -32,6 +32,15 @@ const nextConfig: NextConfig = {
     ],
   },
   poweredByHeader: false,
+  // Old Collection 001 slugs stay reachable for shared links and search.
+  async redirects() {
+    return [
+      { source: "/product/the-heavy-hoodie", destination: "/product/oversized-hoodie", permanent: true },
+      { source: "/product/the-half-zip", destination: "/product/half-zip-sweatshirt", permanent: true },
+      { source: "/product/the-crewneck", destination: "/product/crewneck-sweatshirt", permanent: true },
+      { source: "/product/the-wide-sweatpant", destination: "/product/wide-leg-sweatpants", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
