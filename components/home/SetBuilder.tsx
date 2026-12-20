@@ -102,7 +102,7 @@ export function SetBuilder() {
                         : "border-bone/20 bg-ink text-bone/75"
                     }`}
                   >
-                    {i + 1}
+                    {localizedNumber(i + 1, lang)}
                   </span>
                 ))}
               </div>
@@ -197,7 +197,7 @@ export function SetBuilder() {
                           <ProductVisual product={p} showMeta={false} className="h-full w-full" />
                         ) : (
                           <div className="grid h-full w-full place-items-center bg-bone/[0.03] text-[14px] text-bone/55">
-                            0{slot + 1}
+                            {localizedNumber(slot + 1, lang)}
                           </div>
                         )}
                       </div>
@@ -231,7 +231,7 @@ export function SetBuilder() {
                         )}
                       </div>
                       <span className="num text-[11px] tabular-nums text-bone/75">
-                        {p ? formatEGP(p.price, lang) : "—"}
+                        {p ? formatEGP(p.price, lang) : ""}
                       </span>
                     </div>
                   );

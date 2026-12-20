@@ -41,6 +41,7 @@ export function Footer() {
         { label: t("footer.size"), href: "/size-guide" },
         { label: t("footer.faq"), href: "/faq" },
         { label: t("footer.contact"), href: socialLinks.whatsappUrl },
+        { label: "tarvo.eg@gmail.com", href: "mailto:tarvo.eg@gmail.com" },
       ],
     },
     {
@@ -95,7 +96,7 @@ export function Footer() {
                 <ul className="space-y-1">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.href.startsWith("http") || link.href.startsWith("tel:") ? (
+                      {link.href.startsWith("http") || link.href.startsWith("tel:") || link.href.startsWith("mailto:") ? (
                         <a
                           href={link.href}
                           target={link.href.startsWith("http") ? "_blank" : undefined}
