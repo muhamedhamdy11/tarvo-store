@@ -320,3 +320,26 @@ manifesto block on the home page.
 Tier 3 (after first sales): photo reviews, abandoned-cart follow-up,
 loyalty. Explicitly NOT planned (owner decisions): heavy 3D/animation,
 full redesign, blanket discounts, paid ads before visual consistency.
+
+## Wave 2 backlog (Dec 2026 — next improvements after the Tier 1 pass)
+Code-only now (free): shop colour filter (shared black/grey-melange/cream
+palette); live delivery-date estimate in the PDP trust line
+(deliveryEstimate instead of the static range); PDP "what's my size?"
+button opening TAVI pre-seeded into the size flow; reorder from the
+tracking page for delivered orders; wishlist to WhatsApp message; mobile
+sticky checkout bar (total + continue); popular-search chips in the search
+overlay; low-stock urgency badge when tracked stock is low (activates with
+owner stock data); lazy-load the TAVI widget (dynamic import) to cut
+initial JS; focus-trap audit for modal/drawer/search; admin customers page
+derived from orders (group by phone/email: orders, spend, last order) +
+product/colour sales breakdown in accounting; recently-viewed rail on the
+home page. Already present (do not rebuild): CompleteLook add-all,
+Standard manifesto section, PDP gallery priority, Arabic Kufi display type,
+hero fetchPriority.
+Needs owner data (already pending above): real photos, GSM/composition,
+per-product measurements, cost prices, per-variant stock.
+Needs owner free accounts/actions: Google Search Console, Sentry free-tier
+DSN, newsletter sink (Resend Audience or a webhook URL) to re-enable the
+signup form.
+Later (paid/decisions): WhatsApp Cloud API customer notifications, Paymob
+keys, photo reviews upload, loyalty rules, PWA offline, customer accounts.
