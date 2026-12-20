@@ -286,3 +286,37 @@ UGC wall (needs real customers/photos).
   CI workflow added (type-check + production build, no secrets).
   Remaining planned: broader ISR tuning if traffic demands it, and real
   product/cost/stock/legal data before launch.
+
+## Pending owner-supplied data (remembered — Dec 2026, owner to provide later)
+- Per-product cost price (costPrice) for profit accounting.
+- Real per-variant stock (colour × size quantities).
+- Garment measurements per product (chest/length/sleeve; waist/hip/inseam…)
+  + a how-to-measure photo; replaces the placeholder size chart.
+- Verified fabric specs from the supplier: composition %, GSM, care.
+- Real product photography per colour (front/back/side/on-model/fabric/logo
+  detail) — replaces placeholder imagery sitewide.
+- Legal business name + address for policies/footer.
+- Courier company + real rates/schedule (replaces placeholder delivery times).
+- Wallet account-holder name: CONFIRMED official "Mohamed Hmady" (Dec 2026).
+- Custom domain purchase + Resend verification (real customer email).
+- Paymob merchant documents/keys when online wallet launches.
+- Hoodie fit: approved design is Balanced Fit (renamed Dec 2026, slug
+  balanced-fit-hoodie, old slug redirects). Logo placement copy stays generic
+  until real photos land, then pin placement in copy + imagery together.
+- Gender filters: left as-is by owner decision — all pieces are unisex, so
+  showing them under Men and Women is correct until a gender-specific piece
+  exists.
+
+## Design/UX polish backlog (owner-requested wow pass — Dec 2026)
+Tier 1 (code-only, do next): colour dots + availability on product cards,
+quick-buy (size picker) from the card, shipping/arrival trust line under the
+PDP buy buttons, contextual TAVI (size help on PDP, complete-the-set in bag),
+unify Arabic display typeface for big headlines, lighten grain overlay on
+mobile, 44px touch targets, enable Vercel Speed Insights (free), LCP/image
+weights review, FAQ schema for the home FAQ section.
+Tier 2 (when real data/photos arrive): full per-colour galleries, per-product
+size tables, verified fabric/GSM specs, lifestyle hero imagery, brand
+manifesto block on the home page.
+Tier 3 (after first sales): photo reviews, abandoned-cart follow-up,
+loyalty. Explicitly NOT planned (owner decisions): heavy 3D/animation,
+full redesign, blanket discounts, paid ads before visual consistency.
