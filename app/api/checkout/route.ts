@@ -269,7 +269,10 @@ export async function POST(request: Request) {
   const afterDiscount = subtotal - discount;
   const fees = catalogState.settings;
   const standardShipping = fees.shippingFlat;
-  const deliveryFee = standardShipping;
+  const deliveryFee =
+    fees.freeShippingThreshold && subtotal >= fees.freeShippingThreshold
+      ? 0
+      : standardShipping;
   const codFee = payment === "cod" ? fees.codFee : 0;
   const total = Math.max(0, afterDiscount + deliveryFee + codFee);
 

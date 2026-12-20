@@ -13,6 +13,7 @@ const C = {
     feesTitle: "الشحن والرسوم",
     feesHint: "الأرقام دي هي اللي العميل بيدفعها فعليًا — الشحن، ورسوم الدفع عند الاستلام، وتكلفة أي استبدال بعد الأول (أول استبدال مجاني دايمًا). بتشتغل فورًا في السلة والدفع وTAVI والسياسات والأسئلة الشائعة.",
     shippingFlat: "الشحن العادي (ج.م)",
+    freeShippingThreshold: "شحن مجاني فوق (ج.م) — صفر للإلغاء",
     codFee: "رسوم الكاش عند الاستلام (ج.م)",
     exchangeFee: "تكلفة الاستبدال بعد الأول (ج.م)",
     feesInvalid: "اكتب أرقام صحيحة (٠ أو أكتر).",
@@ -99,6 +100,7 @@ const C = {
     feesTitle: "Shipping & fees",
     feesHint: "These are the exact amounts customers pay — shipping, the cash-on-delivery fee, and the fee for any exchange after the first (the first exchange is always free). They apply instantly in the bag, checkout, TAVI, policies and FAQ.",
     shippingFlat: "Standard shipping (EGP)",
+    freeShippingThreshold: "Free shipping over (EGP) — 0 to disable",
     codFee: "Cash-on-delivery fee (EGP)",
     exchangeFee: "Later exchange fee (EGP)",
     feesInvalid: "Enter valid numbers (0 or more).",
@@ -221,6 +223,7 @@ export function SettingsManager({
   const [current, setCurrent] = useState<StoreSettings>(initial);
   const [fees, setFees] = useState({
     shippingFlat: String(initial.shippingFlat),
+    freeShippingThreshold: String(initial.freeShippingThreshold ?? 2500),
     codFee: String(initial.codFee),
     exchangeFee: String(initial.exchangeFee),
   });
@@ -350,15 +353,17 @@ export function SettingsManager({
       return Number.isFinite(n) && n >= 0 && n <= 100000 ? Math.round(n) : null;
     };
     const shippingFlat = parse(fees.shippingFlat);
+    const freeShippingThreshold = parse(fees.freeShippingThreshold);
     const codFee = parse(fees.codFee);
     const exchangeFee = parse(fees.exchangeFee);
-    if (shippingFlat === null || codFee === null || exchangeFee === null) {
+    if (shippingFlat === null || freeShippingThreshold === null || codFee === null || exchangeFee === null) {
       setError(c.feesInvalid);
       return;
     }
     void save("fees", {
       ...current,
       shippingFlat,
+      ...(freeShippingThreshold > 0 ? { freeShippingThreshold } : { freeShippingThreshold: undefined }),
       codFee,
       exchangeFee,
       ...(paused ? { orderingPaused: true } : { orderingPaused: undefined }),
@@ -694,6 +699,7 @@ export function SettingsManager({
           {(
             [
               ["shippingFlat", c.shippingFlat],
+              ["freeShippingThreshold", c.freeShippingThreshold],
               ["codFee", c.codFee],
               ["exchangeFee", c.exchangeFee],
             ] as const

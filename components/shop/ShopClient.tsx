@@ -6,6 +6,7 @@ import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { localizedNumber } from "@/lib/format";
 import { ProductCard } from "../ProductCard";
+import { WaitlistForm } from "@/components/WaitlistForm";
 
 type Gender = "all" | "men" | "women" | "unisex";
 type Sort = "featured" | "newest" | "low" | "high";
@@ -189,12 +190,15 @@ export function ShopClient() {
         )}
 
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">
-          <p className="max-w-md text-[13px] leading-relaxed text-bone/70">
-            {bi({
-              en: "Drop 001 is a small, limited run. If your size sells out, leave your contact and we'll tell you if it's back.",
-              ar: "تشكيلة ٠٠١ دفعة صغيرة ومحدودة. لو مقاسك خلص، سيب بياناتك وهنقولك أول ما يرجع.",
-            })}
-          </p>
+          <div className="max-w-md">
+            <p className="text-[13px] leading-relaxed text-bone/70">
+              {bi({
+                en: "Drop 001 is a small, limited run. If your size sells out, leave your contact and we'll tell you if it's back.",
+                ar: "تشكيلة ٠٠١ دفعة صغيرة ومحدودة. لو مقاسك خلص، سيب بياناتك وهنقولك أول ما يرجع.",
+              })}
+            </p>
+            <WaitlistForm />
+          </div>
           <Link href="/#standard" className="link-line text-bone/70">
             {t("home.cta2")}
           </Link>

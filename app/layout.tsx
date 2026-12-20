@@ -66,15 +66,6 @@ export const metadata: Metadata = {
   },
   description:
     "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر.",
-  keywords: [
-    "TARVO",
-    "Egyptian fashion",
-    "minimal clothing Egypt",
-    "everyday essentials",
-    "Egyptian label",
-    "ملابس مصرية",
-    "مينيمال",
-  ],
   openGraph: {
     ...DEFAULT_OG,
     title: "TARVO — البس كل يوم",

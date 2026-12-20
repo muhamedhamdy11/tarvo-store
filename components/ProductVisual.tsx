@@ -1,7 +1,10 @@
+"use client";
+
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cx } from "@/lib/format";
 import type { Product } from "@/lib/data";
+import { useLang } from "@/lib/i18n";
 
 type ArtKey =
   | "overshirt"
@@ -159,6 +162,7 @@ export function ProductVisual({
   priority?: boolean;
   alt?: string;
 }) {
+  const { lang } = useLang();
   const tone = color || product.colors[0].hex;
   const dark = isDark(tone);
   const key = ART_BY_ID[product.id] || "tee";
@@ -182,7 +186,7 @@ export function ProductVisual({
         <>
           <Image
             src={src || product.image}
-            alt={alt || product.imageAlt.en}
+            alt={alt || (lang === "ar" ? product.imageAlt.ar : product.imageAlt.en) || product.imageAlt.en}
             fill
             priority={priority}
             sizes={sizes}

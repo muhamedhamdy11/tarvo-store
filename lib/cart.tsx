@@ -68,6 +68,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useContext(CatalogContext);
   const { promos = [], settings, promosReady } = useCatalogMeta();
   const shippingFlatFee = settings?.shippingFlat ?? BRAND.shippingFlat;
+  const freeShipThreshold = settings?.freeShippingThreshold ?? 0;
   const promoMap = useMemo(() => {
     const map: Record<string, PromoDef> = {};
     for (const p of promos) {
@@ -261,8 +262,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const shipping = useMemo(() => {
     if (subtotal === 0) return 0;
+    if (freeShipThreshold > 0 && subtotal >= freeShipThreshold) return 0;
     return shippingFlatFee;
-  }, [subtotal, shippingFlatFee]);
+  }, [subtotal, shippingFlatFee, freeShipThreshold]);
 
   const total = Math.max(0, subtotal - discount + shipping);
 

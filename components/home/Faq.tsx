@@ -7,6 +7,7 @@ import { manualWallet } from "@/lib/manual-wallet";
 import { buildFaq } from "@/lib/faq";
 import { jsonLdHtml } from "@/lib/seo";
 import { Accordion } from "../Accordion";
+import { WaitlistForm } from "@/components/WaitlistForm";
 
 export function Faq() {
   const { t, bi, lang } = useLang();
@@ -18,6 +19,7 @@ export function Faq() {
       : buildFaq(
           {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+            freeShippingThreshold: settings?.freeShippingThreshold ?? 0,
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },
@@ -70,6 +72,9 @@ export function Faq() {
             >
               {t("footer.whatsapp")}
             </a>
+            <div className="mt-8 max-w-sm">
+              <WaitlistForm tone="light" />
+            </div>
           </div>
 
           <div className="lg:col-span-8">

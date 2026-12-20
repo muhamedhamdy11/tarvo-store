@@ -4,6 +4,7 @@ import { getCatalogProducts } from "@/lib/catalog/store";
 import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { DEFAULT_OG, SITE_URL, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
+import { formatEGP } from "@/lib/format";
 
 export async function generateStaticParams() {
   const products = (await getCatalogProducts()).filter((p) => !p.hidden);
@@ -28,24 +29,9 @@ export async function generateMetadata({
     return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
   };
   const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
-  const genderAr =
-    product.gender === "men" ? "رجالي" : product.gender === "women" ? "نسائي" : "للجنسين";
-  const genderEn =
-    product.gender === "men" ? "Men" : product.gender === "women" ? "Women" : "Unisex";
-  const keywords = [
-    product.name.en,
-    product.name.ar,
-    `${product.name.en} for ${genderEn}`,
-    "TARVO",
-    "TARVO Egypt",
-    colors,
-    ...(product.category === "bottoms"
-      ? ["Wide-Leg Sweatpants", "Baggy Sweatpants", "بنطلون سويت واسع", "بنطلون رياضي واسع"]
-      : ["Fleece Sweatshirt", "Streetwear Egypt", "سويتشيرت فليس", "ملابس رجالي وحريمي"]),
-  ];
   const description = clip(
-    `${story} ${fabric} — دفع عند الاستلام، توصيل ١–٣ أيام عمل في القاهرة والجيزة و٣–٥ في باقي مصر، واستبدال خلال ١٤ يوم.`,
-    300
+    `${story} — ${formatEGP(product.price, "ar")}، بألوان ${colors}. دفع عند الاستلام واستبدال خلال ١٤ يوم.`,
+    155
   );
   const url = `/product/${product.slug}`;
   return {
@@ -53,7 +39,6 @@ export async function generateMetadata({
       absolute: `${name} | TARVO Egypt`,
     },
     description,
-    keywords,
     alternates: { canonical: url },
     openGraph: {
       ...DEFAULT_OG,

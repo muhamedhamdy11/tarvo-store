@@ -34,6 +34,7 @@ export function CartDrawer() {
   const paused = settings?.orderingPaused === true;
   const socialLinks = resolveSocialLinks(settings);
   const codFee = settings?.codFee ?? BRAND.codFee;
+  const freeShipThreshold = settings?.freeShippingThreshold ?? 0;
   const { push } = useToast();
   const [promoError, setPromoError] = useState("");
   const panelRef = useRef<HTMLElement>(null);
@@ -371,6 +372,13 @@ export function CartDrawer() {
                   {totals.shipping === 0 ? t("common.free") : formatEGP(totals.shipping, lang)}
                 </span>
               </div>
+              {freeShipThreshold > 0 && totals.subtotal > 0 && totals.subtotal < freeShipThreshold && (
+                <p className="mt-1 text-[9.5px] text-sand">
+                  {lang === "ar"
+                    ? `باقي لك ${formatEGP(freeShipThreshold - totals.subtotal, lang)} للشحن المجاني`
+                    : `${formatEGP(freeShipThreshold - totals.subtotal, lang)} away from free shipping`}
+                </p>
+              )}
               <div className="mt-4 flex items-center justify-between border-t border-bone/10 pt-4">
                 <span className="text-[11px] tracking-[0.16em] uppercase">{t("common.total")}</span>
                 <span className="num text-[18px] tabular-nums">

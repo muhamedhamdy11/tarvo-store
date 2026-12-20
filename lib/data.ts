@@ -101,6 +101,8 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
 /** Dashboard-editable store settings (stored inside the catalog state). */
 export type StoreSettings = {
   shippingFlat: number;
+  /** Free standard shipping at/above this subtotal (EGP). Absent/0 disables. */
+  freeShippingThreshold?: number;
   codFee: number;
   /** Charged for a second exchange; the first one is always free. */
   exchangeFee: number;
@@ -170,6 +172,7 @@ export const DEFAULT_PROTECTION: ProtectionConfig = {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   shippingFlat: BRAND.shippingFlat,
+  freeShippingThreshold: 2500,
   codFee: BRAND.codFee,
   exchangeFee: BRAND.exchangeFee,
 };

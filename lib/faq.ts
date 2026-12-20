@@ -1,7 +1,7 @@
 export type FaqItem = { q: { en: string; ar: string }; a: { en: string; ar: string } };
 
 export function buildFaq(
-  fees: { shippingFlat: number; codFee: number; exchangeFee: number },
+  fees: { shippingFlat: number; codFee: number; exchangeFee: number; freeShippingThreshold?: number },
   online = false,
   manualWallet = false
 ): FaqItem[] {
@@ -29,17 +29,24 @@ export function buildFaq(
     },
   },
   {
+    q: { en: "How much is shipping?", ar: "الشحن بكام؟" },
+    a: {
+      en: `Shipping is ${fees.shippingFlat} EGP anywhere in Egypt${fees.freeShippingThreshold ? ` — and free on orders over ${fees.freeShippingThreshold} EGP` : ""}.`,
+      ar: `الشحن ${arNum(fees.shippingFlat)} ج.م لأي محافظة في مصر${fees.freeShippingThreshold ? ` — ومجاني لطلبات فوق ${arNum(fees.freeShippingThreshold)} ج.م` : ""}.`,
+    },
+  },
+  {
     q: { en: "How do I pick the right size?", ar: "أختار مقاسي إزاي؟" },
     a: {
-      en: "Every product page has a size guide with measurements in centimetres. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
-      ar: "كل صفحة منتج فيها دليل مقاسات بالسنتيمتر. بين مقاسين؟ خد الأكبر في الملابس الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
+      en: "Our size guide lists garment measurements in centimetres for tops and bottoms, and every product page links to it. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
+      ar: "فيه جدول مقاسات بالسنتيمتر للقطع العلوية والسفلية، وكل صفحة منتج فيها لينك للدليل. بين مقاسين؟ خد الأكبر في الملابس الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
     },
   },
   {
     q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
-      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
-      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
+      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Returning for a refund deducts the ${fees.shippingFlat} EGP return-shipping fee from the refund — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
+      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. ولو هترجع مقابل استرداد الفلوس، شحن الإرجاع (${arNum(fees.shippingFlat)} ج.م) بيتخصم من المبلغ المسترد — والقطع المعيبة على نفقتنا. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
     },
   },
   {
@@ -52,8 +59,8 @@ export function buildFaq(
   {
     q: { en: "Do you ship outside Egypt?", ar: "بتشحنوا بره مصر؟" },
     a: {
-      en: "Not yet — we ship inside Egypt only for now. Join the list and you'll hear first if that changes.",
-      ar: "لسه — بنشحن داخل مصر بس دلوقتي. انضم للقائمة وتبقى أول واحد يعرف لو حصل تغيير.",
+      en: "Not yet — we ship inside Egypt only for now. Leave your email or WhatsApp number on the waitlist form at the bottom of the shop page and you'll hear first if that changes.",
+      ar: "لسه — بنشحن داخل مصر بس دلوقتي. سيب إيميلك أو رقم واتساب في نموذج قائمة الانتظار تحت في صفحة المتجر، وتبقى أول واحد يعرف لو حصل تغيير.",
     },
   },
   {

@@ -473,10 +473,16 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   const lookImgs = cleanImgs(imgRaw.lookbook, 3);
   const walletNumber = normalizeWalletNumber(o.walletNumber);
   const walletName = typeof o.walletName === "string" ? o.walletName.trim().slice(0, 80) : "";
+  const freeShipRaw = Number(o.freeShippingThreshold);
+  const freeShippingThreshold =
+    Number.isFinite(freeShipRaw) && freeShipRaw > 0
+      ? Math.round(Math.min(freeShipRaw, 1000000))
+      : 0;
   return {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
     exchangeFee: sanitizeFee(o.exchangeFee, DEFAULT_SETTINGS.exchangeFee),
+    ...(freeShippingThreshold > 0 ? { freeShippingThreshold } : {}),
     ...(o.orderingPaused === true ? { orderingPaused: true } : {}),
     ...(walletNumber
       ? {

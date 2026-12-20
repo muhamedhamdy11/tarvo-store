@@ -25,29 +25,44 @@ export function Preloader() {
     }
 
     document.body.style.overflow = "hidden";
+    const start = performance.now();
+    let finished = false;
     let value = 0;
-    const tick = window.setInterval(() => {
-      value = Math.min(100, value + Math.random() * 16 + 8);
+    let tick = 0;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      window.clearInterval(tick);
+      setPct(100);
+      setPhase("exit");
+      window.setTimeout(() => {
+        try {
+          sessionStorage.setItem("tarvo_seen", "1");
+        } catch {
+          /* ignore */
+        }
+        document.body.style.overflow = "";
+        setPhase("done");
+      }, 420);
+    };
+    tick = window.setInterval(() => {
+      value = Math.min(100, value + Math.random() * 20 + 10);
       setPct(Math.round(value));
-      if (value >= 100) {
-        window.clearInterval(tick);
-        window.setTimeout(() => {
-          setPhase("exit");
-          window.setTimeout(() => {
-            try {
-              sessionStorage.setItem("tarvo_seen", "1");
-            } catch {
-              /* ignore */
-            }
-            document.body.style.overflow = "";
-            setPhase("done");
-          }, 500);
-        }, 150);
-      }
-    }, 70);
+    }, 60);
+    // Exit once the real page assets are ready (min display 550ms, hard cap
+    // 1.3s) so the intro never becomes the bottleneck for first paint.
+    const onLoad = () => {
+      const wait = Math.max(0, 550 - (performance.now() - start));
+      window.setTimeout(finish, wait);
+    };
+    if (document.readyState === "complete") onLoad();
+    else window.addEventListener("load", onLoad, { once: true });
+    const cap = window.setTimeout(finish, 1300);
 
     return () => {
       window.clearInterval(tick);
+      window.clearTimeout(cap);
+      window.removeEventListener("load", onLoad);
       document.body.style.overflow = "";
     };
   }, []);

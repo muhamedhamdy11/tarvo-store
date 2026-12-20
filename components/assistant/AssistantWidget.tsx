@@ -380,6 +380,7 @@ export function AssistantWidget() {
           categories,
           fees: {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
+            freeShippingThreshold: settings?.freeShippingThreshold ?? 0,
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },

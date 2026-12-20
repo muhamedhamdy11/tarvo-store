@@ -115,6 +115,11 @@ export function ProductDetail({ product }: { product: Product }) {
       ? `مرحبًا TARVO، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
       : `Hi TARVO, I have a question about ${bi(product.name)}${effectiveSize ? ` — size ${effectiveSize}` : ""}, colour ${bi(color.name)}. Is it available?`;
   const waAskUrl = `${whatsappUrl}?text=${encodeURIComponent(waAskText)}`;
+  const waOrderText =
+    lang === "ar"
+      ? `مرحبًا TARVO، عايز أطلب:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nاللون: ${bi(color.name)}\nالمقاس: ${effectiveSize ?? "لسه هحدده معاك"}\n${pageUrl}`
+      : `Hi TARVO, I'd like to order:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nColour: ${bi(color.name)}\nSize: ${effectiveSize ?? "to confirm with you"}\n${pageUrl}`;
+  const waOrderUrl = `${whatsappUrl}?text=${encodeURIComponent(waOrderText)}`;
   const copyProductLink = async () => {
     const url = pageUrl || `${window.location.origin}/product/${product.slug}`;
     try {
@@ -659,15 +664,47 @@ export function ProductDetail({ product }: { product: Product }) {
                       </p>
                     ) : null;
                   })()}
+                  {(() => {
+                    let totalTracked = 0;
+                    let trackedAny = false;
+                    for (const c of product.colors)
+                      for (const s of product.sizes) {
+                        if (product.soldOutSizes?.includes(s)) continue;
+                        const st = stockOf(c, s);
+                        if (st !== undefined) {
+                          trackedAny = true;
+                          totalTracked += st;
+                        }
+                      }
+                    return trackedAny && totalTracked > 0 ? (
+                      <p className="text-center text-[10.5px] text-bone/70">
+                        {lang === "ar"
+                          ? `دفعة ٠٠١ محدودة — باقي ${localizedNumber(totalTracked, lang)} قطعة من الدفعة دي`
+                          : `Drop 001 is a limited run — ${totalTracked} pieces left in this drop`}
+                      </p>
+                    ) : null;
+                  })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن ${formatEGP(shippingFlat, lang)} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
-                      : `Shipping ${formatEGP(shippingFlat, lang)} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
+                      ? `شحن ${formatEGP(shippingFlat, lang)}${settings?.freeShippingThreshold ? ` — مجاني لطلبات فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      : `Shipping ${formatEGP(shippingFlat, lang)}${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={waOrderUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-3.5 py-2 text-[10.5px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                      <path d="M5 8h14l-1.2 12H6.2L5 8Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                      <path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                    {lang === "ar" ? "اطلب على واتساب" : "Order on WhatsApp"}
+                  </a>
                   <a
                     href={waAskUrl}
                     target="_blank"
