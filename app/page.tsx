@@ -7,6 +7,7 @@ import { Collections } from "@/components/home/Collections";
 import { EditSection } from "@/components/home/EditSection";
 import { Lookbook } from "@/components/home/Lookbook";
 import { Standard } from "@/components/home/Standard";
+import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { SetBuilder } from "@/components/home/SetBuilder";
 // Newsletter is hidden until a delivery destination (Resend Audience or webhook)
 // is configured — re-enable this import and <Newsletter /> once it is ready.
@@ -29,6 +30,7 @@ export default function HomePage() {
       <Lookbook />
       <Standard />
       <SetBuilder />
+      <RecentlyViewed />
       <TrustStrip />
       <Faq />
     </>

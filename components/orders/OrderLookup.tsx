@@ -637,6 +637,17 @@ export function OrderLookup() {
                       </span>
                     </button>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      order.items.forEach((it) => add(it.id, it.size, it.color.en, it.qty));
+                      push(t("toast.added"));
+                      setOpen(true);
+                    }}
+                    className="btn btn-outline min-w-[170px]"
+                  >
+                    <span>{lang === "ar" ? "اطلب القطع دي تاني" : "Reorder these pieces"}</span>
+                  </button>
                   {order.items[0] && (
                     <Link
                       href={`/product/${order.items[0].slug}#reviews`}

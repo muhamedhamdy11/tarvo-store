@@ -23,7 +23,7 @@ import { ScrollProgress } from "@/components/ScrollProgress";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SocialStack } from "@/components/SocialStack";
-import { AssistantWidget } from "@/components/assistant/AssistantWidget";
+import { AssistantLazy } from "@/components/AssistantLazy";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
 const bodoni = Bodoni_Moda({
@@ -205,7 +205,7 @@ export default async function RootLayout({
           <Footer />
           <CartDrawer />
           <SocialStack />
-          <AssistantWidget />
+          <AssistantLazy />
           <ConsentAnalytics />
           <SpeedInsights />
         </Providers>

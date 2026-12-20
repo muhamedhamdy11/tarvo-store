@@ -38,6 +38,16 @@ export function ProductCard({
   const sizeSoldOutInColor = (size: string, color: Product["colors"][number]) =>
     product.soldOutSizes?.includes(size) || stockOf(color, size) === 0;
   const { push } = useToast();
+  const lowStock = (() => {
+    let min: number | null = null;
+    for (const c of product.colors)
+      for (const s of product.sizes) {
+        if (product.soldOutSizes?.includes(s)) continue;
+        const st = stockOf(c, s);
+        if (st !== undefined && st > 0) min = min === null ? st : Math.min(min, st);
+      }
+    return min !== null && min <= 3 ? min : null;
+  })();
   const [pickSize, setPickSize] = useState(false);
   const [selColor, setSelColor] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -203,6 +213,13 @@ export function ProductCard({
                 : lang === "ar"
                   ? "بعض المقاسات نفدت"
                   : "Some sizes sold out"}
+            </p>
+          )}
+          {lowStock && (
+            <p className="mt-1 text-[10px] font-medium text-sand">
+              {lang === "ar"
+                ? `باقي ${localizedNumber(lowStock, lang)} بس — اطلب بسرعة`
+                : `Only ${lowStock} left — order soon`}
             </p>
           )}
           {agg && agg.count > 0 && (

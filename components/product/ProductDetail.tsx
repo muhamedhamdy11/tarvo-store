@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND, type Product, colorPhotos, resolveSocialLinks, stockOf } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
@@ -83,6 +83,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [size, setSize] = useState("");
   const [qty, setQty] = useState(1);
   const [lightbox, setLightbox] = useState(false);
+  const lightboxRef = useRef<HTMLDivElement>(null);
   const [guide, setGuide] = useState(false);
   const [err, setErr] = useState(false);
   const [stockErr, setStockErr] = useState(false);
@@ -160,6 +161,23 @@ export function ProductDetail({ product }: { product: Product }) {
     if (!lightbox) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setLightbox(false);
+      if (e.key === "Tab" && lightboxRef.current) {
+        const focusable = Array.from(
+          lightboxRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null);
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKey);
     const prevOverflow = document.body.style.overflow;
@@ -323,6 +341,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
             {lightbox && (
               <div
+                ref={lightboxRef}
                 role="dialog"
                 aria-modal="true"
                 aria-label={lang === "ar" ? "عارض الصور" : "Image viewer"}
@@ -494,12 +513,31 @@ export function ProductDetail({ product }: { product: Product }) {
                       )}
                     </span>
                     {!oneSize && (
-                      <button
-                        onClick={() => setGuide(true)}
-                        className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/70 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
-                      >
-                        {t("product.sizeGuide")}
-                      </button>
+                      <span className="flex items-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const preset = lang === "ar" ? "مقاسي كام؟" : "What size am I?";
+                            try {
+                              window.sessionStorage.setItem("tarvo_tavi_preset", preset);
+                            } catch {
+                              /* storage unavailable */
+                            }
+                            window.dispatchEvent(
+                              new CustomEvent("tarvo:tavi-preset", { detail: { text: preset } })
+                            );
+                          }}
+                          className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-sand underline decoration-sand/40 underline-offset-4 transition hover:text-bone"
+                        >
+                          {lang === "ar" ? "اسأل TAVI عن مقاسك" : "Ask TAVI about your size"}
+                        </button>
+                        <button
+                          onClick={() => setGuide(true)}
+                          className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/70 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
+                        >
+                          {t("product.sizeGuide")}
+                        </button>
+                      </span>
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -611,10 +649,20 @@ export function ProductDetail({ product }: { product: Product }) {
                   <button onClick={doBuyNow} className="btn btn-outline w-full">
                     <span>{t("common.buyNow")}</span>
                   </button>
+                  {(() => {
+                    const st = stockOf(color, effectiveSize);
+                    return st !== undefined && st > 0 && st <= 3 ? (
+                      <p className="text-center text-[11px] font-medium text-sand">
+                        {lang === "ar"
+                          ? `باقي ${localizedNumber(st, lang)} بس من المقاس ده`
+                          : `Only ${st} left in this size`}
+                      </p>
+                    ) : null;
+                  })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن ${formatEGP(shippingFlat, lang)} · وصول ١–٣ أيام عمل في القاهرة والجيزة · استبدال خلال ١٤ يوم — أول استبدال مجاني`
-                      : `Shipping ${formatEGP(shippingFlat, lang)} · arrives in 1–3 working days in Cairo & Giza · 14-day exchanges — the first one is free`}
+                      ? `شحن ${formatEGP(shippingFlat, lang)} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      : `Shipping ${formatEGP(shippingFlat, lang)} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
                 )}

@@ -577,7 +577,7 @@ export function CheckoutClient() {
   }
 
   return (
-    <section className="pb-24 pt-[132px] md:pt-[148px]">
+    <section className="pb-36 pt-[132px] md:pt-[148px] lg:pb-24">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-bone/10 pb-6">
           <div>
@@ -1308,6 +1308,41 @@ export function CheckoutClient() {
               </a>
             </div>
           </aside>
+
+          {/* Mobile sticky action bar — total + primary action always visible */}
+          {items.length > 0 && (
+            <div
+              className="fixed inset-x-0 bottom-0 z-40 border-t border-bone/10 bg-ink/92 px-4 py-3 backdrop-blur-xl lg:hidden"
+              style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[9px] tracking-[0.16em] text-bone/70 uppercase">
+                    {t("common.total")}
+                  </p>
+                  <p className="num text-[15px] leading-tight tabular-nums">
+                    {formatEGP(grandTotal, lang)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => next()}
+                  disabled={placing}
+                  className="btn btn-bone min-h-11 min-w-[170px]"
+                >
+                  <span>
+                    {step === 3
+                      ? placing
+                        ? t("checkout.placing")
+                        : !onlineWallet || form.payment === "cod"
+                          ? t("checkout.pay")
+                          : t("checkout.continuePay")
+                      : t("common.continue")}
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
         </form>
       </div>
     </section>

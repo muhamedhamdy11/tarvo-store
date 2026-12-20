@@ -275,6 +275,41 @@ export function AssistantWidget() {
     }
   };
 
+  // External presets (e.g. the PDP "ask TAVI about your size" button):
+  // open the panel and send the preset question once.
+  function openWithPreset(preset: string) {
+    openPanel();
+    window.setTimeout(() => send(preset), 350);
+  }
+
+  useEffect(() => {
+    const consume = () => {
+      let preset: string | null = null;
+      try {
+        preset = window.sessionStorage.getItem("tarvo_tavi_preset");
+        if (preset) window.sessionStorage.removeItem("tarvo_tavi_preset");
+      } catch {
+        /* ignore */
+      }
+      if (preset) openWithPreset(preset);
+    };
+    const onPreset = (e: Event) => {
+      const text = (e as CustomEvent<{ text?: string }>).detail?.text;
+      if (text) {
+        try {
+          window.sessionStorage.setItem("tarvo_tavi_preset", text);
+        } catch {
+          /* ignore */
+        }
+      }
+      consume();
+    };
+    window.addEventListener("tarvo:tavi-preset", onPreset);
+    consume();
+    return () => window.removeEventListener("tarvo:tavi-preset", onPreset);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const send = (rawText: string) => {
     const text = rawText.trim();
     if (!text || typing) return;

@@ -99,6 +99,21 @@ async function buildReport(state: AccountingState, month: string | null) {
     .map((p) => ({ ...p, profit: round2(p.revenue - p.cogs) }))
     .sort((a, b) => b.profit - a.profit);
 
+  // Sales by colour (real orders only, same month window as profit above).
+  const byColorMap = new Map<string, { color: { en: string; ar: string }; qty: number; revenue: number }>();
+  for (const o of real) {
+    for (const item of o.items) {
+      const en = item.color?.en ?? "";
+      const ar = item.color?.ar ?? en;
+      const key = en || ar || "—";
+      const cur = byColorMap.get(key) ?? { color: { en, ar }, qty: 0, revenue: 0 };
+      cur.qty += item.qty;
+      cur.revenue = round2(cur.revenue + item.price * item.qty);
+      byColorMap.set(key, cur);
+    }
+  }
+  const salesByColor = [...byColorMap.values()].sort((a, b) => b.qty - a.qty);
+
   // Supplier payables + treasury balances.
   const payables = state.suppliers.map((s) => {
     const bought = state.purchases
@@ -184,6 +199,7 @@ async function buildReport(state: AccountingState, month: string | null) {
       })),
     },
     perProduct,
+    salesByColor,
     monthly,
     payables,
     balances,

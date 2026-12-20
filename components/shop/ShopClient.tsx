@@ -18,6 +18,15 @@ export function ShopClient() {
   const [gender, setGender] = useState<Gender>("all");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<Sort>("featured");
+  const [colour, setColour] = useState<string | null>(null);
+  const allColours = useMemo(() => {
+    const map = new Map<string, { en: string; ar: string; hex: string }>();
+    for (const p of products)
+      for (const c of p.colors)
+        if (!map.has(c.name.en))
+          map.set(c.name.en, { en: c.name.en, ar: c.name.ar, hex: c.hex });
+    return [...map.values()];
+  }, [products]);
 
   // Filter links (/shop?g=men&c=tops) are applied on the client so the shop
   // route itself stays static/ISR (no server-side searchParams read).
@@ -25,8 +34,10 @@ export function ShopClient() {
     const sp = new URLSearchParams(window.location.search);
     const g = sp.get("g");
     const c = sp.get("c");
+    const col = sp.get("color");
     if (g === "men" || g === "women" || g === "unisex") setGender(g);
     if (c && visibleCats.some((cat) => cat.key === c)) setCategory(c);
+    if (col && allColours.some((ac) => ac.en === col)) setColour(col);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -34,11 +45,12 @@ export function ShopClient() {
     let list = [...products];
     if (gender !== "all") list = list.filter((p) => p.gender === gender || p.gender === "unisex");
     if (category !== "all") list = list.filter((p) => p.category === category);
+    if (colour) list = list.filter((p) => p.colors.some((c) => c.name.en === colour));
     if (sort === "newest") list.reverse();
     if (sort === "low") list.sort((a, b) => a.price - b.price);
     if (sort === "high") list.sort((a, b) => b.price - a.price);
     return list;
-  }, [gender, category, sort, products]);
+  }, [gender, category, sort, colour, products]);
 
   const genderOptions: Array<{ key: Gender; label: string }> = [
     { key: "all", label: bi({ en: "All", ar: "الكل" }) },
@@ -105,6 +117,23 @@ export function ShopClient() {
                 {bi(c.label)}
               </button>
             ))}
+            {allColours.length > 1 && (
+              <>
+                <span className="mx-2 h-4 w-px shrink-0 bg-bone/15" />
+                {allColours.map((ac) => (
+                  <button
+                    key={ac.en}
+                    type="button"
+                    onClick={() => setColour((prev) => (prev === ac.en ? null : ac.en))}
+                    aria-pressed={colour === ac.en}
+                    aria-label={bi(ac)}
+                    title={bi(ac)}
+                    className={`h-6 w-6 shrink-0 rounded-full ring-1 ring-offset-2 ring-offset-ink transition ${colour === ac.en ? "ring-sand" : "ring-bone/25 hover:ring-bone/60"}`}
+                    style={{ background: ac.hex }}
+                  />
+                ))}
+              </>
+            )}
           </div>
 
           <div className="flex shrink-0 items-center gap-4">
@@ -141,6 +170,7 @@ export function ShopClient() {
               onClick={() => {
                 setGender("all");
                 setCategory("all");
+                setColour(null);
               }}
               className="btn btn-outline mt-7"
             >

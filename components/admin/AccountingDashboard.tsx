@@ -96,6 +96,8 @@ const C = {
     monthlyNote: "الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر ٢٠٠ إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
     missingCost: "منتجات بلا سعر تكلفة (الربح بتاعها ناقص) — املأ «سعر التكلفة» من الكتالوج:",
     perProduct: "الربح حسب المنتج",
+    byColor: "المبيعات حسب اللون",
+    colorCol: "اللون",
     product: "المنتج",
     soldQty: "المباع",
     prodRevenue: "الإيرادات",
@@ -200,6 +202,8 @@ const C = {
     monthlyNote: "Complaints, exchanges and returns come from the notifications feed (latest 200). Pick a month above for its standalone report.",
     missingCost: "Products without a cost price (their profit is incomplete) — fill in «Cost price» from the catalog:",
     perProduct: "Profit by product",
+    byColor: "Sales by colour",
+    colorCol: "Colour",
     product: "Product",
     soldQty: "Sold",
     prodRevenue: "Revenue",
@@ -248,6 +252,7 @@ type Report = {
     id: string; name: { en: string; ar: string }; qty: number;
     revenue: number; cogs: number; profit: number; costKnown: boolean;
   }>;
+  salesByColor?: Array<{ color: { en: string; ar: string }; qty: number; revenue: number }>;
   payables: Array<{ supplierId: string; name: string; payable: number }>;
   balances: Array<{ accountId: string; name: string; balance: number }>;
 };
@@ -301,6 +306,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
         profit: data.profit,
         monthly: data.monthly ?? null,
         perProduct: data.perProduct ?? [],
+        salesByColor: data.salesByColor ?? [],
         payables: data.payables ?? [],
         balances: data.balances ?? [],
       });
@@ -582,6 +588,32 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                   </tbody>
                 </table>
               </div>
+
+              {report.salesByColor && report.salesByColor.length > 0 && (
+                <>
+                  <h3 className="display mt-10 text-[20px]">{c.byColor}</h3>
+                  <div className="mt-4 overflow-x-auto rounded-[3px] border border-bone/12">
+                    <table className="w-full min-w-[480px] text-start text-[12px]">
+                      <thead>
+                        <tr className="border-b border-bone/10 bg-bone/[0.03] text-bone/70">
+                          <th className="px-4 py-3 font-medium">{c.colorCol}</th>
+                          <th className="px-4 py-3 font-medium">{c.soldQty}</th>
+                          <th className="px-4 py-3 font-medium">{c.prodRevenue}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {report.salesByColor.map((r) => (
+                          <tr key={r.color.en || r.color.ar} className="border-b border-bone/8">
+                            <td className="px-4 py-3">{bi(r.color)}</td>
+                            <td className="num px-4 py-3 tabular-nums">{r.qty}</td>
+                            <td className="num px-4 py-3 tabular-nums">{egp(r.revenue)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
