@@ -37,6 +37,17 @@
 - Order-edit for items is intentionally NOT allowed (financial integrity);
   customer contact/address/note editing exists in the admin order page.
 
+## 3a) Deferred by owner decision (Dec 2026): self-service cancellation/refund
+- Owner decided to postpone a fully self-service cancel/return/refund flow
+  (automatic cancellation or refund without the owner) until after the first
+  10 real orders, then decide based on actual customer need.
+- What stays live meanwhile: the customer exchange/return request form on
+  `/orders` (owner reviews and confirms every request from the dashboard);
+  policies and tracking page already explain the 14-day exchange/return
+  window. Do not remove or alter that flow.
+- Revisit trigger: when 10 real orders are delivered, check how many
+  cancellation/return requests came through WhatsApp or the request form.
+
 ## 4) Professional polish backlog (wow + repeat purchase) — prioritized
 Status (Dec 2026): wishlist, recently viewed, restock alerts, model-fit
 info, drop countdown, verified reviews + admin moderation, delivered care
