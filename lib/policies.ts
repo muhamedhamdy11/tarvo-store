@@ -112,8 +112,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Tracking your order", ar: "تتبّع طلبك" },
         body: [
           {
-            en: "When the courier collects your parcel, we email you a tracking link and every step is on the order tracking page. The courier will also call you before arriving.",
-            ar: "عند استلام المندوب للشحنة، هنبعتلك رابط تتبع على الإيميل، وتقدر كمان تتابع كل خطوة من صفحة تتبع الطلب. والمندوب هيتصل بيك قبل الوصول.",
+            en: "When the courier collects your parcel, you can follow every step on the order tracking page. The courier will also call you before arriving.",
+            ar: "أول ما المندوب يستلم الشحنة، تقدر تتابع كل خطوة من صفحة تتبع الطلب. والمندوب هيتصل بيك قبل الوصول.",
           },
         ],
       },
@@ -374,8 +374,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Changes & contact", ar: "التغييرات والتواصل" },
         body: [
           {
-            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you by email. Questions? Message us on WhatsApp at ${WHATSAPP_LABEL}.`,
-            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك بالبريد الإلكتروني. للأسئلة كلّمنا على واتساب على ${WHATSAPP_LABEL}.`,
+            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you on the site, by email or WhatsApp. Questions? Message us on WhatsApp at ${WHATSAPP_LABEL}.`,
+            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك على الموقع أو بالبريد الإلكتروني أو واتساب. للأسئلة كلّمنا على واتساب على ${WHATSAPP_LABEL}.`,
           },
         ],
       },
@@ -406,8 +406,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Orders & acceptance", ar: "الطلبات وقبولها" },
         body: [
           {
-            en: "An order is an offer to buy. We accept it when we send your confirmation email. Until then, we may decline an order — for example if a piece sells out, if the price was clearly wrong, or if we suspect fraud.",
-            ar: "الطلب هو عرض للشراء. ونقبله عند إرسال بريد التأكيد. وحتى ذلك الحين، يجوز لنا رفض أي طلب — على سبيل المثال إذا نفدت قطعة، أو كان السعر خاطئًا بوضوح، أو اشتبهنا في احتيال.",
+            en: "An order is an offer to buy. We accept it when your order is confirmed and you receive your order number. Until then, we may decline an order — for example if a piece sells out, if the price was clearly wrong, or if we suspect fraud.",
+            ar: "الطلب هو عرض للشراء. ونقبله لما يتم تأكيد طلبك وتوصلك رقم الطلب. وحتى ذلك الحين، يجوز لنا رفض أي طلب — على سبيل المثال إذا نفدت قطعة، أو كان السعر خاطئًا بوضوح، أو اشتبهنا في احتيال.",
           },
           {
             en: "If we decline after payment, we refund you in full.",

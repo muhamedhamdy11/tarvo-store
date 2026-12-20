@@ -852,8 +852,8 @@ export function CheckoutClient() {
                   <span className="dot-live mt-1.5" />
                   <p className="text-[11.5px] leading-relaxed text-bone/70">
                     {bi({
-                      en: "You'll get a tracking email as soon as the courier collects your order — and you can follow it anytime from the Track Order page.",
-                      ar: "هيوصلك إيميل برابط التتبع أول ما المندوب يستلم الطلب، وتقدر تتابع طلبك في أي وقت من صفحة «تابع طلبك».",
+                      en: "You can follow every step of your order anytime from the Track Order page.",
+                      ar: "تقدر تتابع كل خطوة في طلبك في أي وقت من صفحة «تابع طلبك».",
                     })}
                   </p>
                 </div>

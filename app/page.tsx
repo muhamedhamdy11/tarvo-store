@@ -7,7 +7,8 @@ import { EditSection } from "@/components/home/EditSection";
 import { Lookbook } from "@/components/home/Lookbook";
 import { Standard } from "@/components/home/Standard";
 import { SetBuilder } from "@/components/home/SetBuilder";
-import { Newsletter } from "@/components/home/Newsletter";
+// Newsletter is hidden until a delivery destination (Resend Audience or webhook)
+// is configured — re-enable this import and <Newsletter /> once it is ready.
 import { TrustStrip } from "@/components/home/TrustStrip";
 import { Faq } from "@/components/home/Faq";
 
@@ -23,7 +24,6 @@ export default function HomePage() {
       <Lookbook />
       <Standard />
       <SetBuilder />
-      <Newsletter />
       <TrustStrip />
       <Faq />
     </>
