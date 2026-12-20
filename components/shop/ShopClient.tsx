@@ -181,7 +181,7 @@ export function ShopClient() {
         ) : (
           <>
             <h2 className="sr-only">{bi({ en: "Collection", ar: "التشكيلة" })}</h2>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 md:gap-x-6 md:gap-y-16">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-2 md:gap-x-6 md:gap-y-16 lg:grid-cols-4">
             {filtered.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useLang } from "@/lib/i18n";
 import { Mark } from "./Logo";
 
 export function Preloader() {
+  const { lang } = useLang();
   const [phase, setPhase] = useState<"loading" | "exit" | "done">("loading");
   const [pct, setPct] = useState(0);
 
@@ -92,7 +94,7 @@ export function Preloader() {
             </span>
           </div>
           <p className="mt-3 text-[9px] tracking-[0.32em] text-bone/65 uppercase">
-            Wear your everyday
+            {lang === "ar" ? "البس كل يوم" : "Wear your everyday"}
           </p>
         </div>
 

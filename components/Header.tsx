@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
 import { useLang } from "@/lib/i18n";
-import { cx } from "@/lib/format";
+import { cx, formatEGP } from "@/lib/format";
 import { resolveSocialLinks } from "@/lib/data";
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { Logo, WordmarkBold } from "./Logo";
@@ -321,7 +321,11 @@ export function Header() {
                   ? lang === "ar"
                     ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
                     : "New orders are paused for now — back soon"
-                  : t("home.barShip")}
+                  : settings?.freeShippingThreshold
+                    ? lang === "ar"
+                      ? `شحن مجاني للطلبات فوق ${formatEGP(settings.freeShippingThreshold, lang)}`
+                      : `Free shipping over ${formatEGP(settings.freeShippingThreshold, lang)}`
+                    : t("home.barShip")}
               </span>
             </span>
             <span className="hidden items-center gap-2 md:flex">

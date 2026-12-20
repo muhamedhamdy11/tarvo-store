@@ -244,7 +244,7 @@ export function ProductDetail({ product }: { product: Product }) {
     router.push("/checkout");
   };
 
-  const variantPhotos = colorPhotos(product, colorIdx);
+  const variantPhotos = [...new Set(colorPhotos(product, colorIdx))];
   const variantSrc =
     variantPhotos[Math.min(photoIdx, variantPhotos.length - 1)] ??
     product.image;
