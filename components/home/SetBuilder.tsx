@@ -107,7 +107,9 @@ export function SetBuilder() {
                 ))}
               </div>
               <span className="text-[10px] tracking-[0.14em] text-bone/65 uppercase">
-                {picked.length} {t("home.setPicked")}
+                {lang === "ar"
+                  ? `اخترت ${localizedNumber(picked.length, lang)} من ٣`
+                  : `${picked.length} of 3 picked`}
               </span>
             </div>
           </div>
@@ -235,6 +237,21 @@ export function SetBuilder() {
                   );
                 })}
               </div>
+
+              {setRule && !ready && (
+                <p className="mt-3 text-[10px] leading-relaxed text-sand">
+                  {lang === "ar"
+                    ? `اختار ${localizedNumber(3 - picked.length, lang)} قطع كمان وخصم ${setDiscountLabel} بيتطبق تلقائي.`
+                    : `Pick ${3 - picked.length} more and the ${setDiscountLabel} discount applies automatically.`}
+                </p>
+              )}
+              {setRule && ready && (
+                <p className="mt-3 text-[10px] leading-relaxed text-sand">
+                  {lang === "ar"
+                    ? `✓ خصم ${setDiscountLabel} اتطبق على الطقم — هتلاقيه في السلة.`
+                    : `✓ The ${setDiscountLabel} discount is applied to the set in your bag.`}
+                </p>
+              )}
 
               <div className="mt-5 space-y-1.5 border-t border-bone/10 pt-4 text-[11px] text-bone/70">
                 <div className="flex justify-between">

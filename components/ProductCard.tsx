@@ -254,11 +254,14 @@ export function ProductCard({
           <span
             key={c.name.en}
             title={bi(c.name)}
-            className="h-2.5 w-2.5 rounded-full ring-1 ring-bone/25 ring-offset-2 ring-offset-ink"
+            className="h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-bone/25 ring-offset-2 ring-offset-ink"
             style={{ background: c.hex }}
           />
         ))}
-        <span className="ms-auto text-[9px] tracking-[0.18em] text-bone/55 uppercase">
+        <span className="min-w-0 flex-1 truncate text-[9px] tracking-[0.04em] text-bone/65">
+          {product.colors.map((c) => bi(c.name)).join(" · ")}
+        </span>
+        <span className="shrink-0 text-[9px] tracking-[0.18em] text-bone/55 uppercase">
           {product.gender === "women" ? bi({ en: "Women", ar: "نسائي" }) : product.gender === "men" ? bi({ en: "Men", ar: "رجالي" }) : bi({ en: "Unisex", ar: "للجنسين" })}
         </span>
       </div>
