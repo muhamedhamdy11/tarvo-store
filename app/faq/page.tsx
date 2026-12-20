@@ -5,6 +5,7 @@ import { getCatalogState } from "@/lib/catalog/store";
 import { BRAND, resolveSocialLinks } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
 import { paymobConfigured } from "@/lib/payments/paymob";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -33,6 +34,8 @@ export default async function FaqPage() {
           {
             shippingFlat: settings.shippingFlat ?? BRAND.shippingFlat,
             freeShippingThreshold: settings.freeShippingThreshold ?? 0,
+            shippingFrom: minZoneRate(settings),
+            shippingTo: maxZoneRate(settings),
             codFee: settings.codFee ?? BRAND.codFee,
             exchangeFee: settings.exchangeFee ?? BRAND.exchangeFee,
           },

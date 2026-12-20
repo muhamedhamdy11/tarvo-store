@@ -103,6 +103,10 @@ export type StoreSettings = {
   shippingFlat: number;
   /** Free standard shipping at/above this subtotal (EGP). Absent/0 disables. */
   freeShippingThreshold?: number;
+  /** Per-zone delivery rates (EGP) charged to the customer by governorate. */
+  shippingZones?: Partial<
+    Record<"cairoGiza" | "alexandria" | "deltaCanal" | "upperEgypt" | "remote", number>
+  >;
   codFee: number;
   /** Charged for a second exchange; the first one is always free. */
   exchangeFee: number;
@@ -173,6 +177,13 @@ export const DEFAULT_PROTECTION: ProtectionConfig = {
 export const DEFAULT_SETTINGS: StoreSettings = {
   shippingFlat: BRAND.shippingFlat,
   freeShippingThreshold: 2500,
+  shippingZones: {
+    cairoGiza: 76,
+    alexandria: 90,
+    deltaCanal: 90,
+    upperEgypt: 128,
+    remote: 192,
+  },
   codFee: BRAND.codFee,
   exchangeFee: BRAND.exchangeFee,
 };

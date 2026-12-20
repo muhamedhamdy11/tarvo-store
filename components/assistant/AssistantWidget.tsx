@@ -8,6 +8,7 @@ import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { BRAND, recommendedSize, type Product } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { cx, formatEGP } from "@/lib/format";
 import { Mark } from "@/components/Logo";
 import { track } from "@/lib/analytics";
@@ -381,6 +382,8 @@ export function AssistantWidget() {
           fees: {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
             freeShippingThreshold: settings?.freeShippingThreshold ?? 0,
+            shippingFrom: minZoneRate(settings),
+            shippingTo: maxZoneRate(settings),
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },

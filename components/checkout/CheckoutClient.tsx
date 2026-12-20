@@ -11,6 +11,7 @@ import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
 import { manualWallet } from "@/lib/manual-wallet";
+import { shippingForGovernorate } from "@/lib/shipping";
 import { isValidEgyptPhone, normalizePhone } from "@/lib/orders/phone";
 import {
   addRecentOrder,
@@ -151,7 +152,11 @@ export function CheckoutClient() {
     return () => window.clearTimeout(timer);
   }, [form.phone, form.email, items]);
 
-  const deliveryFee = totals.shipping;
+  const deliveryFee = shippingForGovernorate(
+    settings,
+    form.governorate,
+    totals.subtotal
+  );
   const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
   // Next tier of the multi-piece offer (e.g. SET15 at 3 pieces), only while
@@ -842,9 +847,21 @@ export function CheckoutClient() {
                     </span>
                   </span>
                   <span className="num text-[12px] tabular-nums text-bone/70">
-                    {totals.shipping === 0 ? t("common.free") : formatEGP(totals.shipping, lang)}
+                    {deliveryFee === 0 ? t("common.free") : formatEGP(deliveryFee, lang)}
                   </span>
                 </div>
+
+                <p className="mt-2 text-[9.5px] leading-relaxed text-bone/65">
+                  {form.governorate
+                    ? bi({
+                        en: "Delivery fee by governorate (free over the threshold).",
+                        ar: "سعر التوصيل حسب المحافظة (ومجاني فوق حد الشحن المجاني).",
+                      })
+                    : bi({
+                        en: "Pick your governorate to see the exact delivery fee.",
+                        ar: "اختار محافظتك عشان يظهر سعر التوصيل بالظبط.",
+                      })}
+                </p>
 
                 <p className="mt-4 flex items-center justify-between gap-3 text-[10.5px] tracking-[0.06em] text-bone/65">
                   <span>{bi({ en: "Estimated arrival", ar: "الوصول المتوقع" })}</span>

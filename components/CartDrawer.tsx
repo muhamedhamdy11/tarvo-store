@@ -372,6 +372,11 @@ export function CartDrawer() {
                   {totals.shipping === 0 ? t("common.free") : formatEGP(totals.shipping, lang)}
                 </span>
               </div>
+              <p className="mt-1 text-[9px] text-bone/60">
+                {lang === "ar"
+                  ? "الشحن النهائي حسب المحافظة بيتحسب في صفحة الدفع."
+                  : "Final shipping by governorate is calculated at checkout."}
+              </p>
               {freeShipThreshold > 0 && totals.subtotal > 0 && totals.subtotal < freeShipThreshold && (
                 <p className="mt-1 text-[9.5px] text-sand">
                   {lang === "ar"

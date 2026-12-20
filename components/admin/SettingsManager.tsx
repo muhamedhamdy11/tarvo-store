@@ -7,6 +7,7 @@ import { buildFaq } from "@/lib/faq";
 import { STORE_DICTS } from "@/lib/i18n";
 import { manualWallet, normalizeWalletNumber } from "@/lib/manual-wallet";
 import { cx } from "@/lib/format";
+import { SHIPPING_ZONE_LABELS, SHIPPING_ZONE_ORDER } from "@/lib/shipping";
 
 const C = {
   ar: {
@@ -227,6 +228,11 @@ export function SettingsManager({
     codFee: String(initial.codFee),
     exchangeFee: String(initial.exchangeFee),
   });
+  const [zones, setZones] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      SHIPPING_ZONE_ORDER.map((z) => [z, String(initial.shippingZones?.[z] ?? "")])
+    )
+  );
   const [socials, setSocials] = useState({
     whatsapp: initial.whatsapp ?? "",
     instagram: initial.instagram ?? "",
@@ -356,6 +362,17 @@ export function SettingsManager({
     const freeShippingThreshold = parse(fees.freeShippingThreshold);
     const codFee = parse(fees.codFee);
     const exchangeFee = parse(fees.exchangeFee);
+    const shippingZones: Record<string, number> = {};
+    for (const z of SHIPPING_ZONE_ORDER) {
+      const raw = zones[z]?.trim();
+      if (!raw) continue;
+      const n = parse(raw);
+      if (n === null) {
+        setError(c.feesInvalid);
+        return;
+      }
+      shippingZones[z] = n;
+    }
     if (shippingFlat === null || freeShippingThreshold === null || codFee === null || exchangeFee === null) {
       setError(c.feesInvalid);
       return;
@@ -364,6 +381,7 @@ export function SettingsManager({
       ...current,
       shippingFlat,
       ...(freeShippingThreshold > 0 ? { freeShippingThreshold } : { freeShippingThreshold: undefined }),
+      ...(Object.keys(shippingZones).length ? { shippingZones } : { shippingZones: undefined }),
       codFee,
       exchangeFee,
       ...(paused ? { orderingPaused: true } : { orderingPaused: undefined }),
@@ -716,6 +734,32 @@ export function SettingsManager({
               />
             </label>
           ))}
+          <div className="sm:col-span-3">
+            <p className="field-label">
+              {lang === "ar" ? "الشحن حسب المنطقة (ج.م)" : "Shipping by zone (EGP)"}
+            </p>
+            <div className="mt-1 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {SHIPPING_ZONE_ORDER.map((z) => (
+                <label key={z} className="block">
+                  <span className="text-[10px] text-bone/70">{SHIPPING_ZONE_LABELS[z][lang]}</span>
+                  <input
+                    type="number"
+                    min={0}
+                    dir="ltr"
+                    value={zones[z] ?? ""}
+                    placeholder={String(initial.shippingFlat)}
+                    onChange={(e) => setZones((prev) => ({ ...prev, [z]: e.target.value }))}
+                    className="field num mt-1 text-left tabular-nums"
+                  />
+                </label>
+              ))}
+            </div>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-bone/60">
+              {lang === "ar"
+                ? "الشحن بيتحسب للعميل حسب محافظته من الجدول ده. فاضي = الشحن العادي. جدول Telegraph المرشح: القاهرة والجيزة ٧٦ · الإسكندرية ٩٠ · الدلتا والقناة ٩٠ · الصعيد ١٢٨ · نائية ١٩٢."
+                : "Customers are charged the zone rate for their governorate. Empty = the standard fee. Candidate Telegraph rates: Cairo & Giza 76 · Alexandria 90 · Delta & Canal 90 · Upper Egypt 128 · remote 192."}
+            </p>
+          </div>
           <label className="flex cursor-pointer items-start gap-2.5 sm:col-span-3">
             <input
               type="checkbox"

@@ -6,6 +6,7 @@ import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
 import { buildFaq } from "@/lib/faq";
 import { jsonLdHtml } from "@/lib/seo";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { Accordion } from "../Accordion";
 import { WaitlistForm } from "@/components/WaitlistForm";
 
@@ -20,6 +21,8 @@ export function Faq() {
           {
             shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
             freeShippingThreshold: settings?.freeShippingThreshold ?? 0,
+            shippingFrom: minZoneRate(settings),
+            shippingTo: maxZoneRate(settings),
             codFee: settings?.codFee ?? BRAND.codFee,
             exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           },

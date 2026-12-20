@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND, type Product, colorPhotos, resolveSocialLinks, stockOf } from "@/lib/data";
+import { minZoneRate } from "@/lib/shipping";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -101,6 +102,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const paused = settings?.orderingPaused === true;
   const whatsappUrl = resolveSocialLinks(settings).whatsappUrl;
   const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
+  const shippingFrom = minZoneRate(settings);
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
@@ -686,8 +688,8 @@ export function ProductDetail({ product }: { product: Product }) {
                   })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن ${formatEGP(shippingFlat, lang)}${settings?.freeShippingThreshold ? ` — مجاني لطلبات فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
-                      : `Shipping ${formatEGP(shippingFlat, lang)}${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
+                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      : `Shipping from ${formatEGP(shippingFrom, lang)} by governorate${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
                 )}

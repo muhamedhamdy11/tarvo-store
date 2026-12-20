@@ -478,11 +478,21 @@ export function sanitizeSettings(input: unknown): StoreSettings {
     Number.isFinite(freeShipRaw) && freeShipRaw > 0
       ? Math.round(Math.min(freeShipRaw, 1000000))
       : 0;
+  const zonesRaw =
+    o.shippingZones && typeof o.shippingZones === "object"
+      ? (o.shippingZones as Record<string, unknown>)
+      : {};
+  const shippingZones: StoreSettings["shippingZones"] = {};
+  for (const zone of ["cairoGiza", "alexandria", "deltaCanal", "upperEgypt", "remote"] as const) {
+    const n = Number(zonesRaw[zone]);
+    if (Number.isFinite(n) && n >= 0) shippingZones[zone] = Math.min(100000, Math.round(n));
+  }
   return {
     shippingFlat: sanitizeFee(o.shippingFlat, DEFAULT_SETTINGS.shippingFlat),
     codFee: sanitizeFee(o.codFee, DEFAULT_SETTINGS.codFee),
     exchangeFee: sanitizeFee(o.exchangeFee, DEFAULT_SETTINGS.exchangeFee),
     ...(freeShippingThreshold > 0 ? { freeShippingThreshold } : {}),
+    ...(Object.keys(shippingZones).length ? { shippingZones } : {}),
     ...(o.orderingPaused === true ? { orderingPaused: true } : {}),
     ...(walletNumber
       ? {

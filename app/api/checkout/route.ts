@@ -11,6 +11,7 @@ import { syncStockForStatus } from "@/lib/orders/stock";
 import { fireAutomationEvent, orderEventData } from "@/lib/automation/webhook";
 import { createPaymobPayment, paymobConfigured } from "@/lib/payments/paymob";
 import { manualWallet } from "@/lib/manual-wallet";
+import { shippingForGovernorate } from "@/lib/shipping";
 import type { Order, OrderItem } from "@/lib/orders/types";
 
 export const runtime = "nodejs";
@@ -268,7 +269,7 @@ export async function POST(request: Request) {
 
   const afterDiscount = subtotal - discount;
   const fees = catalogState.settings;
-  const standardShipping = fees.shippingFlat;
+  const standardShipping = shippingForGovernorate(fees, governorate, subtotal);
   const deliveryFee =
     fees.freeShippingThreshold && subtotal >= fees.freeShippingThreshold
       ? 0
