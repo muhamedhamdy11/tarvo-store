@@ -256,9 +256,7 @@ UGC wall (needs real customers/photos).
   cards/TAVI, and a TAVI conversation log with admin viewer (identifier
   turns never logged; needs the tavi_log table from schema.sql in
   production). Brain matching hardened during drills (Arabic ال-stripping +
-  substring overlap, price intent outranks fabric). Still
-  planned before launch: cache/ISR audit so PDPs and the shop stay fast under heavy
-  traffic, dependency audit, and CSP starting in report-only mode. Update
+  substring overlap, price intent outranks fabric). Update
   (Dec 2026): catalog reads are deduped per request (React cache), the
   sitemap includes /size-guide, production dependencies audit clean
   (patched sharp/tar + postcss override to 8.5.35 instead of a forced Next
@@ -266,17 +264,25 @@ UGC wall (needs real customers/photos).
   PDP edits from the dashboard were verified to reflect immediately. Cart
   drawer and PDP sticky bar use `inert` when closed (no focusable elements
   inside aria-hidden subtrees). Muted-text contrast floor raised sitewide
-  (bone/ink opacities 25–45% → 55–70%, same hues/hierarchy), taking the PDP
-  Lighthouse accessibility score to 100 with no layout or identity change.
+  (bone/paper opacities below 50% → 55–70%, same hues/hierarchy), taking the
+  PDP Lighthouse accessibility score to 100 with no layout or identity change.
   Mobile audit (Dec 2026): no horizontal overflow on key pages at narrow
   widths (wide tables scroll inside their containers); quantity stepper
-  buttons raised to 40px touch targets in PDP + cart drawer. Still
-  planned: broader cache/ISR tuning if traffic demands it. CSP itself
-  shipped report-only (Dec 2026) and was console-scanned clean across
-  home/PDP/shop/checkout/size-guide/admin; enforcing it is a later
-  deliberate step (needs 'unsafe-inline' for Next inline scripts). Report
-  sink shipped Dec 2026: /api/csp-report (rate-limited, deduped, sanitised
-  summaries to the audit log + studio bell) accepts both legacy and
-  Reporting-API formats; watch real reports before flipping to enforcing. All
-  prices, texts and seed data remain placeholders until the real products
-  land.
+  buttons raised to 40px touch targets in PDP + cart drawer.
+  Performance/ISR pass (Dec 2026): public routes no longer read cookies() on
+  the server, so home/shop/PDP/policies/FAQ/about/size-guide are static or
+  ISR (5-minute revalidate; admin catalog/review saves also purge their cache
+  tags). Arabic is the static default and LangProvider applies the saved
+  EN/AR preference on the client. `/shop` filter params are read client-side.
+  SEO: canonicals + default OG image on public pages, FAQPage/BreadcrumbList
+  JSON-LD, `/cart` noindex. Promo codes are no longer serialised into page
+  HTML/RSC; the client loads active codes from `/api/promos` after hydration,
+  and all three seed codes were paused (Dec 2026 owner decision: live codes
+  were all 10% with no expiry/cap and SET15's name didn't match its value).
+  CSP is enforced (not report-only); legacy CSP bell notifications were
+  cleared via DELETE /api/admin/notifications?type=csp and CSP reports go to
+  the audit log only. TAVI free answers expanded (address change/cancel,
+  late delivery, complaints, policies, care, wallet number/account name).
+  CI workflow added (type-check + production build, no secrets).
+  Remaining planned: broader ISR tuning if traffic demands it, and real
+  product/cost/stock/legal data before launch.

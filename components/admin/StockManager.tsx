@@ -397,7 +397,7 @@ export function StockManager() {
                               <button
                                 type="button"
                                 onClick={() => setConfirmRemove(`${p.id}:${ci}`)}
-                                className="ms-auto text-[10px] tracking-[0.08em] text-bone/45 uppercase underline underline-offset-4 transition hover:text-[#e0a08c]"
+                                className="ms-auto text-[10px] tracking-[0.08em] text-bone/65 uppercase underline underline-offset-4 transition hover:text-[#e0a08c]"
                               >
                                 {c.removeColor}
                               </button>
@@ -422,12 +422,12 @@ export function StockManager() {
                                       className={cx(
                                         "text-[9px] tracking-[0.08em] uppercase",
                                         !tracked
-                                          ? "text-bone/45"
+                                          ? "text-bone/65"
                                           : qty === 0
                                             ? "text-[#e0a08c]"
                                             : qty <= 3
                                               ? "text-sand"
-                                              : "text-bone/50"
+                                              : "text-bone/70"
                                       )}
                                     >
                                       {!tracked ? c.untracked : qty === 0 ? c.soldOut : qty <= 3 ? c.low : c.qtyLabel}
@@ -577,7 +577,7 @@ export function StockManager() {
                     {notice[p.id] && (
                       <p className="mt-3 text-[11px] text-[#e0a08c]">{notice[p.id]}</p>
                     )}
-                    <p className="mt-3 text-[10.5px] leading-relaxed text-bone/45">{c.hint}</p>
+                    <p className="mt-3 text-[10.5px] leading-relaxed text-bone/65">{c.hint}</p>
 
                     <div className="mt-4 flex flex-wrap items-center gap-3">
                       <button

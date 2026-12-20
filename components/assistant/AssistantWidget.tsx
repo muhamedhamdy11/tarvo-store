@@ -46,7 +46,7 @@ export function AssistantWidget() {
   const { lang } = useLang();
   const pathname = usePathname();
   const products = useCatalog();
-  const { promos, categories, settings, payment } = useCatalogMeta();
+  const { promos = [], categories, settings, payment } = useCatalogMeta();
   const paused = settings?.orderingPaused === true;
   const { add, addMany } = useCart();
 
@@ -322,6 +322,8 @@ export function AssistantWidget() {
           },
           onlinePayments: payment?.onlineWallet === true,
           manualWallet: manualWallet(settings).active,
+          walletNumber: manualWallet(settings).number,
+          walletName: manualWallet(settings).name,
           orderingPaused: paused,
           whatsapp: settings?.whatsapp,
           prefs,

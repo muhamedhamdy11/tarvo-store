@@ -50,7 +50,7 @@ export default async function AdminTaviPage() {
       <section className="pb-24 pt-[120px]">
         <div className="wrap max-w-2xl">
           <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">{c0.configTitle}</h1>
-          <p className="mt-4 text-[13px] leading-relaxed text-bone/50">{c0.configCopy}</p>
+          <p className="mt-4 text-[13px] leading-relaxed text-bone/70">{c0.configCopy}</p>
         </div>
       </section>
     );
@@ -151,7 +151,7 @@ export default async function AdminTaviPage() {
                       )}
                       {e.assistant && (
                         <p className="max-w-[85%] rounded-[10px] border border-bone/10 bg-bone/[0.05] px-3 py-2 text-[12px] leading-relaxed text-bone/80">
-                          <span className="mb-0.5 block text-[9px] font-semibold uppercase tracking-[0.12em] text-bone/50">
+                          <span className="mb-0.5 block text-[9px] font-semibold uppercase tracking-[0.12em] text-bone/70">
                             {c.tavi}
                           </span>
                           {e.assistant}

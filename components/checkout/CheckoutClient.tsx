@@ -68,7 +68,7 @@ export function CheckoutClient() {
     hydrated,
     setOpen: setCartOpen,
   } = useCart();
-  const { settings, promos, payment } = useCatalogMeta();
+  const { settings, promos = [], payment } = useCatalogMeta();
   const manualInfo = manualWallet(settings);
   // Server-resolved availability: online Paymob wallet only when Paymob mode
   // is on with keys configured; otherwise the manual Etisalat Cash transfer
@@ -963,7 +963,7 @@ export function CheckoutClient() {
                 )}
 
                 {form.payment === "cod" && (
-                  <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/50">
+                  <p className="mt-6 rounded-[3px] border border-bone/12 bg-bone/[0.02] p-4 text-[11.5px] leading-relaxed text-bone/70">
                     {t("checkout.codCopy").replace("{fee}", formatEGP(codFee, lang))}
                   </p>
                 )}
@@ -974,7 +974,7 @@ export function CheckoutClient() {
                   </p>
                   <dl className="mt-3 space-y-1.5 text-[11px] leading-relaxed">
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-bone/45">
+                      <dt className="shrink-0 text-bone/70">
                         {t("checkout.first")} {t("checkout.last")}
                       </dt>
                       <dd className="truncate text-bone/80">
@@ -982,11 +982,11 @@ export function CheckoutClient() {
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-bone/45">{t("checkout.phone")}</dt>
+                      <dt className="shrink-0 text-bone/70">{t("checkout.phone")}</dt>
                       <dd dir="ltr" className="num text-bone/80">{form.phone}</dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-bone/45">{t("checkout.address")}</dt>
+                      <dt className="shrink-0 text-bone/70">{t("checkout.address")}</dt>
                       <dd className="text-end text-bone/80">
                         {form.address}
                         {form.city ? `، ${form.city}` : ""}
@@ -997,7 +997,7 @@ export function CheckoutClient() {
                       </dd>
                     </div>
                     <div className="flex justify-between gap-4">
-                      <dt className="shrink-0 text-bone/45">{bi({ en: "Payment", ar: "الدفع" })}</dt>
+                      <dt className="shrink-0 text-bone/70">{bi({ en: "Payment", ar: "الدفع" })}</dt>
                       <dd className="text-bone/80">
                         {form.payment === "cod"
                           ? t("checkout.codTab")
@@ -1035,7 +1035,7 @@ export function CheckoutClient() {
                       >
                         {t("footer.terms")}
                       </Link>
-                      <span className="mx-1.5 text-bone/20">·</span>
+                      <span className="mx-1.5 text-bone/65" aria-hidden>·</span>
                       <Link
                         href="/policies/returns"
                         className="text-bone/65 underline decoration-bone/20 underline-offset-3 transition hover:text-bone"
@@ -1058,7 +1058,7 @@ export function CheckoutClient() {
             {step === 3 && (
               <p className="mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-bone/60">
                 <span>{t("product.secure")}</span>
-                <span className="text-bone/15">·</span>
+                <span className="text-bone/65" aria-hidden>·</span>
                 <a
                   href={socialLinks.whatsappUrl}
                   target="_blank"
@@ -1072,11 +1072,11 @@ export function CheckoutClient() {
 
             <div className="mt-10 flex items-center justify-between gap-4 border-t border-bone/10 pt-6">
               {step > 1 ? (
-                <button type="button" onClick={() => goToStep(step - 1)} className="link-line text-bone/50">
+                <button type="button" onClick={() => goToStep(step - 1)} className="link-line text-bone/70">
                   {t("common.back")}
                 </button>
               ) : (
-                <Link href="/shop" className="link-line text-bone/50">
+                <Link href="/shop" className="link-line text-bone/70">
                   {t("cart.continue")}
                 </Link>
               )}
@@ -1147,7 +1147,7 @@ export function CheckoutClient() {
               <div className="border-t border-bone/10 py-3">
                 {promo ? (
                   <div className="flex items-center justify-between gap-3 text-[10.5px]">
-                    <span className="flex items-center gap-2 text-bone/50">
+                    <span className="flex items-center gap-2 text-bone/65">
                       <span className="rounded border border-sand/40 px-1.5 py-0.5 text-[9.5px] text-sand">{promo}</span>
                       {totals.promoError
                         ? promoErrorText(totals.promoError)
@@ -1207,7 +1207,7 @@ export function CheckoutClient() {
                   <p className="text-[9px] tracking-[0.14em] text-bone/55 uppercase">
                     {t("cart.notes")}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-bone/50">
+                  <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-bone/65">
                     {note}
                   </p>
                 </div>

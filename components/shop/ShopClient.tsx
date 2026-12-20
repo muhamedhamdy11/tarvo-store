@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
@@ -10,26 +10,25 @@ import { ProductCard } from "../ProductCard";
 type Gender = "all" | "men" | "women" | "unisex";
 type Sort = "featured" | "newest" | "low" | "high";
 
-export function ShopClient({
-  initialGender,
-  initialCategory,
-}: {
-  initialGender?: string;
-  initialCategory?: string;
-}) {
+export function ShopClient() {
   const { t, bi, lang } = useLang();
   const products = useCatalog();
   const { categories } = useCatalogMeta();
   const visibleCats = categories.filter((c) => !c.hidden && c.key !== "all");
-  const [gender, setGender] = useState<Gender>(
-    initialGender === "men" || initialGender === "women" || initialGender === "unisex"
-      ? initialGender
-      : "all"
-  );
-  const [category, setCategory] = useState(
-    visibleCats.some((c) => c.key === initialCategory) ? initialCategory! : "all"
-  );
+  const [gender, setGender] = useState<Gender>("all");
+  const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<Sort>("featured");
+
+  // Filter links (/shop?g=men&c=tops) are applied on the client so the shop
+  // route itself stays static/ISR (no server-side searchParams read).
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const g = sp.get("g");
+    const c = sp.get("c");
+    if (g === "men" || g === "women" || g === "unisex") setGender(g);
+    if (c && visibleCats.some((cat) => cat.key === c)) setCategory(c);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const filtered = useMemo(() => {
     let list = [...products];

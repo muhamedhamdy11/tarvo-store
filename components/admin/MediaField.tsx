@@ -133,7 +133,7 @@ export function MediaField({
           ) : (
             <span
               aria-hidden
-              className="grid h-full w-full place-items-center text-[18px] text-bone/20"
+              className="grid h-full w-full place-items-center text-[18px] text-bone/55"
             >
               +
             </span>

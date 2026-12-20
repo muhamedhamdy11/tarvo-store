@@ -671,7 +671,7 @@ export function SettlementsManager() {
                                 className="mt-0.5 h-3.5 w-3.5 accent-[#c9ad8b]"
                               />
                             ) : (
-                              <span className="text-bone/35">—</span>
+                              <span className="text-bone/55">—</span>
                             )}
                           </td>
                           <td className="px-3 py-2.5 align-top">

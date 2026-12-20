@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { DEFAULT_OG, SITE_URL, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const products = (await getCatalogProducts()).filter((p) => !p.hidden);
@@ -16,28 +16,22 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const store = await cookies();
-  const ar = store.get("tarvo_lang")?.value !== "en";
   const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
-  if (!product) return { title: "Not found" };
-  const pick = (bi: { ar: string; en: string }) =>
-    ar ? bi.ar || bi.en : bi.en || bi.ar;
-  const name = pick(product.name);
-  const story = pick(product.story);
-  const fabric = pick(product.fabric);
+  if (!product) return { title: "الصفحة غير موجودة" };
+  const name = product.name.ar || product.name.en;
+  const story = product.story.ar || product.story.en;
+  const fabric = product.fabric.ar || product.fabric.en;
   const clip = (s: string, max = 180) => {
     if (s.length <= max) return s;
     const cut = s.slice(0, max);
     const lastSpace = cut.lastIndexOf(" ");
     return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
   };
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo-store.vercel.app";
-  const colors = product.colors.map((c) => pick(c.name)).join(" / ");
-  const genderEn =
-    product.gender === "men" ? "Men" : product.gender === "women" ? "Women" : "Unisex";
+  const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
   const genderAr =
     product.gender === "men" ? "رجالي" : product.gender === "women" ? "نسائي" : "للجنسين";
+  const genderEn =
+    product.gender === "men" ? "Men" : product.gender === "women" ? "Women" : "Unisex";
   const keywords = [
     product.name.en,
     product.name.ar,
@@ -49,25 +43,30 @@ export async function generateMetadata({
       ? ["Wide-Leg Sweatpants", "Baggy Sweatpants", "بنطلون سويت واسع", "بنطلون رياضي واسع"]
       : ["Fleece Sweatshirt", "Streetwear Egypt", "سويتشيرت فليس", "ملابس رجالي وحريمي"]),
   ];
+  const description = clip(
+    `${story} ${fabric} — دفع عند الاستلام، توصيل ١–٣ أيام عمل في القاهرة والجيزة و٣–٥ في باقي مصر، واستبدال خلال ١٤ يوم.`,
+    300
+  );
+  const url = `/product/${product.slug}`;
   return {
     title: {
-      absolute: ar
-        ? `${name} | TARVO Egypt`
-        : `${name} for ${genderEn} | TARVO Egypt`,
+      absolute: `${name} | TARVO Egypt`,
     },
-    description: clip(
-      ar
-        ? `${story} ${fabric} — دفع عند الاستلام، توصيل ٣–٥ أيام عمل لكل محافظات مصر، واستبدال ١٤ يوم.`
-        : `${story} ${fabric} — cash on delivery, 3–5 working day delivery across Egypt, and 14-day exchanges.`,
-      300
-    ),
+    description,
     keywords,
-    alternates: { canonical: `${siteUrl}/product/${product.slug}` },
+    alternates: { canonical: url },
     openGraph: {
+      ...DEFAULT_OG,
       title: `${name} — TARVO`,
       description: clip(story),
       type: "website",
-      url: `${siteUrl}/product/${product.slug}`,
+      url,
+      images: [{ url: product.image, alt: product.imageAlt.ar || product.imageAlt.en || name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${name} — TARVO`,
+      description: clip(story),
       images: [product.image],
     },
   };
@@ -82,8 +81,7 @@ export default async function ProductPage({
   const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
   if (!product) notFound();
 
-  const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://tarvo-store.vercel.app";
+  const siteUrl = SITE_URL;
 
   const inStock = product.sizes.some(
     (s) =>
@@ -91,16 +89,17 @@ export default async function ProductPage({
       !product.colors.every((c) => stockOf(c, s) === 0)
   );
 
+  const name = product.name.ar || product.name.en;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: product.name.en,
-    description: product.story.en,
+    name,
+    description: product.story.ar || product.story.en,
     sku: product.id,
     category: product.category,
-    image: `${siteUrl}${product.image}`,
+    image: /^https?:\/\//.test(product.image) ? product.image : `${siteUrl}${product.image}`,
     brand: { "@type": "Brand", name: "TARVO" },
-    material: product.fabric.en,
+    material: product.fabric.ar || product.fabric.en,
     offers: {
       "@type": "Offer",
       priceCurrency: "EGP",
@@ -111,13 +110,22 @@ export default async function ProductPage({
       url: `${siteUrl}/product/${product.slug}`,
     },
   };
+  const breadcrumb = breadcrumbLd([
+    { name: "الرئيسية", path: "/" },
+    { name: "المتجر", path: "/shop" },
+    { name, path: `/product/${product.slug}` },
+  ]);
 
   return (
     <>
       <ProductDetail product={product} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
       />
     </>
   );

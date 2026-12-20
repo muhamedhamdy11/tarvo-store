@@ -14,7 +14,7 @@ export function SetBuilder() {
   const { addMany } = useCart();
   const { push } = useToast();
   const products = useCatalog();
-  const { promos } = useCatalogMeta();
+  const { promos = [] } = useCatalogMeta();
   const [picked, setPicked] = useState<string[]>([]);
   const [sizes, setSizes] = useState<Record<string, string>>({});
 
@@ -99,7 +99,7 @@ export function SetBuilder() {
                     className={`grid h-7 w-7 place-items-center rounded-full border text-[9px] transition ${
                       i < picked.length
                         ? "border-sand bg-sand text-ink"
-                        : "border-bone/20 bg-ink text-bone/60"
+                        : "border-bone/20 bg-ink text-bone/75"
                     }`}
                   >
                     {i + 1}
@@ -144,7 +144,7 @@ export function SetBuilder() {
                       {bi(p.subtitle)}
                     </span>
                   </span>
-                  <span className="num shrink-0 text-[12px] tabular-nums text-bone/60">
+                  <span className="num shrink-0 text-[12px] tabular-nums text-bone/75">
                     {formatEGP(p.price, lang)}
                   </span>
                   <span
@@ -160,7 +160,7 @@ export function SetBuilder() {
                 </button>
               );
             })}
-            <p className="mt-4 text-[10.5px] leading-relaxed text-bone/55">
+            <p className="mt-4 text-[10.5px] leading-relaxed text-bone/70">
               {lang === "ar"
                 ? "اختر مقاس كل قطعة من القائمة بجوارها."
                 : "Pick a size for each piece from its list."}
@@ -170,7 +170,7 @@ export function SetBuilder() {
           <div className="lg:sticky lg:top-24" data-reveal="right">
             <div className="border border-bone/12 bg-[#0c0c0f] p-5 md:p-7">
               <div className="flex items-center justify-between">
-                <h3 className="text-[10px] tracking-[0.2em] text-bone/50 uppercase">
+                <h3 className="text-[10px] tracking-[0.2em] text-bone/70 uppercase">
                   {t("home.setTitle").split("\n")[0]}
                 </h3>
                 {setRule && (
@@ -194,7 +194,7 @@ export function SetBuilder() {
                         {p ? (
                           <ProductVisual product={p} showMeta={false} className="h-full w-full" />
                         ) : (
-                          <div className="grid h-full w-full place-items-center bg-bone/[0.03] text-[14px] text-bone/20">
+                          <div className="grid h-full w-full place-items-center bg-bone/[0.03] text-[14px] text-bone/55">
                             0{slot + 1}
                           </div>
                         )}
@@ -208,7 +208,7 @@ export function SetBuilder() {
                               onChange={(e) =>
                                 setSizes((prev) => ({ ...prev, [p.id]: e.target.value }))
                               }
-                              className="mt-1 w-full bg-transparent text-[10px] text-bone/50 focus:outline-none"
+                              className="mt-1 w-full bg-transparent text-[10px] text-bone/75 focus:outline-none"
                               aria-label={t("common.size")}
                             >
                               {p.sizes.map((s) => (
@@ -225,10 +225,10 @@ export function SetBuilder() {
                             </select>
                           </>
                         ) : (
-                          <span className="text-[10.5px] text-bone/55">{t("home.setPick")}</span>
+                          <span className="text-[10.5px] text-bone/70">{t("home.setPick")}</span>
                         )}
                       </div>
-                      <span className="num text-[11px] tabular-nums text-bone/50">
+                      <span className="num text-[11px] tabular-nums text-bone/75">
                         {p ? formatEGP(p.price, lang) : "—"}
                       </span>
                     </div>
@@ -236,7 +236,7 @@ export function SetBuilder() {
                 })}
               </div>
 
-              <div className="mt-5 space-y-1.5 border-t border-bone/10 pt-4 text-[11px] text-bone/55">
+              <div className="mt-5 space-y-1.5 border-t border-bone/10 pt-4 text-[11px] text-bone/70">
                 <div className="flex justify-between">
                   <span>{t("common.subtotal")}</span>
                   <span className="num tabular-nums">{formatEGP(subtotal, lang)}</span>
@@ -247,7 +247,7 @@ export function SetBuilder() {
                     <span className="num tabular-nums">−{formatEGP(discount, lang)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[10px] text-bone/55">
+                <div className="flex justify-between text-[10px] text-bone/70">
                   <span>{t("common.shipping")}</span>
                   <span>{lang === "ar" ? "يُحسب عند الدفع" : "Calculated at checkout"}</span>
                 </div>

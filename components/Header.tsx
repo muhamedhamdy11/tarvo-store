@@ -224,7 +224,7 @@ function LangToggle({ className }: { className?: string }) {
           "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[10px] tracking-[0.12em] transition",
           lang === "en"
             ? "bg-bone text-ink"
-            : "text-bone/50 hover:text-bone"
+            : "text-bone/70 hover:text-bone"
         )}
       >
         EN
@@ -237,7 +237,7 @@ function LangToggle({ className }: { className?: string }) {
           "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[11px] transition",
           lang === "ar"
             ? "bg-bone text-ink"
-            : "text-bone/50 hover:text-bone"
+            : "text-bone/70 hover:text-bone"
         )}
       >
         ع

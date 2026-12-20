@@ -36,7 +36,7 @@ function Panel({
 
       <div className="absolute inset-x-0 top-0 z-10 flex items-start justify-between p-5 md:p-7">
         <span className="badge text-bone/80">{bi(item.kicker)}</span>
-        <span className="text-[9px] tracking-[0.22em] text-bone/50 uppercase">
+        <span className="text-[9px] tracking-[0.22em] text-bone/70 uppercase">
           {panelKey.toUpperCase()} — TARVO
         </span>
       </div>

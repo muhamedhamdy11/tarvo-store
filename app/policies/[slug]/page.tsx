@@ -1,5 +1,4 @@
 ﻿import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { PolicyView } from "@/components/policies/PolicyView";
 import {
@@ -9,6 +8,7 @@ import {
   type PolicySlug,
 } from "@/lib/policies";
 import { getCatalogState } from "@/lib/catalog/store";
+import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 async function resolvePolicy(slug: PolicySlug) {
   const state = await getCatalogState();
@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const policy = await resolvePolicy(slug as PolicySlug);
   if (!policy) return {};
 
-  const store = await cookies();
-  const lang = store.get("tarvo_lang")?.value === "en" ? "en" : "ar";
+  // Arabic is the static default locale; EN is applied client-side.
+  const lang = "ar" as const;
   const title = policy.title[lang].replace(/[.。]$/, "");
 
   return {
@@ -43,6 +43,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     description: policy.intro[lang],
     alternates: { canonical: `/policies/${policy.slug}` },
     openGraph: {
+      ...DEFAULT_OG,
       title: `TARVO — ${title}`,
       description: policy.intro[lang],
       url: `/policies/${policy.slug}`,
@@ -56,5 +57,20 @@ export default async function PolicyPage({ params }: Params) {
   const policy = await resolvePolicy(slug as PolicySlug);
   if (!policy) notFound();
 
-  return <PolicyView policy={policy} />;
+  const title = policy.title.ar.replace(/[.。]$/, "");
+  const breadcrumb = breadcrumbLd([
+    { name: "الرئيسية", path: "/" },
+    { name: "السياسات", path: "/policies" },
+    { name: title, path: `/policies/${policy.slug}` },
+  ]);
+
+  return (
+    <>
+      <PolicyView policy={policy} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumb) }}
+      />
+    </>
+  );
 }

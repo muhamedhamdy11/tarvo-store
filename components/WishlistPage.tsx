@@ -28,7 +28,7 @@ export function WishlistPage() {
 
         {items.length === 0 ? (
           <div className="mt-12 flex min-h-[260px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
-            <span className="font-brand text-[28px] text-bone/15">TARVO</span>
+            <span aria-hidden className="font-brand text-[28px] text-bone/30">TARVO</span>
             <p className="mt-4 max-w-[36ch] text-[12px] leading-relaxed text-bone/65">
               {t("wishlist.empty")}
             </p>

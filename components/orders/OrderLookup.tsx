@@ -52,7 +52,7 @@ const STATUS_LABELS: Record<StatusKey, string> = {
 export function OrderLookup() {
   const { t, lang, bi } = useLang();
   const products = useCatalog();
-  const { promos, settings } = useCatalogMeta();
+  const { promos = [], settings } = useCatalogMeta();
   const socialLinks = resolveSocialLinks(settings);
   const activePromo = (p: (typeof promos)[number]) =>
     p.active &&
@@ -309,7 +309,7 @@ export function OrderLookup() {
 
       <div className="mt-12 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
       <form onSubmit={submit} className="self-start">
-        <p className="max-w-md text-[13px] leading-relaxed text-bone/50">
+        <p className="max-w-md text-[13px] leading-relaxed text-bone/70">
           {t("track.copy")}
         </p>
 
@@ -437,8 +437,8 @@ export function OrderLookup() {
       <div>
         {!order ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
-            <span className="font-brand text-[28px] text-bone/15">TARVO</span>
-            <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/55">
+            <span aria-hidden className="font-brand text-[28px] text-bone/30">TARVO</span>
+            <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/70">
               {t("track.emptyOrder")}
             </p>
           </div>
@@ -1005,7 +1005,7 @@ export function OrderLookup() {
           >
             {t("footer.returns")}
           </Link>
-          <span className="mx-2 text-bone/15">·</span>
+          <span className="mx-2 text-bone/65" aria-hidden>·</span>
           <Link
             href="/policies/shipping"
             className="underline underline-offset-4 transition hover:text-bone"

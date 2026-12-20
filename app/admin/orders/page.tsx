@@ -43,7 +43,7 @@ export default async function AdminOrdersPage() {
           <h1 className="display mt-4 text-[clamp(2rem,5vw,3.2rem)]">
             {c.configTitle}
           </h1>
-          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-bone/50">
+          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-bone/70">
             {c.configCopy}
           </p>
           <pre className="mt-6 overflow-x-auto border border-bone/12 bg-[#0b0b0e] p-4 text-[11.5px] text-sand">

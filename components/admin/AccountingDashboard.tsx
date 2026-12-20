@@ -989,7 +989,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                           <td className="num px-4 py-3 tabular-nums">{e.date}</td>
                           <td className="px-4 py-3">{state.accounts.find((a) => a.id === e.accountId)?.name ?? "—"}</td>
                           <td className="px-4 py-3">{e.category}</td>
-                          <td className="px-4 py-3 text-bone/50">{e.note ?? ""}</td>
+                          <td className="px-4 py-3 text-bone/70">{e.note ?? ""}</td>
                           <td className={cx("num px-4 py-3 tabular-nums", e.direction === "in" ? "text-sand" : "text-[#e0a08c]")}>
                             {e.direction === "in" ? "+" : "−"}{egp(e.amount)}
                           </td>

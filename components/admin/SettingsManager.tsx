@@ -719,7 +719,7 @@ export function SettingsManager({
             />
             <span>
               <span className="block text-[11.5px] text-bone/85">{c.pauseLabel}</span>
-              <span className="mt-0.5 block text-[10px] leading-relaxed text-bone/50">{c.pauseHint}</span>
+              <span className="mt-0.5 block text-[10px] leading-relaxed text-bone/70">{c.pauseHint}</span>
             </span>
           </label>
         </div>
@@ -738,7 +738,7 @@ export function SettingsManager({
               placeholder="01112345678"
               className="field text-left"
             />
-            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">
               {c.walletNumberHint}
             </span>
           </label>
@@ -751,7 +751,7 @@ export function SettingsManager({
               placeholder="TARVO"
               className="field"
             />
-            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">
               {c.walletNameHint}
             </span>
           </label>
@@ -780,7 +780,7 @@ export function SettingsManager({
               placeholder="201104436579"
               className="field text-left"
             />
-            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.whatsappHint}</span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">{c.whatsappHint}</span>
           </label>
           <label className="block">
             <span className="field-label">{c.instagram}</span>
@@ -792,7 +792,7 @@ export function SettingsManager({
               placeholder="tarvo_eg"
               className="field text-left"
             />
-            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.instagramHint}</span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">{c.instagramHint}</span>
           </label>
           <label className="block">
             <span className="field-label">{c.facebook}</span>
@@ -804,7 +804,7 @@ export function SettingsManager({
               placeholder="61597059798"
               className="field text-left"
             />
-            <span className="mt-1 block text-[10px] leading-relaxed text-bone/50">{c.facebookHint}</span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">{c.facebookHint}</span>
           </label>
         </div>
       ))}
@@ -950,7 +950,7 @@ export function SettingsManager({
                               },
                             }))
                           }
-                          className="text-[10px] text-bone/50 underline underline-offset-4 transition hover:text-[#e0a08c]"
+                          className="text-[10px] text-bone/70 underline underline-offset-4 transition hover:text-[#e0a08c]"
                         >
                           {c.removeSection}
                         </button>
@@ -1058,7 +1058,7 @@ export function SettingsManager({
                 <button
                   type="button"
                   onClick={() => setFaqDraft((rows) => rows.filter((_, i) => i !== ri))}
-                  className="text-[10px] text-bone/50 underline underline-offset-4 transition hover:text-[#e0a08c]"
+                  className="text-[10px] text-bone/70 underline underline-offset-4 transition hover:text-[#e0a08c]"
                 >
                   {c.removeFaq}
                 </button>
@@ -1216,7 +1216,7 @@ export function SettingsManager({
               placeholder="https://…"
               className="field text-left"
             />
-            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/50">
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/70">
               {c.automationUrlHint}
             </span>
           </label>
@@ -1229,7 +1229,7 @@ export function SettingsManager({
               onChange={(e) => setAutomation((a) => ({ ...a, secret: e.target.value }))}
               className="field text-left"
             />
-            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/50">
+            <span className="mt-1 block text-[10.5px] leading-relaxed text-bone/70">
               {c.automationSecretHint}
             </span>
           </label>

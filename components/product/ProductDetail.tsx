@@ -402,7 +402,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
                 {bi(product.subtitle)} · {product.drop}
               </p>
-              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/45 uppercase">
+              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
                 SKU: {sku}
               </p>
 
@@ -496,7 +496,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     {!oneSize && (
                       <button
                         onClick={() => setGuide(true)}
-                        className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/50 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
+                        className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/70 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
                       >
                         {t("product.sizeGuide")}
                       </button>
@@ -680,14 +680,14 @@ export function ProductDetail({ product }: { product: Product }) {
               </div>
 
               <div className="mt-6 grid grid-cols-2 gap-4 border-y border-bone/10 py-4">
-                <div className="flex items-center gap-3 text-bone/50">
+                <div className="flex items-center gap-3 text-bone/65">
                   <TruckIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("checkout.standard")}</p>
                     <p className="text-[9.5px] text-bone/60">{t("checkout.standardTime")}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 text-bone/50">
+                <div className="flex items-center gap-3 text-bone/65">
                   <ReturnIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("footer.returns")}</p>
@@ -766,7 +766,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <div className="min-w-0">
                 <p className="text-[12px] font-medium text-sand">{t("common.added")}</p>
                 <p className="display mt-1 truncate text-[16px]">{bi(product.name)}</p>
-                <p className="mt-0.5 text-[11px] text-bone/50">
+                <p className="mt-0.5 text-[11px] text-bone/70">
                   {bi(color.name)} · {oneSize ? product.sizes[0] : size} · ×{qty} —{" "}
                   {formatEGP(product.price * qty, lang)}
                 </p>

@@ -13,7 +13,7 @@ const WELCOME_CODE = "FIRSTTIME";
 export function WelcomePromo() {
   const { t, lang } = useLang();
   const { promo, applyPromo } = useCart();
-  const { promos } = useCatalogMeta();
+  const { promos = [] } = useCatalogMeta();
   const { push } = useToast();
   const [dismissed, setDismissed] = useState<boolean | null>(null);
 
@@ -80,7 +80,7 @@ export function WelcomePromo() {
             type="button"
             onClick={close}
             aria-label={t("welcome.close")}
-            className="grid h-7 w-7 place-items-center rounded-full border border-bone/15 text-bone/50 transition hover:border-bone/40 hover:text-bone"
+            className="grid h-7 w-7 place-items-center rounded-full border border-bone/15 text-bone/70 transition hover:border-bone/40 hover:text-bone"
           >
             <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden>
               <path

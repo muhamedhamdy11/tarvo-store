@@ -1,19 +1,14 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { OrderLookup } from "@/components/orders/OrderLookup";
 import { ContactForm } from "@/components/orders/ContactForm";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const store = await cookies();
-  const ar = store.get("tarvo_lang")?.value !== "en";
-  return {
-    title: ar ? "تابع طلبك" : "Track your order",
-    description: ar
-      ? "تابع طلبك برقم الطلب ورقم الموبايل أو الإيميل اللي استخدمته وقت الشراء — أو من طلباتك على الجهاز ده."
-      : "Track your order with your order number and the mobile or email used at checkout — or from your orders on this device.",
-    robots: { index: false, follow: false },
-  };
-}
+export const metadata: Metadata = {
+  title: "تابع طلبك",
+  description:
+    "تابع طلبك برقم الطلب ورقم الموبايل أو الإيميل اللي استخدمته وقت الشراء — أو من طلباتك على الجهاز ده.",
+  alternates: { canonical: "/orders" },
+  robots: { index: false, follow: false },
+};
 
 export default function OrdersPage() {
   return (

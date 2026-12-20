@@ -119,7 +119,7 @@ export function Collections() {
                   <Arrow />
                 </span>
               </div>
-              <span className="num absolute bottom-4 end-4 text-[10px] tabular-nums tracking-[0.1em] text-paper/45 md:bottom-5 md:end-5">
+              <span className="num absolute bottom-4 end-4 text-[10px] tabular-nums tracking-[0.1em] text-paper/65 md:bottom-5 md:end-5">
                 0{index + 1}
               </span>
             </Link>
@@ -152,7 +152,7 @@ export function Collections() {
               <h3 className="font-sans text-[clamp(1.3rem,2vw,1.75rem)] font-bold leading-[1.04] tracking-[-0.025em]">
                 {t("collections.premiumTitle")}
               </h3>
-              <p className="mt-2.5 max-w-[28ch] text-[11px] leading-relaxed text-paper/50">
+              <p className="mt-2.5 max-w-[28ch] text-[11px] leading-relaxed text-paper/70">
                 {t("collections.premiumCopy")}
               </p>
             </div>

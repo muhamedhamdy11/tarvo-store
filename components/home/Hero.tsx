@@ -245,7 +245,7 @@ export function Hero() {
             <div className="wrap flex items-end justify-between gap-6 pb-28">
               <div className="flex items-center gap-4 text-paper">
                 <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
-                  0{slide + 1} <span className="text-paper/30">/ 0{SLIDES.length}</span>
+                  0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
                 </span>
                 <span className="hidden h-px w-12 bg-paper/25 sm:block" />
                 {arrows}
@@ -257,7 +257,7 @@ export function Hero() {
         {/* Mobile / tablet controls — centred between the floating docks */}
         <div className="wrap flex items-center justify-center gap-5 bg-ink py-3.5 text-paper lg:hidden">
           <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
-            0{slide + 1} <span className="text-paper/30">/ 0{SLIDES.length}</span>
+            0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
           </span>
           {arrows}
         </div>

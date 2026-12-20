@@ -279,7 +279,7 @@ export function CartDrawer() {
                           <p className="display truncate text-[12.5px] group-hover:text-sand">
                             {bi(product.name)}
                           </p>
-                          <p className="num mt-0.5 text-[9.5px] tabular-nums text-bone/60">
+                          <p className="num mt-0.5 text-[9.5px] tabular-nums text-bone/75">
                             {formatEGP(product.price, lang)}
                           </p>
                         </div>
@@ -380,10 +380,10 @@ export function CartDrawer() {
 
               <p className="mt-3 flex items-center justify-between gap-3 text-[9.5px] tracking-[0.08em] text-bone/60">
                 <span>{lang === "ar" ? "الوصول المتوقع" : "Estimated delivery"}</span>
-                <span className="text-bone/55">{estimate}</span>
+                <span className="text-bone/75">{estimate}</span>
               </p>
 
-              <p className="mt-1.5 text-[9.5px] leading-relaxed text-bone/50">
+              <p className="mt-1.5 text-[9.5px] leading-relaxed text-bone/70">
                 {bi({
                   en: `Cash-on-delivery fee ${formatEGP(codFee, lang)} is added at checkout.`,
                   ar: `رسوم الدفع عند الاستلام ${formatEGP(codFee, lang)} بتتضاف في الدفع.`,

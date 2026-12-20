@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { BRAND, DEFAULT_PROMOS, PRODUCTS, promoAmount, type Product, type PromoDef } from "./data";
+import { BRAND, promoAmount, type Product, type PromoDef } from "./data";
 import { CatalogContext, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "./analytics";
 
@@ -66,7 +66,7 @@ function promoExpired(p: PromoDef) {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useContext(CatalogContext);
-  const { promos, settings } = useCatalogMeta();
+  const { promos = [], settings, promosReady } = useCatalogMeta();
   const shippingFlatFee = settings?.shippingFlat ?? BRAND.shippingFlat;
   const promoMap = useMemo(() => {
     const map: Record<string, PromoDef> = {};
@@ -119,6 +119,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     localStorage.setItem(NOTE_KEY, note);
   }, [note, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated || !promosReady) return;
+    // Drop a saved code that is no longer active (paused/expired/removed) so
+    // it can't silently block checkout.
+    if (promo && !promoMap[promo]) {
+      setPromo("");
+      setPromoInput("");
+    }
+  }, [hydrated, promosReady, promo, promoMap]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -347,12 +357,4 @@ export function useCart() {
   return ctx;
 }
 
-export function validatePromo(code: string) {
-  return DEFAULT_PROMOS.some(
-    (p) => p.code === code.trim().toUpperCase() && p.active && !promoExpired(p)
-  );
-}
 
-export function productCount() {
-  return PRODUCTS.length;
-}

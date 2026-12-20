@@ -184,7 +184,7 @@ export function Reviews({ productId }: { productId: string }) {
       )}
 
       <form onSubmit={submit} className="mt-10 max-w-xl border border-bone/12 bg-[#0b0b0e] p-5 md:p-6">
-        <p className="text-[11px] tracking-[0.16em] text-bone/50 uppercase">
+        <p className="text-[11px] tracking-[0.16em] text-bone/70 uppercase">
           {t("reviews.write")}
         </p>
         <div className="mt-4 flex items-center gap-1.5" role="radiogroup" aria-label={t("reviews.rating")}>
@@ -233,7 +233,7 @@ export function Reviews({ productId }: { productId: string }) {
         <button
           type="button"
           onClick={() => setShowVerify((v) => !v)}
-          className="mt-2 inline-block py-1.5 text-[10.5px] text-bone/50 underline underline-offset-4 transition hover:text-bone"
+          className="mt-2 inline-block py-1.5 text-[10.5px] text-bone/70 underline underline-offset-4 transition hover:text-bone"
         >
           {t("reviews.verifyHint")}
         </button>

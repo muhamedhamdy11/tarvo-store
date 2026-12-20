@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
 import {
   Bodoni_Moda,
   Inter,
@@ -13,6 +12,7 @@ import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { paymobConfigured } from "@/lib/payments/paymob";
 import { manualWallet } from "@/lib/manual-wallet";
 import { listAllReviews } from "@/lib/reviews/store";
+import { DEFAULT_OG, DEFAULT_OG_IMAGE, SITE_URL, jsonLdHtml } from "@/lib/seo";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
@@ -52,49 +52,53 @@ const kufi = Noto_Kufi_Arabic({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
-  const store = await cookies();
-  const ar = store.get("tarvo_lang")?.value !== "en";
-  const tagline = ar ? "البس كل يوم" : "Wear Your Everyday";
-  return {
-    metadataBase: new URL(
-      process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app"
-    ),
-    title: {
-      default: `TARVO — ${tagline}`,
-      template: "%s — TARVO",
-    },
-    description: ar
-      ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر."
-      : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 in small runs, from Egypt.",
-    keywords: [
-      "TARVO",
-      "Egyptian fashion",
-      "minimal clothing Egypt",
-      "everyday essentials",
-      "Egyptian label",
-      "ملابس مصرية",
-      "مينيمال",
+/**
+ * Static Arabic metadata (default locale). The language toggle runs in the
+ * client (LangProvider) so public pages no longer read cookies() on the
+ * server and can be statically rendered / cached at the edge.
+ */
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "TARVO — البس كل يوم",
+    template: "%s — TARVO",
+  },
+  description:
+    "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر.",
+  keywords: [
+    "TARVO",
+    "Egyptian fashion",
+    "minimal clothing Egypt",
+    "everyday essentials",
+    "Egyptian label",
+    "ملابس مصرية",
+    "مينيمال",
+  ],
+  openGraph: {
+    ...DEFAULT_OG,
+    title: "TARVO — البس كل يوم",
+    description:
+      "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "TARVO — البس كل يوم",
+    description:
+      "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
+    images: [DEFAULT_OG_IMAGE.url],
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
+      { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    openGraph: {
-      title: `TARVO — ${tagline}`,
-      description: ar
-        ? "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر."
-        : "Modern essentials. Everyday confidence. Minimal by design. Drop 001 — from Egypt.",
-      type: "website",
-      locale: ar ? "ar_EG" : "en_US",
-      siteName: "TARVO",
-    },
-    twitter: { card: "summary_large_image" },
-    icons: {
-      icon: [
-        { url: "/favicon.ico", sizes: "any", type: "image/x-icon" },
-        { url: "/icon.svg", type: "image/svg+xml" },
-      ],
-      apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
-    },
-  };
-}
+    apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
+  },
+};
+
+/** Public pages revalidate at most every 5 minutes; admin saves also purge
+ * the catalog/reviews cache tags immediately. */
+export const revalidate = 300;
 
 export const viewport: Viewport = {
   themeColor: "#08080a",
@@ -108,9 +112,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const cookieStore = await cookies();
-  const lang = cookieStore.get("tarvo_lang")?.value === "en" ? "en" : "ar";
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app").replace(/\/$/, "");
+  // Static default: Arabic. EN visitors are switched client-side by
+  // LangProvider from the saved cookie/localStorage preference.
+  const lang = "ar";
+  const site = SITE_URL;
   const catalogState = await getCatalogState();
   const visibleCatalog = visibleProducts(catalogState.products);
   const allReviews = await listAllReviews().catch(() => []);
@@ -147,7 +152,7 @@ export default async function RootLayout({
     url: site,
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,
-    description: `Modern everyday essentials in small deliberate runs. Drop 001: ${visibleCatalog.length} ${visibleCatalog.length === 1 ? "piece" : "pieces"}.`,
+    description: `أساسيات عصرية للاستخدام اليومي بدفعات صغيرة. تشكيلة ٠٠١: ${visibleCatalog.length} قطع.`,
     sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl],
     address: {
       "@type": "PostalAddress",
@@ -174,17 +179,16 @@ export default async function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
         />
         <a href="#main" className="skip-link">
-          {lang === "ar" ? "تجاوز إلى المحتوى" : "Skip to content"}
+          تجاوز إلى المحتوى
         </a>
         <Providers
           initialLang={lang}
           initialProducts={visibleCatalog}
           initialMeta={{
             categories: catalogState.categories,
-            promos: catalogState.promos,
             reviews: reviewAgg,
             settings: catalogState.settings,
             payment: { onlineWallet },

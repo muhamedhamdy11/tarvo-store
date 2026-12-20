@@ -3,7 +3,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import {
   CATEGORIES,
-  DEFAULT_PROMOS,
   PRODUCTS,
   type CategoryDef,
   type Product,
@@ -20,7 +19,13 @@ export const CatalogContext = createContext<Product[]>(PRODUCTS);
 
 export type CatalogMeta = {
   categories: CategoryDef[];
-  promos: PromoDef[];
+  /**
+   * Active promo rules — loaded lazily from /api/promos after hydration so
+   * codes are not embedded in the static HTML / RSC payload.
+   */
+  promos?: PromoDef[];
+  /** True once the client has finished its /api/promos fetch. */
+  promosReady?: boolean;
   /** Approved-review aggregates per product id (count + average 1–5). */
   reviews?: Record<string, { count: number; avg: number }>;
   /** Dashboard store settings (fees, socials, text overrides) — resolved. */
@@ -31,7 +36,7 @@ export type CatalogMeta = {
 
 export const CatalogMetaContext = createContext<CatalogMeta>({
   categories: CATEGORIES,
-  promos: DEFAULT_PROMOS,
+  promos: [],
 });
 
 export function CatalogProvider({
@@ -47,7 +52,7 @@ export function CatalogProvider({
     <CatalogContext.Provider value={value}>
       <CatalogMetaContext.Provider
         value={
-          meta ?? { categories: CATEGORIES, promos: DEFAULT_PROMOS }
+          meta ?? { categories: CATEGORIES, promos: [] }
         }
       >
         {children}

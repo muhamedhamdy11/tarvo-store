@@ -26,7 +26,7 @@ export default async function AdminReviewsPage() {
       <section className="pb-24 pt-[120px]">
         <div className="wrap max-w-2xl">
           <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">{c.configTitle}</h1>
-          <p className="mt-4 text-[13px] leading-relaxed text-bone/50">{c.configCopy}</p>
+          <p className="mt-4 text-[13px] leading-relaxed text-bone/70">{c.configCopy}</p>
         </div>
       </section>
     );

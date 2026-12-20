@@ -45,6 +45,10 @@ export type AssistantCtx = {
   onlinePayments?: boolean;
   /** True when the dashboard's manual Etisalat Cash wallet is enabled. */
   manualWallet?: boolean;
+  /** Dashboard wallet number (normalised 01xxxxxxxxx) when manual wallet is live. */
+  walletNumber?: string;
+  /** Dashboard wallet display name (account holder) when set. */
+  walletName?: string;
   /** True when the owner paused new orders from the dashboard. */
   orderingPaused?: boolean;
   whatsapp?: string;
@@ -451,6 +455,65 @@ export function answerQuestion(
     };
   }
 
+  // ── Problems / complaints / suggestions ──────────────────────────────
+  if (has(q, "شكوي", "شكوى", "اقتراح", "عيب في الموقع", "الموقع فيه مشكله", "المتجر فيه مشكله", "complaint", "feedback", "suggestion", "something is broken", "website issue")) {
+    const waMsg = L(lang, "مرحبًا TARVO، عندي ملاحظة/مشكلة.", "Hi TARVO, I have an issue/feedback.");
+    return {
+      reply: {
+        text: L(
+          lang,
+          "آسفين إن حاجة مضايقتك — بنقرا كل الرسائل بنفسنا. ابعتلنا تفاصيل المشكلة على واتساب (أو من نموذج التواصل في صفحة تتبع الطلب) وهنرد عليك في نفس اليوم.",
+          "Sorry something wasn't right — we read every message ourselves. Send us the details on WhatsApp (or use the contact form on the order-tracking page) and we'll reply the same day."
+        ),
+        links: [
+          { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `https://wa.me/${ctx.whatsapp ?? BRAND.whatsapp}?text=${encodeURIComponent(waMsg)}` },
+          { label: L(lang, "صفحة تتبع الطلب والتواصل", "Track order & contact"), href: "/orders" },
+        ],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Change address / cancel or edit an order ─────────────────────────
+  if (has(q, "اغير العنوان", "تغيير العنوان", "عنوان الطلب", "اغير عنواني", "تعديل العنوان", "الغي الطلب", "الغاء الطلب", "الغي طلبي", "الغاء طلبي", "تعديل الطلب", "اغير طلبي", "cancel my order", "cancel order", "change my address", "change the address", "change address", "wrong address", "edit my order", "modify my order")) {
+    const waMsg = L(lang, "مرحبًا TARVO، محتاج أعدل/ألغي طلبي.", "Hi TARVO, I need to change/cancel my order.");
+    return {
+      reply: {
+        text: L(
+          lang,
+          "لو الطلب لسه ماتجهّزش، نقدر نعدّل العنوان أو الأوردر — ولو اتشحن، بنساعدك مع المندوب. ابعتلنا رقم الطلب (TRV-…) على واتساب بسرعة، وتقدر برضه تشوف حالة طلبك من صفحة التتبع.",
+          "If the order isn't packed yet we can update the address or cancel it — if it has already shipped, we'll help coordinate with the courier. WhatsApp us your order number (TRV-…) as soon as you can, and you can check its status on the tracking page."
+        ),
+        links: [
+          { label: L(lang, "كلمنا على واتساب", "Chat on WhatsApp"), href: `https://wa.me/${ctx.whatsapp ?? BRAND.whatsapp}?text=${encodeURIComponent(waMsg)}` },
+          { label: L(lang, "تتبع طلبك", "Track your order"), href: "/orders" },
+        ],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Late delivery / where is my parcel ───────────────────────────────
+  if (has(q, "متاخر", "تاخير", "لسه مجاش", "لسه موصلش", "اعدادي", "late", "delayed", "still not arrived", "hasn't arrived", "not received yet")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "حقك علينا لو التوصيل اتأخر. المدة المعتادة ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات. تقدر تشوف آخر حالة لطلبك من صفحة التتبع، ولو عدّت المدة دي كلمنا على واتساب برقم الطلب وهنحقق مع المندوب فورًا.",
+          "Sorry if delivery is running late. Normal delivery is 1–3 working days in Cairo & Giza and 3–5 working days elsewhere. Check your order's latest status on the tracking page, and if it's past that window WhatsApp us your order number and we'll chase the courier right away."
+        ),
+        links: [
+          { label: L(lang, "تتبع طلبك", "Track your order"), href: "/orders" },
+          whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp, lang === "ar" ? "مرحبًا TARVO، طلبي متأخر." : "Hi TARVO, my order is late."),
+        ],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
   // ── Shipping ──────────────────────────────────────────────────────────
   if (has(q, "شحن", "توصيل", "يوصل", "يصل", "امتى يوصل", "مدة التوصيل", "shipping", "delivery", "arrive", "how long")) {
     return {
@@ -487,7 +550,7 @@ export function answerQuestion(
   }
 
   // ── Payment ───────────────────────────────────────────────────────────
-  if (has(q, "ادفع", "الدفع", "كاش", "كارت", "محفظة", "عند الاستلام", "payment", "pay", "cod", "cash")) {
+  if (has(q, "ادفع", "الدفع", "كاش", "كارت", "محفظه", "محفظة", "فيزا", "انستاباي", "فودافون", "اورنج", "we pay", "عند الاستلام", "payment", "pay", "cod", "cash", "visa", "card", "wallet", "instapay")) {
     const walletAnswer = ctx.onlinePayments
       ? L(
           lang,
@@ -497,8 +560,8 @@ export function answerQuestion(
       : ctx.manualWallet
         ? L(
             lang,
-            "أو بتحويل يدوي على محفظة اتصالات كاش من صفحة الدفع — الطلب بيتأكد بعد ما نراجع التحويل. مفيش دفع بالكارت.",
-            "or by manual Etisalat Cash transfer from the checkout page — the order is confirmed once we verify the transfer. Cards aren't offered."
+            `أو بتحويل يدوي على محفظة اتصالات كاش${ctx.walletNumber ? ` (الرقم ${ctx.walletNumber}${ctx.walletName ? ` — ${ctx.walletName}` : ""})` : ""} من صفحة الدفع — تبعت صورة التحويل على واتساب مع رقم الأوردر، والطلب بيتأكد بعد ما نراجع التحويل. مفيش دفع بالكارت.`,
+            `or by manual Etisalat Cash transfer${ctx.walletNumber ? ` to ${ctx.walletNumber}${ctx.walletName ? ` (${ctx.walletName})` : ""}` : ""} from the checkout page — send the transfer screenshot on WhatsApp with your order number, and the order is confirmed once we verify the transfer. Cards aren't offered.`
           )
         : L(
             lang,
@@ -561,7 +624,7 @@ export function answerQuestion(
       nextState: { flow: "size_numbers" },
     };
   }
-  if (has(q, "دليل المقاسات", "جدول المقاسات", "قياسات", "size guide", "measurements")) {
+  if (has(q, "دليل المقاسات", "جدول المقاسات", "المقاسات", "مقاساتكم", "قياسات", "size guide", "measurements", "sizes")) {
     return {
       reply: {
         text: L(
@@ -570,6 +633,40 @@ export function answerQuestion(
           "Our size guide has garment measurements in cm — between sizes? Go up for outerwear, down for knits."
         ),
         links: [{ label: L(lang, "افتح دليل المقاسات", "Open size guide"), href: "/size-guide" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Policies / privacy / terms ───────────────────────────────────────
+  if (has(q, "سياسه الخصوصيه", "سياسه الاستبدال", "سياسه الاسترجاع", "الشروط والاحكام", "الشروط والأحكام", "سياسه الشحن", "سياساتكم", "privacy policy", "terms and conditions", "return policy", "shipping policy", "policies")) {
+    return {
+      reply: {
+        text: L(
+          lang,
+          "كل السياسات مكتوبة بكلام واضح في مكان واحد: الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع.",
+          "All our policies are written in plain language in one place: shipping & delivery, returns & exchanges, privacy & cookies, and terms of sale."
+        ),
+        links: [{ label: L(lang, "السياسات", "Policies"), href: "/policies" }],
+        suggestions: commonSuggestions(lang),
+      },
+      nextState: idle,
+    };
+  }
+
+  // ── Fabric care / washing ────────────────────────────────────────────
+  if (has(q, "اغسل", "الغسيل", "غسيل", "العنايه بالقطعه", "العناية بالقطعة", "عنايه", "wash", "washing", "laundry", "fabric care", "how to care", "care instructions")) {
+    const matched = productMatches(q, products, categories)[0];
+    const care = matched ? matched.care.ar || matched.care.en : "";
+    return {
+      reply: {
+        text: L(
+          lang,
+          `عناية بسيطة: اغسل بماء بارد أو دافئ خفيف (٣٠–٤٠ درجة)، اقلب القطعة على الضهر، متستخدمش كلور، وجفف في الظل — والقطعة هتفضل شكلها ومرونتها.${matched ? ` تعليمات ${matched.name.ar} بالتفصيل: ${care}` : " تفاصيل كل قطعة موجودة في صفحة المنتج."}`,
+          `Simple care: wash cold or lukewarm (30–40°C), inside out, no bleach, and dry in the shade — the piece keeps its shape and softness.${matched ? ` Full care for ${matched.name.en}: ${care}` : " Each product page lists its own details."}`
+        ),
+        links: matched ? [{ label: L(lang, `صفحة ${matched.name.ar}`, `View ${matched.name.en}`), href: `/product/${matched.slug}` }] : [{ label: L(lang, "شوف التشكيلة", "Shop the collection"), href: "/shop" }],
         suggestions: commonSuggestions(lang),
       },
       nextState: idle,

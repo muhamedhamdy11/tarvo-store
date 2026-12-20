@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { revalidateTag, unstable_cache } from "next/cache";
 
 /**
  * Product reviews. Same dual-backend pattern as the other stores
@@ -9,6 +10,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * (e.g. the table has not been created yet) we fall back to the file.
  * Reviews attached to a delivered order are verified + auto-approved;
  * others wait for admin moderation.
+ *
+ * Reads are cached under the "reviews" tag (one backend read per
+ * invalidation instead of one per pageview); every mutation revalidates the
+ * tag so public pages pick up changes on the next request.
  */
 
 export type Review = {
@@ -124,13 +129,18 @@ async function writeState(state: State): Promise<void> {
   await writeFileState(state);
 }
 
+const readStateCached = unstable_cache(readState, ["reviews-state-v1"], {
+  tags: ["reviews"],
+  revalidate: 300,
+});
+
 export async function listApprovedReviews(productId: string): Promise<Review[]> {
-  const state = await readState();
+  const state = await readStateCached();
   return state.items.filter((r) => r.productId === productId && r.approved);
 }
 
 export async function listAllReviews(): Promise<Review[]> {
-  const state = await readState();
+  const state = await readStateCached();
   return state.items;
 }
 
@@ -146,6 +156,7 @@ export async function addReview(
   state.items.unshift(review);
   state.items = state.items.slice(0, MAX_ITEMS);
   await writeState(state);
+  revalidateTag("reviews");
   return review;
 }
 
@@ -155,10 +166,12 @@ export async function setReviewApproved(id: string, approved: boolean) {
     r.id === id ? { ...r, approved } : r
   );
   await writeState(state);
+  revalidateTag("reviews");
 }
 
 export async function deleteReview(id: string) {
   const state = await readState();
   state.items = state.items.filter((r) => r.id !== id);
   await writeState(state);
+  revalidateTag("reviews");
 }

@@ -309,7 +309,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                             {section.points.map((point, j) => (
                               <li
                                 key={j}
-                                className="flex gap-3 text-[12.5px] leading-relaxed text-bone/50"
+                                className="flex gap-3 text-[12.5px] leading-relaxed text-bone/70"
                               >
                                 <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-sand/70" />
                                 <span>{bi(point)}</span>
@@ -379,7 +379,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                 </Link>
               </nav>
 
-              <div className="mt-10 flex items-center gap-3 text-[9.5px] uppercase tracking-[0.16em] text-bone/20">
+              <div className="mt-10 flex items-center gap-3 text-[9.5px] uppercase tracking-[0.16em] text-bone/55">
                 <Mark className="h-4 w-4 text-sand/35" hole={false} strokeWidth={2.6} />
                 {lang === "ar" ? "TARVO — مصر" : "TARVO — Egypt"}
               </div>

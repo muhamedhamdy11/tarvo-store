@@ -85,9 +85,9 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
   if (orders.length === 0) {
     return (
       <div className="mt-14 flex min-h-[240px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
-        <span className="font-brand text-[30px] text-bone/15">TARVO</span>
-        <p className="mt-4 text-[13px] text-bone/55">{l.empty}</p>
-        <p className="mt-1 text-[11px] text-bone/55">{l.emptyCopy}</p>
+        <span aria-hidden className="font-brand text-[30px] text-bone/30">TARVO</span>
+        <p className="mt-4 text-[13px] text-bone/70">{l.empty}</p>
+        <p className="mt-1 text-[11px] text-bone/70">{l.emptyCopy}</p>
       </div>
     );
   }

@@ -39,7 +39,7 @@ export default async function AdminOrderPage({
           <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">
             {c.configTitle}
           </h1>
-          <p className="mt-4 text-[13px] leading-relaxed text-bone/50">
+          <p className="mt-4 text-[13px] leading-relaxed text-bone/70">
             {c.configCopy}
           </p>
           <pre className="mt-6 overflow-x-auto border border-bone/12 bg-[#0b0b0e] p-4 text-[11.5px] text-sand">
@@ -303,7 +303,7 @@ export default async function AdminOrderPage({
               <p className="mt-3 text-[14px] text-bone/85">
                 {order.customer.first} {order.customer.last}
               </p>
-              <div className="mt-3 space-y-1.5 text-[11.5px] leading-relaxed text-bone/50">
+              <div className="mt-3 space-y-1.5 text-[11.5px] leading-relaxed text-bone/70">
                 <p>
                   <a
                     href={`mailto:${order.customer.email}`}

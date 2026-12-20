@@ -126,7 +126,7 @@ export function AdminSearch() {
         <div className="absolute start-0 top-full z-50 mt-2 max-h-[60vh] w-full min-w-[280px] overflow-y-auto rounded-[3px] border border-bone/15 bg-[#0d0d10] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
           {orders.length > 0 && (
             <div className="border-b border-bone/10 px-3 py-2">
-              <p className="mb-1.5 text-[9px] tracking-[0.16em] text-bone/50 uppercase">{c.orders}</p>
+              <p className="mb-1.5 text-[9px] tracking-[0.16em] text-bone/70 uppercase">{c.orders}</p>
               {orders.map((o) => (
                 <Link
                   key={o.id}
@@ -149,7 +149,7 @@ export function AdminSearch() {
           )}
           {products.length > 0 && (
             <div className="px-3 py-2">
-              <p className="mb-1.5 text-[9px] tracking-[0.16em] text-bone/50 uppercase">{c.products}</p>
+              <p className="mb-1.5 text-[9px] tracking-[0.16em] text-bone/70 uppercase">{c.products}</p>
               {products.map((p) => (
                 <Link
                   key={p.id}
@@ -160,7 +160,7 @@ export function AdminSearch() {
                   <span className="min-w-0 truncate text-bone/85">
                     {adminLang === "ar" ? p.nameAr : p.nameEn}
                     {p.hidden && (
-                      <span className="ms-2 rounded-full border border-bone/20 px-1.5 py-0.5 text-[8.5px] uppercase text-bone/50">
+                      <span className="ms-2 rounded-full border border-bone/20 px-1.5 py-0.5 text-[8.5px] uppercase text-bone/70">
                         {c.hidden}
                       </span>
                     )}

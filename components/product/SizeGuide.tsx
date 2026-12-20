@@ -111,7 +111,7 @@ export function SizeGuide({
           </button>
         </div>
 
-        <p className="mt-3 max-w-md text-[12.5px] leading-relaxed text-bone/50">
+        <p className="mt-3 max-w-md text-[12.5px] leading-relaxed text-bone/70">
           {t("size.copy")}
         </p>
 

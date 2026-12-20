@@ -406,7 +406,7 @@ export function OrderActions({
               <span>{resending ? c.resending : c.resend}</span>
             </button>
             {resendMessage && (
-              <p className="mt-2 text-[11px] text-bone/50">{resendMessage}</p>
+              <p className="mt-2 text-[11px] text-bone/70">{resendMessage}</p>
             )}
           </>
         ) : (

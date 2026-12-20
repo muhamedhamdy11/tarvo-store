@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { SizeGuidePageClient } from "./SizeGuidePageClient";
+import { DEFAULT_OG } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const store = await cookies();
-  const ar = store.get("tarvo_lang")?.value !== "en";
-  return {
-    title: ar ? "دليل المقاسات" : "Size guide",
-    description: ar
-      ? "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية."
-      : "TARVO size charts in centimetres for tops and bottoms.",
-  };
-}
+export const metadata: Metadata = {
+  title: "دليل المقاسات",
+  description: "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية.",
+  alternates: { canonical: "/size-guide" },
+  openGraph: {
+    ...DEFAULT_OG,
+    title: "TARVO — دليل المقاسات",
+    description: "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية.",
+    url: "/size-guide",
+  },
+};
 
 export default function SizeGuidePage() {
   return <SizeGuidePageClient />;

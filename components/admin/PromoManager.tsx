@@ -463,7 +463,7 @@ export function PromoManager({
                       type="button"
                       disabled={saving}
                       onClick={() => setConfirmCode(p.code)}
-                      className="rounded-full border border-bone/15 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/50 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
+                      className="rounded-full border border-bone/15 px-3.5 py-2 text-[9.5px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
                     >
                       {c.del}
                     </button>
@@ -548,7 +548,7 @@ export function PromoManager({
               setFormError("");
               setDraft({ ...draft, code: suggestCode(draft.value, rows) });
             }}
-            className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9px] tracking-[0.1em] text-bone/50 uppercase transition hover:border-bone hover:text-bone"
+            className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9px] tracking-[0.1em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
           >
             {c.suggest}
           </button>

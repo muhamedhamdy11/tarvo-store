@@ -122,7 +122,7 @@ export function BulkHandoff({
       <p className="text-[10px] tracking-[0.2em] text-sand uppercase">
         {c.handoffTitle}
       </p>
-      <p className="mt-2 max-w-3xl text-[11.5px] leading-relaxed text-bone/50">
+      <p className="mt-2 max-w-3xl text-[11.5px] leading-relaxed text-bone/70">
         {c.handoffHint}
       </p>
 

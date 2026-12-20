@@ -1,45 +1,45 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { RecentlyViewed } from "@/components/RecentlyViewed";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { localizedNumber } from "@/lib/format";
+import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const store = await cookies();
-  const ar = store.get("tarvo_lang")?.value !== "en";
   const state = await getCatalogState();
   const items = visibleProducts(state.products);
-  const names = items.map((p) => (ar ? p.name.ar : p.name.en)).filter(Boolean);
+  const names = items.map((p) => p.name.ar).filter(Boolean);
   const count = items.length;
   const description = count
-    ? ar
-      ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
-      : `Shop TARVO Drop 001 — ${count} ${count === 1 ? "piece" : "pieces"} in small deliberate runs: ${names.join(", ")}.`
-    : ar
-      ? "تسوّق تشكيلة TARVO — قطع بدفعات صغيرة."
-      : "Shop the TARVO collection — small-run pieces.";
+    ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
+    : "تسوّق تشكيلة TARVO — قطع بدفعات صغيرة.";
+  const title = "التشكيلة";
   return {
-    title: ar ? "التشكيلة" : "The drop",
+    title,
     description,
+    alternates: { canonical: "/shop" },
     openGraph: {
-      title: ar ? "TARVO — التشكيلة" : "TARVO — The drop",
+      ...DEFAULT_OG,
+      title: "TARVO — التشكيلة",
       description,
-      type: "website",
+      url: "/shop",
     },
   };
 }
 
-export default async function ShopPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ g?: string; c?: string }>;
-}) {
-  const sp = await searchParams;
+export default function ShopPage() {
+  const jsonLd = breadcrumbLd([
+    { name: "الرئيسية", path: "/" },
+    { name: "المتجر", path: "/shop" },
+  ]);
   return (
     <>
-      <ShopClient initialGender={sp.g} initialCategory={sp.c} />
+      <ShopClient />
       <RecentlyViewed />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
+      />
     </>
   );
 }

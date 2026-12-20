@@ -110,7 +110,7 @@ export function SearchOverlay({
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder={t("search.placeholder")}
-                className="w-full bg-transparent text-[clamp(1.5rem,4vw,2.6rem)] font-light text-bone placeholder:text-bone/20 focus:outline-none"
+                className="w-full bg-transparent text-[clamp(1.5rem,4vw,2.6rem)] font-light text-bone placeholder:text-bone/50 focus:outline-none"
                 aria-label={t("search.title")}
               />
               <kbd className="hidden shrink-0 rounded border border-bone/20 px-2 py-1 text-[9px] tracking-[0.2em] text-bone/65 uppercase md:block">
@@ -137,7 +137,7 @@ export function SearchOverlay({
                 </p>
               </div>
             ) : results.length === 0 ? (
-              <p className="mt-10 text-bone/50">{t("search.none")}</p>
+              <p className="mt-10 text-bone/70">{t("search.none")}</p>
             ) : (
               <ul className="mt-4">
                 {results.map((p, i) => (

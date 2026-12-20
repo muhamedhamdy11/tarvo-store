@@ -532,7 +532,7 @@ export function ProductEditor({
                           colorGalleries: (draft.colorGalleries ?? []).filter((_, xi) => xi !== i),
                         });
                       }}
-                      className="rounded-full border border-bone/20 px-3.5 py-2 text-[9px] tracking-[0.1em] text-bone/50 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c] disabled:opacity-25"
+                      className="rounded-full border border-bone/20 px-3.5 py-2 text-[9px] tracking-[0.1em] text-bone/70 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c] disabled:opacity-25"
                     >
                       ✕ {c.removeColor}
                     </button>
@@ -894,7 +894,7 @@ export function ProductEditor({
 
       {/* Advanced */}
       <details className="mt-7 rounded-[3px] border border-bone/12">
-        <summary className="cursor-pointer list-none px-4 py-3 text-[10px] tracking-[0.12em] text-bone/50 uppercase transition hover:text-bone">
+        <summary className="cursor-pointer list-none px-4 py-3 text-[10px] tracking-[0.12em] text-bone/70 uppercase transition hover:text-bone">
           {c.advance}
         </summary>
         <div className="border-t border-bone/10 p-4">

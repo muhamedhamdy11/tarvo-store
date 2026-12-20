@@ -515,9 +515,12 @@ export function promoAmount(rule: PromoDef, subtotal: number): number {
 }
 
 export const DEFAULT_PROMOS: PromoDef[] = [
-  { code: "FIRSTTIME", percent: 15, active: true },
-  { code: "TARVO10", percent: 10, active: true },
-  { code: "SET15", percent: 15, minItems: 3, active: true },
+  // Paused by owner decision (Dec 2026) — all three live codes were 10% with
+  // no expiry/usage cap (and SET15's name mismatched its 10% value). Kept in
+  // the seed but inactive so a reset never re-enables them unintentionally.
+  { code: "FIRSTTIME", percent: 15, active: false },
+  { code: "TARVO10", percent: 10, active: false },
+  { code: "SET15", percent: 15, minItems: 3, active: false },
 ];
 
 export function getProduct(slug: string) {

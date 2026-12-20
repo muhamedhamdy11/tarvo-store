@@ -103,7 +103,7 @@ export function ConsentAnalytics() {
           >
             {t("consent.title")}
           </p>
-          <p className="mt-0.5 line-clamp-1 text-[10.5px] leading-snug text-bone/50 sm:line-clamp-2 sm:text-[11px]">
+          <p className="mt-0.5 line-clamp-1 text-[10.5px] leading-snug text-bone/70 sm:line-clamp-2 sm:text-[11px]">
             {configured ? t("consent.copy") : t("consent.preview")}
           </p>
           {configured && (

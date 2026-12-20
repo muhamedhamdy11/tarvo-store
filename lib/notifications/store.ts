@@ -165,3 +165,20 @@ export async function markNotificationsRead(id?: string): Promise<void> {
   );
   await writeState(state);
 }
+
+/**
+ * Permanently remove notifications, optionally restricted to one `type`
+ * (e.g. legacy "csp" report notifications). Returns count removed.
+ */
+export async function clearNotifications(type?: string): Promise<number> {
+  const state = await readState();
+  const next = type
+    ? state.items.filter((it) => it.type !== type)
+    : [];
+  const removed = state.items.length - next.length;
+  if (removed > 0) {
+    state.items = next;
+    await writeState(state);
+  }
+  return removed;
+}

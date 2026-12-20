@@ -959,8 +959,32 @@ export function LangProvider({
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     document.cookie = `tarvo_lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    try {
+      localStorage.setItem("tarvo_lang", l);
+    } catch {
+      /* storage unavailable */
+    }
     document.documentElement.lang = l;
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+  }, []);
+
+  // Public pages are statically rendered with Arabic as the default, so the
+  // visitor's saved language preference is applied on the client after
+  // hydration (cookie shared with the server/admin, localStorage as backup).
+  useEffect(() => {
+    let saved: Lang | null = null;
+    try {
+      const match = document.cookie.match(/(?:^|;\s*)tarvo_lang=(en|ar)\b/);
+      if (match) saved = match[1] as Lang;
+      else {
+        const ls = localStorage.getItem("tarvo_lang");
+        if (ls === "en" || ls === "ar") saved = ls;
+      }
+    } catch {
+      /* storage unavailable */
+    }
+    if (saved && saved !== initial) setLangState(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

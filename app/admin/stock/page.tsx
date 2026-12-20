@@ -28,7 +28,7 @@ export default async function AdminStockPage() {
           <h1 className="display mt-4 text-[clamp(2rem,5vw,3.2rem)]">
             {lang === "ar" ? "لوحة التحكم مش مُهيّأة بعد" : "Dashboard not configured yet"}
           </h1>
-          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-bone/50">
+          <p className="mt-4 max-w-xl text-[13px] leading-relaxed text-bone/70">
             {lang === "ar"
               ? "أضف ADMIN_PASSWORD إلى متغيرات البيئة، وبعدها سجّل الدخول."
               : "Add ADMIN_PASSWORD to your environment variables, then sign in."}

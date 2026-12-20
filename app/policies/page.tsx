@@ -1,28 +1,19 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { PolicyIndex } from "@/components/policies/PolicyIndex";
+import { DEFAULT_OG } from "@/lib/seo";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const store = await cookies();
-  const lang = store.get("tarvo_lang")?.value === "en" ? "en" : "ar";
-  const ar = lang === "ar";
-
-  return {
-    title: ar ? "السياسات" : "Policies",
-    description: ar
-      ? "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في TARVO."
-      : "The fine print, made readable. Shipping and delivery, returns and exchanges, privacy and cookies, and the terms of sale for TARVO.",
-    alternates: { canonical: "/policies" },
-    openGraph: {
-      title: ar ? "TARVO — السياسات" : "TARVO — Policies",
-      description: ar
-        ? "الشحن، الاسترجاع، الخصوصية وشروط البيع — بكلام واضح."
-        : "Shipping, returns, privacy and terms of sale — written in plain language.",
-      url: "/policies",
-      type: "website",
-    },
-  };
-}
+export const metadata: Metadata = {
+  title: "السياسات",
+  description:
+    "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في TARVO.",
+  alternates: { canonical: "/policies" },
+  openGraph: {
+    ...DEFAULT_OG,
+    title: "TARVO — السياسات",
+    description: "الشحن، الاسترجاع، الخصوصية وشروط البيع — بكلام واضح.",
+    url: "/policies",
+  },
+};
 
 export default function PoliciesPage() {
   return <PolicyIndex />;

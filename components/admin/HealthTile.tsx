@@ -109,7 +109,7 @@ export function HealthTile() {
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {rows.map((r) => (
           <div key={r.label} className="rounded-[3px] border border-bone/10 px-3.5 py-3">
-            <p className="text-[9px] tracking-[0.16em] text-bone/50 uppercase">{r.label}</p>
+            <p className="text-[9px] tracking-[0.16em] text-bone/70 uppercase">{r.label}</p>
             <p className="mt-1.5 flex items-center gap-2 text-[12px] text-bone/85">
               <span
                 aria-hidden="true"
