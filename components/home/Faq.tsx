@@ -5,6 +5,7 @@ import { useCatalogMeta } from "@/lib/catalog/context";
 import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
 import { buildFaq } from "@/lib/faq";
+import { jsonLdHtml } from "@/lib/seo";
 import { Accordion } from "../Accordion";
 
 export function Faq() {
@@ -24,7 +25,18 @@ export function Faq() {
           manualWallet(settings).active
         );
 
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((item) => ({
+      "@type": "Question",
+      name: item.q[lang],
+      acceptedAnswer: { "@type": "Answer", text: item.a[lang] },
+    })),
+  };
+
   return (
+    <>
     <section id="faq" className="section-bone pb-24 md:pb-32">
       <div className="wrap">
         <div className="grid gap-12 border-t border-ink/15 pt-14 lg:grid-cols-12 lg:gap-16">
@@ -73,5 +85,10 @@ export function Faq() {
         </div>
       </div>
     </section>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqLd) }}
+    />
+    </>
   );
 }

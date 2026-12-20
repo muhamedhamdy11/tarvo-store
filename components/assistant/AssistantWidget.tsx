@@ -48,7 +48,8 @@ export function AssistantWidget() {
   const products = useCatalog();
   const { promos = [], categories, settings, payment } = useCatalogMeta();
   const paused = settings?.orderingPaused === true;
-  const { add, addMany } = useCart();
+  const { add, addMany, items: cartItems } = useCart();
+  const cartCount = cartItems.reduce((s, i) => s + i.line.qty, 0);
 
   const [open, setOpen] = useState(false);
   const [teaser, setTeaser] = useState(false);
@@ -243,7 +244,34 @@ export function AssistantWidget() {
     if (!seeded.current) {
       seeded.current = true;
       const g = greeting(lang);
-      setMessages([{ role: "assistant", text: g.text, suggestions: g.suggestions }]);
+      let text = g.text;
+      let suggestions = g.suggestions;
+      // Contextual opener: on a product page, lead with size/price help for
+      // that piece; with items in the bag, offer to complete the set.
+      const slug = pathname?.startsWith("/product/") ? pathname.split("/")[2] : null;
+      const ctxProduct = slug ? products.find((p) => p.slug === slug) : undefined;
+      if (ctxProduct) {
+        const name = lang === "ar" ? ctxProduct.name.ar : ctxProduct.name.en;
+        text =
+          lang === "ar"
+            ? `أهلًا بيك! شايفك في صفحة ${name} — تحب أساعدك في اختيار المقاس، ولا تعرف السعر والتفاصيل؟`
+            : `Hey! I see you're viewing ${name} — want help picking your size, or the price and details?`;
+        suggestions =
+          lang === "ar"
+            ? ["مقاسي كام؟", `بكام ${name}؟`, "الشحن بكام؟"]
+            : ["What size am I?", `How much is ${name}?`, "Shipping cost?"];
+      } else if (cartCount > 0) {
+        text =
+          g.text +
+          (lang === "ar"
+            ? "\nشايف إن في سلتك قطع — تحب أكمّل معاك الطقم، ولا أساعدك تكمل الطلب؟"
+            : "\nI see you have items in your bag — want me to complete the set, or help you finish the order?");
+        suggestions =
+          lang === "ar"
+            ? ["ساعدني أختار طقم", "الشحن بكام؟", "عايز أتابع طلبي"]
+            : ["Help me choose an outfit", "Shipping cost?", "Track my order"];
+      }
+      setMessages([{ role: "assistant", text, suggestions }]);
     }
   };
 

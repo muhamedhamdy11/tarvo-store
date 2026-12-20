@@ -572,7 +572,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3">
                     <button
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
-                      className="grid min-h-10 min-w-10 place-items-center text-bone/55 transition hover:text-bone"
+                      className="grid min-h-11 min-w-11 place-items-center text-bone/55 transition hover:text-bone"
                       aria-label="-"
                     >
                       −
@@ -581,7 +581,7 @@ export function ProductDetail({ product }: { product: Product }) {
                     <button
                       onClick={() => setQty((q) => Math.min(qtyCap, q + 1))}
                       disabled={qty >= qtyCap}
-                      className="grid min-h-10 min-w-10 place-items-center text-bone/55 transition hover:text-bone disabled:opacity-30"
+                      className="grid min-h-11 min-w-11 place-items-center text-bone/55 transition hover:text-bone disabled:opacity-30"
                       aria-label="+"
                     >
                       +
@@ -611,6 +611,11 @@ export function ProductDetail({ product }: { product: Product }) {
                   <button onClick={doBuyNow} className="btn btn-outline w-full">
                     <span>{t("common.buyNow")}</span>
                   </button>
+                  <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
+                    {lang === "ar"
+                      ? `شحن ${formatEGP(shippingFlat, lang)} · وصول ١–٣ أيام عمل في القاهرة والجيزة · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      : `Shipping ${formatEGP(shippingFlat, lang)} · arrives in 1–3 working days in Cairo & Giza · 14-day exchanges — the first one is free`}
+                  </p>
                 </div>
                 )}
 

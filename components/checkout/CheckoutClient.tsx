@@ -11,6 +11,7 @@ import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
 import { manualWallet } from "@/lib/manual-wallet";
+import { isValidEgyptPhone, normalizePhone } from "@/lib/orders/phone";
 import {
   addRecentOrder,
   clearDetails,
@@ -121,6 +122,34 @@ export function CheckoutClient() {
       return next;
     });
   };
+
+  // Abandoned-cart lead: once valid contact details are entered (and the
+  // bag has items), quietly notify the owner so they can follow up. Sent
+  // once per phone+email per mount — the server validates everything.
+  const leadSentFor = useRef("");
+  useEffect(() => {
+    const email = form.email.trim().toLowerCase();
+    if (!isValidEgyptPhone(form.phone) || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return;
+    if (!items.length) return;
+    const key = `${normalizePhone(form.phone)}|${email}`;
+    if (leadSentFor.current === key) return;
+    const timer = window.setTimeout(() => {
+      leadSentFor.current = key;
+      const leadItems = items.slice(0, 12).map((it) => ({
+        nameAr: it.product.name.ar,
+        nameEn: it.product.name.en,
+        qty: it.line.qty,
+        price: it.product.price,
+      }));
+      const total = leadItems.reduce((s, i) => s + i.price * i.qty, 0);
+      fetch("/api/cart/lead", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ phone: form.phone, email, items: leadItems, total }),
+      }).catch(() => undefined);
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [form.phone, form.email, items]);
 
   const deliveryFee = totals.shipping;
   const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;

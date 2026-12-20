@@ -21,6 +21,7 @@ import { Preloader } from "@/components/Preloader";
 import { MotionInit } from "@/components/MotionInit";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { SocialStack } from "@/components/SocialStack";
 import { AssistantWidget } from "@/components/assistant/AssistantWidget";
 import { ScrollToTop } from "@/components/ScrollToTop";
@@ -206,6 +207,7 @@ export default async function RootLayout({
           <SocialStack />
           <AssistantWidget />
           <ConsentAnalytics />
+          <SpeedInsights />
         </Providers>
       </body>
     </html>

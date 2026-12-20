@@ -216,7 +216,7 @@ export function CartDrawer() {
                               remove(line.key);
                               push(t("toast.removed"));
                             }}
-                            className="-me-1.5 -mt-1 grid h-8 w-8 shrink-0 place-items-center text-bone/55 transition hover:text-bone"
+                            className="-me-1.5 -mt-1 grid h-11 w-11 shrink-0 place-items-center text-bone/70 transition hover:text-bone"
                             aria-label={t("common.remove")}
                           >
                             <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none">
@@ -229,7 +229,7 @@ export function CartDrawer() {
                           <div className="flex items-center gap-3 rounded-full border border-bone/15 px-3 py-1">
                             <button
                               onClick={() => setQty(line.key, line.qty - 1)}
-                              className="grid min-h-10 min-w-10 place-items-center text-bone/60 transition hover:text-bone"
+                              className="grid min-h-11 min-w-11 place-items-center text-bone/60 transition hover:text-bone"
                               aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
                             >
                               −
@@ -239,7 +239,7 @@ export function CartDrawer() {
                             </span>
                             <button
                               onClick={() => setQty(line.key, line.qty + 1)}
-                              className="grid min-h-10 min-w-10 place-items-center text-bone/60 transition hover:text-bone"
+                              className="grid min-h-11 min-w-11 place-items-center text-bone/60 transition hover:text-bone"
                               aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                             >
                               +

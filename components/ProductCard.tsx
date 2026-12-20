@@ -35,8 +35,11 @@ export function ProductCard({
   const sizeSoldOut = (size: string) =>
     product.soldOutSizes?.includes(size) ||
     product.colors.every((c) => stockOf(c, size) === 0);
+  const sizeSoldOutInColor = (size: string, color: Product["colors"][number]) =>
+    product.soldOutSizes?.includes(size) || stockOf(color, size) === 0;
   const { push } = useToast();
   const [pickSize, setPickSize] = useState(false);
+  const [selColor, setSelColor] = useState(0);
   const frameRef = useRef<HTMLDivElement>(null);
 
   const onMove = (e: React.MouseEvent) => {
@@ -57,8 +60,9 @@ export function ProductCard({
   };
 
   const handleAdd = (size: string) => {
-    if (sizeSoldOut(size)) return;
-    add(product.id, size, product.colors[0].name.en);
+    const color = product.colors[selColor] ?? product.colors[0];
+    if (sizeSoldOutInColor(size, color)) return;
+    add(product.id, size, color.name.en);
     track("add_to_cart", {
       items: [{ id: product.id, name: product.name.en, price: product.price, qty: 1 }],
     });
@@ -95,7 +99,7 @@ export function ProductCard({
           }}
           aria-pressed={wished}
           aria-label={t("wishlist.toggle")}
-          className={`absolute start-3 top-3 z-20 grid h-9 w-9 place-items-center rounded-full border backdrop-blur-md transition md:start-4 md:top-4 ${
+          className={`absolute start-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border backdrop-blur-md transition md:start-4 md:top-4 ${
             wished
               ? "border-[#9a6b45]/50 bg-[#9a6b45]/90 text-[#f6f2ea]"
               : "border-ink/10 bg-[#f6f2ea]/75 text-ink hover:bg-[#f6f2ea]"
@@ -116,27 +120,46 @@ export function ProductCard({
 
         <div className="quick-bar absolute inset-x-0 bottom-0 z-20 bg-[#f6f2ea]/92 px-3 py-3 backdrop-blur-md max-md:translate-y-0">
           {pickSize ? (
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {product.sizes.map((size) => {
-                const out = sizeSoldOut(size);
-                return (
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2">
+                {product.colors.map((c, ci) => (
                   <button
-                    key={size}
-                    disabled={out}
-                    onClick={() => handleAdd(size)}
-                    className={`min-w-9 rounded-full border border-ink/20 px-2.5 py-1.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone ${out ? "cursor-not-allowed opacity-35 line-through hover:bg-transparent hover:text-ink" : ""}`}
-                  >
-                    {size}
-                  </button>
-                );
-              })}
-              <button
-                onClick={() => setPickSize(false)}
-                className="ms-1 px-2 text-[10px] text-ink/65 hover:text-ink"
-                aria-label={t("common.close")}
-              >
-                ✕
-              </button>
+                    key={c.name.en}
+                    type="button"
+                    onClick={() => setSelColor(ci)}
+                    aria-pressed={ci === selColor}
+                    aria-label={bi(c.name)}
+                    title={bi(c.name)}
+                    className={`h-6 w-6 rounded-full ring-1 ring-ink/25 ring-offset-2 ring-offset-[#f6f2ea] transition ${ci === selColor ? "ring-ink" : "opacity-70 hover:opacity-100"}`}
+                    style={{ background: c.hex }}
+                  />
+                ))}
+                <span className="ms-1 text-[10px] text-ink/70">
+                  {bi(product.colors[selColor]?.name ?? product.colors[0].name)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                {product.sizes.map((size) => {
+                  const out = sizeSoldOutInColor(size, product.colors[selColor] ?? product.colors[0]);
+                  return (
+                    <button
+                      key={size}
+                      disabled={out}
+                      onClick={() => handleAdd(size)}
+                      className={`min-h-11 min-w-11 rounded-full border border-ink/20 px-2.5 text-[10px] tracking-[0.08em] text-ink transition hover:bg-ink hover:text-bone ${out ? "cursor-not-allowed opacity-35 line-through hover:bg-transparent hover:text-ink" : ""}`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+                <button
+                  onClick={() => setPickSize(false)}
+                  className="ms-1 grid min-h-11 min-w-11 place-items-center px-2 text-[12px] text-ink/65 hover:text-ink"
+                  aria-label={t("common.close")}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2">
@@ -151,7 +174,7 @@ export function ProductCard({
                     ? handleAdd(product.sizes[0])
                     : setPickSize(true)
                 }
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-[9.5px] font-medium tracking-[0.14em] text-bone uppercase transition hover:bg-[#9a6b45]"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 py-2 text-[9.5px] font-medium tracking-[0.14em] text-bone uppercase transition hover:bg-[#9a6b45]"
               >
                 {t("common.quickAdd")}
                 <span aria-hidden>+</span>
