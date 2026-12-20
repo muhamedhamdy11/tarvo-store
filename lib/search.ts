@@ -3,7 +3,7 @@
  *
  * Normalises Arabic (diacritics, alef/ya/ta-marbuta variants) and expands
  * everyday Egyptian words into the vocabulary stored on products, so
- * "هودي اسود" finds the Oversized Hoodie in Black and "بجامة" finds the
+ * "هودي اسود" finds the Balanced-Fit Hoodie in Black and "بجامة" finds the
  * sweatpants. Pure functions, safe on the client and the server.
  */
 

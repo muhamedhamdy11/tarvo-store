@@ -15,7 +15,7 @@ flat/detail shot**. لكل قطعة: أمامي على الموديل · خلف�
 
 | File (same name) | Product | Notes |
 | --- | --- | --- |
-| `p-hoodie.jpg` | Oversized Hoodie | Black · hood + drawcord detail |
+| `p-hoodie.jpg` | Balanced-Fit Hoodie | Black · hood + drawcord detail |
 | `p-halfzip.jpg` | Half-Zip Sweatshirt | Cream · stand collar + metal zip macro |
 | `p-crewneck.jpg` | Crewneck Sweatshirt | Black · rib collar macro |
 | `p-sweatpants.jpg` | Wide-Leg Sweatpants | Grey Melange · waistband + wide hem |
@@ -32,7 +32,7 @@ Per-colour photos live in `public/media/colors/<product>-<0|1|2>.jpg`.
 | `look-hoodie.jpg` / `look-hoodie-m.jpg` | Hoodie in Black / Grey Melange / Cream (desktop 16:9 card row · mobile square row) | Same three colourways in both files |
 | `look-sweatpants.jpg` / `look-sweatpants-m.jpg` | Wide-leg sweatpants in Black / Grey Melange / Cream (desktop · mobile square) | Same three colourways in both files |
 | `look-01.jpg` | Half-Zip Sweatshirt (Cream) | Matches "Complete the look" pairings |
-| `look-02.jpg` | Oversized Hoodie (Black) | Same |
+| `look-02.jpg` | Balanced-Fit Hoodie (Black) | Same |
 | `p-crewneck.jpg` | Crewneck Sweatshirt (Black, also Look 03) | Same |
 
 ## Look pairings to capture together / توليفات اللوكات

@@ -707,7 +707,7 @@ export function answerQuestion(
 
   // ── Outfit suggestions ────────────────────────────────────────────────
   if (has(q, "طقم", "تنسيق", "تناسق", "اكمل الاطلاله", "أكمل الإطلالة", "outfit", "complete the look", "what goes with", "يمشي مع", "يتناسق")) {
-    const base = products.find((p) => p.slug === "oversized-hoodie") ?? products[0];
+    const base = products.find((p) => p.slug === "balanced-fit-hoodie") ?? products[0];
     const ids = base ? COMPLETE_LOOKS[base.id] ?? [] : [];
     const set = [base, ...ids.map((id) => products.find((p) => p.id === id))].filter(
       (p): p is Product => Boolean(p)

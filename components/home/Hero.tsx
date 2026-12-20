@@ -15,8 +15,8 @@ const SLIDES = [
   {
     src: "/media/look-hoodie.jpg",
     mobile: "/media/look-hoodie-m.jpg",
-    en: "TARVO oversized hoodie in black, grey and cream",
-    ar: "هودي TARVO الأوفرسايز بالأسود والرمادي والكريمي",
+    en: "TARVO balanced-fit hoodie in black, grey and cream",
+    ar: "هودي TARVO المتوازن القصة بالأسود والرمادي والكريمي",
   },
   {
     src: "/media/look-sweatpants.jpg",

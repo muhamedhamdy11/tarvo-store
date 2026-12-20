@@ -246,8 +246,8 @@ export const HERO_IMAGE_ALT: Bi = {
 export const PRODUCTS: Product[] = [
   {
     id: "hd-01",
-    slug: "oversized-hoodie",
-    name: { en: "Oversized Hoodie", ar: "هودي أوفرسايز" },
+    slug: "balanced-fit-hoodie",
+    name: { en: "Balanced-Fit Hoodie", ar: "هودي بقصة متوازنة" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1250,
     category: "tops",
@@ -270,12 +270,12 @@ export const PRODUCTS: Product[] = [
     },
     badge: { en: "The one", ar: "القطعة الأساسية" },
     story: {
-      en: "The piece the collection is built around. Soft brushed fleece, an easy oversized shape, and a hood you can pull up when the breeze picks up — made to be worn on repeat.",
-      ar: "القطعة اللي الكولكشن كله اتبنى حواليها. فليس مدبّر ناعم، وقصّة أوفرسايز مريحة، وقبعة تطلعها لو الجو برد — معمولة تتلبس غسلة ورا غسلة.",
+      en: "The piece the collection is built around. Soft brushed fleece, an easy balanced shape, and a hood you can pull up when the breeze picks up — made to be worn on repeat.",
+      ar: "القطعة اللي الكولكشن كله اتبنى حواليها. فليس مدبّر ناعم، وقصّة متوازنة مريحة، وقبعة تطلعها لو الجو برد — معمولة تتلبس غسلة ورا غسلة.",
     },
     fit: {
-      en: "Oversized unisex fit. Take your usual size, or one down for a closer fit.",
-      ar: "قصّة أوفرسايز يونيسكس. خد مقاسك المعتاد، أو مقاس أقل لو عايز شكل أقرب للجسم.",
+      en: "Balanced unisex fit — neither tight nor oversized. Take your usual size; between sizes, size up.",
+      ar: "قصّة متوازنة يونيسكس — لا ضيقة ولا واسعة زيادة. خد مقاسك المعتاد، ولو بين مقاسين خد الأكبر.",
     },
     fabric: { en: "Cotton-rich brushed fleece", ar: "فليس مدبّر غني بالقطن" },
     care: {
@@ -285,7 +285,7 @@ export const PRODUCTS: Product[] = [
     details: [
       { en: "Hood with adjustable drawcord", ar: "قبعة بدروستربج يتظبط" },
       { en: "Ribbed cuffs and hem", ar: "ريـب في الكم والوسط" },
-      { en: "Oversized relaxed fit", ar: "قصّة أوفرسايز مريحة" },
+      { en: "Balanced relaxed fit", ar: "قصّة متوازنة مريحة" },
       { en: "TARVO logo detail", ar: "تفصيلة لوجو TARVO" },
     ],
     drop: "001",
@@ -468,7 +468,7 @@ export const LOOKBOOK = [
       en: "The hoodie in soft brushed fleece, made for everyday wear.",
       ar: "الهودي من فليس مدبّر ناعم، معمول للبس كل يوم.",
     },
-    href: "/product/oversized-hoodie",
+    href: "/product/balanced-fit-hoodie",
   },
   {
     id: "lk-3",
