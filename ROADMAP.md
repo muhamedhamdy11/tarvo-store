@@ -291,7 +291,10 @@ UGC wall (needs real customers/photos).
 - Per-product cost price (costPrice) for profit accounting.
 - Real per-variant stock (colour × size quantities).
 - Garment measurements per product (chest/length/sleeve; waist/hip/inseam…)
-  + a how-to-measure photo; replaces the placeholder size chart.
+  + a how-to-measure photo; replaces the placeholder size chart. The fit
+  finder (Dec 2026) reads the dashboard size tables, so real numbers upgrade
+  its suggestion too — fill SIZE-MEASUREMENTS-TEMPLATE.md and enter them in
+  الداشبورد ← الإعدادات ← دليل المقاسات.
 - Verified fabric specs from the supplier: composition %, GSM, care.
 - Real product photography per colour (front/back/side/on-model/fabric/logo
   detail) — replaces placeholder imagery sitewide.

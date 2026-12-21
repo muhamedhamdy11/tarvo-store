@@ -87,6 +87,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [lightbox, setLightbox] = useState(false);
   const lightboxRef = useRef<HTMLDivElement>(null);
   const [guide, setGuide] = useState(false);
+  const [guideView, setGuideView] = useState<"finder" | "chart">("finder");
   const [err, setErr] = useState(false);
   const [stockErr, setStockErr] = useState(false);
   const [pageUrl, setPageUrl] = useState("");
@@ -510,22 +511,18 @@ export function ProductDetail({ product }: { product: Product }) {
                         <button
                           type="button"
                           onClick={() => {
-                            const preset = lang === "ar" ? "مقاسي كام؟" : "What size am I?";
-                            try {
-                              window.sessionStorage.setItem("tarvo_tavi_preset", preset);
-                            } catch {
-                              /* storage unavailable */
-                            }
-                            window.dispatchEvent(
-                              new CustomEvent("tarvo:tavi-preset", { detail: { text: preset } })
-                            );
+                            setGuideView("finder");
+                            setGuide(true);
                           }}
                           className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-sand underline decoration-sand/40 underline-offset-4 transition hover:text-bone"
                         >
-                          {lang === "ar" ? "اسأل TAVI عن مقاسك" : "Ask TAVI about your size"}
+                          {lang === "ar" ? "احسب مقاسي" : "Find my size"}
                         </button>
                         <button
-                          onClick={() => setGuide(true)}
+                          onClick={() => {
+                            setGuideView("chart");
+                            setGuide(true);
+                          }}
                           className="inline-block py-1.5 text-[9.5px] tracking-[0.1em] text-bone/70 underline decoration-bone/25 underline-offset-4 transition hover:text-bone"
                         >
                           {t("product.sizeGuide")}
@@ -938,7 +935,25 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <SizeGuide open={guide} onClose={() => setGuide(false)} kind={guideKind} sizes={product.sizes} />
+      <SizeGuide
+        open={guide}
+        onClose={() => setGuide(false)}
+        kind={guideKind}
+        sizes={product.sizes}
+        availableSizes={product.sizes.filter(
+          (s) => !product.soldOutSizes?.includes(s) && stockOf(color, s) !== 0
+        )}
+        initialView={guideView}
+        onPick={(s) => {
+          setSize(s);
+          setErr(false);
+          setStockErr(false);
+          const st = stockOf(color, s);
+          setQty((q) => Math.min(q, st !== undefined && st > 0 ? Math.min(9, st) : 9));
+          setGuide(false);
+          push(lang === "ar" ? `اتختار مقاس ${s}` : `Size ${s} selected`);
+        }}
+      />
     </>
   );
 }
