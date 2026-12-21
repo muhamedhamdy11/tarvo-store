@@ -10,28 +10,40 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * Owner-requested cleanup: permanently delete DEMO orders only
- * (mode === "demo" — fake card/wallet test orders). Real COD orders are
- * never touched. Tracked stock reserved by demo orders created after
- * auto-stock shipped (2026-12-15 15:08 Cairo) is restored first;
- * older demo orders predate stock deduction, so nothing is restored.
- * Notifications pointing at deleted orders are removed too.
+ * Owner-requested cleanup:
+ * - Default: permanently delete DEMO orders only (mode === "demo" — fake
+ *   card/wallet test orders). Real COD orders are never touched.
+ * - Body { all: true, confirm: "PURGE-ALL-ORDERS" }: delete EVERY order.
+ *   Only for wiping a store that has no real orders yet (pre-launch tests);
+ *   the explicit confirmation keeps it out of reach of an accidental call.
+ * Tracked stock reserved by deleted orders created after auto-stock shipped
+ * (2026-12-15 15:08 Cairo) is restored first; older orders predate stock
+ * deduction, so nothing is restored. Notifications pointing at deleted
+ * orders are removed too.
  */
 const AUTO_STOCK_SINCE = "2026-12-15T13:08:26.000Z";
 
-export async function POST() {
+export async function POST(request: Request) {
   if (!(await isAdmin())) {
     return NextResponse.json({ ok: false, code: "unauthorized" }, { status: 401 });
   }
 
-  const orders = await listOrders(5000);
-  const demo = orders.filter((o) => o.mode === "demo");
-  if (demo.length === 0) {
-    return NextResponse.json({ ok: true, deleted: 0, notificationsRemoved: 0 });
+  let all = false;
+  try {
+    const body = (await request.json()) as { all?: unknown; confirm?: unknown };
+    all = body?.all === true && body?.confirm === "PURGE-ALL-ORDERS";
+  } catch {
+    /* no body: demo-only cleanup */
   }
 
-  // Restore reserved stock for demo orders that actually deducted it.
-  const restoreItems = demo
+  const orders = await listOrders(5000);
+  const targets = all ? orders : orders.filter((o) => o.mode === "demo");
+  if (targets.length === 0) {
+    return NextResponse.json({ ok: true, deleted: 0, notificationsRemoved: 0, all });
+  }
+
+  // Restore reserved stock for orders that actually deducted it.
+  const restoreItems = targets
     .filter(
       (o) => !releasesStock(o.status) && o.createdAt >= AUTO_STOCK_SINCE
     )
@@ -55,7 +67,7 @@ export async function POST() {
   }
 
   const ids: string[] = [];
-  for (const order of demo) {
+  for (const order of targets) {
     if (await deleteOrder(order.id).catch(() => false)) ids.push(order.id);
   }
 
@@ -64,7 +76,7 @@ export async function POST() {
   ).catch(() => 0);
 
   await appendAudit({
-    action: "purge_demo_orders",
+    action: all ? "purge_all_orders" : "purge_demo_orders",
     count: ids.length,
     ids,
     notificationsRemoved,
@@ -74,5 +86,6 @@ export async function POST() {
     ok: true,
     deleted: ids.length,
     notificationsRemoved,
+    all,
   });
 }
