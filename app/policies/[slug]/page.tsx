@@ -15,7 +15,6 @@ async function resolvePolicy(slug: PolicySlug) {
   const state = await getCatalogState();
   const policies = applyPolicyOverrides(
     buildPolicies({
-      shippingFlat: state.settings.shippingFlat,
       codFee: state.settings.codFee,
       exchangeFee: state.settings.exchangeFee,
       shippingFrom: minZoneRate(state.settings),

@@ -2,12 +2,11 @@ export type FaqItem = { q: { en: string; ar: string }; a: { en: string; ar: stri
 
 export function buildFaq(
   fees: {
-    shippingFlat: number;
     codFee: number;
     exchangeFee: number;
     freeShippingThreshold?: number;
-    shippingFrom?: number;
-    shippingTo?: number;
+    shippingFrom: number;
+    shippingTo: number;
   },
   online = false,
   manualWallet = false
@@ -38,14 +37,8 @@ export function buildFaq(
   {
     q: { en: "How much is shipping?", ar: "الشحن بكام؟" },
     a: {
-      en:
-        fees.shippingFrom && fees.shippingTo
-          ? `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate${fees.freeShippingThreshold ? `, and free on orders over ${fees.freeShippingThreshold} EGP` : ""}. The exact fee shows at checkout before you confirm.`
-          : `Shipping is ${fees.shippingFlat} EGP anywhere in Egypt${fees.freeShippingThreshold ? ` — and free on orders over ${fees.freeShippingThreshold} EGP` : ""}.`,
-      ar:
-        fees.shippingFrom && fees.shippingTo
-          ? `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك${fees.freeShippingThreshold ? `، ومجاني لطلبات فوق ${arNum(fees.freeShippingThreshold)} ج.م` : ""}. السعر النهائي بيظهر في صفحة الدفع قبل ما تأكد.`
-          : `الشحن ${arNum(fees.shippingFlat)} ج.م لأي محافظة في مصر${fees.freeShippingThreshold ? ` — ومجاني لطلبات فوق ${arNum(fees.freeShippingThreshold)} ج.م` : ""}.`,
+      en: `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate${fees.freeShippingThreshold ? `, and free on orders over ${fees.freeShippingThreshold} EGP` : ""}. The exact fee shows at checkout before you confirm.`,
+      ar: `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك${fees.freeShippingThreshold ? `، ومجاني لطلبات فوق ${arNum(fees.freeShippingThreshold)} ج.م` : ""}. السعر النهائي بيظهر في صفحة الدفع قبل ما تأكد.`,
     },
   },
   {

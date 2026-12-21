@@ -35,11 +35,10 @@ const updated = { en: "December 2026", ar: "ديسمبر ٢٠٢٦" } as Bi;
 export const POLICY_UPDATED = updated;
 
 export type PolicyFees = {
-  shippingFlat: number;
   codFee: number;
   exchangeFee: number;
-  shippingFrom?: number;
-  shippingTo?: number;
+  shippingFrom: number;
+  shippingTo: number;
 };
 
 const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
@@ -65,20 +64,11 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         label: { en: "working days · Cairo & Giza", ar: "أيام عمل · القاهرة والجيزة" },
       },
       {
-        value:
-          fees.shippingFrom && fees.shippingTo
-            ? {
-                en: `${fees.shippingFrom}–${fees.shippingTo}`,
-                ar: `${arNum(fees.shippingFrom)}–${arNum(fees.shippingTo)}`,
-              }
-            : {
-                en: String(fees.shippingFlat),
-                ar: arNum(fees.shippingFlat),
-              },
-        label:
-          fees.shippingFrom && fees.shippingTo
-            ? { en: "EGP · by governorate", ar: "ج.م · حسب المحافظة" }
-            : { en: "EGP · flat shipping", ar: "ج.م · شحن ثابت" },
+        value: {
+          en: `${fees.shippingFrom}–${fees.shippingTo}`,
+          ar: `${arNum(fees.shippingFrom)}–${arNum(fees.shippingTo)}`,
+        },
+        label: { en: "EGP · by governorate", ar: "ج.م · حسب المحافظة" },
       },
     ],
     sections: [
@@ -117,14 +107,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
-            en:
-              fees.shippingFrom && fees.shippingTo
-                ? `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`
-                : `Standard shipping is a flat ${fees.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
-            ar:
-              fees.shippingFrom && fees.shippingTo
-                ? `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`
-                : `الشحن القياسي ثابت بقيمة ${arNum(fees.shippingFlat)} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
+            en: `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
+            ar: `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
@@ -520,7 +504,6 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
 }
 
 export const POLICIES = buildPolicies({
-  shippingFlat: BRAND.shippingFlat,
   codFee: BRAND.codFee,
   exchangeFee: BRAND.exchangeFee,
   shippingFrom: Math.min(...Object.values(DEFAULT_SETTINGS.shippingZones ?? {})),

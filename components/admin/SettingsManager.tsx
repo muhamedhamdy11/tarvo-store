@@ -7,13 +7,12 @@ import { buildFaq } from "@/lib/faq";
 import { STORE_DICTS } from "@/lib/i18n";
 import { manualWallet, normalizeWalletNumber } from "@/lib/manual-wallet";
 import { cx } from "@/lib/format";
-import { SHIPPING_ZONE_LABELS, SHIPPING_ZONE_ORDER } from "@/lib/shipping";
+import { SHIPPING_ZONE_LABELS, SHIPPING_ZONE_ORDER, maxZoneRate, minZoneRate } from "@/lib/shipping";
 
 const C = {
   ar: {
     feesTitle: "الشحن والرسوم",
     feesHint: "الأرقام دي هي اللي العميل بيدفعها فعليًا — الشحن، ورسوم الدفع عند الاستلام، وتكلفة أي استبدال بعد الأول (أول استبدال مجاني دايمًا). بتشتغل فورًا في السلة والدفع وTAVI والسياسات والأسئلة الشائعة.",
-    shippingFlat: "الشحن العادي (ج.م)",
     freeShippingThreshold: "شحن مجاني فوق (ج.م) — صفر للإلغاء",
     codFee: "رسوم الكاش عند الاستلام (ج.م)",
     exchangeFee: "تكلفة الاستبدال بعد الأول (ج.م)",
@@ -100,7 +99,6 @@ const C = {
     title: "Store settings",
     feesTitle: "Shipping & fees",
     feesHint: "These are the exact amounts customers pay — shipping, the cash-on-delivery fee, and the fee for any exchange after the first (the first exchange is always free). They apply instantly in the bag, checkout, TAVI, policies and FAQ.",
-    shippingFlat: "Standard shipping (EGP)",
     freeShippingThreshold: "Free shipping over (EGP) — 0 to disable",
     codFee: "Cash-on-delivery fee (EGP)",
     exchangeFee: "Later exchange fee (EGP)",
@@ -262,9 +260,10 @@ export function SettingsManager({
   });
   const basePolicies = applyPolicyOverrides(
     buildPolicies({
-      shippingFlat: initial.shippingFlat,
       codFee: initial.codFee,
       exchangeFee: initial.exchangeFee,
+      shippingFrom: minZoneRate(initial),
+      shippingTo: maxZoneRate(initial),
     }),
     initial.policies
   );
@@ -304,9 +303,10 @@ export function SettingsManager({
         ? initial.faq
         : buildFaq(
             {
-              shippingFlat: initial.shippingFlat,
               codFee: initial.codFee,
               exchangeFee: initial.exchangeFee,
+              shippingFrom: minZoneRate(initial),
+              shippingTo: maxZoneRate(initial),
             },
             onlineWallet ??
               (process.env.NEXT_PUBLIC_PAYMENT_MODE || "demo").toLowerCase() !== "demo",
@@ -716,7 +716,6 @@ export function SettingsManager({
         <div className="grid gap-4 sm:grid-cols-3">
           {(
             [
-              ["shippingFlat", c.shippingFlat],
               ["freeShippingThreshold", c.freeShippingThreshold],
               ["codFee", c.codFee],
               ["exchangeFee", c.exchangeFee],

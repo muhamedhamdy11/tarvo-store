@@ -32,7 +32,6 @@ export default async function FaqPage() {
       ? settings.faq
       : buildFaq(
           {
-            shippingFlat: settings.shippingFlat ?? BRAND.shippingFlat,
             freeShippingThreshold: settings.freeShippingThreshold ?? 0,
             shippingFrom: minZoneRate(settings),
             shippingTo: maxZoneRate(settings),

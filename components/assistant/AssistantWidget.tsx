@@ -380,7 +380,6 @@ export function AssistantWidget() {
           promos,
           categories,
           fees: {
-            shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
             freeShippingThreshold: settings?.freeShippingThreshold ?? 0,
             shippingFrom: minZoneRate(settings),
             shippingTo: maxZoneRate(settings),

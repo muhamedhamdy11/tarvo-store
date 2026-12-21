@@ -69,7 +69,6 @@ export const BRAND = {
   instagram: "tarvo_eg",
   whatsapp: "201104436579",
   facebook: "61597059798",
-  shippingFlat: 60,
   codFee: 25,
   /** Fee for a second (or later) exchange — the owner sets this in the dashboard. */
   exchangeFee: 75,
@@ -102,6 +101,9 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
 
 /** Dashboard-editable store settings (stored inside the catalog state). */
 export type StoreSettings = {
+  /** @deprecated Legacy flat fee kept only so old stored data still parses.
+   *  Every customer-facing shipping price comes from `shippingZones`
+   *  through lib/shipping.ts. */
   shippingFlat: number;
   /** Free standard shipping at/above this subtotal (EGP). Absent/0 disables. */
   freeShippingThreshold?: number;
@@ -177,7 +179,8 @@ export const DEFAULT_PROTECTION: ProtectionConfig = {
 };
 
 export const DEFAULT_SETTINGS: StoreSettings = {
-  shippingFlat: BRAND.shippingFlat,
+  // Legacy only (see StoreSettings.shippingFlat): mirrors the cheapest zone.
+  shippingFlat: 76,
   freeShippingThreshold: 2500,
   shippingZones: {
     cairoGiza: 76,

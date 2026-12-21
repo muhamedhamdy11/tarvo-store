@@ -4,9 +4,9 @@ import { DEFAULT_SETTINGS } from "./data";
 /**
  * Shipping by delivery zone. The owner charges the courier's zone rate
  * (TelegraphX annex, Dec 2026) per governorate; every rate is editable from
- * the dashboard (settings.shippingZones) and falls back to the flat fee for
- * an unknown governorate. Free shipping above the configured threshold
- * applies before the zone lookup.
+ * the dashboard (settings.shippingZones) and falls back to the default zone
+ * table for an unknown governorate. Free shipping above the configured
+ * threshold applies before the zone lookup.
  */
 
 export type ShippingZone =
@@ -72,7 +72,6 @@ export function zoneRates(
   settings?: Partial<StoreSettings> | null
 ): Record<ShippingZone, number> {
   const stored = settings?.shippingZones ?? {};
-  const seed = settings?.shippingFlat ?? 0;
   const seedZones = DEFAULT_SETTINGS.shippingZones ?? {};
   const out = {} as Record<ShippingZone, number>;
   for (const zone of SHIPPING_ZONE_ORDER) {
@@ -80,7 +79,7 @@ export function zoneRates(
     out[zone] =
       typeof v === "number" && Number.isFinite(v) && v >= 0
         ? v
-        : seedZones[zone] ?? seed;
+        : seedZones[zone] ?? 0;
   }
   return out;
 }

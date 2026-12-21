@@ -37,7 +37,6 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
     () =>
       applyPolicyOverrides(
         buildPolicies({
-          shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
           codFee: settings?.codFee ?? BRAND.codFee,
           exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           shippingFrom: minZoneRate(settings),

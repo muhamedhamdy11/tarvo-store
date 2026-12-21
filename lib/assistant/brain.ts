@@ -41,12 +41,11 @@ export type AssistantCtx = {
   promos: PromoDef[];
   categories: CategoryDef[];
   fees: {
-    shippingFlat: number;
     codFee: number;
     exchangeFee: number;
     freeShippingThreshold?: number;
-    shippingFrom?: number;
-    shippingTo?: number;
+    shippingFrom: number;
+    shippingTo: number;
   };
   /** True when online mobile-wallet checkout (Paymob) is live (PAYMENT_MODE=paymob + keys). */
   onlinePayments?: boolean;
@@ -527,12 +526,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          ctx.fees.shippingFrom && ctx.fees.shippingTo
-            ? `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
-            : `الشحن ${formatEGP(ctx.fees.shippingFlat, lang)} لكل محافظات مصر. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
-          ctx.fees.shippingFrom && ctx.fees.shippingTo
-            ? `Shipping is ${formatEGP(ctx.fees.shippingFrom, lang)}–${formatEGP(ctx.fees.shippingTo, lang)} depending on your governorate. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.${ctx.fees.freeShippingThreshold ? ` Shipping is free on orders over ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
-            : `Shipping is ${formatEGP(ctx.fees.shippingFlat, lang)} anywhere in Egypt. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt. Some remote areas may take a day or two extra.${ctx.fees.freeShippingThreshold ? ` Shipping is free on orders over ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
+          `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
+          `Shipping is ${formatEGP(ctx.fees.shippingFrom, lang)}–${formatEGP(ctx.fees.shippingTo, lang)} depending on your governorate. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.${ctx.fees.freeShippingThreshold ? ` Shipping is free on orders over ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
         suggestions: lang === "ar" ? ["بكام الهودي؟", "الاسترجاع والاستبدال إزاي؟", "عايز أتابع طلبي"] : ["How much is the hoodie?", "How do returns work?", "Track my order"],
