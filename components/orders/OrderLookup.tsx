@@ -17,6 +17,7 @@ import {
   type RecentOrder,
 } from "@/lib/checkout-storage";
 import type { PublicOrder } from "@/lib/orders/types";
+import { PrintButton } from "../admin/PrintButton";
 import { ProductVisual } from "../ProductVisual";
 
 function normalizeTypedId(raw: string) {
@@ -453,14 +454,17 @@ export function OrderLookup() {
                   {order.id}
                 </p>
               </div>
-              <span
-                className={`rounded-full border px-3 py-1.5 text-[9px] tracking-[0.14em] uppercase ${
-                  order.status === "returned" || order.status === "cancelled"
-                    ? "border-[#c17a63]/40 text-[#c17a63]"
-                    : "border-sand/35 text-sand"
-                }`}
-              >
-                {t(STATUS_LABELS[status] as Parameters<typeof t>[0])}
+              <span className="flex items-center gap-3">
+                <span
+                  className={`rounded-full border px-3 py-1.5 text-[9px] tracking-[0.14em] uppercase ${
+                    order.status === "returned" || order.status === "cancelled"
+                      ? "border-[#c17a63]/40 text-[#c17a63]"
+                      : "border-sand/35 text-sand"
+                  }`}
+                >
+                  {t(STATUS_LABELS[status] as Parameters<typeof t>[0])}
+                </span>
+                <PrintButton label={lang === "ar" ? "طباعة الإيصال" : "Print receipt"} />
               </span>
             </div>
 
@@ -926,84 +930,210 @@ export function OrderLookup() {
 
             <div
               className="print-area hidden print:block"
-              style={{ color: "#111111", background: "#ffffff", fontSize: 14, lineHeight: 1.7, padding: 4 }}
+              dir={lang === "ar" ? "rtl" : "ltr"}
+              style={{
+                color: "#111111",
+                background: "#ffffff",
+                fontFamily: "'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
+                fontSize: 13,
+                lineHeight: 1.7,
+                padding: 4,
+              }}
             >
-              <div style={{ borderBottom: "2px solid #111111", paddingBottom: 10, marginBottom: 14 }}>
-                <div style={{ fontSize: 11, letterSpacing: 2 }}>TARVO</div>
-                <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{t("track.receipt")}</div>
-                <div dir="ltr" style={{ fontWeight: 600 }}>
-                  {order.id}
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-start",
+                  gap: 16,
+                  borderBottom: "2.5px solid #111111",
+                  paddingBottom: 12,
+                  marginBottom: 16,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 26, fontWeight: 800, letterSpacing: 6 }}>TARVO</div>
+                  <div style={{ fontSize: 10.5, color: "#555555", marginTop: 2 }}>
+                    {lang === "ar" ? "ملابس كل يوم — القاهرة، مصر" : "Everyday clothing — Cairo, Egypt"}
+                  </div>
+                  <div dir="ltr" style={{ fontSize: 10.5, color: "#555555" }}>
+                    tarvo.eg@gmail.com · +20 110 443 6579
+                  </div>
                 </div>
-                <div style={{ fontSize: 12, color: "#444444" }}>
-                  {t("track.placed")} · {placed}
+                <div style={{ textAlign: lang === "ar" ? "left" : "right" }}>
+                  <div style={{ fontSize: 10, letterSpacing: 2, color: "#777777", textTransform: "uppercase" }}>
+                    {t("track.receipt")}
+                  </div>
+                  <div dir="ltr" style={{ fontSize: 17, fontWeight: 700 }}>
+                    {order.id}
+                  </div>
+                  <div style={{ fontSize: 11, color: "#555555" }}>{placed}</div>
+                  <div
+                    style={{
+                      display: "inline-block",
+                      marginTop: 4,
+                      border: "1px solid #111111",
+                      borderRadius: 999,
+                      padding: "1px 10px",
+                      fontSize: 10.5,
+                    }}
+                  >
+                    {t(STATUS_LABELS[status] as Parameters<typeof t>[0])}
+                  </div>
                 </div>
               </div>
-              <div style={{ marginBottom: 14 }}>
-                <div style={{ fontWeight: 700 }}>
-                  {order.customer.first} {order.customer.last}
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1fr 1fr",
+                  gap: 18,
+                  marginBottom: 16,
+                  fontSize: 12,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.4, color: "#777777", marginBottom: 3 }}>
+                    {lang === "ar" ? "العميل" : "CUSTOMER"}
+                  </div>
+                  <div style={{ fontWeight: 700, fontSize: 13.5 }}>
+                    {order.customer.first} {order.customer.last}
+                  </div>
+                  <div dir="ltr" style={{ textAlign: lang === "ar" ? "right" : "left" }}>
+                    {order.customer.phone}
+                  </div>
+                  <div dir="ltr" style={{ textAlign: lang === "ar" ? "right" : "left", color: "#555555" }}>
+                    {order.customer.email}
+                  </div>
                 </div>
                 <div>
-                  {order.customer.address}, {order.customer.city}, {order.customer.governorate}
-                  {order.customer.postal ? ` ${order.customer.postal}` : ""}
-                </div>
-                <div dir="ltr" style={{ textAlign: "left" }}>
-                  {order.customer.phone}
+                  <div style={{ fontSize: 9.5, letterSpacing: 1.4, color: "#777777", marginBottom: 3 }}>
+                    {lang === "ar" ? "عنوان التوصيل" : "DELIVERY ADDRESS"}
+                  </div>
+                  <div>{order.customer.address}</div>
+                  <div>
+                    {order.customer.city}، {order.customer.governorate}
+                    {order.customer.postal ? ` ${order.customer.postal}` : ""}
+                  </div>
                 </div>
               </div>
-              <table style={{ width: "100%", borderCollapse: "collapse", marginBottom: 14 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
+                <thead>
+                  <tr style={{ borderBottom: "1.5px solid #111111" }}>
+                    <th style={{ padding: "6px 4px", textAlign: "start", fontWeight: 600 }}>
+                      {lang === "ar" ? "القطعة" : "ITEM"}
+                    </th>
+                    <th style={{ padding: "6px 4px", textAlign: "start", fontWeight: 600 }}>
+                      {lang === "ar" ? "المقاس" : "SIZE"}
+                    </th>
+                    <th style={{ padding: "6px 4px", textAlign: "start", fontWeight: 600 }}>
+                      {lang === "ar" ? "اللون" : "COLOUR"}
+                    </th>
+                    <th style={{ padding: "6px 4px", textAlign: "center", fontWeight: 600 }}>
+                      {lang === "ar" ? "الكمية" : "QTY"}
+                    </th>
+                    <th style={{ padding: "6px 4px", textAlign: "end", fontWeight: 600 }}>
+                      {lang === "ar" ? "الإجمالي" : "TOTAL"}
+                    </th>
+                  </tr>
+                </thead>
                 <tbody>
                   {order.items.map((item, index) => (
-                    <tr key={`${item.id}-${item.size}-${index}`}>
-                      <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px" }}>
+                    <tr key={`${item.id}-${item.size}-${index}`} style={{ borderBottom: "1px solid #dddddd" }}>
+                      <td style={{ padding: "7px 4px" }}>
                         <div style={{ fontWeight: 600 }}>{bi(item.name)}</div>
-                        <div style={{ fontSize: 12, color: "#555555" }}>
-                          {item.size} · {bi(item.color)} · ×{item.qty}
+                        <div style={{ fontSize: 10, color: "#777777" }} dir="ltr">
+                          {item.id}
                         </div>
                       </td>
-                      <td style={{ borderBottom: "1px solid #dddddd", padding: "8px 4px", textAlign: "end" }}>
+                      <td style={{ padding: "7px 4px" }}>{item.size}</td>
+                      <td style={{ padding: "7px 4px" }}>{bi(item.color)}</td>
+                      <td style={{ padding: "7px 4px", textAlign: "center" }}>×{item.qty}</td>
+                      <td style={{ padding: "7px 4px", textAlign: "end", whiteSpace: "nowrap" }}>
                         {formatEGP(item.price * item.qty, lang)}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              <div style={{ fontSize: 13 }}>
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>{t("common.subtotal")}</span>
-                  <span>{formatEGP(order.subtotal, lang)}</span>
-                </div>
-                {order.discount > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>{t("common.discount")}</span>
-                    <span>−{formatEGP(order.discount, lang)}</span>
+              <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
+                <div style={{ width: "min(300px, 100%)", fontSize: 12 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                    <span>{t("common.subtotal")}</span>
+                    <span>{formatEGP(order.subtotal, lang)}</span>
                   </div>
-                )}
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <span>{t("common.shipping")}</span>
-                  <span>
-                    {order.deliveryFee === 0 ? t("common.free") : formatEGP(order.deliveryFee, lang)}
-                  </span>
-                </div>
-                {order.codFee > 0 && (
-                  <div style={{ display: "flex", justifyContent: "space-between" }}>
-                    <span>{t("checkout.cod")}</span>
-                    <span>{formatEGP(order.codFee, lang)}</span>
+                  {order.discount > 0 && (
+                    <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                      <span>{t("common.discount")}</span>
+                      <span>−{formatEGP(order.discount, lang)}</span>
+                    </div>
+                  )}
+                  <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                    <span>{t("common.shipping")}</span>
+                    <span>
+                      {order.deliveryFee === 0 ? t("common.free") : formatEGP(order.deliveryFee, lang)}
+                    </span>
                   </div>
-                )}
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    fontWeight: 700,
-                    fontSize: 16,
-                    borderTop: "1px solid #111111",
-                    marginTop: 6,
-                    paddingTop: 6,
-                  }}
-                >
-                  <span>{t("common.total")}</span>
-                  <span>{formatEGP(order.total, lang)}</span>
+                  {order.codFee > 0 && (
+                    <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
+                      <span>{t("checkout.cod")}</span>
+                      <span>{formatEGP(order.codFee, lang)}</span>
+                    </div>
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      borderTop: "2px solid #111111",
+                      marginTop: 6,
+                      paddingTop: 6,
+                      fontWeight: 800,
+                      fontSize: 15,
+                    }}
+                  >
+                    <span>{t("common.total")}</span>
+                    <span>{formatEGP(order.total, lang)}</span>
+                  </div>
+                  <div
+                    style={{
+                      marginTop: 8,
+                      border: "1.5px solid #111111",
+                      padding: "5px 10px",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span>{lang === "ar" ? "المطلوب عند الاستلام" : "DUE ON DELIVERY"}</span>
+                    <span>{formatEGP(order.total, lang)}</span>
+                  </div>
+                  <div style={{ marginTop: 6, fontSize: 11, color: "#555555" }}>
+                    {t("track.payment")}:{" "}
+                    {order.payment === "cod"
+                      ? t("checkout.codTab")
+                      : order.payment === "wallet"
+                        ? t("checkout.wallet")
+                        : order.payment}
+                  </div>
                 </div>
+              </div>
+              <div
+                style={{
+                  marginTop: 18,
+                  borderTop: "1px solid #bbbbbb",
+                  paddingTop: 10,
+                  fontSize: 10.5,
+                  color: "#444444",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: 12,
+                }}
+              >
+                <span>
+                  {lang === "ar"
+                    ? "شكرًا لثقتك في TARVO — استبدال خلال ١٤ يوم، وأول استبدال مجاني."
+                    : "Thanks for ordering from TARVO — 14-day exchanges, the first one is free."}
+                </span>
+                <span style={{ whiteSpace: "nowrap" }}>TARVO · EGYPT</span>
               </div>
             </div>
           </div>

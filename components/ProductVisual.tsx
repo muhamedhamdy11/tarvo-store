@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { cx } from "@/lib/format";
-import type { Product } from "@/lib/data";
+import { colorPhotos, type Product } from "@/lib/data";
 import { useLang } from "@/lib/i18n";
 
 type ArtKey =
@@ -164,6 +164,17 @@ export function ProductVisual({
 }) {
   const { lang } = useLang();
   const tone = color || product.colors[0].hex;
+  // When the caller only knows the colour (hex or English name), show that
+  // colour's own photo instead of the product's default image.
+  const colorIdx = color
+    ? product.colors.findIndex(
+        (c) =>
+          c.hex.toLowerCase() === color.toLowerCase() ||
+          c.name.en.toLowerCase() === color.toLowerCase() ||
+          c.name.ar === color
+      )
+    : -1;
+  const autoSrc = colorIdx > 0 ? colorPhotos(product, colorIdx)[0] : product.image;
   const dark = isDark(tone);
   const key = ART_BY_ID[product.id] || "tee";
   const Flat = FLATS[key];
@@ -185,7 +196,7 @@ export function ProductVisual({
       {photo ? (
         <>
           <Image
-            src={src || product.image}
+            src={src || autoSrc}
             alt={alt || (lang === "ar" ? product.imageAlt.ar : product.imageAlt.en) || product.imageAlt.en}
             fill
             priority={priority}

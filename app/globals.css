@@ -1220,26 +1220,25 @@ html[lang="ar"] .art-meta {
 /* ───────────────────────── Print (packing slip / receipt) ───────────────────────── */
 @media print {
   @page {
-    margin: 14mm;
+    margin: 12mm;
   }
+  html,
   body {
     background: #fff !important;
     color: #111 !important;
   }
-  body * {
-    visibility: hidden;
+  /* Keep only the receipt and the chain of elements that contains it;
+     everything else leaves the layout so the receipt prints on one sheet. */
+  body *:not(.print-area):not(.print-area *):not(:has(.print-area)) {
+    display: none !important;
   }
-  .print-area,
-  .print-area * {
-    visibility: visible;
+  body * {
+    background: transparent !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
   }
   .print-area {
-    position: absolute !important;
-    inset-block-start: 0 !important;
-    inset-inline-start: 0 !important;
-    width: 100% !important;
-    color: #111 !important;
-    background: #fff !important;
+    display: block !important;
   }
 }
 
