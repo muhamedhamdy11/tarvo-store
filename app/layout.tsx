@@ -18,7 +18,6 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Grain } from "@/components/Grain";
-import { Preloader } from "@/components/Preloader";
 import { MotionInit } from "@/components/MotionInit";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { ConsentAnalytics } from "@/components/ConsentAnalytics";
@@ -62,22 +61,22 @@ const kufi = Noto_Kufi_Arabic({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
+    default: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
     template: "%s — TARVO",
   },
   description:
-    "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر.",
+    "هودي TARVO الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
+    title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
+      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
+    title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
+      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
@@ -185,7 +184,6 @@ export default async function RootLayout({
             payment: { onlineWallet },
           }}
         >
-          <Preloader />
           <ScrollToTop />
           <Grain />
           <ScrollProgress />

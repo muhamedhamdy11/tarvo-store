@@ -301,8 +301,9 @@ UGC wall (needs real customers/photos).
   Etisalat Cash wallet enabled at checkout with number 01104436579.
 - Custom domain purchase + Resend verification (real customer email).
 - Paymob merchant documents/keys when online wallet launches.
-- Hoodie fit: approved design is Balanced Fit (renamed Dec 2026, slug
-  balanced-fit-hoodie, old slug redirects). Logo placement copy stays generic
+- Hoodie name: «هودي TARVO الأساسي» / Essential Hoodie (renamed Dec 2026,
+  big-brand pattern; slug stays balanced-fit-hoodie). Fit copy keeps "قصة
+  متوازنة" in the subtitle/description, not in the name. Logo placement copy stays generic
   until real photos land, then pin placement in copy + imagery together.
 - Gender filters: left as-is by owner decision — all pieces are unisex, so
   showing them under Men and Women is correct until a gender-specific piece

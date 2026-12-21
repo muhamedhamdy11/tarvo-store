@@ -264,7 +264,7 @@ export const PRODUCTS: Product[] = [
     id: "hd-01",
     slug: "balanced-fit-hoodie",
     sku: "TAR-C001-HOD",
-    name: { en: "Balanced-Fit Hoodie", ar: "هودي بقصة متوازنة" },
+    name: { en: "Essential Hoodie", ar: "هودي TARVO الأساسي" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1250,
     category: "tops",
@@ -285,7 +285,7 @@ export const PRODUCTS: Product[] = [
       en: "Black TARVO hoodie on a hanger against a warm studio wall",
       ar: "هودي TARVO أسود معلّق على شماعة على حيطة استوديو دافئة",
     },
-    badge: { en: "The one", ar: "القطعة الأساسية" },
+    badge: { en: "The centerpiece", ar: "قطعة التشكيلة" },
     story: {
       en: "The piece the collection is built around. Soft brushed fleece, an easy balanced shape, and a hood you can pull up when the breeze picks up — made to be worn on repeat.",
       ar: "القطعة اللي الكولكشن كله اتبنى حواليها. فليس مدبّر ناعم، وقصّة متوازنة مريحة، وقبعة تطلعها لو الجو برد — معمولة تتلبس غسلة ورا غسلة.",

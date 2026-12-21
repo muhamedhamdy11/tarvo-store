@@ -921,58 +921,6 @@ html[lang="ar"] .navlink {
   background: color-mix(in oklab, var(--color-sand) 8%, transparent);
 }
 
-/* ───────────────────────── Preloader ───────────────────────── */
-
-.pl {
-  position: fixed;
-  inset: 0;
-  z-index: 400;
-  background: var(--color-ink);
-  display: grid;
-  place-items: center;
-  transition: opacity 0.7s var(--ease);
-  /* Failsafe: if JS never hydrates, the overlay fades itself out so the
-     server-rendered page underneath is never blocked. */
-  animation: pl-failsafe 0.6s var(--ease) 4.5s forwards;
-}
-
-@keyframes pl-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-}
-
-.pl[data-done="true"] {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.pl-inner {
-  width: min(520px, 84vw);
-  text-align: center;
-}
-
-.pl-bar {
-  height: 1px;
-  background: color-mix(in oklab, var(--color-bone) 18%, transparent);
-  overflow: hidden;
-}
-
-.pl-bar span {
-  display: block;
-  height: 100%;
-  background: var(--color-sand);
-  transform-origin: left;
-  transform: scaleX(0);
-  transition: transform 0.25s linear;
-}
-
-html[dir="rtl"] .pl-bar span {
-  transform-origin: right;
-}
-
 /* ───────────────────────── Hero ───────────────────────── */
 
 .hero-glow {
@@ -1081,61 +1029,6 @@ html[lang="ar"] .hero-word {
   mix-blend-mode: multiply;
 }
 
-/* ───────────────────────── Preloader bits ───────────────────────── */
-.pl-out {
-  transform: translateY(-100%);
-  transition: transform 0.55s var(--ease-in-out-quint);
-}
-
-.pl-mark path,
-.pl-mark circle {
-  stroke-dasharray: 240;
-  stroke-dashoffset: 240;
-  animation: draw-stroke 1.7s var(--ease) forwards;
-}
-
-.pl-mark path:nth-child(2) {
-  animation-delay: 0.22s;
-}
-
-.pl-mark circle {
-  animation-delay: 0.85s;
-  stroke-dasharray: 24;
-  stroke-dashoffset: 24;
-}
-
-@keyframes draw-stroke {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.pl-word {
-  clip-path: inset(0 0 100% 0);
-  animation: word-up 1.1s 0.45s var(--ease) forwards;
-}
-
-.pl-word > span {
-  animation: word-space 1.6s 0.45s var(--ease) forwards;
-}
-
-@keyframes word-up {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes word-space {
-  from {
-    letter-spacing: 0.9em;
-    opacity: 0;
-  }
-  to {
-    letter-spacing: 0.32em;
-    opacity: 1;
-  }
-}
-
 /* ───────────────────────── Product art ───────────────────────── */
 
 .flat-svg {
@@ -1198,9 +1091,6 @@ html[lang="ar"] .art-meta {
     opacity: 1 !important;
     transform: none !important;
     clip-path: none !important;
-  }
-  .pl {
-    display: none !important;
   }
 }
 
@@ -1283,4 +1173,58 @@ html[lang="ar"] .art-meta {
   html[data-consent-open="true"] .bottom-dock {
     bottom: 92px !important;
   }
+}
+
+/* ───────────────────────── Micro-details ───────────────────────── */
+
+/* Reserve the scrollbar track so opening a drawer/lightbox doesn't shift the page. */
+html {
+  scrollbar-gutter: stable;
+}
+
+/* No 300ms tap delay on touch devices. */
+a,
+button,
+summary,
+[role="button"],
+input[type="button"],
+input[type="submit"] {
+  touch-action: manipulation;
+}
+
+/* 16px keeps iOS Safari from auto-zooming into a field on focus; match caret to the theme. */
+.field {
+  font-size: 16px;
+  caret-color: var(--color-sand);
+}
+.field-ink {
+  caret-color: var(--color-ink);
+}
+
+/* Don't leave single-word orphans in running copy; balance headings. */
+@supports (text-wrap: pretty) {
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+}
+@supports (text-wrap: balance) {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Brand-coloured checks/radios everywhere (browser default blue looks off-palette). */
+input[type="checkbox"],
+input[type="radio"],
+progress {
+  accent-color: var(--color-sand-deep);
+}
+
+/* A subtle tactile nudge on click. */
+.btn:active {
+  transform: translateY(1px);
 }

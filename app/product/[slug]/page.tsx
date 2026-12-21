@@ -4,7 +4,6 @@ import { getCatalogProducts } from "@/lib/catalog/store";
 import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { DEFAULT_OG, SITE_URL, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
-import { formatEGP } from "@/lib/format";
 
 export async function generateStaticParams() {
   const products = (await getCatalogProducts()).filter((p) => !p.hidden);
@@ -30,7 +29,7 @@ export async function generateMetadata({
   };
   const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
   const description = clip(
-    `${story} — ${formatEGP(product.price, "ar")}، بألوان ${colors}. دفع عند الاستلام واستبدال خلال ١٤ يوم.`,
+    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال ١٤ يوم.`,
     155
   );
   const url = `/product/${product.slug}`;
