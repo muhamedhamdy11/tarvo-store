@@ -351,3 +351,16 @@ DSN, newsletter sink (Resend Audience or a webhook URL) to re-enable the
 signup form.
 Later (paid/decisions): WhatsApp Cloud API customer notifications, Paymob
 keys, photo reviews upload, loyalty rules, PWA offline, customer accounts.
+
+## Launch audit (Dec 2026)
+- Crawled all public routes from the sitemap plus orders/wishlist/checkout/about/size-guide:
+  every page 200 (404 page 404), no broken internal links, all /media assets
+  resolve, title/description/canonical/OG on every page, JSON-LD parses,
+  0 console errors in the browser, and CSP/HSTS/frame-deny headers verified.
+- English mode swept on home/shop/PDP/FAQ/shipping policy/size guide: no
+  untranslated strings; the English dictionary contains no Arabic.
+- Fixed: the skip link now follows the language toggle; the 404 page has its
+  own title ("?????? ??? ??????") + noindex instead of the home title.
+- Pending: full order-flow test (needs a short unpause), and a Lighthouse/PSI
+  run (Google's PSI quota was exhausted that day; warm-cache local numbers:
+  LCP ~0.7s, CLS 0, TTFB ~0.4s, shared JS 164 kB).
