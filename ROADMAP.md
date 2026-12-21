@@ -297,7 +297,8 @@ UGC wall (needs real customers/photos).
   detail) — replaces placeholder imagery sitewide.
 - Legal business name + address for policies/footer.
 - Courier company + real rates/schedule (replaces placeholder delivery times).
-- Wallet account-holder name: CONFIRMED official "Mohamed Hmady" (Dec 2026).
+- Wallet account-holder name: CONFIRMED "Mohamed Hamdy" (Dec 2026); manual
+  Etisalat Cash wallet enabled at checkout with number 01104436579.
 - Custom domain purchase + Resend verification (real customer email).
 - Paymob merchant documents/keys when online wallet launches.
 - Hoodie fit: approved design is Balanced Fit (renamed Dec 2026, slug

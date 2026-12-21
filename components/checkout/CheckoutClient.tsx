@@ -11,7 +11,7 @@ import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "@/lib/analytics";
 import { deliveryEstimate } from "@/lib/delivery";
 import { manualWallet } from "@/lib/manual-wallet";
-import { shippingForGovernorate } from "@/lib/shipping";
+import { minZoneRate, shippingForGovernorate, shippingZoneFor } from "@/lib/shipping";
 import { isValidEgyptPhone, normalizePhone } from "@/lib/orders/phone";
 import {
   addRecentOrder,
@@ -152,11 +152,16 @@ export function CheckoutClient() {
     return () => window.clearTimeout(timer);
   }, [form.phone, form.email, items]);
 
-  const deliveryFee = shippingForGovernorate(
-    settings,
-    form.governorate,
-    totals.subtotal
-  );
+  const zoneKnown = shippingZoneFor(form.governorate) !== null;
+  // Before a governorate is picked there is no exact fee yet — show the
+  // cheapest zone as a "from" estimate instead of the legacy flat fee.
+  const deliveryFee =
+    (settings?.freeShippingThreshold ?? 0) > 0 &&
+    totals.subtotal >= (settings?.freeShippingThreshold ?? 0)
+      ? 0
+      : zoneKnown
+        ? shippingForGovernorate(settings, form.governorate, totals.subtotal)
+        : minZoneRate(settings);
   const codFee = form.payment === "cod" ? settings?.codFee ?? BRAND.codFee : 0;
   const grandTotal = Math.max(0, totals.subtotal - totals.discount + deliveryFee + codFee);
   // Next tier of the multi-piece offer (e.g. SET15 at 3 pieces), only while
@@ -1274,7 +1279,14 @@ export function CheckoutClient() {
                 <div className="flex justify-between">
                   <span>{t("common.shipping")}</span>
                   <span className="num tabular-nums">
-                    {deliveryFee === 0 ? t("common.free") : formatEGP(deliveryFee, lang)}
+                    {deliveryFee === 0 ? (
+                      t("common.free")
+                    ) : (
+                      <>
+                        {!zoneKnown && (lang === "ar" ? "من " : "from ")}
+                        {formatEGP(deliveryFee, lang)}
+                      </>
+                    )}
                   </span>
                 </div>
                 {codFee > 0 && (

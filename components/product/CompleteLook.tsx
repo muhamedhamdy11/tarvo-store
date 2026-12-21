@@ -1,7 +1,7 @@
 "use client";
 
 import { COMPLETE_LOOKS, availableSize, stockOf, type Product } from "@/lib/data";
-import { useCatalog } from "@/lib/catalog/context";
+import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
@@ -21,6 +21,8 @@ export function CompleteLook({
   const { push } = useToast();
 
   const catalog = useCatalog();
+  const { settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const lookIds =
     COMPLETE_LOOKS[product.id] ??
     catalog
@@ -50,11 +52,13 @@ export function CompleteLook({
   };
 
   const addPiece = (piece: Product) => {
+    if (paused) return;
     add(piece.id, pickSize(piece), piece.colors[0].name.en, 1);
     push(t("toast.added"));
   };
 
   const addAll = () => {
+    if (paused) return;
     for (const piece of pieces) {
       add(piece.id, pickSize(piece), piece.colors[0].name.en, 1);
     }
@@ -101,13 +105,19 @@ export function CompleteLook({
                 <span className="num text-[12px] tabular-nums text-bone/55">
                   {formatEGP(piece.price, lang)}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => addPiece(piece)}
-                  className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9.5px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
-                >
-                  {t("common.add")} · {size}
-                </button>
+                {paused ? (
+                  <span className="text-[9.5px] tracking-[0.06em] text-sand">
+                    {lang === "ar" ? "الأوردرات متوقفة مؤقتًا" : "Orders paused"}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => addPiece(piece)}
+                    className="rounded-full border border-bone/20 px-3.5 py-1.5 text-[9.5px] tracking-[0.12em] text-bone/70 uppercase transition hover:border-bone hover:text-bone"
+                  >
+                    {t("common.add")} · {size}
+                  </button>
+                )}
               </div>
             </div>
           );
@@ -118,12 +128,20 @@ export function CompleteLook({
         <p className="max-w-md text-[11px] leading-relaxed text-bone/60">
           {t("look.note")}
         </p>
-        <button type="button" onClick={addAll} className="btn btn-outline shrink-0">
-          <span>{t("look.addAll")}</span>
-          <span className="num text-[11px] tabular-nums opacity-60">
-            {formatEGP(pieces.reduce((n, p) => n + p.price, 0), lang)}
-          </span>
-        </button>
+        {paused ? (
+          <p className="shrink-0 rounded-full border border-sand/40 bg-sand/[0.08] px-4 py-2.5 text-[11px] text-sand">
+            {lang === "ar"
+              ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب."
+              : "New orders are paused for now — we'll be back soon."}
+          </p>
+        ) : (
+          <button type="button" onClick={addAll} className="btn btn-outline shrink-0">
+            <span>{t("look.addAll")}</span>
+            <span className="num text-[11px] tabular-nums opacity-60">
+              {formatEGP(pieces.reduce((n, p) => n + p.price, 0), lang)}
+            </span>
+          </button>
+        )}
       </div>
     </div>
   );

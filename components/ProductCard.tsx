@@ -25,7 +25,8 @@ export function ProductCard({
   const { add } = useCart();
   const { has, toggle } = useWishlist();
   const wished = has(product.id);
-  const { reviews: reviewAgg } = useCatalogMeta();
+  const { reviews: reviewAgg, settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const agg = reviewAgg?.[product.id];
   const unavailableCount = product.sizes.filter(
     (s) =>
@@ -70,6 +71,7 @@ export function ProductCard({
   };
 
   const handleAdd = (size: string) => {
+    if (paused) return;
     const color = product.colors[selColor] ?? product.colors[0];
     if (sizeSoldOutInColor(size, color)) return;
     add(product.id, size, color.name.en);
@@ -129,7 +131,21 @@ export function ProductCard({
         )}
 
         <div className="quick-bar absolute inset-x-0 bottom-0 z-20 bg-[#f6f2ea]/92 px-3 py-3 backdrop-blur-md max-md:translate-y-0">
-          {pickSize ? (
+          {paused ? (
+            <div className="flex min-h-11 items-center justify-between gap-2">
+              <span className="text-[9.5px] leading-relaxed tracking-[0.04em] text-ink/70">
+                {lang === "ar"
+                  ? "استقبال الأوردرات متوقف مؤقتًا — بنرجع قريب"
+                  : "Orders paused for now — back soon"}
+              </span>
+              <Link
+                href={`/product/${product.slug}`}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-ink/20 px-3.5 text-[9.5px] font-medium tracking-[0.12em] text-ink uppercase transition hover:bg-ink hover:text-bone"
+              >
+                {lang === "ar" ? "التفاصيل" : "Details"}
+              </Link>
+            </div>
+          ) : pickSize ? (
             <div className="flex flex-col items-center gap-2">
               <div className="flex items-center gap-2">
                 {product.colors.map((c, ci) => (

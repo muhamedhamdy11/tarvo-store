@@ -96,7 +96,9 @@ export function maxZoneRate(settings?: Partial<StoreSettings> | null): number {
 
 /**
  * Delivery fee for a governorate + order subtotal. Free above the threshold;
- * otherwise the governorate's zone rate, or the flat fee when unknown.
+ * otherwise the governorate's zone rate. When no/unknown governorate is known
+ * yet it falls back to the cheapest zone rate ("from X") — never the legacy
+ * flat fee, so a stale flat amount can't leak into checkout again.
  */
 export function shippingForGovernorate(
   settings: Partial<StoreSettings> | null | undefined,
@@ -107,5 +109,5 @@ export function shippingForGovernorate(
   if (threshold > 0 && subtotal >= threshold) return 0;
   const zone = shippingZoneFor(governorate);
   if (zone) return zoneRates(settings)[zone];
-  return settings?.shippingFlat ?? zoneRates(settings).cairoGiza;
+  return minZoneRate(settings);
 }
