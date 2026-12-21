@@ -20,6 +20,9 @@ export function normalizeSearch(raw: string): string {
 }
 
 const SYNONYMS: Record<string, string[]> = {
+  // brand (people type the Arabic spelling)
+  تارفو: ["tarvo"],
+  ترافو: ["tarvo"],
   // pieces
   هودي: ["hoodie"],
   hoodie: ["هودي"],

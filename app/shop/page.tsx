@@ -8,19 +8,20 @@ import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 export async function generateMetadata(): Promise<Metadata> {
   const state = await getCatalogState();
   const items = visibleProducts(state.products);
-  const names = items.map((p) => p.name.ar).filter(Boolean);
+  // Lists read better without repeating TARVO on every piece.
+  const names = items.map((p) => (p.name.ar || "").replace(/\s*TARVO\s*/, " ").trim()).filter(Boolean);
   const count = items.length;
   const description = count
     ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
     : "تسوّق تشكيلة TARVO — قطع بدفعات صغيرة.";
-  const title = "التشكيلة";
+  const title = { absolute: "التشكيلة ٠٠١ — سويتشيرتات وهودي TARVO" };
   return {
     title,
     description,
     alternates: { canonical: "/shop" },
     openGraph: {
       ...DEFAULT_OG,
-      title: "TARVO — التشكيلة",
+      title: "التشكيلة ٠٠١ — سويتشيرتات وهودي TARVO",
       description,
       url: "/shop",
     },

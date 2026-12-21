@@ -301,9 +301,12 @@ UGC wall (needs real customers/photos).
   Etisalat Cash wallet enabled at checkout with number 01104436579.
 - Custom domain purchase + Resend verification (real customer email).
 - Paymob merchant documents/keys when online wallet launches.
-- Hoodie name: «هودي TARVO الأساسي» / Essential Hoodie (renamed Dec 2026,
-  big-brand pattern; slug stays balanced-fit-hoodie). Fit copy keeps "قصة
-  متوازنة" in the subtitle/description, not in the name. Logo placement copy stays generic
+- Product names (Dec 2026, big-brand pattern — Arabic includes "TARVO" so
+  searches for "هودي"/"سويتشيرت" surface the brand; slugs unchanged):
+  هودي TARVO الأساسي / Essential Hoodie، سويتشيرت TARVO نص سوستة / Half-Zip
+  Sweatshirt، سويتشيرت TARVO كرو نك / Crewneck Sweatshirt، بنطلون TARVO سويت
+  واسع / Wide-Leg Sweatpants. Fit copy keeps "قصة متوازنة" in the
+  subtitle/description, not in the name. Logo placement copy stays generic
   until real photos land, then pin placement in copy + imagery together.
 - Gender filters: left as-is by owner decision — all pieces are unisex, so
   showing them under Men and Women is correct until a gender-specific piece
