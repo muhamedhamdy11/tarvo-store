@@ -1,5 +1,7 @@
 import { isAdmin } from "@/lib/orders/auth";
 import { listOrders } from "@/lib/orders/store";
+import { getCatalogProducts } from "@/lib/catalog/store";
+import { variantSku } from "@/lib/sku";
 
 export const runtime = "nodejs";
 
@@ -17,6 +19,8 @@ export async function GET() {
   }
 
   const orders = await listOrders(5000);
+  const catalog = await getCatalogProducts().catch(() => []);
+  const skuById = new Map(catalog.map((p) => [p.id, p]));
   const header = [
     "Order",
     "Placed (UTC)",
@@ -32,6 +36,7 @@ export async function GET() {
     "Governorate",
     "Postal",
     "Items",
+    "SKUs",
     "Pieces",
     "Subtotal",
     "Discount",
@@ -64,6 +69,12 @@ export async function GET() {
       order.customer.governorate,
       order.customer.postal,
       items,
+      order.items
+        .map((item) => {
+          const p = skuById.get(item.id);
+          return p ? variantSku(p, item.color.en, item.size) : item.id;
+        })
+        .join(" | "),
       order.items.reduce((n, item) => n + item.qty, 0),
       order.subtotal,
       order.discount,

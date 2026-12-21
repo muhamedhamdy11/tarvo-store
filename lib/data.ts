@@ -8,6 +8,8 @@ export const MAX_COLOR_PHOTOS = 3;
 export type Product = {
   id: string;
   slug: string;
+  /** Stored base SKU (e.g. TAR-C001-HOD); variants append colour + size. */
+  sku?: string;
   name: Bi;
   subtitle: Bi;
   price: number;
@@ -261,6 +263,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hd-01",
     slug: "balanced-fit-hoodie",
+    sku: "TAR-C001-HOD",
     name: { en: "Balanced-Fit Hoodie", ar: "هودي بقصة متوازنة" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1250,
@@ -307,6 +310,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "hz-01",
     slug: "half-zip-sweatshirt",
+    sku: "TAR-C001-HZS",
     name: { en: "Half-Zip Sweatshirt", ar: "سويتشيرت نص سوستة" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1100,
@@ -353,6 +357,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "cr-01",
     slug: "crewneck-sweatshirt",
+    sku: "TAR-C001-CRN",
     name: { en: "Crewneck Sweatshirt", ar: "سويتشيرت كرو نك" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 850,
@@ -399,6 +404,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "sw-01",
     slug: "wide-leg-sweatpants",
+    sku: "TAR-C001-WSP",
     name: { en: "Wide-Leg Sweatpants", ar: "بنطلون سويت واسع" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 950,

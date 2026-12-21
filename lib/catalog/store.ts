@@ -203,9 +203,13 @@ export function sanitizeProducts(input: unknown): Product[] {
       ? categoryRaw
       : seed?.category || "tops";
 
+    const skuRaw = str(r.sku, 30).toUpperCase().replace(/\s+/g, "-");
+    const sku = /^[A-Z0-9][A-Z0-9-]{2,29}$/.test(skuRaw) ? skuRaw : seed?.sku || "";
+
     out.push({
       id,
       slug,
+      ...(sku ? { sku } : {}),
       name: bi(r.name, seed?.name.en || id),
       subtitle: bi(r.subtitle, seed?.subtitle.en || ""),
       price,

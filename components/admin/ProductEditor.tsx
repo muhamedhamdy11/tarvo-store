@@ -190,6 +190,15 @@ export function ProductEditor({
     if (!product.image.trim()) found["image"] = c.errImage;
     if (!product.sizes.filter(Boolean).length) found["sizes"] = c.errSizes;
     if (!product.colors.length) found["colors"] = c.errColorName;
+    const skuClean = (product.sku ?? "").trim().toUpperCase();
+    if (skuClean && !/^[A-Z0-9][A-Z0-9-]{2,29}$/.test(skuClean)) {
+      found["sku"] = c.errSku;
+    } else if (
+      skuClean &&
+      products.some((p) => p.id !== product.id && (p.sku ?? "").toUpperCase() === skuClean)
+    ) {
+      found["sku"] = c.skuUniq;
+    }
     product.colors.forEach((color, index) => {
       if (!/^#[0-9a-f]{6}$/i.test(color.hex)) {
         found[`color.${index}`] = c.errColorHex;
@@ -952,6 +961,21 @@ export function ProductEditor({
                 className="field"
                 value={draft.drop}
                 onChange={(e) => onChange({ ...draft, drop: e.target.value })}
+                dir="ltr"
+              />
+            </Field>
+            <Field label={c.skuLabel} hint={c.skuHint} error={errors.sku}>
+              <input
+                className="field num"
+                value={draft.sku ?? ""}
+                onChange={(e) => {
+                  clearErrors("sku");
+                  onChange({
+                    ...draft,
+                    sku: e.target.value.toUpperCase().replace(/\s+/g, "-"),
+                  });
+                }}
+                placeholder="TAR-C001-HOD"
                 dir="ltr"
               />
             </Field>

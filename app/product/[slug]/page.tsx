@@ -80,7 +80,7 @@ export default async function ProductPage({
     "@type": "Product",
     name,
     description: product.story.ar || product.story.en,
-    sku: product.id,
+    sku: product.sku || product.id,
     category: product.category,
     image: /^https?:\/\//.test(product.image) ? product.image : `${siteUrl}${product.image}`,
     brand: { "@type": "Brand", name: "TARVO" },

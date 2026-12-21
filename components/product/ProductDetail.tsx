@@ -11,6 +11,7 @@ import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
 import { formatEGP, cx, localizedNumber } from "@/lib/format";
+import { variantSku } from "@/lib/sku";
 import { deliveryEstimate } from "@/lib/delivery";
 import { ProductVisual } from "../ProductVisual";
 import { ProductCard } from "../ProductCard";
@@ -250,22 +251,8 @@ export function ProductDetail({ product }: { product: Product }) {
   const variantSrc =
     variantPhotos[Math.min(photoIdx, variantPhotos.length - 1)] ??
     product.image;
-  // Display SKU: TAR-C001-<type>-<colour>-<size> (inventory code).
-  const skuType: Record<string, string> = {
-    "hd-01": "HOD",
-    "hz-01": "HZS",
-    "cr-01": "CRN",
-    "sw-01": "WSP",
-  };
-  const skuColor: Record<string, string> = {
-    Black: "BLK",
-    "Grey Melange": "GRY",
-    Cream: "CRM",
-    Taupe: "TPE",
-  };
-  const sku = `TAR-C001-${skuType[product.id] ?? product.id.toUpperCase()}-${
-    skuColor[color.name.en] ?? "CLR"
-  }${effectiveSize ? `-${effectiveSize}` : ""}`;
+  // Variant SKU: stored base (TAR-C001-HOD) + colour + size.
+  const sku = variantSku(product, color.name.en, effectiveSize);
   // Dated estimate must not render during SSR/hydration: SSG pages are
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.

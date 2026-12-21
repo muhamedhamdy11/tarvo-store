@@ -16,6 +16,7 @@ import { adminConfigured, isAdmin } from "@/lib/orders/auth";
 import { getOrder } from "@/lib/orders/store";
 import { getAccountingState } from "@/lib/accounting/store";
 import { productById } from "@/lib/data";
+import { variantSku } from "@/lib/sku";
 
 export const dynamic = "force-dynamic";
 
@@ -600,7 +601,10 @@ export default async function AdminOrderPage({
                       {lang === "ar" ? item.name.ar : item.name.en}
                     </div>
                     <div style={{ fontSize: 10, color: "#777777" }} dir="ltr">
-                      {item.id}
+                      {(() => {
+                        const p = catalogForProfit.find((x) => x.id === item.id);
+                        return p ? variantSku(p, item.color.en, item.size) : item.id;
+                      })()}
                     </div>
                   </td>
                   <td style={{ padding: "7px 4px" }}>{item.size}</td>

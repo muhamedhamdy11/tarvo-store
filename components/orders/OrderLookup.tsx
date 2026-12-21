@@ -18,6 +18,7 @@ import {
 } from "@/lib/checkout-storage";
 import type { PublicOrder } from "@/lib/orders/types";
 import { PrintButton } from "../admin/PrintButton";
+import { variantSku } from "@/lib/sku";
 import { ProductVisual } from "../ProductVisual";
 
 function normalizeTypedId(raw: string) {
@@ -1042,7 +1043,10 @@ export function OrderLookup() {
                       <td style={{ padding: "7px 4px" }}>
                         <div style={{ fontWeight: 600 }}>{bi(item.name)}</div>
                         <div style={{ fontSize: 10, color: "#777777" }} dir="ltr">
-                          {item.id}
+                          {(() => {
+                            const p = byId(item.id);
+                            return p ? variantSku(p, item.color.en, item.size) : item.id;
+                          })()}
                         </div>
                       </td>
                       <td style={{ padding: "7px 4px" }}>{item.size}</td>
