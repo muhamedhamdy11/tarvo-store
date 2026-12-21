@@ -7,6 +7,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
+import { SkipLink } from "@/components/SkipLink";
 import { resolveSocialLinks } from "@/lib/data";
 import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { paymobConfigured } from "@/lib/payments/paymob";
@@ -173,9 +174,7 @@ export default async function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
         />
-        <a href="#main" className="skip-link">
-          تجاوز إلى المحتوى
-        </a>
+        <SkipLink />
         <Providers
           initialLang={lang}
           initialProducts={visibleCatalog}
