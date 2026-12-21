@@ -62,20 +62,20 @@ const kufi = Noto_Kufi_Arabic({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TARVO — البس كل يوم",
+    default: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
     template: "%s — TARVO",
   },
   description:
     "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم — تشكيلة ٠٠١ بدفعات صغيرة من مصر.",
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO — البس كل يوم",
+    title: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
     description:
       "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TARVO — البس كل يوم",
+    title: "TARVO | البس كل يوم — أساسيات عصرية بتصميم مصري",
     description:
       "أساسيات عصرية. ثقة كل يوم. بساطة في التصميم. التشكيلة ٠٠١ — من مصر.",
     images: [DEFAULT_OG_IMAGE.url],
