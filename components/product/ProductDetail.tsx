@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND, type Product, colorPhotos, resolveSocialLinks, stockOf } from "@/lib/data";
-import { minZoneRate } from "@/lib/shipping";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
@@ -102,7 +102,6 @@ export function ProductDetail({ product }: { product: Product }) {
   const { reviews: reviewAgg, settings } = useCatalogMeta();
   const paused = settings?.orderingPaused === true;
   const whatsappUrl = resolveSocialLinks(settings).whatsappUrl;
-  const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
   const shippingFrom = minZoneRate(settings);
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
@@ -749,8 +748,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن ${formatEGP(shippingFlat, lang)} لكل محافظات مصر — القاهرة والجيزة خلال ١–٣ أيام عمل، وباقي المحافظات ٣–٥ أيام عمل.`
-                    : `Shipping ${formatEGP(shippingFlat, lang)} across Egypt — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
+                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال ١–٣ أيام عمل، وباقي المحافظات ٣–٥ أيام عمل.`
+                    : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 
                 <p className="max-w-lg text-[13.5px] leading-relaxed text-bone/60">
@@ -838,7 +837,7 @@ export function ProductDetail({ product }: { product: Product }) {
         <div
           role="dialog"
           aria-label={t("common.added")}
-          className="fixed inset-x-4 bottom-24 z-[90] sm:inset-x-auto sm:end-6 sm:w-[380px]"
+          className="fixed inset-x-4 bottom-24 z-[260] sm:inset-x-auto sm:end-6 sm:w-[380px]"
         >
           <div className="border border-bone/15 bg-[#0d0d10]/98 p-5 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] backdrop-blur-xl">
             <div className="flex items-start justify-between gap-4">
@@ -918,7 +917,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
+      <div className="bottom-dock fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-bone/60">

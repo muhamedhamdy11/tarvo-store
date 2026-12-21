@@ -369,7 +369,11 @@ export function CartDrawer() {
               <div className="mt-1.5 flex items-center justify-between text-[11px] text-bone/55">
                 <span>{t("common.shipping")}</span>
                 <span className="num tabular-nums">
-                  {totals.shipping === 0 ? t("common.free") : formatEGP(totals.shipping, lang)}
+                  {totals.shipping === 0
+                    ? t("common.free")
+                    : lang === "ar"
+                      ? `من ${formatEGP(totals.shipping, lang)}`
+                      : `from ${formatEGP(totals.shipping, lang)}`}
                 </span>
               </div>
               <p className="mt-1 text-[9px] text-bone/60">

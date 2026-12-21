@@ -76,7 +76,7 @@ export function ProductCard({
     track("add_to_cart", {
       items: [{ id: product.id, name: product.name.en, price: product.price, qty: 1 }],
     });
-    push(t("toast.added"));
+    push(`${t("toast.added")} — ${bi(product.name)}`);
     setPickSize(false);
   };
 

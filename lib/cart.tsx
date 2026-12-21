@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { BRAND, promoAmount, type Product, type PromoDef } from "./data";
+import { minZoneRate } from "./shipping";
 import { CatalogContext, useCatalogMeta } from "@/lib/catalog/context";
 import { track } from "./analytics";
 
@@ -67,7 +68,6 @@ function promoExpired(p: PromoDef) {
 export function CartProvider({ children }: { children: ReactNode }) {
   const catalog = useContext(CatalogContext);
   const { promos = [], settings, promosReady } = useCatalogMeta();
-  const shippingFlatFee = settings?.shippingFlat ?? BRAND.shippingFlat;
   const freeShipThreshold = settings?.freeShippingThreshold ?? 0;
   const promoMap = useMemo(() => {
     const map: Record<string, PromoDef> = {};
@@ -263,8 +263,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const shipping = useMemo(() => {
     if (subtotal === 0) return 0;
     if (freeShipThreshold > 0 && subtotal >= freeShipThreshold) return 0;
-    return shippingFlatFee;
-  }, [subtotal, shippingFlatFee, freeShipThreshold]);
+    // Lowest zone rate: the exact fee is resolved from the governorate at checkout.
+    return minZoneRate(settings);
+  }, [subtotal, settings, freeShipThreshold]);
 
   const total = Math.max(0, subtotal - discount + shipping);
 

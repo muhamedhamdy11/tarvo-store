@@ -27,8 +27,6 @@ export function Footer() {
       title: t("footer.shop"),
       links: [
         { label: t("nav.shop"), href: "/shop" },
-        { label: t("nav.women"), href: "/shop?g=women" },
-        { label: t("nav.men"), href: "/shop?g=men" },
         { label: t("nav.lookbook"), href: "/#lookbook" },
       ],
     },

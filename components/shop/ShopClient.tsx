@@ -53,6 +53,7 @@ export function ShopClient() {
     return list;
   }, [gender, category, sort, colour, products]);
 
+  const hasGendered = products.some((p) => p.gender !== "unisex");
   const genderOptions: Array<{ key: Gender; label: string }> = [
     { key: "all", label: bi({ en: "All", ar: "الكل" }) },
     { key: "women", label: t("nav.women") },
@@ -81,7 +82,8 @@ export function ShopClient() {
       <div className="sticky top-[64px] z-40 mt-5 border-y border-bone/10 bg-ink/85 backdrop-blur-xl md:top-[64px]">
         <div className="wrap flex items-center justify-between gap-4 py-3.5">
           <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
-            {genderOptions.map((g) => (
+            {hasGendered &&
+              genderOptions.map((g) => (
               <button
                 key={g.key}
                 onClick={() => setGender(g.key)}

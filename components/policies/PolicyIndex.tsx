@@ -8,6 +8,7 @@ import {
   POLICY_UPDATED,
 } from "@/lib/policies";
 import { useCatalogMeta } from "@/lib/catalog/context";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { useLang } from "@/lib/i18n";
 import { resolveSocialLinks, BRAND } from "@/lib/data";
 import { Mark } from "../Logo";
@@ -37,6 +38,8 @@ export function PolicyIndex() {
           shippingFlat: settings?.shippingFlat ?? BRAND.shippingFlat,
           codFee: settings?.codFee ?? BRAND.codFee,
           exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
+          shippingFrom: minZoneRate(settings),
+          shippingTo: maxZoneRate(settings),
         }),
         settings?.policies
       ),

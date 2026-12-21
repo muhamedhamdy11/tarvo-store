@@ -1329,7 +1329,7 @@ export function CheckoutClient() {
           {/* Mobile sticky action bar — total + primary action always visible */}
           {items.length > 0 && (
             <div
-              className="fixed inset-x-0 bottom-0 z-40 border-t border-bone/10 bg-ink/92 px-4 py-3 backdrop-blur-xl lg:hidden"
+              className="bottom-dock fixed inset-x-0 bottom-0 z-40 border-t border-bone/10 bg-ink/92 px-4 py-3 backdrop-blur-xl lg:hidden"
               style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
             >
               <div className="flex items-center justify-between gap-3">

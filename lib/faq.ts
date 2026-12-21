@@ -58,8 +58,8 @@ export function buildFaq(
   {
     q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
-      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Returning for a refund deducts the ${fees.shippingFlat} EGP return-shipping fee from the refund — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
-      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. ولو هترجع مقابل استرداد الفلوس، شحن الإرجاع (${arNum(fees.shippingFlat)} ج.م) بيتخصم من المبلغ المسترد — والقطع المعيبة على نفقتنا. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
+      en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Returning for a refund deducts the return-shipping fee from the refund (based on your governorate) — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
+      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. ولو هترجع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد (حسب محافظتك) — والقطع المعيبة على نفقتنا. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
     },
   },
   {

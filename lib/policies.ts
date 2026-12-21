@@ -1,5 +1,6 @@
 import {
   BRAND,
+  DEFAULT_SETTINGS,
   formatWhatsappDisplay,
   type Bi,
 } from "./data";
@@ -33,7 +34,13 @@ const updated = { en: "December 2026", ar: "ديسمبر ٢٠٢٦" } as Bi;
 
 export const POLICY_UPDATED = updated;
 
-export type PolicyFees = { shippingFlat: number; codFee: number; exchangeFee: number };
+export type PolicyFees = {
+  shippingFlat: number;
+  codFee: number;
+  exchangeFee: number;
+  shippingFrom?: number;
+  shippingTo?: number;
+};
 
 const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
 
@@ -58,8 +65,20 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         label: { en: "working days · Cairo & Giza", ar: "أيام عمل · القاهرة والجيزة" },
       },
       {
-        value: { en: String(fees.shippingFlat), ar: arNum(fees.shippingFlat) },
-        label: { en: "EGP · flat shipping", ar: "ج.م · شحن ثابت" },
+        value:
+          fees.shippingFrom && fees.shippingTo
+            ? {
+                en: `${fees.shippingFrom}–${fees.shippingTo}`,
+                ar: `${arNum(fees.shippingFrom)}–${arNum(fees.shippingTo)}`,
+              }
+            : {
+                en: String(fees.shippingFlat),
+                ar: arNum(fees.shippingFlat),
+              },
+        label:
+          fees.shippingFrom && fees.shippingTo
+            ? { en: "EGP · by governorate", ar: "ج.م · حسب المحافظة" }
+            : { en: "EGP · flat shipping", ar: "ج.م · شحن ثابت" },
       },
     ],
     sections: [
@@ -98,8 +117,14 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
-            en: `Standard shipping is a flat ${fees.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
-            ar: `الشحن القياسي ثابت بقيمة ${fees.shippingFlat} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${fees.codFee} ج.م رسوم تحصيل.`,
+            en:
+              fees.shippingFrom && fees.shippingTo
+                ? `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`
+                : `Standard shipping is a flat ${fees.shippingFlat} EGP, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
+            ar:
+              fees.shippingFrom && fees.shippingTo
+                ? `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`
+                : `الشحن القياسي ثابت بقيمة ${arNum(fees.shippingFlat)} ج.م، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",
@@ -196,8 +221,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
             ar: `الإرجاع مقابل استرداد الفلوس بيتخصم منه شحن الإرجاع؛ أما الاستبدال بمقاس تاني فبيمشي على قاعدة الاستبدال — أول استبدال مجاني.`,
           },
           {
-            en: `Return shipping is ${fees.shippingFlat} EGP, deducted from the refund.`,
-            ar: `رسوم شحن الإرجاع ${arNum(fees.shippingFlat)} ج.م، وبتتخصم من المبلغ المسترد.`,
+            en: "Return shipping is deducted from the refund (based on your governorate).",
+            ar: "رسوم شحن الإرجاع بتتخصم من المبلغ المسترد (حسب محافظتك).",
           },
           {
             en: `Your first exchange is free. Every later exchange is ${fees.exchangeFee} EGP.`,
@@ -498,6 +523,8 @@ export const POLICIES = buildPolicies({
   shippingFlat: BRAND.shippingFlat,
   codFee: BRAND.codFee,
   exchangeFee: BRAND.exchangeFee,
+  shippingFrom: Math.min(...Object.values(DEFAULT_SETTINGS.shippingZones ?? {})),
+  shippingTo: Math.max(...Object.values(DEFAULT_SETTINGS.shippingZones ?? {})),
 });
 
 export type PolicyOverride = {

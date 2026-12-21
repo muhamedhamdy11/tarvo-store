@@ -8,6 +8,7 @@ import {
   type PolicySlug,
 } from "@/lib/policies";
 import { getCatalogState } from "@/lib/catalog/store";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 async function resolvePolicy(slug: PolicySlug) {
@@ -17,6 +18,8 @@ async function resolvePolicy(slug: PolicySlug) {
       shippingFlat: state.settings.shippingFlat,
       codFee: state.settings.codFee,
       exchangeFee: state.settings.exchangeFee,
+      shippingFrom: minZoneRate(state.settings),
+      shippingTo: maxZoneRate(state.settings),
     }),
     state.settings.policies
   );

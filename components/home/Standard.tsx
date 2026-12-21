@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLang } from "@/lib/i18n";
 import { useCatalogMeta, useCatalog } from "@/lib/catalog/context";
 import { BRAND } from "@/lib/data";
+import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { Mark } from "../Logo";
 import { RotatingSeal } from "../Seal";
 
@@ -19,7 +20,8 @@ export function Standard() {
   const { settings } = useCatalogMeta();
   const products = useCatalog();
   const materials = settings?.materials;
-  const shippingFlat = settings?.shippingFlat ?? BRAND.shippingFlat;
+  const shippingFrom = minZoneRate(settings);
+  const shippingTo = maxZoneRate(settings);
   const arDigits = (s: string) =>
     lang === "ar" ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
 
@@ -60,8 +62,8 @@ export function Standard() {
             </div>
             <p className="mt-2 text-[10px] tracking-[0.06em] text-ink/60">
               {lang === "ar"
-                ? `باقي محافظات مصر ٣–٥ أيام عمل — والشحن ${arDigits(String(shippingFlat))} ج.م لكل المحافظات.`
-                : `3–5 working days elsewhere in Egypt — flat ${shippingFlat} EGP shipping nationwide.`}
+                ? `باقي محافظات مصر ٣–٥ أيام عمل — والشحن من ${arDigits(String(shippingFrom))} لـ ${arDigits(String(shippingTo))} ج.م حسب المحافظة.`
+                : `3–5 working days elsewhere in Egypt — shipping ${shippingFrom}–${shippingTo} EGP by governorate.`}
             </p>
 
             <Link href="/shop" className="btn btn-ink mt-8" data-reveal>

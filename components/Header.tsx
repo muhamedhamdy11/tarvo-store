@@ -302,8 +302,6 @@ export function Header() {
   const nav = [
     { href: "/", label: t("nav.home"), active: pathname === "/" },
     { href: "/shop", label: t("nav.shop"), active: pathname.startsWith("/shop") },
-    { href: "/shop?g=men", label: t("nav.men"), active: false },
-    { href: "/shop?g=women", label: t("nav.women"), active: false },
     { href: "/about", label: t("nav.about"), active: false },
     { href: "/orders", label: t("footer.track"), active: pathname.startsWith("/orders") },
   ];
@@ -502,8 +500,6 @@ export function Header() {
                 {[
                   { href: "/", label: t("nav.home") },
                   { href: "/shop", label: t("nav.shop") },
-                  { href: "/shop?g=men", label: t("nav.men") },
-                  { href: "/shop?g=women", label: t("nav.women") },
                   { href: "/about", label: t("nav.about") },
                   { href: "/orders", label: t("footer.track") },
                 ].map((item, i) => (

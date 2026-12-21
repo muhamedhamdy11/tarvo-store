@@ -930,6 +930,15 @@ export function answerQuestion(
     };
   }
 
+  // Bare height + weight (e.g. "١٧٥ و٨٠") without an earlier size question:
+  // route it into the size flow instead of the generic fallback.
+  {
+    const nums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,3}/g) ?? []).map(Number);
+    const h = nums.find((n) => n >= 120 && n <= 220);
+    const w = nums.find((n) => n >= 30 && n <= 200 && n !== h);
+    if (h && w) return answerQuestion(raw, ctx, { flow: "size_numbers", heightCm: h });
+  }
+
   // ── Fallback ──────────────────────────────────────────────────────────
   return {
     reply: {
