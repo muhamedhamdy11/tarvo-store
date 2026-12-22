@@ -53,6 +53,17 @@ function round2(n: number) {
   return Math.round((Number.isFinite(n) ? n : 0) * 100) / 100;
 }
 
+/** رابط الصورة المطلق (المتجر بيخزنها أحياناً مسار نسبي زي /media/...). */
+function absoluteImage(src: string) {
+  if (!src) return "";
+  if (/^https?:\/\//i.test(src)) return src;
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app").replace(
+    /\/+$/,
+    ""
+  );
+  return `${base}${src.startsWith("/") ? "" : "/"}${src}`;
+}
+
 async function safe<T>(task: () => Promise<T>): Promise<T | null> {
   try {
     return await task();
@@ -177,6 +188,7 @@ export async function GET(request: Request) {
           category: product.category,
           sizes: product.sizes,
           colors: product.colors.map((color) => color.name.ar || color.name.en),
+          image: absoluteImage(product.image),
         })),
         lowStock: lowStock.slice(0, 12),
         lowStockCount: lowStock.length,
