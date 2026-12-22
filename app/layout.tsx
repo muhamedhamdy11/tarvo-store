@@ -145,7 +145,7 @@ export default async function RootLayout({
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,
     description: `أساسيات عصرية للاستخدام اليومي بدفعات صغيرة. تشكيلة ٠٠١: ${visibleCatalog.length} قطع.`,
-    sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl].filter(Boolean),
+    sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl, socialLinks.tiktokUrl].filter(Boolean),
     address: {
       "@type": "PostalAddress",
       addressCountry: "EG",

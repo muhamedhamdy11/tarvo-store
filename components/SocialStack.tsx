@@ -89,6 +89,18 @@ export function SocialStack() {
       className: "bg-[#1877F2] text-white",
       glyph: <FacebookGlyph />,
     },
+    {
+      key: "tiktok",
+      label: ar ? "تيك توك" : "TikTok",
+      href: socialLinks.tiktokUrl,
+      className: "bg-black text-white",
+      glyph: (
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7">
+          <path d="M14 3.6v10.8a3.4 3.4 0 1 1-3.4-3.4" strokeLinecap="round" />
+          <path d="M14 3.6c.4 2.7 1.9 4.2 4.8 4.6" strokeLinecap="round" />
+        </svg>
+      ),
+    },
   ].filter((i) => i.href);
 
   return (

@@ -24,6 +24,7 @@ type IconName =
   | "shield"
   | "star"
   | "instagram"
+  | "tiktok"
   | "whatsapp"
   | "facebook"
   | "heart";
@@ -148,6 +149,22 @@ function Icon({
         />
         <circle cx="12" cy="12" r="3.6" stroke="currentColor" strokeWidth="1.5" />
         <circle cx="17.2" cy="6.9" r="1" fill="currentColor" />
+      </>
+    ),
+    tiktok: (
+      <>
+        <path
+          d="M14 3.6v10.8a3.4 3.4 0 1 1-3.4-3.4"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M14 3.6c.4 2.7 1.9 4.2 4.8 4.6"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
       </>
     ),
     whatsapp: (
@@ -345,6 +362,17 @@ export function Header() {
               >
                 <Icon name="instagram" className="h-3.5 w-3.5" />
               </a>
+              {socialLinks.tiktokUrl && (
+                <a
+                  href={socialLinks.tiktokUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="TikTok"
+                  className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
+                >
+                  <Icon name="tiktok" className="h-3.5 w-3.5" />
+                </a>
+              )}
               <a
                 href={socialLinks.whatsappUrl}
                 target="_blank"
@@ -538,6 +566,16 @@ export function Header() {
                   >
                     {socialLinks.instagramLabel}
                   </a>
+                  {socialLinks.tiktokUrl && (
+                    <a
+                      href={socialLinks.tiktokUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block py-1.5 text-sm text-bone/70"
+                    >
+                      TikTok · {socialLinks.tiktokLabel}
+                    </a>
+                  )}
                   {socialLinks.facebookUrl && (
                     <a
                       href={socialLinks.facebookUrl}

@@ -51,6 +51,7 @@ export function Footer() {
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
         { label: socialLinks.whatsappLabel, href: `tel:+${socialLinks.whatsappDigits}` },
         { label: t("footer.facebook"), href: socialLinks.facebookUrl },
+        { label: "TikTok", href: socialLinks.tiktokUrl },
       ],
     },
   ].map((col) => ({ ...col, links: col.links.filter((l) => l.href) }));

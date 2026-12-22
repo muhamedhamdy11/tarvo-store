@@ -67,6 +67,7 @@ export const BRAND = {
   drop: "DROP 001",
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
+  tiktok: "tarvo_eg",
   whatsapp: "201104436579",
   // Owner to provide the real TARVO page URL; the old numeric id opened a
   // private/personal profile, so the Facebook links hide until it's set.
@@ -105,6 +106,13 @@ export const INSTAGRAM_URL = `https://www.instagram.com/${(
   .replace(/^https?:\/\/(www\.)?instagram\.com\//, "")
   .replace(/\/$/, "")}`;
 
+export const TIKTOK_URL = `https://www.tiktok.com/@${(
+  process.env.NEXT_PUBLIC_TIKTOK || BRAND.tiktok
+)
+  .replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, "")
+  .replace(/^@+/, "")
+  .replace(/\/$/, "")}`;
+
 /** Dashboard-editable store settings (stored inside the catalog state). */
 export type StoreSettings = {
   /** @deprecated Legacy flat fee kept only so old stored data still parses.
@@ -125,6 +133,7 @@ export type StoreSettings = {
   whatsapp?: string;
   instagram?: string;
   facebook?: string;
+  tiktok?: string;
   texts?: { ar?: Record<string, string>; en?: Record<string, string> };
   sizeGuide?: {
     tops?: Array<{ size: string; chest: string; length: string }>;
@@ -251,6 +260,14 @@ export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
   )
     .replace(/^https?:\/\/(www\.)?facebook\.com\//, "")
     .replace(/\/$/, "");
+  const tkHandle = (
+    settings?.tiktok ||
+    process.env.NEXT_PUBLIC_TIKTOK ||
+    BRAND.tiktok
+  )
+    .replace(/^https?:\/\/(www\.)?tiktok\.com\/@?/, "")
+    .replace(/^@+/, "")
+    .replace(/\/$/, "");
   return {
     whatsappDigits,
     whatsappLabel: formatWhatsappDisplay(whatsappDigits),
@@ -258,6 +275,8 @@ export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
     instagramUrl: `https://www.instagram.com/${igHandle}`,
     instagramLabel: `@${igHandle}`,
     facebookUrl: fbId ? `https://www.facebook.com/${fbId}` : "",
+    tiktokUrl: tkHandle ? `https://www.tiktok.com/@${tkHandle}` : "",
+    tiktokLabel: `@${tkHandle}`,
   };
 }
 
