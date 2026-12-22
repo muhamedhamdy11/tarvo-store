@@ -89,7 +89,7 @@ export function SocialStack() {
       className: "bg-[#1877F2] text-white",
       glyph: <FacebookGlyph />,
     },
-  ];
+  ].filter((i) => i.href);
 
   return (
     <div

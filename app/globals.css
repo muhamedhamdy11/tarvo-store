@@ -1134,14 +1134,15 @@ html[lang="ar"] .art-meta {
 
 /* -- Route transition -- */
 
+/* Opacity only: a transform here would turn .page-in into the containing
+   block for every position:fixed overlay inside a page (lightbox, size
+   guide, sticky buy bar), pushing them off-screen. */
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 

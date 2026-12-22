@@ -36,7 +36,7 @@ const C = {
     instagram: "حساب إنستجرام",
     instagramHint: "اسم المستخدم بس — مثال: tarvo_eg",
     facebook: "صفحة فيسبوك",
-    facebookHint: "رقم الصفحة أو اسمها — مثال: 61597059798",
+    facebookHint: "لينك الصفحة أو اسمها — مثال: tarvo_eg",
     socialsInvalid: "راجع صيغة الروابط: الواتساب أرقام بس (٨–١٥ رقم)، والإنستجرام اسم مستخدم صح.",
     barTitle: "شريط الإعلان العلوي",
     barHint: "النصوص اللي شريطها أسود فوق الموقع في كل صفحة.",
@@ -122,7 +122,7 @@ const C = {
     instagram: "Instagram handle",
     instagramHint: "Username only — e.g. tarvo_eg",
     facebook: "Facebook page",
-    facebookHint: "Page ID or username — e.g. 61597059798",
+    facebookHint: "Page URL or username — e.g. tarvo_eg",
     socialsInvalid: "Check the formats: WhatsApp digits only (8–15), Instagram a valid username.",
     barTitle: "Announcement bar",
     barHint: "The texts in the dark bar on top of every page.",
@@ -850,7 +850,7 @@ export function SettingsManager({
               dir="ltr"
               value={socials.facebook}
               onChange={(e) => setSocials((s) => ({ ...s, facebook: e.target.value }))}
-              placeholder="61597059798"
+              placeholder="https://facebook.com/tarvo_eg"
               className="field text-left"
             />
             <span className="mt-1 block text-[10px] leading-relaxed text-bone/70">{c.facebookHint}</span>

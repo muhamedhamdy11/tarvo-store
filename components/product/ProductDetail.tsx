@@ -343,11 +343,19 @@ export function ProductDetail({ product }: { product: Product }) {
                 onClick={() => setLightbox(false)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={variantSrc}
-                  alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
-                  className="max-h-[92vh] w-auto max-w-[94vw] cursor-zoom-out object-contain"
-                />
+                <figure className="flex max-h-[92vh] flex-col items-center gap-3 px-4">
+                  <img
+                    src={variantSrc}
+                    alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
+                    className="max-h-[82vh] w-auto max-w-[94vw] cursor-zoom-out rounded-[2px] object-contain ring-1 ring-bone/20"
+                  />
+                  <figcaption className="text-center text-[10px] leading-relaxed tracking-[0.1em] text-bone/60">
+                    {bi(product.name)} · {bi(color.name)}
+                    {variantPhotos.length > 1 ? ` · ${photoIdx + 1}/${variantPhotos.length}` : ""}
+                    {" · "}
+                    {lang === "ar" ? "اضغط في أي مكان للإغلاق" : "Click anywhere to close"}
+                  </figcaption>
+                </figure>
                 <button
                   type="button"
                   aria-label={lang === "ar" ? "إغلاق" : "Close"}
@@ -389,9 +397,6 @@ export function ProductDetail({ product }: { product: Product }) {
                         <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </button>
-                    <span dir="ltr" className="num absolute bottom-5 left-1/2 -translate-x-1/2 text-[11px] tabular-nums text-bone/60">
-                      {photoIdx + 1} / {variantPhotos.length}
-                    </span>
                   </>
                 )}
               </div>

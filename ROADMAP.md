@@ -364,3 +364,9 @@ keys, photo reviews upload, loyalty rules, PWA offline, customer accounts.
 - Pending: full order-flow test (needs a short unpause), and a Lighthouse/PSI
   run (Google's PSI quota was exhausted that day; warm-cache local numbers:
   LCP ~0.7s, CLS 0, TTFB ~0.4s, shared JS 164 kB).
+- Fixed (Dec 2026): the page-transition transform on .page-in turned it into the
+  containing block for position:fixed overlays, so the image lightbox, size
+  guide and sticky buy bar opened off-screen. page-in now animates opacity only.
+- Facebook links are hidden until the owner supplies the real TARVO page URL
+  (the old numeric id opened a private/personal profile). Set it in the
+  dashboard (socials ? Facebook) and the header/footer/social dock come back.

@@ -354,15 +354,17 @@ export function Header() {
               >
                 <Icon name="whatsapp" className="h-3.5 w-3.5" />
               </a>
-              <a
-                href={socialLinks.facebookUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Facebook"
-                className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
-              >
-                <Icon name="facebook" className="h-3.5 w-3.5" />
-              </a>
+              {socialLinks.facebookUrl && (
+                <a
+                  href={socialLinks.facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Facebook"
+                  className="hidden h-8 w-6 place-items-center transition hover:text-bone sm:grid"
+                >
+                  <Icon name="facebook" className="h-3.5 w-3.5" />
+                </a>
+              )}
               <span className="hidden h-3 w-px bg-bone/15 sm:block" />
               <LangToggle />
             </div>
@@ -536,14 +538,16 @@ export function Header() {
                   >
                     {socialLinks.instagramLabel}
                   </a>
-                  <a
-                    href={socialLinks.facebookUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="block py-1.5 text-sm text-bone/70"
-                  >
-                    Facebook
-                  </a>
+                  {socialLinks.facebookUrl && (
+                    <a
+                      href={socialLinks.facebookUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block py-1.5 text-sm text-bone/70"
+                    >
+                      Facebook
+                    </a>
+                  )}
                   <a
                     href={socialLinks.whatsappUrl}
                     target="_blank"

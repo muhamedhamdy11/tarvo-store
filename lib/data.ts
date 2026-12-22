@@ -68,7 +68,9 @@ export const BRAND = {
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
   whatsapp: "201104436579",
-  facebook: "61597059798",
+  // Owner to provide the real TARVO page URL; the old numeric id opened a
+  // private/personal profile, so the Facebook links hide until it's set.
+  facebook: "",
   codFee: 25,
   /** Fee for a second (or later) exchange — the owner sets this in the dashboard. */
   exchangeFee: 75,
@@ -87,11 +89,15 @@ export const WHATSAPP_URL = `https://wa.me/${(
   process.env.NEXT_PUBLIC_WHATSAPP || BRAND.whatsapp
 ).replace(/\D/g, "")}`;
 
-export const FACEBOOK_URL = `https://www.facebook.com/${(
+const facebookHandle = (
   process.env.NEXT_PUBLIC_FACEBOOK || BRAND.facebook
 )
   .replace(/^https?:\/\/(www\.)?facebook\.com\//, "")
-  .replace(/\/$/, "")}`;
+  .replace(/\/$/, "");
+
+export const FACEBOOK_URL = facebookHandle
+  ? `https://www.facebook.com/${facebookHandle}`
+  : "";
 
 export const INSTAGRAM_URL = `https://www.instagram.com/${(
   process.env.NEXT_PUBLIC_INSTAGRAM || BRAND.instagram
@@ -251,7 +257,7 @@ export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
     whatsappUrl: `https://wa.me/${whatsappDigits}`,
     instagramUrl: `https://www.instagram.com/${igHandle}`,
     instagramLabel: `@${igHandle}`,
-    facebookUrl: `https://www.facebook.com/${fbId}`,
+    facebookUrl: fbId ? `https://www.facebook.com/${fbId}` : "",
   };
 }
 

@@ -53,7 +53,7 @@ export function Footer() {
         { label: t("footer.facebook"), href: socialLinks.facebookUrl },
       ],
     },
-  ];
+  ].map((col) => ({ ...col, links: col.links.filter((l) => l.href) }));
 
   const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
