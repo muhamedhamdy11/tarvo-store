@@ -67,7 +67,7 @@ export const BRAND = {
   drop: "DROP 001",
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
   instagram: "tarvo_eg",
-  tiktok: "tarvo_eg",
+  tiktok: "tarvo.eg",
   whatsapp: "201104436579",
   // Owner to provide the real TARVO page URL; the old numeric id opened a
   // private/personal profile, so the Facebook links hide until it's set.
