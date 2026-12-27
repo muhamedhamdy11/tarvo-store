@@ -169,7 +169,7 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.62)_0%,rgba(8,8,10,0.36)_18%,rgba(8,8,10,0.58)_30%,rgba(8,8,10,0.56)_46%,rgba(8,8,10,0.66)_62%,rgba(8,8,10,0.86)_82%,rgba(8,8,10,0.97)_100%)] lg:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.66)_0%,rgba(8,8,10,0.4)_18%,rgba(8,8,10,0.72)_30%,rgba(8,8,10,0.62)_46%,rgba(8,8,10,0.68)_62%,rgba(8,8,10,0.86)_82%,rgba(8,8,10,0.97)_100%)] lg:block"
           />
 
           {/* Desktop overlay */}
