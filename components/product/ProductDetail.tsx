@@ -257,7 +257,7 @@ export function ProductDetail({ product }: { product: Product }) {
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
   const [estimate, setEstimate] = useState(
-    lang === "ar" ? "3–5 أيام عمل" : "3–5 working days"
+    lang === "ar" ? "‎3–5‎ أيام عمل" : "‎3–5‎ working days"
   );
   useEffect(() => {
     setEstimate(deliveryEstimate("standard", "", lang).label);
@@ -754,7 +754,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال 1–3 أيام عمل، وباقي المحافظات 3–5 أيام عمل.`
+                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال ‎1–3‎ أيام عمل، وباقي المحافظات ‎3–5‎ أيام عمل.`
                     : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 

@@ -247,7 +247,9 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                       className={`py-6 pe-4 ${i > 0 ? "border-s border-bone/10 ps-5" : ""}`}
                     >
                       <p className="display text-[clamp(1.5rem,3.2vw,2.3rem)] leading-none text-sand">
-                        {bi(stat.value)}
+                        <span dir="ltr" className="inline-block whitespace-nowrap">
+                          {bi(stat.value)}
+                        </span>
                       </p>
                       <p className="mt-2.5 text-[9.5px] leading-relaxed uppercase tracking-[0.12em] text-bone/60">
                         {bi(stat.label)}

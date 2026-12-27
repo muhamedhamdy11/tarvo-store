@@ -53,7 +53,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
       en: "Designed in Egypt, delivered across Egypt. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days in the rest of Egypt.",
-      ar: "مصمّم في مصر، ويصل إلى جميع أنحاء مصر. التوصيل بياخد 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي محافظات مصر.",
+      ar: "مصمّم في مصر، ويصل إلى جميع أنحاء مصر. التوصيل بياخد ‎1–3‎ أيام عمل في القاهرة والجيزة، و‎3–5‎ أيام عمل في باقي محافظات مصر.",
     },
     reading: { en: "4 min read", ar: "4 دقائق قراءة" },
     stats: [
@@ -90,7 +90,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "We start preparing your order on the first working day after you confirm it. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days across the rest of Egypt.",
-            ar: "بنبدأ تجهيز طلبك أول يوم عمل بعد ما تأكده. والتوصيل بياخد 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي محافظات مصر.",
+            ar: "بنبدأ تجهيز طلبك أول يوم عمل بعد ما تأكده. والتوصيل بياخد ‎1–3‎ أيام عمل في القاهرة والجيزة، و‎3–5‎ أيام عمل في باقي محافظات مصر.",
           },
           {
             en: "Some remote areas may take a day or two extra. If that happens with your order, we will tell you.",
@@ -496,7 +496,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، 10:00–18:00 بتوقيت القاهرة.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، 10:‎00–18‎:00 بتوقيت القاهرة.`,
           },
         ],
       },

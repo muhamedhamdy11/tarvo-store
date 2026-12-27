@@ -837,7 +837,7 @@ export function CheckoutClient() {
                 <p className="mt-2 text-[12px] text-bone/65">
                   {bi({
                     en: "One straightforward delivery option: 1–3 working days in Cairo & Giza, 3–5 working days across the rest of Egypt. Some remote areas may take a day or two extra.",
-                    ar: "طريقة توصيل واحدة واضحة: 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي محافظات مصر. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة.",
+                    ar: "طريقة توصيل واحدة واضحة: ‎1–3‎ أيام عمل في القاهرة والجيزة، و‎3–5‎ أيام عمل في باقي محافظات مصر. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة.",
                   })}
                 </p>
 

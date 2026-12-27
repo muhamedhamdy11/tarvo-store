@@ -507,7 +507,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "حقك علينا لو التوصيل اتأخر. المدة المعتادة 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي المحافظات. تقدر تشوف آخر حالة لطلبك من صفحة التتبع، ولو عدّت المدة دي كلمنا على واتساب برقم الطلب وهنحقق مع المندوب فورًا.",
+          "حقك علينا لو التوصيل اتأخر. المدة المعتادة ‎1–3‎ أيام عمل في القاهرة والجيزة، و‎3–5‎ أيام عمل في باقي المحافظات. تقدر تشوف آخر حالة لطلبك من صفحة التتبع، ولو عدّت المدة دي كلمنا على واتساب برقم الطلب وهنحقق مع المندوب فورًا.",
           "Sorry if delivery is running late. Normal delivery is 1–3 working days in Cairo & Giza and 3–5 working days elsewhere. Check your order's latest status on the tracking page, and if it's past that window WhatsApp us your order number and we'll chase the courier right away."
         ),
         links: [
@@ -526,7 +526,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
+          `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل ‎1–3‎ أيام عمل في القاهرة والجيزة، و‎3–5‎ أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
           `Shipping is ${formatEGP(ctx.fees.shippingFrom, lang)}–${formatEGP(ctx.fees.shippingTo, lang)} depending on your governorate. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.${ctx.fees.freeShippingThreshold ? ` Shipping is free on orders over ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
@@ -669,7 +669,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `عناية بسيطة: اغسل بماء بارد أو دافئ خفيف (30–40 درجة)، اقلب القطعة على الضهر، متستخدمش كلور، وجفف في الظل — والقطعة هتفضل شكلها ومرونتها.${matched ? ` تعليمات ${matched.name.ar} بالتفصيل: ${care}` : " تفاصيل كل قطعة موجودة في صفحة المنتج."}`,
+          `عناية بسيطة: اغسل بماء بارد أو دافئ خفيف (‎30–40‎ درجة)، اقلب القطعة على الضهر، متستخدمش كلور، وجفف في الظل — والقطعة هتفضل شكلها ومرونتها.${matched ? ` تعليمات ${matched.name.ar} بالتفصيل: ${care}` : " تفاصيل كل قطعة موجودة في صفحة المنتج."}`,
           `Simple care: wash cold or lukewarm (30–40°C), inside out, no bleach, and dry in the shade — the piece keeps its shape and softness.${matched ? ` Full care for ${matched.name.en}: ${care}` : " Each product page lists its own details."}`
         ),
         links: matched ? [{ label: L(lang, `صفحة ${matched.name.ar}`, `View ${matched.name.en}`), href: `/product/${matched.slug}` }] : [{ label: L(lang, "شوف التشكيلة", "Shop the collection"), href: "/shop" }],
