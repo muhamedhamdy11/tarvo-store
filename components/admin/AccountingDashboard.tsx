@@ -37,7 +37,7 @@ const C = {
     recTitle: "مصروفات متكررة",
     recAdd: "إضافة مصروف متكرر",
     recLabel: "البند",
-    recDay: "يوم الاستحقاق (1–28)",
+    recDay: "يوم الاستحقاق (‎1–28‎)",
     active: "نشط",
     inactive: "متوقف",
     linkedProduct: "ربط بمنتج (اختياري)",

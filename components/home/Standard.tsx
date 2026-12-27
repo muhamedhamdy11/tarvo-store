@@ -61,7 +61,7 @@ export function Standard() {
             </div>
             <p className="mt-2 text-[10px] tracking-[0.06em] text-ink/60">
               {lang === "ar"
-                ? `باقي محافظات مصر 3–5 أيام عمل — والشحن من ${arDigits(String(shippingFrom))} لـ ${arDigits(String(shippingTo))} ج.م حسب المحافظة.`
+                ? `باقي محافظات مصر ‎3–5‎ أيام عمل — والشحن من ${arDigits(String(shippingFrom))} لـ ${arDigits(String(shippingTo))} ج.م حسب المحافظة.`
                 : `3–5 working days elsewhere in Egypt — shipping ${shippingFrom}–${shippingTo} EGP by governorate.`}
             </p>
 
