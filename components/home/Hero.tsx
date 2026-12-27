@@ -116,6 +116,11 @@ export function Hero() {
             {t("home.heroSub")}
           </p>
 
+          <p className="display-italic mt-4 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[1.4rem] leading-[1.08] text-paper/95 sm:text-[1.6rem]">
+            {t("home.forHimHer")}
+            <span className="mt-3 block h-px w-16 bg-paper/40" />
+          </p>
+
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               href="/shop"
@@ -164,16 +169,12 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,10,0.42)_0%,rgba(8,8,10,0.26)_14%,rgba(8,8,10,0.09)_26%,rgba(8,8,10,0)_35%)] lg:block rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.42)_0%,rgba(8,8,10,0.26)_14%,rgba(8,8,10,0.09)_26%,rgba(8,8,10,0)_35%)]"
-          />
-          <div
-            aria-hidden
             className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)] lg:block"
           />
 
           {/* Desktop overlay */}
           <div className="relative z-10 hidden h-full flex-col text-paper lg:flex">
-            <div className="wrap flex flex-1 items-center bg-[radial-gradient(54%_62%_at_18%_46%,rgba(8,8,10,0.78)_0%,rgba(8,8,10,0.46)_44%,rgba(8,8,10,0)_74%)] py-16 rtl:bg-[radial-gradient(54%_62%_at_82%_46%,rgba(8,8,10,0.78)_0%,rgba(8,8,10,0.46)_44%,rgba(8,8,10,0)_74%)]">
+            <div className="wrap flex flex-1 items-start pt-3 xl:pt-7">
               <div className="max-w-[660px]">
                 <span
                   dir="ltr"
@@ -182,7 +183,7 @@ export function Hero() {
                   TARVO
                 </span>
 
-                <p className="mt-4 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase">
+                <p className="mt-3 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase xl:mt-4">
                   <span className="h-px w-8 bg-sand/70" />
                   {t("home.kicker")}
                 </p>
@@ -190,8 +191,8 @@ export function Hero() {
                 <h1
                   className={`${
                     lang === "ar"
-                      ? "mt-4 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] font-bold leading-[1.08] text-paper"
-                      : "mt-4 font-sans text-[clamp(2.9rem,7vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
+                      ? "mt-3 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] xl:mt-4 font-bold leading-[1.08] text-paper"
+                      : "mt-3 font-sans text-[clamp(2.9rem,7vw,5.8rem)] xl:mt-4 font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
                   } [text-shadow:0_2px_26px_rgba(0,0,0,0.98),0_1px_3px_rgba(0,0,0,0.98)]`}
                 >
                   <span className="block">
@@ -206,16 +207,16 @@ export function Hero() {
                   )}
                 </h1>
 
-                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)] md:text-[15px]">
+                <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)] md:text-[15px] xl:mt-5">
                   {t("home.heroSub")}
                 </p>
 
-                <p className="display-italic mt-7 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.35rem,1.8vw,1.85rem)] leading-[1.08] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
+                <p className="display-italic mt-5 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.35rem,1.8vw,1.85rem)] leading-[1.08] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
                   {t("home.forHimHer")}
                   <span className="mt-3 block h-px w-16 bg-paper/40" />
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+                <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-4 xl:mt-7">
                   <Link
                     href="/shop"
                     className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
