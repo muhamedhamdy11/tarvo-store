@@ -78,7 +78,7 @@ export function Hero() {
 
   return (
     <section className="relative bg-ink pt-[104px] lg:bg-paper lg:pt-[112px]">
-      <div className="relative flex flex-col bg-ink lg:block lg:h-[calc(100svh-112px)] lg:min-h-[max(710px,calc(38.9vw+220px),min(785px,calc(100svh-16px)))] lg:w-full lg:overflow-hidden">
+      <div className="relative flex flex-col bg-ink lg:block lg:h-[calc(100svh-112px)] lg:min-h-[max(710px,calc(38.9vw+220px))] xl:min-h-[max(710px,calc(38.9vw+220px),min(785px,calc(100svh-16px)))] lg:w-full lg:overflow-hidden">
         {/* Mobile / tablet: headline first, photo grid right underneath */}
         <div className="wrap relative z-10 pb-5 pt-6 text-paper lg:hidden">
           <span
