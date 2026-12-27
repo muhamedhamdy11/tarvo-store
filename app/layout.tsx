@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Bodoni_Moda,
-  Inter,
-  IBM_Plex_Sans_Arabic,
-  Noto_Kufi_Arabic,
-} from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { SkipLink } from "@/components/SkipLink";
@@ -22,31 +17,42 @@ import { ConsentAnalytics } from "@/components/ConsentAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ScrollToTop } from "@/components/ScrollToTop";
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
+const bodoni = localFont({
+  src: [
+    { path: "./fonts/BodoniModa-var.woff2", weight: "400 900", style: "normal" },
+    { path: "./fonts/BodoniModa-italic-var.woff2", weight: "400 900", style: "italic" },
+  ],
   variable: "--font-bodoni",
   display: "swap",
+  fallback: ["Times New Roman", "serif"],
 });
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/Inter-var.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const plex = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["300", "400", "500", "600"],
+const plex = localFont({
+  src: [
+    { path: "./fonts/IBMPlexSansArabic-Light.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-Medium.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/IBMPlexSansArabic-SemiBold.woff2", weight: "600", style: "normal" },
+  ],
   variable: "--font-plex",
   display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
-const kufi = Noto_Kufi_Arabic({
-  subsets: ["arabic"],
-  weight: ["400", "500", "600", "700"],
+const kufi = localFont({
+  src: "./fonts/NotoKufiArabic-var.woff2",
+  weight: "400 700",
   variable: "--font-kufi",
   display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 /**
