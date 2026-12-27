@@ -78,7 +78,7 @@ export function Hero() {
 
   return (
     <section className="relative bg-ink pt-[104px] lg:bg-paper lg:pt-[112px]">
-      <div className="relative flex flex-col bg-ink lg:block lg:h-[calc(100svh-112px)] lg:max-h-[790px] lg:min-h-[700px] lg:w-full lg:overflow-hidden">
+      <div className="relative flex flex-col bg-ink lg:block lg:h-[calc(100svh-112px)] lg:min-h-[max(710px,calc(38.9vw+220px))] lg:w-full lg:overflow-hidden">
         {/* Mobile / tablet: headline first, photo grid right underneath */}
         <div className="wrap relative z-10 pb-5 pt-6 text-paper lg:hidden">
           <span
@@ -161,7 +161,7 @@ export function Hero() {
                 fetchPriority={index === 0 ? "high" : undefined}
                 loading={index === 0 ? "eager" : "lazy"}
                 decoding="async"
-                className="h-full w-full object-cover object-[50%_50%] transition-opacity duration-700"
+                className="h-full w-full object-cover object-[50%_6px] transition-opacity duration-700"
                 style={{ opacity: index === slide ? 1 : 0 }}
               />
             </picture>
@@ -169,7 +169,7 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.66)_0%,rgba(8,8,10,0.4)_18%,rgba(8,8,10,0.72)_30%,rgba(8,8,10,0.62)_46%,rgba(8,8,10,0.68)_62%,rgba(8,8,10,0.86)_82%,rgba(8,8,10,0.97)_100%)] lg:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)] lg:block"
           />
 
           {/* Desktop overlay */}
