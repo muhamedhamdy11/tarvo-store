@@ -169,17 +169,12 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)] lg:block"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.62)_0%,rgba(8,8,10,0.36)_18%,rgba(8,8,10,0.58)_30%,rgba(8,8,10,0.56)_46%,rgba(8,8,10,0.66)_62%,rgba(8,8,10,0.86)_82%,rgba(8,8,10,0.97)_100%)] lg:block"
           />
 
           {/* Desktop overlay */}
           <div className="relative z-10 hidden h-full flex-col text-paper lg:flex">
-            {/* Local scrim behind the headline block only — the garments stay untouched */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-[60%] bg-[radial-gradient(118%_108%_at_88%_-10%,rgba(8,8,10,0.94)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.34)_58%,transparent_78%)]"
-            />
-            <div className="wrap relative flex flex-1 items-start pt-3 xl:pt-7">
+            <div className="wrap flex flex-1 items-start pt-3 xl:pt-7">
               <div className="max-w-[660px]">
                 <span
                   dir="ltr"
@@ -212,7 +207,7 @@ export function Hero() {
                   )}
                 </h1>
 
-                <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)] md:text-[15px] xl:mt-5">
+                <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)] md:text-[15px] xl:mt-5">
                   {t("home.heroSub")}
                 </p>
 
@@ -228,17 +223,12 @@ export function Hero() {
                 {arrows}
               </div>
 
-              <div className="relative me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
-                {/* Local scrim behind the bottom line and the CTA only */}
-                <div
-                  aria-hidden
-                  className="pointer-events-none absolute -inset-x-16 -inset-y-9 bg-[radial-gradient(70%_84%_at_46%_54%,rgba(8,8,10,0.9)_0%,rgba(8,8,10,0.6)_48%,transparent_82%)]"
-                />
-                <p className="display-italic relative w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
+              <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
+                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
                   {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
                   <span className="mt-2 block h-px w-16 bg-paper/40" />
                 </p>
-                <div className="relative flex flex-wrap items-center gap-x-7 gap-y-3">
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link
                   href="/shop"
                   className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
