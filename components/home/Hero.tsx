@@ -116,8 +116,8 @@ export function Hero() {
             {t("home.heroSub")}
           </p>
 
-          <p className="display-italic mt-4 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[1.4rem] leading-[1.08] text-paper/95 sm:text-[1.6rem]">
-            {t("home.forHimHer")}
+          <p className="display-italic mt-4 w-fit rotate-[-4deg] whitespace-nowrap text-[1.15rem] leading-[1.4] text-paper/95 sm:text-[1.3rem]">
+            {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
           </p>
 
@@ -211,45 +211,47 @@ export function Hero() {
                   {t("home.heroSub")}
                 </p>
 
-                <p className="display-italic mt-5 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.35rem,1.8vw,1.85rem)] leading-[1.08] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
-                  {t("home.forHimHer")}
-                  <span className="mt-3 block h-px w-16 bg-paper/40" />
-                </p>
-
-                <div className="mt-5 flex flex-wrap items-center gap-x-7 gap-y-4 xl:mt-7">
-                  <Link
-                    href="/shop"
-                    className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
-                    data-cursor={t("common.view")}
-                  >
-                    <span>{t("home.cta")}</span>
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
-                      <path
-                        d="M5 12h14m-6-6 6 6-6 6"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </Link>
-                  <Link
-                    href="/#standard"
-                    className="inline-block py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
-                  >
-                    {t("home.cta2")}
-                  </Link>
-                </div>
               </div>
             </div>
 
-            <div className="wrap flex items-end justify-between gap-6 pb-28">
+            <div className="wrap flex items-center justify-between gap-6 pb-24 xl:pb-28">
               <div className="flex items-center gap-4 text-paper">
                 <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
                   0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
                 </span>
                 <span className="hidden h-px w-12 bg-paper/25 sm:block" />
                 {arrows}
+              </div>
+
+              <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
+                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
+                  {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
+                  <span className="mt-2 block h-px w-16 bg-paper/40" />
+                </p>
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+                <Link
+                  href="/shop"
+                  className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
+                  data-cursor={t("common.view")}
+                >
+                  <span>{t("home.cta")}</span>
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                    <path
+                      d="M5 12h14m-6-6 6 6-6 6"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
+                <Link
+                  href="/#standard"
+                  className="inline-block py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
+                >
+                  {t("home.cta2")}
+                </Link>
+                </div>
               </div>
             </div>
           </div>
