@@ -275,14 +275,14 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="truncate py-1.5 text-bone/60" aria-current="page">{bi(product.name)}</span>
           </nav>
 
-          <div className="mt-4 grid grid-cols-1 gap-6 md:mt-6 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
+          <div className="mt-3 grid grid-cols-1 gap-5 md:mt-6 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
             {/* Gallery */}
             <div className="min-w-0 md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
                 aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
-                className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-[3px] md:aspect-[4/5]"
+                className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-[3px] sm:aspect-square md:aspect-[4/5]"
               >
                 <ProductVisual
                   key={variantSrc}
@@ -302,7 +302,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </span>
               </button>
 
-              <div className="mt-3 grid grid-cols-4 gap-2 md:grid-cols-3 md:gap-3">
+              <div className="mt-2 grid grid-cols-5 gap-1.5 sm:mt-3 sm:gap-2 md:grid-cols-3 md:gap-3">
                 {variantPhotos.map((src, pi) => (
                   <button
                     key={`${src}-${pi}`}
@@ -417,14 +417,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <h1 className="display mt-4 text-[clamp(2.1rem,4.4vw,3.5rem)]">
                 {bi(product.name)}
               </h1>
-              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
-                {bi(product.subtitle)} · {product.drop}
-              </p>
-              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
-                SKU: {sku}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span className="num text-[22px] leading-none tabular-nums">
                   {formatEGP(product.price, lang)}
                 </span>
@@ -454,6 +447,13 @@ export function ProductDetail({ product }: { product: Product }) {
                   </a>
                 )}
               </div>
+
+              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
+                {bi(product.subtitle)} · {product.drop}
+              </p>
+              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                SKU: {sku}
+              </p>
 
               <div className="mt-8 space-y-7">
                 <div>

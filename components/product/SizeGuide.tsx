@@ -165,15 +165,15 @@ export function SizeGuide({
                       )}
                     </td>
                     <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                      {row[secondary]}
+                      <span dir="ltr" className="inline-block">{row[secondary]}</span>
                     </td>
                     {showHip && (
                       <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                        {row.hip || "—"}
+                        <span dir="ltr" className="inline-block">{row.hip || "—"}</span>
                       </td>
                     )}
                     <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                      {row[tertiary]}
+                      <span dir="ltr" className="inline-block">{row[tertiary]}</span>
                     </td>
                   </tr>
                 ))}
