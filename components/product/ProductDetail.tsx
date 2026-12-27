@@ -506,8 +506,8 @@ export function ProductDetail({ product }: { product: Product }) {
                     <span className="field-label !mb-0">
                       {t("common.size")}
                       {!oneSize && !size && (
-                        <span className="ms-2 normal-case tracking-normal text-bone/55">
-                          — {t("common.selectSize")}
+                        <span className="ms-2.5 normal-case tracking-normal text-bone/55">
+                          {` — ${t("common.selectSize")}`}
                         </span>
                       )}
                     </span>

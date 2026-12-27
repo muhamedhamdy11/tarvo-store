@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { OrderActions } from "@/components/admin/OrderActions";
+import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
 import { OrderCustomerEditor } from "@/components/admin/OrderCustomerEditor";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { getCatalogProducts } from "@/lib/catalog/store";
@@ -20,8 +21,10 @@ import { variantSku } from "@/lib/sku";
 
 export const dynamic = "force-dynamic";
 
-function money(value: number) {
-  return `${new Intl.NumberFormat("en-EG").format(value)} EGP`;
+function money(value: number, lang: AdminLang = "ar") {
+  return `${new Intl.NumberFormat("en-US").format(Math.round(value))} ${
+    lang === "ar" ? "ج.م" : "EGP"
+  }`;
 }
 
 export default async function AdminOrderPage({
@@ -31,6 +34,7 @@ export default async function AdminOrderPage({
 }) {
   const store = await cookies();
   const lang: AdminLang = store.get("tarvo_lang")?.value === "en" ? "en" : "ar";
+  const moneyFor = (value: number) => money(value, lang);
   const c = ADMIN_COPY[lang];
 
   if (!adminConfigured()) {
@@ -121,8 +125,8 @@ export default async function AdminOrderPage({
           ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} اتسلّم 💗\nلو المقاس مش مناسب أو فيه أي حاجة، كلمنا في خلال 14 يوم ونبدّله أو نرجّعهولك.`
           : `Hi ${order.customer.first} 👋\nYour order ${order.id} was delivered 💗\nIf the size isn't right, message us within 14 days and we'll exchange or refund it.`
         : lang === "ar"
-          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} وصلنا:\n${itemsSummary}\nالإجمالي ${money(order.total)}${order.payment === "cod" ? " — الدفع عند الاستلام" : ""}\nتأكدي الطلب بكده؟`
-          : `Hi ${order.customer.first} 👋\nYour order ${order.id} is in:\n${itemsSummary}\nTotal ${money(order.total)}${order.payment === "cod" ? " — cash on delivery" : ""}\nPlease confirm it's correct.`;
+          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} وصلنا:\n${itemsSummary}\nالإجمالي ${moneyFor(order.total)}${order.payment === "cod" ? " — الدفع عند الاستلام" : ""}\nتأكدي الطلب بكده؟`
+          : `Hi ${order.customer.first} 👋\nYour order ${order.id} is in:\n${itemsSummary}\nTotal ${moneyFor(order.total)}${order.payment === "cod" ? " — cash on delivery" : ""}\nPlease confirm it's correct.`;
   const waHref =
     waDigits.length >= 8
       ? `https://wa.me/${waDigits}?text=${encodeURIComponent(waText)}`
@@ -198,6 +202,8 @@ export default async function AdminOrderPage({
           </div>
         </div>
 
+        <OrderStatusControl orderId={order.id} initialStatus={order.status} lang={lang} />
+
         <div className="mt-10 grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14">
           <div>
             <h2 className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
@@ -239,7 +245,7 @@ export default async function AdminOrderPage({
                       </p>
                     </div>
                     <span className="num shrink-0 text-[12px] tabular-nums text-bone/80">
-                      {money(item.price * item.qty)}
+                      {moneyFor(item.price * item.qty)}
                     </span>
                   </li>
                 );
@@ -250,7 +256,7 @@ export default async function AdminOrderPage({
               <div className="flex justify-between">
                 <span>{c.subtotal}</span>
                 <span className="num tabular-nums text-bone/80">
-                  {money(order.subtotal)}
+                  {moneyFor(order.subtotal)}
                 </span>
               </div>
               {order.discount > 0 && (
@@ -259,19 +265,19 @@ export default async function AdminOrderPage({
                     {c.discount}
                     {order.promo ? ` · ${order.promo}` : ""}
                   </span>
-                  <span className="num tabular-nums">−{money(order.discount)}</span>
+                  <span className="num tabular-nums">−{moneyFor(order.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
                 <span>{c.shipping}</span>
                 <span className="num tabular-nums">
-                  {order.deliveryFee === 0 ? "—" : money(order.deliveryFee)}
+                  {order.deliveryFee === 0 ? "—" : moneyFor(order.deliveryFee)}
                 </span>
               </div>
               {order.codFee > 0 && (
                 <div className="flex justify-between">
                   <span>{c.cod}</span>
-                  <span className="num tabular-nums">{money(order.codFee)}</span>
+                  <span className="num tabular-nums">{moneyFor(order.codFee)}</span>
                 </div>
               )}
               <div className="flex items-baseline justify-between border-t border-bone/15 pt-3">
@@ -279,7 +285,7 @@ export default async function AdminOrderPage({
                   {c.total}
                 </span>
                 <span className="num text-[20px] tabular-nums">
-                  {money(order.total)}
+                  {moneyFor(order.total)}
                 </span>
               </div>
             </div>
@@ -391,26 +397,26 @@ export default async function AdminOrderPage({
               <div className="mt-4 space-y-1.5 text-[11.5px] text-bone/55">
                 <div className="flex justify-between">
                   <span>{c.profitGoods}</span>
-                  <span className="num tabular-nums text-bone/80">{money(profit.goodsRevenue)}</span>
+                  <span className="num tabular-nums text-bone/80">{moneyFor(profit.goodsRevenue)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>{c.profitCost}</span>
-                  <span className="num tabular-nums text-bone/80">−{money(profit.cogs)}</span>
+                  <span className="num tabular-nums text-bone/80">−{moneyFor(profit.cogs)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>
                     {c.shipping} ({c.profitCharged})
                   </span>
-                  <span className="num tabular-nums text-bone/80">{money(profit.shippingCharged)}</span>
+                  <span className="num tabular-nums text-bone/80">{moneyFor(profit.shippingCharged)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>{c.profitCourier}</span>
-                  <span className="num tabular-nums text-bone/80">−{money(profit.courierCost)}</span>
+                  <span className="num tabular-nums text-bone/80">−{moneyFor(profit.courierCost)}</span>
                 </div>
                 {profit.codFee > 0 && (
                   <div className="flex justify-between text-bone/65">
                     <span>{c.profitCod}</span>
-                    <span className="num tabular-nums">{money(profit.codFee)}</span>
+                    <span className="num tabular-nums">{moneyFor(profit.codFee)}</span>
                   </div>
                 )}
                 <div className="flex items-baseline justify-between border-t border-bone/15 pt-3">
@@ -418,7 +424,7 @@ export default async function AdminOrderPage({
                     {c.profitNet}
                   </span>
                   <span className={`num text-[18px] tabular-nums ${profit.netProfit < 0 ? "text-[#e0a08c]" : "text-sand"}`}>
-                    {money(profit.netProfit)}
+                    {moneyFor(profit.netProfit)}
                   </span>
                 </div>
                 <p className="pt-1 text-[10px] text-bone/60">
@@ -613,7 +619,7 @@ export default async function AdminOrderPage({
                   </td>
                   <td style={{ padding: "7px 4px", textAlign: "center" }}>×{item.qty}</td>
                   <td style={{ padding: "7px 4px", textAlign: "end", whiteSpace: "nowrap" }}>
-                    {money(item.price * item.qty)}
+                    {moneyFor(item.price * item.qty)}
                   </td>
                 </tr>
               ))}
@@ -624,22 +630,22 @@ export default async function AdminOrderPage({
             <div style={{ width: "min(300px, 100%)", fontSize: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                 <span>{c.subtotal}</span>
-                <span>{money(order.subtotal)}</span>
+                <span>{moneyFor(order.subtotal)}</span>
               </div>
               {order.discount > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                   <span>{c.discount}</span>
-                  <span>−{money(order.discount)}</span>
+                  <span>−{moneyFor(order.discount)}</span>
                 </div>
               )}
               <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                 <span>{c.shipping}</span>
-                <span>{order.deliveryFee === 0 ? (lang === "ar" ? "مجاني" : "Free") : money(order.deliveryFee)}</span>
+                <span>{order.deliveryFee === 0 ? (lang === "ar" ? "مجاني" : "Free") : moneyFor(order.deliveryFee)}</span>
               </div>
               {order.codFee > 0 && (
                 <div style={{ display: "flex", justifyContent: "space-between", padding: "2px 0" }}>
                   <span>{c.cod}</span>
-                  <span>{money(order.codFee)}</span>
+                  <span>{moneyFor(order.codFee)}</span>
                 </div>
               )}
               <div
@@ -654,7 +660,7 @@ export default async function AdminOrderPage({
                 }}
               >
                 <span>{c.total}</span>
-                <span>{money(order.total)}</span>
+                <span>{moneyFor(order.total)}</span>
               </div>
             </div>
           </div>
@@ -673,7 +679,7 @@ export default async function AdminOrderPage({
               }}
             >
               <span>{c.collectOnDelivery}</span>
-              <span>{money(order.total)}</span>
+              <span>{moneyFor(order.total)}</span>
             </div>
           )}
 

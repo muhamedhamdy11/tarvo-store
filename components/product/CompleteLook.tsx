@@ -78,8 +78,8 @@ export function CompleteLook({
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <h2 className="display text-h3">{t("product.complete")}</h2>
         <p className="num text-[12px] tabular-nums text-bone/65">
-          <span className="me-2 text-[9px] tracking-[0.14em] text-bone/60 uppercase">
-            {t("look.totalLabel")}
+          <span className="me-3 text-[9px] tracking-[0.14em] text-bone/60 uppercase">
+            {t("look.totalLabel")}{" "}
           </span>
           {formatEGP(lookTotal, lang)}
         </p>

@@ -30,6 +30,7 @@ export const ADMIN_COPY = {
     signOut: "Sign out",
     storageNote:
       "Orders and the catalog are stored in Supabase when SUPABASE_URL is set (otherwise a local JSON file). Make sure Supabase is configured in production.",
+    storageOk: "Orders and the catalog are stored in Supabase.",
     serverlessWarning:
       "Supabase is not configured on this serverless deployment: orders will not persist. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY first.",
     detailBack: "All orders",
@@ -207,6 +208,7 @@ export const ADMIN_COPY = {
     signOut: "خروج",
     storageNote:
       "الطلبات والكتالوج محفوظة في Supabase عند ضبط SUPABASE_URL (وإلا فهي في ملف JSON محلي). تأكد من ضبط Supabase في الإنتاج.",
+    storageOk: "الطلبات والكتالوج محفوظين في Supabase.",
     serverlessWarning:
       "Supabase مش مضبوط في النسخة دي: الطلبات مش هتتحفظ. اضبط SUPABASE_URL و SUPABASE_SERVICE_ROLE_KEY الأول.",
     detailBack: "كل الطلبات",
