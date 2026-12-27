@@ -39,6 +39,8 @@ export type PolicyFees = {
   exchangeFee: number;
   shippingFrom: number;
   shippingTo: number;
+  /** Order value above which shipping is free; unset means no free tier. */
+  freeShippingThreshold?: number;
 };
 
 const arNum = (n: number) => String(n);
@@ -107,8 +109,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "What it costs", ar: "رسوم الشحن" },
         body: [
           {
-            en: `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
-            ar: `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
+            en: `Shipping is ${fees.shippingFrom}–${fees.shippingTo} EGP depending on your governorate${fees.freeShippingThreshold ? `, and free on orders over ${Number(fees.freeShippingThreshold).toLocaleString("en-US")} EGP` : ""}, shown exactly at checkout. Cash on delivery adds a ${fees.codFee} EGP handling fee.`,
+            ar: `الشحن من ${arNum(fees.shippingFrom)} لـ ${arNum(fees.shippingTo)} ج.م حسب محافظتك${fees.freeShippingThreshold ? `، ومجاني لطلبات فوق ${Number(fees.freeShippingThreshold).toLocaleString("en-US")} ج.م` : ""}، وبيظهر بالظبط عند إتمام الشراء. الدفع عند الاستلام بيضيف ${arNum(fees.codFee)} ج.م رسوم تحصيل.`,
           },
           {
             en: "The exact amount is always shown at checkout before you pay. We do not add packaging or hidden fees.",

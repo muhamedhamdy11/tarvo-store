@@ -12,7 +12,7 @@ import {
 import { useCatalogMeta } from "@/lib/catalog/context";
 import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { useLang } from "@/lib/i18n";
-import { resolveSocialLinks, BRAND } from "@/lib/data";
+import { resolveSocialLinks, BRAND, DEFAULT_SETTINGS } from "@/lib/data";
 import { Mark } from "../Logo";
 
 function Arrow({ className = "" }: { className?: string }) {
@@ -41,6 +41,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
           exchangeFee: settings?.exchangeFee ?? BRAND.exchangeFee,
           shippingFrom: minZoneRate(settings),
           shippingTo: maxZoneRate(settings),
+          freeShippingThreshold: settings?.freeShippingThreshold ?? DEFAULT_SETTINGS.freeShippingThreshold,
         }),
         settings?.policies
       ),
