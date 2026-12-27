@@ -44,8 +44,7 @@ export function OrderActions({
 }) {
   const c = ADMIN_COPY[lang];
   const router = useRouter();
-  const [status, setStatus] = useState<OrderStatus>(initialStatus);
-  const [busy, setBusy] = useState(false);
+  const [status] = useState<OrderStatus>(initialStatus);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [resending, setResending] = useState(false);
@@ -72,61 +71,6 @@ export function OrderActions({
     initialReturnInfo?.reason ?? "refused"
   );
   const [returnNote, setReturnNote] = useState(initialReturnInfo?.note ?? "");
-
-  const FLOW: OrderStatus[] = ["new", "packed", "shipped", "in_transit", "delivered"];
-  const flowIdx = FLOW.indexOf(initialStatus);
-  const nextStatus =
-    flowIdx >= 0 && flowIdx < FLOW.length - 1 ? FLOW[flowIdx + 1] : null;
-  const nextLabel =
-    nextStatus === "packed"
-      ? c.nextPreparing
-      : nextStatus === "shipped"
-        ? c.nextHanded
-        : nextStatus === "in_transit"
-          ? c.nextInTransit
-          : nextStatus === "delivered"
-            ? c.nextDelivered
-            : "";
-
-  const save = async (
-    targetStatus: OrderStatus = status,
-    includeShipment = false
-  ) => {
-    setBusy(true);
-    setMessage("");
-    setError("");
-    try {
-      const res = await fetch(`/api/admin/orders/${encodeURIComponent(orderId)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: targetStatus,
-          ...(targetStatus === "returned"
-            ? { returnReason, returnNote }
-            : {}),
-          ...(includeShipment
-            ? { shipment: { carrier, trackingNumber, trackingUrl, cost: Number(shipCost) || 0 } }
-            : {}),
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        setError(c.saveFailed);
-      } else {
-        setMessage(data.emailed ? c.statusEmailSent : c.saved);
-        router.refresh();
-      }
-    } catch {
-      setError(c.saveFailed);
-    }
-    setBusy(false);
-  };
-
-  const quickSave = () => {
-    if (!nextStatus) return;
-    setStatus(nextStatus);
-    void save(nextStatus, true);
-  };
 
   const saveShipmentOnly = async () => {
     setBusyShip(true);
@@ -276,51 +220,6 @@ export function OrderActions({
         >
           <span>{busyShip ? c.saving : c.saveShipment}</span>
         </button>
-      </div>
-
-      <p className="text-[9px] tracking-[0.2em] text-bone/60 uppercase">
-        {c.changeStatus}
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value as OrderStatus)}
-          className="field appearance-none pe-8 sm:w-[190px]"
-          aria-label={c.status}
-        >
-          {ADMIN_STATUSES.map((value) => (
-            <option key={value} value={value} className="bg-ink">
-              {c.statusLabels[value]}
-            </option>
-          ))}
-        </select>
-        <button
-          type="button"
-          onClick={() => void save()}
-          disabled={busy || status === initialStatus}
-          className="btn btn-bone min-w-[150px]"
-        >
-          <span>{busy ? c.saving : c.saveStatus}</span>
-        </button>
-        {nextStatus && (
-          <button
-            type="button"
-            onClick={quickSave}
-            disabled={busy}
-            className="btn btn-outline min-w-[170px]"
-          >
-            <span>{nextLabel}</span>
-            <svg viewBox="0 0 24 24" className="arrow h-3.5 w-3.5 rtl:rotate-180" fill="none">
-              <path
-                d="M5 12h14m-6-6 6 6-6 6"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </button>
-        )}
       </div>
 
       {status === "returned" && (

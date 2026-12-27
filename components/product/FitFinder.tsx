@@ -190,7 +190,7 @@ export function FitFinder({
     <div className="rounded-[3px] border border-bone/12 bg-bone/[0.03] p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <p className="eyebrow mb-1">TARVO — {lang === "ar" ? "المقاس" : "Fit"}</p>
+          <p className="eyebrow mb-1">TARVO — {lang === "ar" ? "المقاسات" : "Fit"}</p>
           <h4 className="display text-[22px] leading-tight">{t("fit.title")}</h4>
         </div>
         {savedSize && (
