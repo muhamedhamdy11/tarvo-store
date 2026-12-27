@@ -257,7 +257,7 @@ export function ProductDetail({ product }: { product: Product }) {
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
   const [estimate, setEstimate] = useState(
-    lang === "ar" ? "٣–٥ أيام عمل" : "3–5 working days"
+    lang === "ar" ? "3–5 أيام عمل" : "3–5 working days"
   );
   useEffect(() => {
     setEstimate(deliveryEstimate("standard", "", lang).label);
@@ -275,14 +275,14 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="truncate py-1.5 text-bone/60" aria-current="page">{bi(product.name)}</span>
           </nav>
 
-          <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
+          <div className="mt-3 grid grid-cols-1 gap-5 md:mt-6 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
             {/* Gallery */}
             <div className="min-w-0 md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
                 aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
-                className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[3px]"
+                className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-[3px] sm:aspect-square md:aspect-[4/5]"
               >
                 <ProductVisual
                   key={variantSrc}
@@ -302,7 +302,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </span>
               </button>
 
-              <div className="mt-3 grid grid-cols-3 gap-3">
+              <div className="mt-2 grid grid-cols-5 gap-1.5 sm:mt-3 sm:gap-2 md:grid-cols-3 md:gap-3">
                 {variantPhotos.map((src, pi) => (
                   <button
                     key={`${src}-${pi}`}
@@ -417,14 +417,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <h1 className="display mt-4 text-[clamp(2.1rem,4.4vw,3.5rem)]">
                 {bi(product.name)}
               </h1>
-              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
-                {bi(product.subtitle)} · {product.drop}
-              </p>
-              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
-                SKU: {sku}
-              </p>
-
-              <div className="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                 <span className="num text-[22px] leading-none tabular-nums">
                   {formatEGP(product.price, lang)}
                 </span>
@@ -454,6 +447,13 @@ export function ProductDetail({ product }: { product: Product }) {
                   </a>
                 )}
               </div>
+
+              <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
+                {bi(product.subtitle)} · {product.drop}
+              </p>
+              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                SKU: {sku}
+              </p>
 
               <div className="mt-8 space-y-7">
                 <div>
@@ -669,14 +669,14 @@ export function ProductDetail({ product }: { product: Product }) {
                     return trackedAny && totalTracked > 0 ? (
                       <p className="text-center text-[10.5px] text-bone/70">
                         {lang === "ar"
-                          ? `دفعة ٠٠١ محدودة — باقي ${localizedNumber(totalTracked, lang)} قطعة من الدفعة دي`
+                          ? `دفعة 001 محدودة — باقي ${localizedNumber(totalTracked, lang)} قطعة من الدفعة دي`
                           : `Drop 001 is a limited run — ${totalTracked} pieces left in this drop`}
                       </p>
                     ) : null;
                   })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال 14 يوم — أول استبدال مجاني`
                       : `Shipping from ${formatEGP(shippingFrom, lang)} by governorate${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
@@ -750,7 +750,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال ١–٣ أيام عمل، وباقي المحافظات ٣–٥ أيام عمل.`
+                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال 1–3 أيام عمل، وباقي المحافظات 3–5 أيام عمل.`
                     : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 
@@ -771,7 +771,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <ReturnIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("footer.returns")}</p>
-                    <p className="text-[9.5px] text-bone/60">{lang === "ar" ? "خلال ١٤ يوم" : "Within 14 days"}</p>
+                    <p className="text-[9.5px] text-bone/60">{lang === "ar" ? "خلال 14 يوم" : "Within 14 days"}</p>
                   </div>
                 </div>
               </div>
@@ -919,7 +919,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className="bottom-dock fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
+      <div className="bottom-dock fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink md:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-bone/60">

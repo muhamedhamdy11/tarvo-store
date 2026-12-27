@@ -29,16 +29,20 @@ export function deliveryEstimate(
   const to =
     delivery === "express" ? addWorkingDays(base, 2) : addWorkingDays(base, cairo ? 3 : 5);
 
-  const formatter = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const formatter = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",
   });
 
+  // Arabic Intl output inserts a comma between weekday and day ("الاثنين، 28").
+  // Drop it so ranges read "الاثنين 28 – الأربعاء 30 ديسمبر".
+  const clean = (s: string) => s.replace(/\u060C\s*/g, " ").replace(/\s{2,}/g, " ").trim();
+
   const label =
     from.getTime() === to.getTime()
-      ? formatter.format(from)
-      : formatter.formatRange(from, to);
+      ? clean(formatter.format(from))
+      : clean(formatter.formatRange(from, to));
 
   return { from, to, label };
 }

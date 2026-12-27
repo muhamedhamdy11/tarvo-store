@@ -274,7 +274,7 @@ export function ProductCard({
             style={{ background: c.hex }}
           />
         ))}
-        <span className="min-w-0 flex-1 truncate text-[9px] tracking-[0.04em] text-bone/65">
+        <span className="min-w-0 flex-1 text-[9px] leading-snug tracking-[0.04em] text-bone/65">
           {product.colors.map((c) => bi(c.name)).join(" · ")}
         </span>
         <span className="shrink-0 text-[9px] tracking-[0.18em] text-bone/55 uppercase">

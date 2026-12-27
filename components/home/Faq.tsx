@@ -84,7 +84,7 @@ export function Faq() {
             <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 text-[10px] tracking-[0.14em] text-ink/65 uppercase">
               <span>{bi({ en: "Cash on delivery", ar: "الدفع عند الاستلام" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
-              <span>{bi({ en: "14-day exchanges", ar: "استبدال خلال ١٤ يوم" })}</span>
+              <span>{bi({ en: "14-day exchanges", ar: "استبدال خلال 14 يوم" })}</span>
               <span className="h-1 w-1 rounded-full bg-ink/25" />
               <span>{bi({ en: "Designed in Egypt", ar: "مصمّم في مصر" })}</span>
             </div>

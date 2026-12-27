@@ -5,6 +5,9 @@ import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { DEFAULT_OG, SITE_URL, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
+/** Unknown slugs must answer 404, not a 200 that renders the not-found page. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   const products = (await getCatalogProducts()).filter((p) => !p.hidden);
   return products.map((p) => ({ slug: p.slug }));
@@ -29,7 +32,7 @@ export async function generateMetadata({
   };
   const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
   const description = clip(
-    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال ١٤ يوم.`,
+    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`,
     155
   );
   const url = `/product/${product.slug}`;
@@ -45,13 +48,11 @@ export async function generateMetadata({
       description: clip(story),
       type: "website",
       url,
-      images: [{ url: product.image, alt: product.imageAlt.ar || product.imageAlt.en || name }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${name} — TARVO`,
       description: clip(story),
-      images: [product.image],
     },
   };
 }

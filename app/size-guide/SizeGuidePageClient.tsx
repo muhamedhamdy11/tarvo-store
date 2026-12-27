@@ -27,22 +27,22 @@ function GuideTable({ kind, highlight }: { kind: FitKind; highlight: string | nu
           ? t("fit.tabTop")
           : t("fit.tabBottom")}
       </h2>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[420px] border-collapse text-start">
+      <div className="mt-4 w-full max-w-full overflow-x-auto">
+        <table className="w-full border-collapse text-start">
           <thead>
             <tr className="border-b border-bone/15">
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+              <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                 {t("common.size")}
               </th>
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+              <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                 {t(`size.${secondary}` as "size.chest")}
               </th>
               {showHip && (
-                <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                   {t("size.hip")}
                 </th>
               )}
-              <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+              <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                 {t(`size.${tertiary}` as "size.length")}
               </th>
             </tr>
@@ -65,15 +65,15 @@ function GuideTable({ kind, highlight }: { kind: FitKind; highlight: string | nu
                   )}
                 </td>
                 <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                  {row[secondary]}
+                  <span dir="ltr" className="inline-block">{row[secondary]}</span>
                 </td>
                 {showHip && (
                   <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                    {row.hip || "—"}
+                    <span dir="ltr" className="inline-block">{row.hip || "—"}</span>
                   </td>
                 )}
                 <td className="num py-3 pe-4 text-[12px] tabular-nums text-bone/65">
-                  {row[tertiary]}
+                  <span dir="ltr" className="inline-block">{row[tertiary]}</span>
                 </td>
               </tr>
             ))}

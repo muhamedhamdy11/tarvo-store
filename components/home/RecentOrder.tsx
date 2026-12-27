@@ -29,7 +29,7 @@ export function RecentOrder() {
 
   if (!order || dismissed) return null;
 
-  const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     day: "numeric",
     month: "short",
     timeZone: "Africa/Cairo",

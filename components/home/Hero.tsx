@@ -10,7 +10,7 @@ const SLIDES = [
     src: "/media/hero-lineup.jpg",
     mobile: "/media/hero-lineup-m.jpg",
     en: "TARVO Collection 001 — hoodie, half-zip, crewneck and wide-leg sweatpants",
-    ar: "تشكيلة TARVO ٠٠١ — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
+    ar: "تشكيلة TARVO 001 — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
   },
   {
     src: "/media/look-hoodie.jpg",
@@ -116,6 +116,11 @@ export function Hero() {
             {t("home.heroSub")}
           </p>
 
+          <p className="display-italic mt-4 w-fit rotate-[-4deg] whitespace-nowrap text-[1.15rem] leading-[1.4] text-paper/95 sm:text-[1.3rem]">
+            {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
+            <span className="mt-3 block h-px w-16 bg-paper/40" />
+          </p>
+
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             <Link
               href="/shop"
@@ -164,16 +169,12 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)] lg:block rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)]"
-          />
-          <div
-            aria-hidden
             className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(8,8,10,0.3)_0%,transparent_24%,transparent_58%,rgba(8,8,10,0.78)_100%)] lg:block"
           />
 
           {/* Desktop overlay */}
           <div className="relative z-10 hidden h-full flex-col text-paper lg:flex">
-            <div className="wrap flex flex-1 items-center py-16">
+            <div className="wrap flex flex-1 items-start pt-3 xl:pt-7">
               <div className="max-w-[660px]">
                 <span
                   dir="ltr"
@@ -182,17 +183,17 @@ export function Hero() {
                   TARVO
                 </span>
 
-                <p className="mt-4 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase">
+                <p className="mt-3 flex items-center gap-3 text-[9.5px] tracking-[0.24em] text-paper/55 uppercase xl:mt-4">
                   <span className="h-px w-8 bg-sand/70" />
                   {t("home.kicker")}
                 </p>
 
                 <h1
-                  className={
+                  className={`${
                     lang === "ar"
-                      ? "mt-4 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] font-bold leading-[1.08] text-paper"
-                      : "mt-4 font-sans text-[clamp(2.9rem,7vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
-                  }
+                      ? "mt-3 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] xl:mt-4 font-bold leading-[1.08] text-paper"
+                      : "mt-3 font-sans text-[clamp(2.9rem,7vw,5.8rem)] xl:mt-4 font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
+                  } [text-shadow:0_2px_26px_rgba(0,0,0,0.98),0_1px_3px_rgba(0,0,0,0.98)]`}
                 >
                   <span className="block">
                     {t("home.line1")} {t("home.line2")}
@@ -206,49 +207,51 @@ export function Hero() {
                   )}
                 </h1>
 
-                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/65 md:text-[15px]">
+                <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)] md:text-[15px] xl:mt-5">
                   {t("home.heroSub")}
                 </p>
 
-                <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-                  <Link
-                    href="/shop"
-                    className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
-                    data-cursor={t("common.view")}
-                  >
-                    <span>{t("home.cta")}</span>
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
-                      <path
-                        d="M5 12h14m-6-6 6 6-6 6"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </Link>
-                  <Link
-                    href="/#standard"
-                    className="inline-block py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
-                  >
-                    {t("home.cta2")}
-                  </Link>
-                </div>
               </div>
             </div>
 
-            <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] lg:block">
-              {t("home.forHimHer")}
-              <span className="mt-3 block h-px w-16 bg-paper/40" />
-            </p>
-
-            <div className="wrap flex items-end justify-between gap-6 pb-28">
+            <div className="wrap flex items-center justify-between gap-6 pb-24 xl:pb-28">
               <div className="flex items-center gap-4 text-paper">
                 <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
                   0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
                 </span>
                 <span className="hidden h-px w-12 bg-paper/25 sm:block" />
                 {arrows}
+              </div>
+
+              <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
+                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
+                  {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
+                  <span className="mt-2 block h-px w-16 bg-paper/40" />
+                </p>
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+                <Link
+                  href="/shop"
+                  className="inline-flex h-[48px] items-center gap-3 rounded-full bg-sand px-7 text-[11px] font-medium tracking-[0.1em] text-ink uppercase transition hover:bg-paper"
+                  data-cursor={t("common.view")}
+                >
+                  <span>{t("home.cta")}</span>
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 rtl:rotate-180" fill="none">
+                    <path
+                      d="M5 12h14m-6-6 6 6-6 6"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
+                <Link
+                  href="/#standard"
+                  className="inline-block py-2 text-[10.5px] tracking-[0.14em] text-paper/60 uppercase underline decoration-paper/25 underline-offset-4 transition hover:text-paper"
+                >
+                  {t("home.cta2")}
+                </Link>
+                </div>
               </div>
             </div>
           </div>

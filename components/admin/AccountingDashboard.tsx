@@ -37,7 +37,7 @@ const C = {
     recTitle: "مصروفات متكررة",
     recAdd: "إضافة مصروف متكرر",
     recLabel: "البند",
-    recDay: "يوم الاستحقاق (١–٢٨)",
+    recDay: "يوم الاستحقاق (1–28)",
     active: "نشط",
     inactive: "متوقف",
     linkedProduct: "ربط بمنتج (اختياري)",
@@ -93,7 +93,7 @@ const C = {
     treasuryOut: "مصروفات خارجة من الخزنة",
     purchasesMonth: "مشتريات الفترة",
     monthlyOps: "تشغيل الشهر",
-    monthlyNote: "الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر ٢٠٠ إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
+    monthlyNote: "الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر 200 إشعار). اختار شهر من فوق عشان تشوف تقريره لوحده.",
     missingCost: "منتجات بلا سعر تكلفة (الربح بتاعها ناقص) — املأ «سعر التكلفة» من الكتالوج:",
     perProduct: "الربح حسب المنتج",
     byColor: "المبيعات حسب اللون",
@@ -1190,7 +1190,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                           <td className="num px-4 py-3 tabular-nums">{egp(cu.totalSpent)}</td>
                           <td className="num px-4 py-3 tabular-nums">
                             {cu.lastOrderAt
-                              ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(new Date(cu.lastOrderAt))
+                              ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(new Date(cu.lastOrderAt))
                               : "—"}
                           </td>
                           <td className="px-4 py-3">

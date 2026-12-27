@@ -20,7 +20,7 @@ export default async function AdminProtectionPage() {
 
   if (!adminConfigured()) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap max-w-2xl">
           <p className="eyebrow">
             <span className="dot-live" />
@@ -41,7 +41,7 @@ export default async function AdminProtectionPage() {
 
   if (!(await isAdmin())) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap">
           <AdminLogin lang={lang} />
         </div>
@@ -54,7 +54,7 @@ export default async function AdminProtectionPage() {
   );
 
   return (
-    <section className="pb-24 pt-[112px] md:pt-[128px]">
+    <section className="pb-24 pt-8 md:pt-10">
       <div className="wrap">
         <AdminNav />
         <ProtectionManager reasonLabels={reasonLabels} />
