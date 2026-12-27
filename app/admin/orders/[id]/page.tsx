@@ -35,7 +35,7 @@ export default async function AdminOrderPage({
 
   if (!adminConfigured()) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap max-w-2xl">
           <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">
             {c.configTitle}
@@ -53,7 +53,7 @@ export default async function AdminOrderPage({
 
   if (!(await isAdmin())) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap">
           <AdminLogin lang={lang} />
         </div>
@@ -135,7 +135,7 @@ export default async function AdminOrderPage({
         : c.waConfirm;
 
   return (
-    <section className="pb-24 pt-[112px] md:pt-[128px]">
+    <section className="pb-24 pt-8 md:pt-10">
       <div className="wrap">
         <AdminNav />
         <Link

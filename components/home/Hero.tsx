@@ -164,7 +164,7 @@ export function Hero() {
 
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)] lg:block rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.92)_0%,rgba(8,8,10,0.72)_34%,rgba(8,8,10,0.2)_66%,rgba(8,8,10,0.04)_100%)]"
+            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(8,8,10,0.42)_0%,rgba(8,8,10,0.26)_14%,rgba(8,8,10,0.09)_26%,rgba(8,8,10,0)_35%)] lg:block rtl:bg-[linear-gradient(270deg,rgba(8,8,10,0.42)_0%,rgba(8,8,10,0.26)_14%,rgba(8,8,10,0.09)_26%,rgba(8,8,10,0)_35%)]"
           />
           <div
             aria-hidden
@@ -173,7 +173,7 @@ export function Hero() {
 
           {/* Desktop overlay */}
           <div className="relative z-10 hidden h-full flex-col text-paper lg:flex">
-            <div className="wrap flex flex-1 items-center py-16">
+            <div className="wrap flex flex-1 items-center bg-[radial-gradient(54%_62%_at_18%_46%,rgba(8,8,10,0.78)_0%,rgba(8,8,10,0.46)_44%,rgba(8,8,10,0)_74%)] py-16 rtl:bg-[radial-gradient(54%_62%_at_82%_46%,rgba(8,8,10,0.78)_0%,rgba(8,8,10,0.46)_44%,rgba(8,8,10,0)_74%)]">
               <div className="max-w-[660px]">
                 <span
                   dir="ltr"
@@ -188,11 +188,11 @@ export function Hero() {
                 </p>
 
                 <h1
-                  className={
+                  className={`${
                     lang === "ar"
                       ? "mt-4 font-kufi text-[clamp(2.7rem,6.6vw,5.2rem)] font-bold leading-[1.08] text-paper"
                       : "mt-4 font-sans text-[clamp(2.9rem,7vw,5.8rem)] font-extrabold uppercase leading-[0.88] tracking-[-0.045em] text-paper"
-                  }
+                  } [text-shadow:0_2px_26px_rgba(0,0,0,0.98),0_1px_3px_rgba(0,0,0,0.98)]`}
                 >
                   <span className="block">
                     {t("home.line1")} {t("home.line2")}
@@ -206,8 +206,13 @@ export function Hero() {
                   )}
                 </h1>
 
-                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/65 md:text-[15px]">
+                <p className="mt-5 max-w-sm text-[13.5px] leading-relaxed text-paper/90 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)] md:text-[15px]">
                   {t("home.heroSub")}
+                </p>
+
+                <p className="display-italic mt-7 max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.35rem,1.8vw,1.85rem)] leading-[1.08] text-paper/95 [text-shadow:0_1px_18px_rgba(0,0,0,1),0_1px_2px_rgba(0,0,0,0.9)]">
+                  {t("home.forHimHer")}
+                  <span className="mt-3 block h-px w-16 bg-paper/40" />
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
@@ -236,11 +241,6 @@ export function Hero() {
                 </div>
               </div>
             </div>
-
-            <p className="display-italic pointer-events-none absolute end-[7%] top-[40%] hidden max-w-[9ch] rotate-[-4deg] whitespace-pre-line text-[clamp(1.7rem,2.6vw,2.5rem)] leading-[1.06] text-paper [text-shadow:0_1px_16px_rgba(8,8,10,0.85)] lg:block">
-              {t("home.forHimHer")}
-              <span className="mt-3 block h-px w-16 bg-paper/40" />
-            </p>
 
             <div className="wrap flex items-end justify-between gap-6 pb-28">
               <div className="flex items-center gap-4 text-paper">

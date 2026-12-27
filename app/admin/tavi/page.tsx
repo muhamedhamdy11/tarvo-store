@@ -47,7 +47,7 @@ export default async function AdminTaviPage() {
 
   if (!adminConfigured()) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap max-w-2xl">
           <h1 className="display text-[clamp(2rem,5vw,3.2rem)]">{c0.configTitle}</h1>
           <p className="mt-4 text-[13px] leading-relaxed text-bone/70">{c0.configCopy}</p>
@@ -58,7 +58,7 @@ export default async function AdminTaviPage() {
 
   if (!(await isAdmin())) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap">
           <AdminLogin lang={lang} />
         </div>
@@ -90,7 +90,7 @@ export default async function AdminTaviPage() {
     }).format(new Date(iso));
 
   return (
-    <section className="pb-24 pt-[112px] md:pt-[128px]">
+    <section className="pb-24 pt-8 md:pt-10">
       <div className="wrap">
         <AdminNav />
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-bone/10 pb-6">

@@ -34,7 +34,7 @@ export default async function AdminOrdersPage() {
 
   if (!adminConfigured()) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap max-w-2xl">
           <p className="eyebrow">
             <span className="dot-live" />
@@ -62,7 +62,7 @@ export default async function AdminOrdersPage() {
 
   if (!(await isAdmin())) {
     return (
-      <section className="pb-24 pt-[120px]">
+      <section className="pb-24 pt-8">
         <div className="wrap">
           <AdminLogin lang={lang} />
         </div>
@@ -77,7 +77,7 @@ export default async function AdminOrdersPage() {
   );
 
   return (
-    <section className="pb-24 pt-[112px] md:pt-[128px]">
+    <section className="pb-24 pt-8 md:pt-10">
       <div className="wrap">
         <AdminNav />
         <div className="flex flex-wrap items-end justify-between gap-6 border-b border-bone/10 pb-6">
