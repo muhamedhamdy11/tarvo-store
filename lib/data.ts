@@ -284,7 +284,7 @@ export function resolveSocialLinks(settings?: Partial<StoreSettings> | null) {
 export const HERO_IMAGE = "/media/hero-lineup.jpg";
 export const HERO_IMAGE_ALT: Bi = {
   en: "TARVO Collection 001 lineup on models",
-  ar: "تشكيلة TARVO ٠٠١ على الموديلز",
+  ar: "تشكيلة TARVO 001 على الموديلز",
 };
 
 export const PRODUCTS: Product[] = [
@@ -499,7 +499,7 @@ export const LOOKBOOK = [
   {
     id: "lk-1",
     image: img("look-01"),
-    kicker: { en: "Look 01", ar: "لوك ٠١" },
+    kicker: { en: "Look 01", ar: "لوك 01" },
     title: { en: "The modern\nlayer.", ar: "الطبقة\nالعصرية." },
     copy: {
       en: "The cream half-zip, made for the in-between days.",
@@ -510,7 +510,7 @@ export const LOOKBOOK = [
   {
     id: "lk-2",
     image: img("look-02"),
-    kicker: { en: "Look 02", ar: "لوك ٠٢" },
+    kicker: { en: "Look 02", ar: "لوك 02" },
     title: { en: "Easy\ncomfort.", ar: "راحة\nسهلة." },
     copy: {
       en: "The hoodie in soft brushed fleece, made for everyday wear.",
@@ -521,7 +521,7 @@ export const LOOKBOOK = [
   {
     id: "lk-3",
     image: img("p-crewneck"),
-    kicker: { en: "Look 03", ar: "لوك ٠٣" },
+    kicker: { en: "Look 03", ar: "لوك 03" },
     title: { en: "Soft on\nskin.", ar: "ناعم على\nالجسم." },
     copy: {
       en: "The crewneck in black, soft and easy to layer.",

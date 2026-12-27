@@ -196,7 +196,7 @@ export function ShopClient() {
             <p className="text-[13px] leading-relaxed text-bone/70">
               {bi({
                 en: "Drop 001 is a small, limited run. If your size sells out, leave your contact and we'll tell you if it's back.",
-                ar: "تشكيلة ٠٠١ دفعة صغيرة ومحدودة. لو مقاسك خلص، سيب بياناتك وهنقولك أول ما يرجع.",
+                ar: "تشكيلة 001 دفعة صغيرة ومحدودة. لو مقاسك خلص، سيب بياناتك وهنقولك أول ما يرجع.",
               })}
             </p>
             <WaitlistForm />

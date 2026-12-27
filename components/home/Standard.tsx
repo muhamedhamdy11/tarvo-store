@@ -22,8 +22,7 @@ export function Standard() {
   const materials = settings?.materials;
   const shippingFrom = minZoneRate(settings);
   const shippingTo = maxZoneRate(settings);
-  const arDigits = (s: string) =>
-    lang === "ar" ? s.replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]) : s;
+  const arDigits = (s: string) => s;
 
   return (
     <section id="standard" className="section section-bone relative overflow-hidden">
@@ -62,7 +61,7 @@ export function Standard() {
             </div>
             <p className="mt-2 text-[10px] tracking-[0.06em] text-ink/60">
               {lang === "ar"
-                ? `باقي محافظات مصر ٣–٥ أيام عمل — والشحن من ${arDigits(String(shippingFrom))} لـ ${arDigits(String(shippingTo))} ج.م حسب المحافظة.`
+                ? `باقي محافظات مصر 3–5 أيام عمل — والشحن من ${arDigits(String(shippingFrom))} لـ ${arDigits(String(shippingTo))} ج.م حسب المحافظة.`
                 : `3–5 working days elsewhere in Egypt — shipping ${shippingFrom}–${shippingTo} EGP by governorate.`}
             </p>
 
@@ -84,7 +83,7 @@ export function Standard() {
                     {lang === "ar" ? "دراسة الخامة" : "Material study"}
                   </span>
                   <span className="absolute bottom-4 start-4 text-[9.5px] tracking-[0.18em] text-ink/65 uppercase">
-                    {lang === "ar" ? "٠١ / فليس غني بالقطن" : "01 / Cotton-rich fleece"}
+                    {lang === "ar" ? "01 / فليس غني بالقطن" : "01 / Cotton-rich fleece"}
                   </span>
                   <div className="absolute end-4 top-4 h-24 w-px bg-ink/20" />
                 </div>

@@ -823,7 +823,7 @@ export function OrderLookup() {
                       <p className="mt-2 text-[10px] leading-relaxed text-bone/55">
                         {bi({
                           en: "Within 14 days of delivery · first exchange free · later exchanges 75 EGP · faulty or wrong pieces on us.",
-                          ar: "خلال ١٤ يوم من الاستلام · أول استبدال مجاني · الاستبدال اللي بعده ٧٥ ج.م · القطعة المعيبة أو الغلط علينا.",
+                          ar: "خلال 14 يوم من الاستلام · أول استبدال مجاني · الاستبدال اللي بعده 75 ج.م · القطعة المعيبة أو الغلط علينا.",
                         })}
                       </p>
                     </div>
@@ -1134,7 +1134,7 @@ export function OrderLookup() {
               >
                 <span>
                   {lang === "ar"
-                    ? "شكرًا لثقتك في TARVO — استبدال خلال ١٤ يوم، وأول استبدال مجاني."
+                    ? "شكرًا لثقتك في TARVO — استبدال خلال 14 يوم، وأول استبدال مجاني."
                     : "Thanks for ordering from TARVO — 14-day exchanges, the first one is free."}
                 </span>
                 <span style={{ whiteSpace: "nowrap" }}>TARVO · EGYPT</span>

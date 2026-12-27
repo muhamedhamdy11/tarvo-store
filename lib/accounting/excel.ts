@@ -307,7 +307,7 @@ export function accountingWorkbook(
               [L("مصروفات خارجة من الخزنة (ج.م)", "Treasury money out (EGP)"), report.monthly.treasuryOut],
               [L("مشتريات الفترة (ج.م)", "Purchases in period (EGP)"), report.monthly.purchasesTotal],
               [L("رسوم التحصيل عند الاستلام (ج.م)", "COD fees (EGP)"), report.monthly.codFees],
-              [L("ملحوظة", "Note"), L("الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر ٢٠٠ إشعار).", "Complaints, exchanges and returns come from the notifications feed (latest 200).")],
+              [L("ملحوظة", "Note"), L("الشكاوى والاستبدالات والإرجاعات من سجل الإشعارات (آخر 200 إشعار).", "Complaints, exchanges and returns come from the notifications feed (latest 200).")],
             ] as Row[],
           },
         ]

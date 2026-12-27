@@ -32,7 +32,7 @@ export async function generateMetadata({
   };
   const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
   const description = clip(
-    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال ١٤ يوم.`,
+    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`,
     155
   );
   const url = `/product/${product.slug}`;

@@ -109,7 +109,7 @@ function copyFor(lang: "en" | "ar"): Copy {
         trackHint: "استخدم رقم الطلب والإيميل ده.",
         help: "معاك سؤال؟ رد على الإيميل ده أو كلّمنا على واتساب.",
         demo: "ده طلب تجريبي — مفيش أي مبلغ اتخصم.",
-        standard: "شحن عادي (١–٣ أيام عمل بالقاهرة والجيزة، ٣–٥ في باقي المحافظات)",
+        standard: "شحن عادي (1–3 أيام عمل بالقاهرة والجيزة، 3–5 في باقي المحافظات)",
         express: "شحن سريع (طلب أقدم)",
         card: "كارت (طلب أقدم)",
         wallet: "محفظة إلكترونية",
@@ -399,7 +399,7 @@ export function statusEmail(order: Order, status: OrderStatus) {
           : "Your order is out for delivery. Keep your phone close — the courier will call before arriving."
         : status === "delivered"
           ? order.lang === "ar"
-            ? "نتمنى تعجبك. لو محتاج استبدال، عندك ١٤ يوم."
+            ? "نتمنى تعجبك. لو محتاج استبدال، عندك 14 يوم."
             : "We hope you love it. If something isn't right, you have 14 days."
           : status === "returned"
             ? order.lang === "ar"

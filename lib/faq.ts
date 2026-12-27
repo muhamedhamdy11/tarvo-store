@@ -11,7 +11,7 @@ export function buildFaq(
   online = false,
   manualWallet = false
 ): FaqItem[] {
-  const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  const arNum = (n: number) => String(n);
   let payExtra: { en: string; ar: string };
   if (online) {
     payExtra = {
@@ -31,7 +31,7 @@ export function buildFaq(
     q: { en: "When will my order arrive?", ar: "طلبك بيوصل إمتى؟" },
     a: {
       en: "Delivery takes 3–5 working days across Egypt, and 1–3 working days in Cairo and Giza. Some remote areas may take a day or two extra. We start preparing your order on the first working day after you confirm it.",
-      ar: "التوصيل بياخد ٣–٥ أيام عمل لكل محافظات مصر، والقاهرة والجيزة ١–٣ أيام عمل. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة. وبنبدأ نجهّز طلبك أول يوم عمل بعد ما تأكده.",
+      ar: "التوصيل بياخد 3–5 أيام عمل لكل محافظات مصر، والقاهرة والجيزة 1–3 أيام عمل. بعض المناطق البعيدة ممكن تاخد يوم أو يومين زيادة. وبنبدأ نجهّز طلبك أول يوم عمل بعد ما تأكده.",
     },
   },
   {
@@ -52,7 +52,7 @@ export function buildFaq(
     q: { en: "Can I return or exchange?", ar: "ينفع أرجّع أو أستبدل؟" },
     a: {
       en: `Yes — 14 days from delivery, unworn with the tags attached. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP. Returning for a refund deducts the return-shipping fee from the refund (based on your governorate) — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest.`,
-      ar: `أيوه — خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. ولو هترجع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد (حسب محافظتك) — والقطع المعيبة على نفقتنا. وردّ المبلغ بيتم خلال ١٤ يوم كحد أقصى من استلامنا القطعة.`,
+      ar: `أيوه — خلال 14 يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${arNum(fees.exchangeFee)} ج.م. ولو هترجع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد (حسب محافظتك) — والقطع المعيبة على نفقتنا. وردّ المبلغ بيتم خلال 14 يوم كحد أقصى من استلامنا القطعة.`,
     },
   },
   {
@@ -73,7 +73,7 @@ export function buildFaq(
     q: { en: "Can I change the size?", ar: "ينفع أغيّر المقاس؟" },
     a: {
       en: `Yes — message us on WhatsApp within 14 days and we will exchange unworn pieces for another size. Your first exchange is free; later exchanges are ${fees.exchangeFee} EGP.`,
-      ar: `أيوه — كلّمنا على واتساب خلال ١٤ يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ${arNum(fees.exchangeFee)} ج.م.`,
+      ar: `أيوه — كلّمنا على واتساب خلال 14 يوم وهنبدّل القطع غير المستخدمة بمقاس تاني. أول استبدال مجاني، واللي بعده بـ${arNum(fees.exchangeFee)} ج.م.`,
     },
   },
   {

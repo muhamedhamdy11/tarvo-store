@@ -171,7 +171,7 @@ export function formatOrderSummary(order: PublicOrderLike, lang: Lang): Assistan
   }
   if (order.status === "delivered") {
     lines.push(
-      L(lang, "لو المقاس مش مناسب، تقدر تستبدله خلال ١٤ يوم من صفحة تتبع الطلب.", "If the size isn't right, you can exchange within 14 days from the tracking page.")
+      L(lang, "لو المقاس مش مناسب، تقدر تستبدله خلال 14 يوم من صفحة تتبع الطلب.", "If the size isn't right, you can exchange within 14 days from the tracking page.")
     );
   }
   return {
@@ -367,7 +367,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "اكتب طولك ووزنك مع بعض، مثال: طولي ١٧٥ ووزني ٨٠.",
+          "اكتب طولك ووزنك مع بعض، مثال: طولي 175 ووزني 80.",
           "Type your height and weight together, e.g. height 175, weight 80."
         ),
         suggestions: commonSuggestions(lang),
@@ -424,7 +424,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "أكيد — الفريق بيرد على واتساب من الأحد للخميس ١٠ صباحًا–٦ مساءً، وهنكمل معاك هناك على طول. لو بعت الجمعة أو السبت، بنرد أول يوم شغل (الأحد غالبًا).",
+          "أكيد — الفريق بيرد على واتساب من الأحد للخميس 10 صباحًا–6 مساءً، وهنكمل معاك هناك على طول. لو بعت الجمعة أو السبت، بنرد أول يوم شغل (الأحد غالبًا).",
           "Of course — the team replies on WhatsApp Sunday–Thursday, 10am–6pm Cairo time, and will pick up right there. Messages sent Friday or Saturday are answered the next working day (usually Sunday)."
         ),
         links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
@@ -507,7 +507,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "حقك علينا لو التوصيل اتأخر. المدة المعتادة ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات. تقدر تشوف آخر حالة لطلبك من صفحة التتبع، ولو عدّت المدة دي كلمنا على واتساب برقم الطلب وهنحقق مع المندوب فورًا.",
+          "حقك علينا لو التوصيل اتأخر. المدة المعتادة 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي المحافظات. تقدر تشوف آخر حالة لطلبك من صفحة التتبع، ولو عدّت المدة دي كلمنا على واتساب برقم الطلب وهنحقق مع المندوب فورًا.",
           "Sorry if delivery is running late. Normal delivery is 1–3 working days in Cairo & Giza and 3–5 working days elsewhere. Check your order's latest status on the tracking page, and if it's past that window WhatsApp us your order number and we'll chase the courier right away."
         ),
         links: [
@@ -526,7 +526,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
+          `الشحن من ${formatEGP(ctx.fees.shippingFrom, lang)} لـ ${formatEGP(ctx.fees.shippingTo, lang)} حسب المحافظة. التوصيل 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي المحافظات.${ctx.fees.freeShippingThreshold ? ` والشحن مجاني لطلبات فوق ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`,
           `Shipping is ${formatEGP(ctx.fees.shippingFrom, lang)}–${formatEGP(ctx.fees.shippingTo, lang)} depending on your governorate. Delivery takes 1–3 working days in Cairo & Giza, and 3–5 working days across the rest of Egypt.${ctx.fees.freeShippingThreshold ? ` Shipping is free on orders over ${formatEGP(ctx.fees.freeShippingThreshold, lang)}.` : ""}`
         ),
         links: [{ label: L(lang, "تفاصيل الشحن والتوصيل", "Shipping details"), href: "/policies/shipping" }],
@@ -542,7 +542,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `تقدر ترجّع أو تستبدل خلال ١٤ يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${formatEGP(ctx.fees.exchangeFee, lang)}. ولو هترجّع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد — والقطع المعيبة على نفقتنا. ورد المبلغ خلال ١٤ يوم كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.`,
+          `تقدر ترجّع أو تستبدل خلال 14 يوم من الاستلام، بشرط عدم الاستخدام وبقاء الملصقات. أول استبدال مجاني، والاستبدالات اللي بعده بـ${formatEGP(ctx.fees.exchangeFee, lang)}. ولو هترجّع مقابل استرداد الفلوس، شحن الإرجاع بيتخصم من المبلغ المسترد — والقطع المعيبة على نفقتنا. ورد المبلغ خلال 14 يوم كحد أقصى من وصول القطعة. من صفحة تتبع طلبك تقدر تبعت طلب استبدال أو إرجاع مباشرة.`,
           `You can return or exchange within 14 days of delivery — unworn, with tags on. Your first exchange is free; later exchanges are ${formatEGP(ctx.fees.exchangeFee, lang)}. Returning for a refund deducts the return shipping fee from the refund — faulty pieces are on us. Refunds are sent within 14 days of us receiving the piece, at the latest. You can request an exchange or return right from your tracking page.`
         ),
         links: [
@@ -621,7 +621,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "أكيد، أساعدك. اكتب طولك ووزنك مع بعض (مثال: طولي ١٧٥ ووزني ٨٠) وأنا هرشّحلك المقاس الأقرب.",
+          "أكيد، أساعدك. اكتب طولك ووزنك مع بعض (مثال: طولي 175 ووزني 80) وأنا هرشّحلك المقاس الأقرب.",
           "Happy to help. Type your height and weight together (e.g. height 175, weight 80) and I'll suggest your closest size."
         ),
         links: [{ label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" }],
@@ -669,7 +669,7 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          `عناية بسيطة: اغسل بماء بارد أو دافئ خفيف (٣٠–٤٠ درجة)، اقلب القطعة على الضهر، متستخدمش كلور، وجفف في الظل — والقطعة هتفضل شكلها ومرونتها.${matched ? ` تعليمات ${matched.name.ar} بالتفصيل: ${care}` : " تفاصيل كل قطعة موجودة في صفحة المنتج."}`,
+          `عناية بسيطة: اغسل بماء بارد أو دافئ خفيف (30–40 درجة)، اقلب القطعة على الضهر، متستخدمش كلور، وجفف في الظل — والقطعة هتفضل شكلها ومرونتها.${matched ? ` تعليمات ${matched.name.ar} بالتفصيل: ${care}` : " تفاصيل كل قطعة موجودة في صفحة المنتج."}`,
           `Simple care: wash cold or lukewarm (30–40°C), inside out, no bleach, and dry in the shade — the piece keeps its shape and softness.${matched ? ` Full care for ${matched.name.en}: ${care}` : " Each product page lists its own details."}`
         ),
         links: matched ? [{ label: L(lang, `صفحة ${matched.name.ar}`, `View ${matched.name.en}`), href: `/product/${matched.slug}` }] : [{ label: L(lang, "شوف التشكيلة", "Shop the collection"), href: "/shop" }],
@@ -925,7 +925,7 @@ export function answerQuestion(
     };
   }
 
-  // Bare height + weight (e.g. "١٧٥ و٨٠") without an earlier size question:
+  // Bare height + weight (e.g. "175 و80") without an earlier size question:
   // route it into the size flow instead of the generic fallback.
   {
     const nums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,3}/g) ?? []).map(Number);

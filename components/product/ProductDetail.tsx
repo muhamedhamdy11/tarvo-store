@@ -257,7 +257,7 @@ export function ProductDetail({ product }: { product: Product }) {
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
   const [estimate, setEstimate] = useState(
-    lang === "ar" ? "٣–٥ أيام عمل" : "3–5 working days"
+    lang === "ar" ? "3–5 أيام عمل" : "3–5 working days"
   );
   useEffect(() => {
     setEstimate(deliveryEstimate("standard", "", lang).label);
@@ -669,14 +669,14 @@ export function ProductDetail({ product }: { product: Product }) {
                     return trackedAny && totalTracked > 0 ? (
                       <p className="text-center text-[10.5px] text-bone/70">
                         {lang === "ar"
-                          ? `دفعة ٠٠١ محدودة — باقي ${localizedNumber(totalTracked, lang)} قطعة من الدفعة دي`
+                          ? `دفعة 001 محدودة — باقي ${localizedNumber(totalTracked, lang)} قطعة من الدفعة دي`
                           : `Drop 001 is a limited run — ${totalTracked} pieces left in this drop`}
                       </p>
                     ) : null;
                   })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال ١٤ يوم — أول استبدال مجاني`
+                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال 14 يوم — أول استبدال مجاني`
                       : `Shipping from ${formatEGP(shippingFrom, lang)} by governorate${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
@@ -750,7 +750,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال ١–٣ أيام عمل، وباقي المحافظات ٣–٥ أيام عمل.`
+                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال 1–3 أيام عمل، وباقي المحافظات 3–5 أيام عمل.`
                     : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 
@@ -771,7 +771,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   <ReturnIcon />
                   <div>
                     <p className="text-[10.5px] text-bone/70">{t("footer.returns")}</p>
-                    <p className="text-[9.5px] text-bone/60">{lang === "ar" ? "خلال ١٤ يوم" : "Within 14 days"}</p>
+                    <p className="text-[9.5px] text-bone/60">{lang === "ar" ? "خلال 14 يوم" : "Within 14 days"}</p>
                   </div>
                 </div>
               </div>

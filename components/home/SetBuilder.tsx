@@ -35,7 +35,7 @@ export function SetBuilder() {
     ? t("home.setCopy").replace("{discount}", setDiscountLabel)
     : bi({
         en: "Choose any three pieces for your week. One decision, one week of outfits.",
-        ar: "اختار ٣ قطع لأسبوعك. قرار واحد، ولبس أسبوع كامل.",
+        ar: "اختار 3 قطع لأسبوعك. قرار واحد، ولبس أسبوع كامل.",
       });
   const setAddLabel = setRule
     ? t("home.setAdd").replace("{discount}", setDiscountLabel)
@@ -108,7 +108,7 @@ export function SetBuilder() {
               </div>
               <span className="text-[10px] tracking-[0.14em] text-bone/65 uppercase">
                 {lang === "ar"
-                  ? `اخترت ${localizedNumber(picked.length, lang)} من ٣`
+                  ? `اخترت ${localizedNumber(picked.length, lang)} من 3`
                   : `${picked.length} of 3 picked`}
               </span>
             </div>

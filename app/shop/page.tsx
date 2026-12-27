@@ -12,16 +12,16 @@ export async function generateMetadata(): Promise<Metadata> {
   const names = items.map((p) => (p.name.ar || "").replace(/\s*TARVO\s*/, " ").trim()).filter(Boolean);
   const count = items.length;
   const description = count
-    ? `تسوّق تشكيلة TARVO ٠٠١ — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
+    ? `تسوّق تشكيلة TARVO 001 — ${localizedNumber(count, "ar")} قطع بدفعات صغيرة: ${names.join("، ")}.`
     : "تسوّق تشكيلة TARVO — قطع بدفعات صغيرة.";
-  const title = { absolute: "التشكيلة ٠٠١ — سويتشيرتات وهودي TARVO" };
+  const title = { absolute: "التشكيلة 001 — سويتشيرتات وهودي TARVO" };
   return {
     title,
     description,
     alternates: { canonical: "/shop" },
     openGraph: {
       ...DEFAULT_OG,
-      title: "التشكيلة ٠٠١ — سويتشيرتات وهودي TARVO",
+      title: "التشكيلة 001 — سويتشيرتات وهودي TARVO",
       description,
       url: "/shop",
     },

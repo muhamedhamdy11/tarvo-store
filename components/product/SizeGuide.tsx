@@ -131,18 +131,18 @@ export function SizeGuide({
             <table className="w-full border-collapse text-start">
               <thead>
                 <tr className="border-b border-bone/15">
-                  <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                  <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                     {t("common.size")}
                   </th>
-                  <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                  <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                     {t(`size.${secondary}` as "size.chest")}
                   </th>
                   {showHip && (
-                    <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                    <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                       {t("size.hip")}
                     </th>
                   )}
-                  <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
+                  <th className="py-3 pe-4 text-start text-[10.5px] tracking-[0.06em] text-bone/65 uppercase">
                     {t(`size.${tertiary}` as "size.length")}
                   </th>
                 </tr>

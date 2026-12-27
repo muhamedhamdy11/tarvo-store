@@ -30,7 +30,7 @@ export type Policy = {
 
 export type PolicySlug = "shipping" | "returns" | "privacy" | "terms";
 
-const updated = { en: "December 2026", ar: "ديسمبر ٢٠٢٦" } as Bi;
+const updated = { en: "December 2026", ar: "ديسمبر 2026" } as Bi;
 
 export const POLICY_UPDATED = updated;
 
@@ -41,7 +41,7 @@ export type PolicyFees = {
   shippingTo: number;
 };
 
-const arNum = (n: number) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+const arNum = (n: number) => String(n);
 
 export function buildPolicies(fees: PolicyFees): Policy[] {
   return [
@@ -51,16 +51,16 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
     title: { en: "Shipping & delivery.", ar: "الشحن والتوصيل." },
     intro: {
       en: "Designed in Egypt, delivered across Egypt. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days in the rest of Egypt.",
-      ar: "مصمّم في مصر، ويصل إلى جميع أنحاء مصر. التوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
+      ar: "مصمّم في مصر، ويصل إلى جميع أنحاء مصر. التوصيل بياخد 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي محافظات مصر.",
     },
-    reading: { en: "4 min read", ar: "٤ دقائق قراءة" },
+    reading: { en: "4 min read", ar: "4 دقائق قراءة" },
     stats: [
       {
-        value: { en: "3–5", ar: "٣–٥" },
+        value: { en: "3–5", ar: "3–5" },
         label: { en: "working days · across Egypt", ar: "أيام عمل · لكل محافظات مصر" },
       },
       {
-        value: { en: "1–3", ar: "١–٣" },
+        value: { en: "1–3", ar: "1–3" },
         label: { en: "working days · Cairo & Giza", ar: "أيام عمل · القاهرة والجيزة" },
       },
       {
@@ -78,7 +78,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Drop 001 ships anywhere in Egypt. We do not ship internationally yet — if you are outside Egypt, join the list and we will tell you the moment we do.",
-            ar: "تشكيلة ٠٠١ تُشحن إلى أي مكان في مصر. لا نشحن دوليًا بعد — إذا كنت خارج مصر، انضم إلى القائمة وسنعلمك فور بدء الشحن الدولي.",
+            ar: "تشكيلة 001 تُشحن إلى أي مكان في مصر. لا نشحن دوليًا بعد — إذا كنت خارج مصر، انضم إلى القائمة وسنعلمك فور بدء الشحن الدولي.",
           },
         ],
       },
@@ -88,7 +88,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "We start preparing your order on the first working day after you confirm it. Delivery takes 1–3 working days in Cairo and Giza, and 3–5 working days across the rest of Egypt.",
-            ar: "بنبدأ تجهيز طلبك أول يوم عمل بعد ما تأكده. والتوصيل بياخد ١–٣ أيام عمل في القاهرة والجيزة، و٣–٥ أيام عمل في باقي محافظات مصر.",
+            ar: "بنبدأ تجهيز طلبك أول يوم عمل بعد ما تأكده. والتوصيل بياخد 1–3 أيام عمل في القاهرة والجيزة، و3–5 أيام عمل في باقي محافظات مصر.",
           },
           {
             en: "Some remote areas may take a day or two extra. If that happens with your order, we will tell you.",
@@ -158,12 +158,12 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
     title: { en: "Returns & exchanges.", ar: "الاسترجاع والاستبدال." },
     intro: {
       en: "Clothes should fit the life you actually live. If a piece is not right, send it back within 14 days — unworn, with its tags.",
-      ar: "اللبس لازم يناسب حياتك الحقيقية. ولو قطعة مش مناسبة، رجّعها خلال ١٤ يوم — غير مستخدمة وبملصقاتها الأصلية.",
+      ar: "اللبس لازم يناسب حياتك الحقيقية. ولو قطعة مش مناسبة، رجّعها خلال 14 يوم — غير مستخدمة وبملصقاتها الأصلية.",
     },
-    reading: { en: "5 min read", ar: "٥ دقائق قراءة" },
+    reading: { en: "5 min read", ar: "5 دقائق قراءة" },
     stats: [
       {
-        value: { en: "14", ar: "١٤" },
+        value: { en: "14", ar: "14" },
         label: { en: "days to decide", ar: "يوم للقرار" },
       },
       {
@@ -171,7 +171,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         label: { en: "exchange is free", ar: "استبدال مجاني" },
       },
       {
-        value: { en: "14", ar: "١٤" },
+        value: { en: "14", ar: "14" },
         label: { en: "days max for refunds", ar: "يوم كحد أقصى لاسترداد المبلغ" },
       },
     ],
@@ -182,7 +182,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "You have 14 days from the day your order is delivered to tell us you want to return or exchange a piece.",
-            ar: "عندك ١٤ يوم من يوم ما طلبك يوصلك تقولنا إنك عايز ترجّع قطعة أو تستبدلها.",
+            ar: "عندك 14 يوم من يوم ما طلبك يوصلك تقولنا إنك عايز ترجّع قطعة أو تستبدلها.",
           },
           {
             en: "To be accepted, pieces must be unworn, unwashed and unaltered, with the original tags attached and in their original packaging. Trying something on indoors is exactly what we want you to do.",
@@ -224,7 +224,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Once the piece reaches us and passes a quick inspection, we refund within 14 days at the latest — in cash or by wallet transfer to the number you used, whichever suits you. If you paid by wallet, the refund goes back to that wallet.",
-            ar: "بعد ما القطعة توصلنا وتعدي فحص سريع، بنرجّع المبلغ خلال ١٤ يوم كحد أقصى — كاش أو تحويل محفظة على الرقم اللي استخدمته، اللي يريحك. ولو كنت دفعت بالمحفظة، المبلغ بيرجع لنفس المحفظة.",
+            ar: "بعد ما القطعة توصلنا وتعدي فحص سريع، بنرجّع المبلغ خلال 14 يوم كحد أقصى — كاش أو تحويل محفظة على الرقم اللي استخدمته، اللي يريحك. ولو كنت دفعت بالمحفظة، المبلغ بيرجع لنفس المحفظة.",
           },
         ],
       },
@@ -244,7 +244,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "If a piece arrives damaged, faulty or not what you ordered, message us within 48 hours with a photo. We will repair, replace or refund it — your choice — and cover every shipping cost.",
-            ar: "لو وصلت قطعة تالفة أو فيها عيب أو مش زي ما طلبتها، كلّمنا خلال ٤٨ ساعة وابعت صورة. هنصلّحها أو نستبدلها أو نرجّعلك المبلغ — على حسب اختيارك — وكل مصاريف الشحن علينا.",
+            ar: "لو وصلت قطعة تالفة أو فيها عيب أو مش زي ما طلبتها، كلّمنا خلال 48 ساعة وابعت صورة. هنصلّحها أو نستبدلها أو نرجّعلك المبلغ — على حسب اختيارك — وكل مصاريف الشحن علينا.",
           },
         ],
       },
@@ -268,7 +268,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
       en: "We collect the minimum we need to take your order, deliver it and improve the shop. We do not sell your data. Ever.",
       ar: "نجمع الحد الأدنى اللازم لاستلام طلبك وتوصيله وتحسين المتجر. لا نبيع بياناتك أبدًا.",
     },
-    reading: { en: "6 min read", ar: "٦ دقائق قراءة" },
+    reading: { en: "6 min read", ar: "6 دقائق قراءة" },
     sections: [
       {
         id: "who",
@@ -330,7 +330,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
           },
           {
             en: "Analytics data is kept for up to 14 months.",
-            ar: "تُحفظ بيانات التحليلات لمدة تصل إلى ١٤ شهرًا.",
+            ar: "تُحفظ بيانات التحليلات لمدة تصل إلى 14 شهرًا.",
           },
         ],
       },
@@ -350,11 +350,11 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "You can ask to see, correct or delete your personal data, withdraw consent for analytics, or object to a specific use. Write to us and we will respond within 30 days.",
-            ar: "تقدر تطلب تشوف بياناتك الشخصية أو تصحّحها أو تمسحها، أو تسحب موافقتك على التحليلات، أو تعترض على استخدام معين. كلّمنا وهنرد عليك خلال ٣٠ يوم.",
+            ar: "تقدر تطلب تشوف بياناتك الشخصية أو تصحّحها أو تمسحها، أو تسحب موافقتك على التحليلات، أو تعترض على استخدام معين. كلّمنا وهنرد عليك خلال 30 يوم.",
           },
           {
             en: "You also have the right to complain to the Egyptian Personal Data Protection Centre under Law 151 of 2020.",
-            ar: "ولك كمان الحق تشتكي لمركز حماية البيانات الشخصية المصري حسب القانون رقم ١٥١ لسنة ٢٠٢٠.",
+            ar: "ولك كمان الحق تشتكي لمركز حماية البيانات الشخصية المصري حسب القانون رقم 151 لسنة 2020.",
           },
         ],
       },
@@ -364,7 +364,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Order records are kept for seven years because Egyptian accounting law requires it. Marketing emails are kept until you unsubscribe. Analytics data is kept for up to 14 months.",
-            ar: "تُحفظ سجلات الطلبات لمدة سبع سنوات لأن قانون المحاسبة المصري يتطلب ذلك. وتُحفظ رسائل التسويق حتى إلغاء الاشتراك. وتُحفظ بيانات التحليلات لمدة تصل إلى ١٤ شهرًا.",
+            ar: "تُحفظ سجلات الطلبات لمدة سبع سنوات لأن قانون المحاسبة المصري يتطلب ذلك. وتُحفظ رسائل التسويق حتى إلغاء الاشتراك. وتُحفظ بيانات التحليلات لمدة تصل إلى 14 شهرًا.",
           },
         ],
       },
@@ -398,7 +398,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
       en: "The short version: order honestly, pay the price you see, and we will make and deliver the piece with care. Here is the longer version.",
       ar: "النسخة المختصرة: اطلب براحتك، وادفع السعر اللي شايفه، وإحنا نجهّز القطعة ونوصّلها بعناية. وإليك النسخة الكاملة.",
     },
-    reading: { en: "6 min read", ar: "٦ دقائق قراءة" },
+    reading: { en: "6 min read", ar: "6 دقائق قراءة" },
     sections: [
       {
         id: "about",
@@ -494,7 +494,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، ١٠:٠٠–١٨:٠٠ بتوقيت القاهرة.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، 10:00–18:00 بتوقيت القاهرة.`,
           },
         ],
       },

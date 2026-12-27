@@ -118,7 +118,7 @@ export default async function AdminOrderPage({
         : `Hi ${order.customer.first} 👋\nYour order ${order.id} shipped today${order.shipment?.carrier ? ` with ${order.shipment.carrier}` : ""} 🚚\n${order.shipment?.trackingNumber ? `Tracking number: ${order.shipment.trackingNumber}\n` : ""}${order.shipment?.trackingUrl ? `Track it here: ${order.shipment.trackingUrl}\n` : ""}The courier will call you before delivery.`
       : order.status === "delivered"
         ? lang === "ar"
-          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} اتسلّم 💗\nلو المقاس مش مناسب أو فيه أي حاجة، كلمنا في خلال ١٤ يوم ونبدّله أو نرجّعهولك.`
+          ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} اتسلّم 💗\nلو المقاس مش مناسب أو فيه أي حاجة، كلمنا في خلال 14 يوم ونبدّله أو نرجّعهولك.`
           : `Hi ${order.customer.first} 👋\nYour order ${order.id} was delivered 💗\nIf the size isn't right, message us within 14 days and we'll exchange or refund it.`
         : lang === "ar"
           ? `أهلًا ${order.customer.first} 👋\nطلبك رقم ${order.id} وصلنا:\n${itemsSummary}\nالإجمالي ${money(order.total)}${order.payment === "cod" ? " — الدفع عند الاستلام" : ""}\nتأكدي الطلب بكده؟`
@@ -701,7 +701,7 @@ export default async function AdminOrderPage({
           >
             <span>
               {lang === "ar"
-                ? "شكرًا لثقتك في TARVO — استبدال خلال ١٤ يوم، وأول استبدال مجاني."
+                ? "شكرًا لثقتك في TARVO — استبدال خلال 14 يوم، وأول استبدال مجاني."
                 : "Thanks for ordering from TARVO — 14-day exchanges, the first one is free."}
             </span>
             <span style={{ whiteSpace: "nowrap" }}>TARVO · EGYPT</span>

@@ -61,18 +61,18 @@ export const metadata: Metadata = {
     template: "%s — TARVO",
   },
   description:
-    "هودي TARVO الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
+    "هودي TARVO الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
   openGraph: {
     ...DEFAULT_OG,
     title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
+      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
   },
   twitter: {
     card: "summary_large_image",
     title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة ٠٠١ بدفعات صغيرة.",
+      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
@@ -140,7 +140,7 @@ export default async function RootLayout({
     url: site,
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,
-    description: `أساسيات عصرية للاستخدام اليومي بدفعات صغيرة. تشكيلة ٠٠١: ${visibleCatalog.length} قطع.`,
+    description: `أساسيات عصرية للاستخدام اليومي بدفعات صغيرة. تشكيلة 001: ${visibleCatalog.length} قطع.`,
     sameAs: [socialLinks.instagramUrl, socialLinks.facebookUrl, socialLinks.tiktokUrl].filter(Boolean),
     address: {
       "@type": "PostalAddress",

@@ -10,7 +10,7 @@ const SLIDES = [
     src: "/media/hero-lineup.jpg",
     mobile: "/media/hero-lineup-m.jpg",
     en: "TARVO Collection 001 — hoodie, half-zip, crewneck and wide-leg sweatpants",
-    ar: "تشكيلة TARVO ٠٠١ — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
+    ar: "تشكيلة TARVO 001 — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
   },
   {
     src: "/media/look-hoodie.jpg",
