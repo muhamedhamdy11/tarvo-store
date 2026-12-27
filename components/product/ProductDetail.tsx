@@ -601,7 +601,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   </div>
                 ) : (
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3">
                     <button
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
@@ -620,9 +620,13 @@ export function ProductDetail({ product }: { product: Product }) {
                       +
                     </button>
                   </div>
-                  <button onClick={doAdd} className="btn btn-bone flex-1">
-                    <span>{t("common.add")}</span>
-                    <span className="num text-[11px] opacity-60">{formatEGP(product.price * qty, lang)}</span>
+                  <button onClick={doAdd} className="btn btn-bone order-last w-full sm:order-none sm:w-auto sm:flex-1">
+                    <span className="whitespace-nowrap">
+                      {oneSize || size ? t("common.add") : t("common.selectSize")}
+                    </span>
+                    <span className="num hidden text-[11px] whitespace-nowrap opacity-60 sm:inline">
+                      {formatEGP(product.price * qty, lang)}
+                    </span>
                   </button>
                     <button
                       type="button"

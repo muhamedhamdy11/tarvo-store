@@ -360,7 +360,7 @@ export const PRODUCTS: Product[] = [
       en: "Cream TARVO half-zip sweatshirt on a neutral studio backdrop",
       ar: "سويتشيرت TARVO نص سوستة كريمي على خلفية استوديو هادية",
     },
-    badge: { en: "The layer", ar: "الطبقة العصرية" },
+    badge: { en: "The layer", ar: "الطبقة اللي فوق" },
     story: {
       en: "A stand-up funnel neck and a half-zip front. The layer you throw on over everything, cut in soft brushed fleece.",
       ar: "ياقة واقفة عالية وسحّابة نص طول. الطبقة اللي تلبسها فوق أي حاجة، من فليس مدبّر ناعم.",
@@ -433,7 +433,7 @@ export const PRODUCTS: Product[] = [
     id: "sw-01",
     slug: "wide-leg-sweatpants",
     sku: "TAR-C001-WSP",
-    name: { en: "Wide-Leg Sweatpants", ar: "بنطلون TARVO سويت واسع" },
+    name: { en: "Wide-Leg Sweatpants", ar: "سويت بانت TARVO واسع" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 950,
     category: "bottoms",
