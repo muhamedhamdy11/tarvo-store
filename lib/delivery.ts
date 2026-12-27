@@ -29,7 +29,7 @@ export function deliveryEstimate(
   const to =
     delivery === "express" ? addWorkingDays(base, 2) : addWorkingDays(base, cairo ? 3 : 5);
 
-  const formatter = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const formatter = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     weekday: "short",
     day: "numeric",
     month: "short",

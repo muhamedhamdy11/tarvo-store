@@ -275,14 +275,14 @@ export function ProductDetail({ product }: { product: Product }) {
             <span className="truncate py-1.5 text-bone/60" aria-current="page">{bi(product.name)}</span>
           </nav>
 
-          <div className="mt-6 grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
+          <div className="mt-4 grid grid-cols-1 gap-6 md:mt-6 md:grid-cols-2 md:gap-8 lg:gap-14 xl:gap-20">
             {/* Gallery */}
             <div className="min-w-0 md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <button
                 type="button"
                 onClick={() => setLightbox(true)}
                 aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
-                className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[3px]"
+                className="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-[3px] md:aspect-[4/5]"
               >
                 <ProductVisual
                   key={variantSrc}
@@ -302,7 +302,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </span>
               </button>
 
-              <div className="mt-3 grid grid-cols-3 gap-3">
+              <div className="mt-3 grid grid-cols-4 gap-2 md:grid-cols-3 md:gap-3">
                 {variantPhotos.map((src, pi) => (
                   <button
                     key={`${src}-${pi}`}
@@ -919,7 +919,7 @@ export function ProductDetail({ product }: { product: Product }) {
         </div>
       </div>
 
-      <div className="bottom-dock fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink/92 backdrop-blur-xl md:hidden">
+      <div className="bottom-dock fixed inset-x-0 bottom-0 z-[70] border-t border-bone/12 bg-ink md:hidden">
         <div className="flex items-center gap-3 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[11px] text-bone/60">

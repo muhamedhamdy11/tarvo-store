@@ -78,7 +78,7 @@ export function PolicyIndex() {
               <span className="dot-live" />
               {t("policy.indexKicker")}
             </p>
-            <h1 className="display mt-6 text-[clamp(3rem,6.8vw,6.2rem)]">
+            <h1 className="display mt-6 text-[clamp(2.25rem,6.8vw,6.2rem)]">
               {lines[0]}
               {lines[1] && (
                 <span className="display-italic mt-1 block text-sand">

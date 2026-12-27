@@ -239,7 +239,7 @@ export function OrderLookup() {
   const status: StatusKey = order ? (order.status as StatusKey) : "new";
   const fmtDate = (iso?: string) =>
     iso
-      ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+      ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
           dateStyle: "medium",
           timeStyle: "short",
           timeZone: "Africa/Cairo",
@@ -346,7 +346,7 @@ export function OrderLookup() {
                         {entry.id}
                       </span>
                       <span className="mt-0.5 block text-[9.5px] text-bone/55">
-                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+                        {new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
                           day: "numeric",
                           month: "short",
                           timeZone: "Africa/Cairo",

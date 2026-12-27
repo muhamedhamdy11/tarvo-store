@@ -76,7 +76,7 @@ export function OrdersTable({ orders, lang }: { orders: Row[]; lang: AdminLang }
   }, [orders, query, status]);
 
   const dateLabel = (value: string) =>
-    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
       day: "2-digit",
       month: "short",
       timeZone: "Africa/Cairo",

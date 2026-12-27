@@ -65,7 +65,7 @@ export default async function AdminOrderPage({
   const order = await getOrder(id);
   if (!order) notFound();
 
-  const placed = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  const placed = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Cairo",
@@ -90,7 +90,7 @@ export default async function AdminOrderPage({
   );
   const accState = await getAccountingState();
   const collectedLabel = order.collectedAt
-    ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
         dateStyle: "medium",
         timeStyle: "short",
         timeZone: "Africa/Cairo",

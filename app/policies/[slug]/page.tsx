@@ -27,6 +27,9 @@ async function resolvePolicy(slug: PolicySlug) {
 
 type Params = { params: Promise<{ slug: string }> };
 
+/** Unknown slugs must answer 404, not a 200 that renders the not-found page. */
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return POLICY_SLUGS.map((slug) => ({ slug }));
 }

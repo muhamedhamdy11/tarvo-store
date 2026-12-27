@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 };
 
 function dateLabel(value: string, lang: AdminLang) {
-  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  return new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     day: "2-digit",
     month: "short",
     timeZone: "Africa/Cairo",

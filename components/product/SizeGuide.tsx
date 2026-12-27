@@ -127,8 +127,8 @@ export function SizeGuide({
 
         <div ref={chartRef} className="mt-8 scroll-mt-6">
           <p className="eyebrow mb-3">{t("fit.chart")}</p>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[420px] border-collapse text-start">
+          <div className="w-full max-w-full overflow-x-auto">
+            <table className="w-full border-collapse text-start">
               <thead>
                 <tr className="border-b border-bone/15">
                   <th className="py-3 pe-4 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">

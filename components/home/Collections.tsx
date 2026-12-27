@@ -125,7 +125,7 @@ export function Collections() {
             </Link>
           ))}
 
-          <div className="relative col-span-2 flex aspect-[2/1] flex-col justify-between overflow-hidden rounded-[6px] bg-[#0b0b0d] p-6 text-paper xl:col-span-1 xl:aspect-auto">
+          <div className="relative col-span-2 flex min-h-[220px] flex-col justify-between gap-10 overflow-hidden rounded-[6px] bg-[#0b0b0d] p-6 text-paper sm:aspect-[2/1] sm:min-h-0 xl:col-span-1 xl:aspect-auto">
             <div
               aria-hidden
               className="pointer-events-none absolute -end-16 -top-16 h-56 w-56 rounded-full bg-sand/20 blur-[70px]"

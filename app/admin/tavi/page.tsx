@@ -81,7 +81,7 @@ export default async function AdminTaviPage() {
   }));
 
   const fmt = (iso: string) =>
-    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
       day: "numeric",
       month: "short",
       hour: "2-digit",

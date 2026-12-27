@@ -1190,7 +1190,7 @@ export function AccountingDashboard({ initialLang }: { initialLang: Lang }) {
                           <td className="num px-4 py-3 tabular-nums">{egp(cu.totalSpent)}</td>
                           <td className="num px-4 py-3 tabular-nums">
                             {cu.lastOrderAt
-                              ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(new Date(cu.lastOrderAt))
+                              ? new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Cairo" }).format(new Date(cu.lastOrderAt))
                               : "—"}
                           </td>
                           <td className="px-4 py-3">

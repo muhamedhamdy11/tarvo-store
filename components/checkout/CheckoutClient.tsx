@@ -535,7 +535,7 @@ export function CheckoutClient() {
         </Link>
 
         {catalog.length > 0 && (
-          <div className="mt-14 grid w-full max-w-3xl grid-cols-3 gap-3 text-start sm:gap-4">
+          <div className="mt-14 grid w-full max-w-3xl grid-cols-2 gap-x-3 gap-y-6 text-start sm:grid-cols-3 sm:gap-4">
             {catalog.slice(0, 3).map((p) => (
               <Link key={p.id} href={`/product/${p.slug}`} className="group">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -544,7 +544,7 @@ export function CheckoutClient() {
                   alt={bi(p.name)}
                   className="aspect-[4/5] w-full rounded-[2px] object-cover transition group-hover:opacity-85"
                 />
-                <p className="mt-2 truncate text-[11.5px] text-bone/80">{bi(p.name)}</p>
+                <p className="mt-2 text-[11.5px] leading-snug text-bone/80">{bi(p.name)}</p>
                 <p className="num text-[11px] tabular-nums text-bone/55">
                   {formatEGP(p.price, lang)}
                 </p>

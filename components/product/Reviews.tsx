@@ -129,7 +129,7 @@ export function Reviews({ productId }: { productId: string }) {
   };
 
   const fmtDate = (iso: string) =>
-    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+    new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
       day: "numeric",
       month: "short",
       year: "numeric",
