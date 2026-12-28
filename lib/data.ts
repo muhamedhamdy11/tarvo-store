@@ -73,7 +73,7 @@ export const BRAND = {
   whatsapp: "201104436579",
   // Owner to provide the real TARVO page URL; the old numeric id opened a
   // private/personal profile, so the Facebook links hide until it's set.
-  facebook: "",
+  facebook: "people/TARVO/61597059797998",
   codFee: 25,
   /** Fee for a second (or later) exchange — the owner sets this in the dashboard. */
   exchangeFee: 75,
