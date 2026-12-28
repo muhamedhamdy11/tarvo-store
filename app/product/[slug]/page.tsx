@@ -32,27 +32,27 @@ export async function generateMetadata({
   };
   const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
   const description = clip(
-    `${name} — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`,
+    `${name} من TARVO (تارفو) — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`,
     155
   );
   const url = `/product/${product.slug}`;
   return {
     title: {
-      absolute: `${name} | TARVO Egypt`,
+      absolute: `${name} | TARVO Egypt — تارفو`,
     },
     description,
     alternates: { canonical: url },
     openGraph: {
       ...DEFAULT_OG,
-      title: `${name} — TARVO`,
-      description: clip(story),
+      title: `${name} — TARVO تارفو`,
+      description: clip(`${story} — TARVO (تارفو).`),
       type: "website",
       url,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} — TARVO`,
-      description: clip(story),
+      title: `${name} — TARVO تارفو`,
+      description: clip(`${story} — TARVO (تارفو).`),
     },
   };
 }

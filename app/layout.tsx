@@ -8,7 +8,13 @@ import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { paymobConfigured } from "@/lib/payments/paymob";
 import { manualWallet } from "@/lib/manual-wallet";
 import { listAllReviews } from "@/lib/reviews/store";
-import { DEFAULT_OG, DEFAULT_OG_IMAGE, SITE_URL, jsonLdHtml } from "@/lib/seo";
+import {
+  BRAND_AR,
+  DEFAULT_OG,
+  DEFAULT_OG_IMAGE,
+  SITE_URL,
+  jsonLdHtml,
+} from "@/lib/seo";
 import { SiteChrome } from "@/components/SiteChrome";
 import { Grain } from "@/components/Grain";
 import { MotionInit } from "@/components/MotionInit";
@@ -63,22 +69,22 @@ const kufi = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
-    template: "%s — TARVO",
+    default: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
+    template: "%s — TARVO تارفو",
   },
   description:
-    "هودي TARVO الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+    "هودي TARVO (تارفو) الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
+    title: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+      "هودي TARVO (تارفو) الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "TARVO | هودي وسويتشيرتات أساسية — البس كل يوم",
+    title: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
     description:
-      "هودي TARVO الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+      "هودي TARVO (تارفو) الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
@@ -143,6 +149,7 @@ export default async function RootLayout({
     "@context": "https://schema.org",
     "@type": "ClothingStore",
     name: "TARVO",
+    alternateName: BRAND_AR,
     url: site,
     logo: `${site}/icon.svg`,
     image: `${site}/opengraph-image`,

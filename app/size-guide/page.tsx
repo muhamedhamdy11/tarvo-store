@@ -4,12 +4,12 @@ import { DEFAULT_OG } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "دليل المقاسات",
-  description: "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية.",
+  description: "جداول مقاسات TARVO (تارفو) بالسنتيمتر للقطع العلوية والسفلية.",
   alternates: { canonical: "/size-guide" },
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO — دليل المقاسات",
-    description: "جداول مقاسات TARVO بالسنتيمتر للقطع العلوية والسفلية.",
+    title: "TARVO تارفو — دليل المقاسات",
+    description: "جداول مقاسات TARVO (تارفو) بالسنتيمتر للقطع العلوية والسفلية.",
     url: "/size-guide",
   },
 };

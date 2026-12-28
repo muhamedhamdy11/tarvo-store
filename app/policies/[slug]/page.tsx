@@ -47,11 +47,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
   return {
     title,
-    description: policy.intro[lang],
+    description: `${policy.intro[lang]} — TARVO (تارفو).`,
     alternates: { canonical: `/policies/${policy.slug}` },
     openGraph: {
       ...DEFAULT_OG,
-      title: `TARVO — ${title}`,
+      title: `TARVO تارفو — ${title}`,
       description: policy.intro[lang],
       url: `/policies/${policy.slug}`,
       type: "article",

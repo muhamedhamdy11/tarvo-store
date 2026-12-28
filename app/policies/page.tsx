@@ -5,11 +5,11 @@ import { DEFAULT_OG } from "@/lib/seo";
 export const metadata: Metadata = {
   title: "السياسات",
   description:
-    "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في TARVO.",
+    "التفاصيل الصغيرة بشكل مفهوم. الشحن والتوصيل، الاسترجاع والاستبدال، الخصوصية والكوكيز، وشروط البيع في TARVO (تارفو).",
   alternates: { canonical: "/policies" },
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO — السياسات",
+    title: "TARVO تارفو — السياسات",
     description: "الشحن، الاسترجاع، الخصوصية وشروط البيع — بكلام واضح.",
     url: "/policies",
   },
