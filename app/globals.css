@@ -1160,7 +1160,8 @@ html[lang="ar"] .art-meta {
 
 /* The Arabic display face carries ink below the baseline; a truncated line
    clips it at 1.35, so anything that truncates gets a line box that fits. */
-.display.truncate {
+.display.truncate,
+html[lang="ar"] .display.truncate {
   line-height: 1.6;
 }
 
