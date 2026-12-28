@@ -106,7 +106,7 @@ export function SocialStack() {
   return (
     <div
       className={cx(
-        "floating-dock pointer-events-none fixed start-4 z-[214] flex flex-col items-center gap-2.5 md:start-7",
+        "floating-dock pointer-events-none fixed start-4 z-[214] hidden flex-col items-center gap-2.5 md:start-7 md:flex",
         clearMobileCta ? "dock-raised bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
       )}
     >

@@ -6,6 +6,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { SocialStack } from "./SocialStack";
+import { MobileDock } from "./MobileDock";
 import { AssistantLazy } from "./AssistantLazy";
 
 /**
@@ -27,10 +28,11 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main id="main" className="pb-20 md:pb-0">{children}</main>
+      <main id="main">{children}</main>
       <Footer />
       <CartDrawer />
       <SocialStack />
+      <MobileDock />
       <AssistantLazy />
     </>
   );

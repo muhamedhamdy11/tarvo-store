@@ -1158,6 +1158,20 @@ html[lang="ar"] .art-meta {
   }
 }
 
+/* The Arabic display face carries ink below the baseline; a truncated line
+   clips it at 1.35, so anything that truncates gets a line box that fits. */
+.display.truncate {
+  line-height: 1.6;
+}
+
+/* Phones carry a bottom bar (socials + TAVI, plus any page bar under it);
+   reserve its height so the last row of every page stays clear. */
+@media (max-width: 767px) {
+  body {
+    padding-bottom: calc(var(--dock-bar-h, 56px) + var(--page-bar-h, 0px));
+  }
+}
+
 /* Floating docks (TAVI + socials) step above the cookie bar on phones */
 .floating-dock {
   transition: bottom 0.35s var(--ease);

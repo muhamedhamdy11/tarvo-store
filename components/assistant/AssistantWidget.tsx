@@ -305,9 +305,14 @@ export function AssistantWidget() {
       }
       consume();
     };
+    const onOpen = () => openPanel();
     window.addEventListener("tarvo:tavi-preset", onPreset);
+    window.addEventListener("tarvo:open-tavi", onOpen);
     consume();
-    return () => window.removeEventListener("tarvo:tavi-preset", onPreset);
+    return () => {
+      window.removeEventListener("tarvo:tavi-preset", onPreset);
+      window.removeEventListener("tarvo:open-tavi", onOpen);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -499,7 +504,8 @@ export function AssistantWidget() {
     <div
       className={cx(
         "floating-dock fixed end-4 z-[215] flex flex-col items-end gap-3 md:end-7",
-        clearMobileCta ? "dock-raised bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
+        "max-md:bottom-[calc(var(--page-bar-h,0px)+var(--dock-bar-h,0px)+12px)]",
+        clearMobileCta ? "dock-raised md:bottom-24" : "md:bottom-7"
       )}
     >
       {/* Welcome teaser (once per session, desktop only, auto-dismisses) */}
@@ -753,7 +759,7 @@ export function AssistantWidget() {
         }}
         aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
         aria-expanded={open}
-        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-ink text-sand shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-[1.05]"
+        className="relative hidden h-[52px] w-[52px] place-items-center rounded-full bg-ink text-sand shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-[1.05] md:grid"
       >
         <Mark className="h-6 w-6" strokeWidth={2.6} />
         <span className="dot-live absolute end-1 top-1" />
