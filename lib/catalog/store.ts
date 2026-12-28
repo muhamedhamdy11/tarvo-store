@@ -1,3 +1,4 @@
+import os from "node:os";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
@@ -34,7 +35,9 @@ import { normalizeWalletNumber } from "@/lib/manual-wallet";
  * unreachable or empty, so the storefront never breaks.
  */
 
-const DATA_DIR = process.env.ORDERS_DIR || path.join(process.cwd(), ".data");
+const DATA_DIR =
+  process.env.ORDERS_DIR ||
+  (process.env.VERCEL ? path.join(os.tmpdir(), "tarvo-data") : path.join(process.cwd(), ".data"));
 const FILE = path.join(DATA_DIR, "catalog.json");
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.trim() || "";

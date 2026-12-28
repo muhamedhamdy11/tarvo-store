@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import os from "node:os";
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -21,7 +22,14 @@ import type { Order, OrderStatus, PublicOrder } from "./types";
  * the browser.
  */
 
-const DATA_DIR = process.env.ORDERS_DIR || path.join(process.cwd(), ".data");
+/**
+ * Where the JSON fallback lives. On Vercel the working directory is read-only,
+ * so a preview deployment (no Supabase credentials) must write to the temp
+ * directory instead, or every order save fails with EROFS and a 503.
+ */
+const DATA_DIR =
+  process.env.ORDERS_DIR ||
+  (process.env.VERCEL ? path.join(os.tmpdir(), "tarvo-data") : path.join(process.cwd(), ".data"));
 const FILE = path.join(DATA_DIR, "orders.json");
 const MAX_ORDERS = 5000;
 
