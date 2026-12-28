@@ -466,9 +466,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <p className="mt-1.5 text-[11px] tracking-[0.1em] text-bone/65 uppercase">
                 {bi(product.subtitle)} · {product.drop}
               </p>
-              <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
-                {lang === "ar" ? "كود القطعة" : "SKU"}: {sku}
-              </p>
+
 
               <div className="mt-8 space-y-7">
                 <div>
@@ -931,7 +929,16 @@ export function ProductDetail({ product }: { product: Product }) {
             </p>
             <p className="num text-[15px] tabular-nums">{formatEGP(product.price, lang)}</p>
           </div>
-          {paused ? null : (
+          {paused ? (
+            <a
+              href={waAskUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="shrink-0 rounded-full border border-[#25D366]/55 px-4 py-2.5 text-[11px] font-medium text-[#8fe6b0]"
+            >
+              {lang === "ar" ? "اسأل عن القطعة" : "Ask about this piece"}
+            </a>
+          ) : (
             <button onClick={doAdd} className="btn btn-bone shrink-0 !px-6 !py-3">
               <span>{oneSize ? t("common.add") : size ? t("common.add") : t("common.selectSize")}</span>
             </button>

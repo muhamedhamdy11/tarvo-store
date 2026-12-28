@@ -105,11 +105,7 @@ export function CompleteLook({
                 <span className="num text-[12px] tabular-nums text-bone/55">
                   {formatEGP(piece.price, lang)}
                 </span>
-                {paused ? (
-                  <span className="text-[9.5px] tracking-[0.06em] text-sand">
-                    {lang === "ar" ? "استقبال الأوردرات الجديدة متوقف مؤقتًا" : "New orders are paused for now"}
-                  </span>
-                ) : (
+                {paused ? null : (
                   <button
                     type="button"
                     onClick={() => addPiece(piece)}
@@ -128,13 +124,7 @@ export function CompleteLook({
         <p className="max-w-md text-[11px] leading-relaxed text-bone/60">
           {t("look.note")}
         </p>
-        {paused ? (
-          <p className="shrink-0 rounded-full border border-sand/40 bg-sand/[0.08] px-4 py-2.5 text-[11px] text-sand">
-            {lang === "ar"
-              ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب."
-              : "New orders are paused for now — we'll be back soon."}
-          </p>
-        ) : (
+        {paused ? null : (
           <button type="button" onClick={addAll} className="btn btn-outline shrink-0">
             <span>{t("look.addAll")}</span>
             <span className="num text-[11px] tabular-nums opacity-60">

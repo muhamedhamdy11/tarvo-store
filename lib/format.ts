@@ -33,6 +33,12 @@ export function cx(...parts: Array<string | false | null | undefined>) {
 
 export function itemCount(n: number, lang: "en" | "ar" = "en") {
   const num = n.toLocaleString("en-US");
-  if (lang === "ar") return `${num} ${n === 1 ? "قطعة" : "قطع"}`;
+  // Arabic counts one as "قطعة واحدة" and two as "قطعتين"; anything else uses
+  // the plural the number takes.
+  if (lang === "ar") {
+    if (n === 1) return "قطعة واحدة";
+    if (n === 2) return "قطعتين";
+    return `${num} ${n >= 3 && n <= 10 ? "قطع" : "قطعة"}`;
+  }
   return `${num} ${n === 1 ? "piece" : "pieces"}`;
 }

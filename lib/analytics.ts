@@ -74,6 +74,11 @@ export function writeConsent(choice: ConsentChoice) {
 export function openConsentManager() {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(OPEN_CONSENT_EVENT));
+  // On phones the notice sits in the flow at the top of the page, so opening it
+  // from the footer has to take the visitor to it.
+  if (window.innerWidth < 640) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 }
 
 export function hasAnalyticsConsent() {
