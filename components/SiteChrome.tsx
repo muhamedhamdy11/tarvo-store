@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
-import { MobileDock } from "./MobileDock";
 import { SideRails } from "./SideRails";
 import { AssistantLazy } from "./AssistantLazy";
 
@@ -31,7 +30,6 @@ export function SiteChrome({ children }: { children: ReactNode }) {
       <main id="main">{children}</main>
       <Footer />
       <CartDrawer />
-      <MobileDock />
       <SideRails />
       <AssistantLazy />
     </>
