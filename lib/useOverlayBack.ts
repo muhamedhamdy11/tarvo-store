@@ -28,7 +28,9 @@ export function useOverlayBack(open: boolean, close: () => void) {
     if (open) {
       if (pushedHref.current === null) {
         pushedHref.current = window.location.href;
-        window.history.pushState({ tarvoOverlay: true }, "");
+        // Keep the router's own state on the entry; overwriting it would drop
+        // what the framework needs to treat the next click as a soft navigation.
+        window.history.pushState({ ...(window.history.state || {}), tarvoOverlay: true }, "");
       }
       return;
     }
