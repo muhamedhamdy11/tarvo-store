@@ -161,7 +161,7 @@ export function ConsentAnalytics() {
 
   return (
     <div
-      className="relative z-[225] px-3 pb-3 transition-[bottom] duration-300 ease-out max-sm:mt-[104px] sm:fixed sm:inset-x-0 sm:px-5 sm:pb-5 md:px-8 md:pb-6"
+      className="pointer-events-none relative z-[225] px-3 pb-3 transition-[bottom] duration-300 ease-out max-sm:mt-[104px] sm:fixed sm:inset-x-0 sm:px-5 sm:pb-5 md:px-8 md:pb-6"
       style={{ bottom: "calc(var(--buy-bar-h, 0px) + var(--consent-lift, 0px))" }}
       role="dialog"
       aria-modal="false"
@@ -169,7 +169,7 @@ export function ConsentAnalytics() {
     >
       <div
         ref={cardRef}
-        className="consent-card me-auto ms-0 flex w-full max-w-[290px] flex-col gap-3 rounded-[12px] max-sm:max-w-none max-sm:rounded-[8px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-2.5 sm:max-w-[340px] sm:px-4 sm:py-3"
+        className="consent-card pointer-events-auto me-auto ms-0 flex w-full max-w-[290px] flex-col gap-3 rounded-[12px] max-sm:max-w-none max-sm:rounded-[8px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-2.5 sm:max-w-[340px] sm:px-4 sm:py-3"
       >
         <div className="flex items-start gap-3">
           <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-full border border-sand/25 text-sand sm:grid">
