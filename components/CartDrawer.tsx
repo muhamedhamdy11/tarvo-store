@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
+import { useOverlayBack } from "@/lib/useOverlayBack";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx, localizedNumber } from "@/lib/format";
@@ -76,6 +77,9 @@ export function CartDrawer() {
       previous?.focus?.();
     };
   }, [open, setOpen]);
+
+  // The phone back gesture closes the bag rather than leaving the page.
+  useOverlayBack(open, () => setOpen(false));
 
   const products = useCatalog();
   const suggestions = products.filter(

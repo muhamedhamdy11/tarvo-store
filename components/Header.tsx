@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useOverlayBack } from "@/lib/useOverlayBack";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
@@ -315,6 +316,9 @@ export function Header() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  // The phone back gesture closes the menu rather than leaving the page.
+  useOverlayBack(menu, () => setMenu(false));
 
   useEffect(() => {
     setMenu(false);
