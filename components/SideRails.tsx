@@ -12,7 +12,7 @@ function Glyph({ children }: { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="h-[17px] w-[17px]"
+      className="h-3 w-3 md:h-4 md:w-4 lg:h-[17px] lg:w-[17px]"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.6"
@@ -27,8 +27,10 @@ function Glyph({ children }: { children: ReactNode }) {
 const IDLE_MS = 1400;
 
 /**
- * Two rails flush to the screen edges: social links on the start side, the
- * TAVI launcher on the end side, both vertically centred.
+ * Two rails on the screen edges: social links on the start side, the TAVI
+ * launcher on the end side, both vertically centred. Every circle is whole at
+ * every width and sized to fit inside the page gutter, so no circle is ever
+ * cut by the screen edge or laid over a control.
  *
  * The rail column itself never takes a tap: only the circles and the TAVI
  * button are hit targets, so the strip along each edge stays transparent to
@@ -149,7 +151,7 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out",
+          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out md:start-0.5 lg:start-1 xl:start-1.5",
           shown ? "opacity-100" : "opacity-0"
         )}
       >
@@ -161,7 +163,7 @@ export function SideRails() {
             rel="noreferrer"
             aria-label={item.label}
             className={cx(
-              "pointer-events-auto grid h-9 w-[34px] place-items-center rounded-e-full shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] md:h-10 md:w-10",
+              "pointer-events-auto grid h-5 w-5 place-items-center rounded-full shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] md:h-7 md:w-7 lg:h-9 lg:w-9 xl:h-10 xl:w-10",
               item.className
             )}
           >
@@ -174,7 +176,7 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out",
+          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out md:end-0.5 lg:end-1 xl:end-1.5",
           shown ? "opacity-100" : "opacity-0"
         )}
       >
@@ -182,9 +184,9 @@ export function SideRails() {
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("tarvo:open-tavi"))}
           aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
-          className="pointer-events-auto grid h-11 w-[34px] place-items-center rounded-s-full border border-sand/30 bg-ink text-sand shadow-[0_14px_30px_-14px_rgba(8,8,10,0.75)] md:h-12 md:w-10"
+          className="pointer-events-auto grid h-5 w-5 place-items-center rounded-full border border-sand/30 bg-ink text-sand shadow-[0_14px_30px_-14px_rgba(8,8,10,0.75)] md:h-7 md:w-7 lg:h-9 lg:w-9 xl:h-10 xl:w-10"
         >
-          <Mark className="h-[18px] w-[18px]" strokeWidth={2.6} />
+          <Mark className="h-[11px] w-[11px] md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" strokeWidth={2.6} />
         </button>
       </div>
     </>
