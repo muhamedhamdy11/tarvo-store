@@ -599,7 +599,7 @@ export function Header() {
                     rel="noreferrer"
                     className="block py-1.5 text-sm text-bone/70"
                   >
-                    {socialLinks.instagramLabel}
+                    {t("footer.instagram")}
                   </a>
                   {socialLinks.tiktokUrl && (
                     <a
