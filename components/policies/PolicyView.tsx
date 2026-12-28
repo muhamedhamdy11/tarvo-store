@@ -141,7 +141,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
 
           <div className="mt-10 grid gap-12 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-16 xl:gap-24">
             <aside className="hidden lg:block">
-              <div className="sticky top-[104px]">
+              <div className="sticky top-[calc(var(--header-h)_+_16px)]">
                 <p className="tiny">{t("footer.legal")}</p>
                 <nav aria-label={t("footer.legal")} className="mt-4">
                   <ul className="space-y-0.5">

@@ -106,7 +106,7 @@ export function SocialStack() {
   return (
     <div
       className={cx(
-        "floating-dock fixed start-4 z-[214] flex flex-col items-center gap-2.5 md:start-7",
+        "floating-dock pointer-events-none fixed start-4 z-[214] flex flex-col items-center gap-2.5 md:start-7",
         clearMobileCta ? "dock-raised bottom-28 md:bottom-24" : "bottom-5 md:bottom-7"
       )}
     >
@@ -142,7 +142,7 @@ export function SocialStack() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={ar ? "روابط التواصل الاجتماعي" : "Social links"}
-        className="relative grid h-12 w-12 place-items-center rounded-full bg-ink text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-105"
+        className="pointer-events-auto relative grid h-12 w-12 place-items-center rounded-full bg-ink text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-105"
       >
         <span
           className={cx(

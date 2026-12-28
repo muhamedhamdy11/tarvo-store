@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useCart } from "@/lib/cart";
 import { useWishlist } from "@/lib/wishlist";
@@ -277,6 +277,27 @@ export function Header() {
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
 
+  // Publish the header's real height as --header-h so sticky bars below it
+  // (shop filters, policy sidebar) sit exactly under the header instead of
+  // guessing a number that changes with the utility bar and the breakpoint.
+  const headerRef = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const apply = () => {
+      const h = Math.round(el.getBoundingClientRect().height);
+      if (h > 0) document.documentElement.style.setProperty("--header-h", `${h}px`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    window.addEventListener("resize", apply);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", apply);
+    };
+  }, []);
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
     onScroll();
@@ -325,7 +346,7 @@ export function Header() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[230]">
+      <header ref={headerRef} className="fixed inset-x-0 top-0 z-[230]">
         {/* Utility bar */}
         <div className="border-b border-white/10 bg-ink text-bone/70">
           <div className="wrap flex h-8 items-center justify-between gap-6 text-[9.5px] tracking-[0.1em] md:h-9">

@@ -24,6 +24,8 @@
 :root {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --nav-h: 76px;
+  /* Measured from the real header at runtime; this is the pre-hydration fallback. */
+  --header-h: 64px;
   color-scheme: dark;
 }
 

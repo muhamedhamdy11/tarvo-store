@@ -79,7 +79,7 @@ export function ShopClient() {
         </div>
       </div>
 
-      <div className="sticky top-[64px] z-40 mt-5 border-y border-bone/10 bg-ink/85 backdrop-blur-xl md:top-[64px]">
+      <div className="sticky top-[var(--header-h)] z-40 mt-5 border-y border-bone/10 bg-ink/85 backdrop-blur-xl">
         <div className="wrap flex items-center justify-between gap-4 py-3.5">
           <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
             {hasGendered &&
