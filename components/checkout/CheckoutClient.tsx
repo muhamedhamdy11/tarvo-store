@@ -445,6 +445,7 @@ export function CheckoutClient() {
         codFee,
         emailed: Boolean(data.emailed),
         createdAt: data.snapshot?.createdAt,
+        governorate: form.governorate,
         customerFirst: form.first.trim(),
         ...(data.mode === "manual"
           ? { walletNumber: manualInfo.number, walletName: manualInfo.name }

@@ -681,8 +681,8 @@ export function ProductDetail({ product }: { product: Product }) {
                   })()}
                   <p className="text-center text-[10.5px] leading-relaxed text-bone/70">
                     {lang === "ar"
-                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${deliveryEstimate("standard", "Cairo", lang).label} · استبدال خلال 14 يوم — أول استبدال مجاني`
-                      : `Shipping from ${formatEGP(shippingFrom, lang)} by governorate${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${deliveryEstimate("standard", "Cairo", lang).label} (Cairo & Giza) · 14-day exchanges — the first one is free`}
+                      ? `شحن من ${formatEGP(shippingFrom, lang)} حسب المحافظة${settings?.freeShippingThreshold ? ` — مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · الوصول المتوقع ${estimate} · استبدال خلال 14 يوم — أول استبدال مجاني`
+                      : `Shipping from ${formatEGP(shippingFrom, lang)} by governorate${settings?.freeShippingThreshold ? ` — free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} · expected ${estimate} · 14-day exchanges — the first one is free`}
                   </p>
                 </div>
                 )}

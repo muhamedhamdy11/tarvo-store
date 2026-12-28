@@ -14,6 +14,7 @@ import { ProductVisual } from "../ProductVisual";
 import { resolveSocialLinks, type Bi } from "@/lib/data";
 import { manualWallet } from "@/lib/manual-wallet";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
+import { deliveryEstimate } from "@/lib/delivery";
 
 type SnapItem = {
   id?: string;
@@ -38,6 +39,7 @@ type Snapshot = {
   codFee: number;
   emailed?: boolean;
   createdAt?: string;
+  governorate?: string;
   customerFirst?: string;
   walletNumber?: string;
   walletName?: string;
@@ -221,10 +223,25 @@ export function SuccessClient() {
     }
   };
 
+  // The arrival step names this order's own window for its governorate,
+  // computed from the same helper the checkout and the product page use.
+  const arrivalWindow =
+    snap && snap.createdAt
+      ? deliveryEstimate("standard", snap.governorate ?? "", lang, new Date(snap.createdAt)).label
+      : snap
+        ? deliveryEstimate("standard", snap.governorate ?? "", lang).label
+        : "";
   const steps = [
     { t: t("success.s1"), c: t("success.s1c") },
     { t: t("success.s2"), c: t("success.s2c") },
-    { t: t("success.s3"), c: t("success.s3c") },
+    {
+      t: t("success.s3"),
+      c: arrivalWindow
+        ? lang === "ar"
+          ? `وصولك المتوقع ${arrivalWindow} حسب محافظتك. أول استبدال مجاني خلال 14 يوم.`
+          : `Expected to reach you ${arrivalWindow}, based on your governorate. The first exchange is free within 14 days.`
+        : t("success.s3c"),
+    },
   ];
 
   return (
