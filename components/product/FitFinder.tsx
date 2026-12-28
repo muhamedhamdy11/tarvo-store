@@ -241,7 +241,7 @@ export function FitFinder({
                     type="button"
                     onClick={() => m.set(clamp(m.value - 1, m.min, m.max))}
                     aria-label="-"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-bone/60 hover:text-bone"
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-bone/60 hover:text-bone"
                   >
                     −
                   </button>
@@ -252,7 +252,7 @@ export function FitFinder({
                     type="button"
                     onClick={() => m.set(clamp(m.value + 1, m.min, m.max))}
                     aria-label="+"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-bone/60 hover:text-bone"
+                    className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:border-bone/60 hover:text-bone"
                   >
                     +
                   </button>

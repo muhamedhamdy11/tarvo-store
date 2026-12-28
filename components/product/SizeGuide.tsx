@@ -102,7 +102,7 @@ export function SizeGuide({
           <button
             ref={closeRef}
             onClick={onClose}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:rotate-90 hover:text-bone"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/60 transition hover:rotate-90 hover:text-bone"
             aria-label={t("common.close")}
           >
             <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none">
