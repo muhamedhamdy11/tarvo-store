@@ -134,14 +134,16 @@ main [id] {
   width: 100%;
   max-width: 1480px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4.2vw, 64px);
+  /* On phones the side rails sit at the edge; the gutter keeps content clear
+     of them instead of hiding the rails. */
+  padding-inline: clamp(30px, 4.2vw, 64px);
 }
 
 .wrap-narrow {
   width: 100%;
   max-width: 1080px;
   margin-inline: auto;
-  padding-inline: clamp(20px, 4.2vw, 64px);
+  padding-inline: clamp(30px, 4.2vw, 64px);
 }
 
 .section {
