@@ -108,7 +108,7 @@ export function NotificationsBell({ lang }: { lang: AdminLang }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} aria-hidden />
-          <div className="absolute end-0 top-full z-50 mt-2 w-[340px] max-w-[92vw] overflow-hidden rounded-[3px] border border-bone/15 bg-[#0d0d10] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]">
+          <div className="absolute end-0 top-full z-50 mt-2 max-h-[70vh] w-[340px] max-w-[92vw] overflow-y-auto overscroll-contain rounded-[3px] border border-bone/15 bg-[#0d0d10] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] max-sm:fixed max-sm:inset-x-3 max-sm:top-16 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none">
             <div className="flex items-center justify-between border-b border-bone/10 px-4 py-3">
               <p className="text-[11px] font-medium tracking-[0.08em] text-bone/70 uppercase">
                 {lang === "ar" ? "الإشعارات" : "Notifications"}

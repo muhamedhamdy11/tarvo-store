@@ -152,6 +152,10 @@ export function ConsentAnalytics() {
 
   if (!ready) return null;
 
+  // The studio has its own chrome; a storefront cookie notice has no business
+  // covering the dashboard on a phone.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) return null;
+
   if (!open) return null;
 
   return (
