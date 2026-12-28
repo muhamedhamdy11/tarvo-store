@@ -52,8 +52,9 @@ export function SideRails() {
   const lastTouch = useRef(0);
   const timer = useRef<number | null>(null);
 
-  const hiddenRoute =
-    pathname.startsWith("/admin") || pathname.startsWith("/checkout");
+  // His rule: the rails and the TAVI circle belong to the home page only.
+  // Everywhere else they were sitting on top of buttons and body copy.
+  const hiddenRoute = pathname !== "/";
 
   useEffect(() => {
     if (hiddenRoute) return;
