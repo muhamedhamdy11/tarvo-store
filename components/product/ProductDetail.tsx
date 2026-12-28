@@ -86,6 +86,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [qty, setQty] = useState(1);
   const [lightbox, setLightbox] = useState(false);
   const lightboxRef = useRef<HTMLDivElement>(null);
+  const touchX = useRef<number | null>(null);
   const [guide, setGuide] = useState(false);
   const [guideView, setGuideView] = useState<"finder" | "chart">("finder");
   const [err, setErr] = useState(false);
@@ -314,7 +315,25 @@ export function ProductDetail({ product }: { product: Product }) {
                 onClick={() => setLightbox(false)}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <figure className="flex max-h-[92vh] flex-col items-center gap-3 px-4">
+                <figure
+                  className="flex max-h-[92vh] flex-col items-center gap-3 px-4"
+                  onTouchStart={(e) => {
+                    touchX.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    const start = touchX.current;
+                    touchX.current = null;
+                    if (start === null || variantPhotos.length < 2) return;
+                    const end = e.changedTouches[0]?.clientX ?? start;
+                    const dx = end - start;
+                    if (Math.abs(dx) < 40) return;
+                    setPhotoIdx((i) =>
+                      dx > 0
+                        ? (i - 1 + variantPhotos.length) % variantPhotos.length
+                        : (i + 1) % variantPhotos.length
+                    );
+                  }}
+                >
                   <img
                     src={variantSrc}
                     alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
@@ -349,7 +368,7 @@ export function ProductDetail({ product }: { product: Product }) {
                         e.stopPropagation();
                         setPhotoIdx((photoIdx - 1 + variantPhotos.length) % variantPhotos.length);
                       }}
-                      className="absolute start-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:start-7"
+                      className="absolute start-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:start-7 md:grid"
                     >
                       <svg viewBox="0 0 24 24" className="h-5 w-5 rotate-180 rtl:rotate-0" fill="none" aria-hidden="true">
                         <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -362,7 +381,7 @@ export function ProductDetail({ product }: { product: Product }) {
                         e.stopPropagation();
                         setPhotoIdx((photoIdx + 1) % variantPhotos.length);
                       }}
-                      className="absolute end-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:end-7"
+                      className="absolute end-3 top-1/2 hidden h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-bone/25 text-bone transition hover:border-sand hover:text-sand md:end-7 md:grid"
                     >
                       <svg viewBox="0 0 24 24" className="h-5 w-5 rtl:rotate-180" fill="none" aria-hidden="true">
                         <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

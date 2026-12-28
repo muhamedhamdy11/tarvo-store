@@ -125,6 +125,27 @@ export function AssistantWidget() {
     return () => window.clearTimeout(id);
   }, [hidden]);
 
+  // On a phone the on-screen keyboard shrinks the visible viewport without
+  // resizing the layout. Follow visualViewport so the sheet never runs under
+  // the keyboard or the browser chrome.
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const apply = () => {
+      const visible = Math.max(240, Math.round(vv.height - 24));
+      document.documentElement.style.setProperty("--tavi-visible", `${visible}px`);
+    };
+    apply();
+    vv.addEventListener("resize", apply);
+    vv.addEventListener("scroll", apply);
+    return () => {
+      vv.removeEventListener("resize", apply);
+      vv.removeEventListener("scroll", apply);
+      document.documentElement.style.removeProperty("--tavi-visible");
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
@@ -511,9 +532,18 @@ export function AssistantWidget() {
       {/* Chat panel */}
       {open && (
         <div
+          aria-hidden
+          onClick={() => setOpen(false)}
+          className="fixed inset-0 z-0 bg-transparent"
+        />
+      )}
+      {open && (
+        <div
           role="dialog"
           aria-label={ar ? "محادثة TAVI" : "Chat with TAVI"}
-          className="flex h-[min(66vh,540px)] w-[min(92vw,360px)] flex-col overflow-hidden rounded-[6px] border border-bone/15 bg-[#0b0b0e] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75)]"
+          style={{ maxHeight: "var(--tavi-visible, min(66vh, 540px))" }}
+          data-tavi-panel
+          className="relative z-10 flex h-[min(66vh,540px)] w-[min(92vw,360px)] flex-col overflow-hidden rounded-[6px] border border-bone/15 bg-[#0b0b0e] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.75)]"
         >
           <div className="flex items-center gap-3 border-b border-bone/10 bg-ink px-4 py-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-sand/40 bg-bone/[0.06]">
