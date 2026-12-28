@@ -222,7 +222,7 @@ export function SettingsManager({
   const [current, setCurrent] = useState<StoreSettings>(initial);
   const [fees, setFees] = useState({
     shippingFlat: String(initial.shippingFlat),
-    freeShippingThreshold: String(initial.freeShippingThreshold ?? 2500),
+    freeShippingThreshold: String(initial.freeShippingThreshold ?? 0),
     codFee: String(initial.codFee),
     exchangeFee: String(initial.exchangeFee),
   });
