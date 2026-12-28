@@ -238,7 +238,7 @@ function LangToggle({ className }: { className?: string }) {
         onClick={() => setLang("en")}
         aria-pressed={lang === "en"}
         className={cx(
-          "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[10px] tracking-[0.12em] transition",
+          "inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-[10px] tracking-[0.12em] transition",
           lang === "en"
             ? "bg-bone text-ink"
             : "text-bone/70 hover:text-bone"
@@ -251,7 +251,7 @@ function LangToggle({ className }: { className?: string }) {
         onClick={() => setLang("ar")}
         aria-pressed={lang === "ar"}
         className={cx(
-          "inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-[11px] transition",
+          "inline-flex h-11 min-h-11 min-w-11 items-center justify-center rounded-full px-2 text-[11px] transition",
           lang === "ar"
             ? "bg-bone text-ink"
             : "text-bone/70 hover:text-bone"
