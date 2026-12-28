@@ -10,12 +10,12 @@ import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "الأسئلة الشائعة",
-  description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO.",
+  description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO (تارفو).",
   alternates: { canonical: "/faq" },
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO — الأسئلة الشائعة",
-    description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO.",
+    title: "TARVO تارفو — الأسئلة الشائعة",
+    description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO (تارفو).",
     url: "/faq",
   },
 };

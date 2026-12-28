@@ -7,6 +7,12 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://tarvo-store.vercel.app"
 ).replace(/\/$/, "");
 
+/**
+ * Arabic transliteration of the wordmark. Search metadata only - the visible
+ * copy keeps TARVO in Latin everywhere.
+ */
+export const BRAND_AR = "تارفو";
+
 export const DEFAULT_OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
