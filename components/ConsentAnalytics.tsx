@@ -169,7 +169,7 @@ export function ConsentAnalytics() {
     >
       <div
         ref={cardRef}
-        className="consent-card me-auto ms-0 flex w-full max-w-[290px] flex-col gap-3 rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-2.5 sm:max-w-[340px] sm:px-4 sm:py-3"
+        className="consent-card me-auto ms-0 flex w-full max-w-[290px] flex-col gap-3 rounded-[12px] max-sm:max-w-none max-sm:rounded-[8px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-2.5 sm:max-w-[340px] sm:px-4 sm:py-3"
       >
         <div className="flex items-start gap-3">
           <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-full border border-sand/25 text-sand sm:grid">
