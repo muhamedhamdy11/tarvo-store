@@ -507,8 +507,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Contact", ar: "التواصل" },
         body: [
           {
-            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10am–6pm Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد للخميس، من 10 صباحًا لـ 6 مساءً بتوقيت القاهرة.`,
+            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Saturday to Thursday, 9am to midnight Cairo time. Friday is our day off.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة. الجمعة أجازة.`,
           },
         ],
       },

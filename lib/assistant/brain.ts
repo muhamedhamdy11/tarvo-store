@@ -425,8 +425,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "أكيد — الفريق بيرد على واتساب من الأحد للخميس 10 صباحًا–6 مساءً، وهنكمل معاك هناك على طول. لو بعت الجمعة أو السبت، بنرد أول يوم شغل (الأحد غالبًا).",
-          "Of course — the team replies on WhatsApp Sunday–Thursday, 10am–6pm Cairo time, and will pick up right there. Messages sent Friday or Saturday are answered the next working day (usually Sunday)."
+          "أكيد — الفريق بيرد على واتساب من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة، وهنكمل معاك هناك على طول. الجمعة أجازة، فلو بعت يومها بنرد عليك السبت.",
+          "Of course — the team replies on WhatsApp Saturday to Thursday, 9am to midnight Cairo time, and will pick up right there. Friday is the day off, so a Friday message is answered on Saturday."
         ),
         links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
         suggestions: commonSuggestions(lang),
