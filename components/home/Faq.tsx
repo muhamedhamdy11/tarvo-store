@@ -63,8 +63,8 @@ export function Faq() {
             </h2>
             <p className="mt-5 max-w-xs text-[13px] leading-relaxed text-ink/65">
               {lang === "ar"
-                ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب، بنرد من السبت للخميس من 9 صباحًا لـ 12 بالليل — والجمعة أجازة."
-                : "Can't find what you're looking for? Message us on WhatsApp, we reply Saturday to Thursday, 9am to midnight — Friday is our day off."}
+                ? "ملقتش اللي بتدور عليه؟ كلّمنا على واتساب، بنرد كل يوم من 9 صباحًا لـ 12 بالليل."
+                : "Can't find what you're looking for? Message us on WhatsApp, we reply every day, 9am to midnight."}
             </p>
             <a
               href={socialLinks.whatsappUrl}

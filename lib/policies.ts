@@ -103,8 +103,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         ],
         points: [
           {
-            en: "Working days exclude Fridays, Saturdays and public holidays.",
-            ar: "أيام العمل ما بتشملش الجمعة والسبت والإجازات الرسمية.",
+            en: "Working days exclude public holidays only.",
+            ar: "أيام العمل ما بتشملش الإجازات الرسمية بس.",
           },
         ],
       },
@@ -507,8 +507,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Contact", ar: "التواصل" },
         body: [
           {
-            en: `Questions about an order or these terms? Message us on WhatsApp on WhatsApp. We answer Saturday to Thursday, 9am to midnight Cairo time. Friday is our day off.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على واتساب. نرد من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة. الجمعة أجازة.`,
+            en: `Questions about an order or these terms? Message us on WhatsApp on WhatsApp. We answer every day, 9am to midnight Cairo time.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على واتساب. نرد كل يوم، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة.`,
           },
         ],
       },

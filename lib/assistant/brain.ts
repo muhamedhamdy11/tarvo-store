@@ -425,8 +425,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "أكيد — الفريق بيرد على واتساب من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة، وهنكمل معاك هناك على طول. الجمعة أجازة، فلو بعت يومها بنرد عليك السبت.",
-          "Of course — the team replies on WhatsApp Saturday to Thursday, 9am to midnight Cairo time, and will pick up right there. Friday is the day off, so a Friday message is answered on Saturday."
+          "أكيد — الفريق بيرد على واتساب كل يوم، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة، وهنكمل معاك هناك على طول.",
+          "Of course — the team replies on WhatsApp every day, 9am to midnight Cairo time, and will pick up right there."
         ),
         links: [whatsappLink(lang, ctx.whatsapp ?? BRAND.whatsapp)],
         suggestions: commonSuggestions(lang),
