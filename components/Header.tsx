@@ -483,15 +483,11 @@ export function Header() {
                 aria-label={lang === "ar" ? "اسأل TAVI" : "Ask TAVI"}
               >
                 <Mark className="h-[19px] w-[19px] shrink-0" strokeWidth={2.6} />
-                <span className="text-[9.5px] font-semibold tracking-[0.16em] uppercase">
-                  {lang === "ar" ? (
-                    "TAVI"
-                  ) : (
-                    <>
-                      <span className="min-[1120px]:hidden">TAVI</span>
-                      <span className="hidden min-[1120px]:inline">Ask TAVI</span>
-                    </>
-                  )}
+                <span className="hidden text-[9.5px] font-semibold tracking-[0.16em] uppercase md:inline lg:hidden">
+                  TAVI
+                </span>
+                <span className="hidden text-[9.5px] font-semibold tracking-[0.16em] uppercase min-[1120px]:inline">
+                  {lang === "ar" ? "TAVI" : "Ask TAVI"}
                 </span>
               </button>
 
