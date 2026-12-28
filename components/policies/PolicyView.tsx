@@ -210,6 +210,13 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                   >
                     {socialLinks.whatsappLabel}
                   </a>
+                  <a
+                    href={`mailto:${BRAND.email}`}
+                    dir="ltr"
+                    className="block text-[10.5px] text-sand/85 underline decoration-sand/30 underline-offset-4 transition hover:text-sand"
+                  >
+                    {BRAND.email}
+                  </a>
                 </div>
               </div>
             </aside>
@@ -335,6 +342,16 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                     <p className="eyebrow">{t("policy.helpTitle")}</p>
                     <p className="mt-3 max-w-[36ch] text-[12.5px] leading-relaxed text-bone/70">
                       {t("policy.helpCopy")}
+                    </p>
+                    <p className="mt-3 text-[12.5px] text-bone/70">
+                      {t("policy.contact")}:{" "}
+                      <a
+                        href={`mailto:${BRAND.email}`}
+                        dir="ltr"
+                        className="inline-block text-sand/85 underline decoration-sand/30 underline-offset-4 transition hover:text-sand"
+                      >
+                        {BRAND.email}
+                      </a>
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
