@@ -746,12 +746,17 @@ export function ProductDetail({ product }: { product: Product }) {
                   </button>
                 </div>
 
-                <p className="flex items-center gap-2 text-[11px] text-bone/70">
-                  <span className="h-1 w-1 shrink-0 rounded-full bg-sand" />
-                  <span>
-                    {estimate}
-                  </span>
-                </p>
+                {!paused && (
+                  <p className="flex items-center gap-2 text-[11px] text-bone/70">
+                    <span className="h-1 w-1 shrink-0 rounded-full bg-sand" />
+                    <span>
+                      <span className="text-bone/50">
+                        {lang === "ar" ? "التوصيل المتوقع" : "Estimated delivery"}
+                      </span>{" "}
+                      {estimate}
+                    </span>
+                  </p>
+                )}
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
