@@ -1046,12 +1046,21 @@ export function CheckoutClient() {
                     </div>
                     <div className="flex justify-between gap-4">
                       <dt className="shrink-0 text-bone/70">{t("checkout.address")}</dt>
-                      <dd className="text-end text-bone/80">
+                      <dd className="text-end text-bone/80" dir="auto">
                         {form.address}
-                        {form.city ? `، ${form.city}` : ""}
                         {(() => {
                           const gov = GOVERNORATES.find((g) => g.en === form.governorate);
-                          return gov ? `، ${bi(gov)}` : "";
+                          const norm = (v: string) => v.trim().toLowerCase().replace(/\s+/g, " ");
+                          const cityIsGovernorate =
+                            !!gov &&
+                            !!form.city.trim() &&
+                            [gov.en, gov.ar].some((n) => norm(n) === norm(form.city));
+                          return (
+                            <>
+                              {form.city && !cityIsGovernorate ? `، ${form.city}` : ""}
+                              {gov ? `، ${bi(gov)}` : ""}
+                            </>
+                          );
                         })()}
                       </dd>
                     </div>
