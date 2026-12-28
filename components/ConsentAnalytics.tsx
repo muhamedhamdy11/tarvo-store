@@ -98,6 +98,19 @@ export function ConsentAnalytics() {
       const gap = window.innerWidth >= 640 ? 24 : 12;
       root.style.setProperty("--buy-bar-h", `${bar}px`);
       root.style.setProperty("--consent-h", `${height}px`);
+      // On a product page the big title sits just above the buy bar; the notice
+      // would cover the product name. Lift the notice clear of the heading.
+      let lift = 0;
+      const heading = document.querySelector("h1");
+      if (heading && window.innerWidth < 640) {
+        const baseBottom = viewport - bar - gap;
+        const headRect = heading.getBoundingClientRect();
+        const baseTop = baseBottom - height;
+        if (headRect.bottom > baseTop && headRect.top < baseBottom) {
+          lift = Math.min(Math.ceil(baseBottom - headRect.top) + 8, 160);
+        }
+      }
+      root.style.setProperty("--consent-lift", `${Math.max(lift, 0)}px`);
       document.body.style.paddingBottom = `${height + gap + bar}px`;
     };
     const schedule = () => {
@@ -116,6 +129,7 @@ export function ConsentAnalytics() {
       document.body.style.paddingBottom = "";
       root.style.removeProperty("--buy-bar-h");
       root.style.removeProperty("--consent-h");
+      root.style.removeProperty("--consent-lift");
     };
   }, [open]);
 
@@ -143,7 +157,7 @@ export function ConsentAnalytics() {
   return (
     <div
       className="fixed inset-x-0 z-[225] px-3 pb-3 transition-[bottom] duration-300 ease-out sm:px-5 sm:pb-5 md:px-8 md:pb-6"
-      style={{ bottom: "var(--buy-bar-h, 0px)" }}
+      style={{ bottom: "calc(var(--buy-bar-h, 0px) + var(--consent-lift, 0px))" }}
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
