@@ -285,8 +285,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
-            en: `The party responsible is TARVO, based in Cairo, Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
-            ar: `المسؤول عن بياناتك هو TARVO، ومقره القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
+            en: `The party responsible is TARVO, based in Cairo, Egypt. For anything in this policy, message us on WhatsApp on WhatsApp and a person — not a bot — will reply.`,
+            ar: `المسؤول عن بياناتك هو TARVO، ومقره القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على واتساب وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },
@@ -393,8 +393,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Changes & contact", ar: "التغييرات والتواصل" },
         body: [
           {
-            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you on the site, by email or WhatsApp. Questions? Message us on WhatsApp at ${WHATSAPP_LABEL}.`,
-            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك على الموقع أو بالبريد الإلكتروني أو واتساب. للأسئلة كلّمنا على واتساب على ${WHATSAPP_LABEL}.`,
+            en: `If this policy changes, we will update the date at the top and — for anything significant — tell you on the site, by email or WhatsApp. Questions? Message us on WhatsApp on WhatsApp.`,
+            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك على الموقع أو بالبريد الإلكتروني أو واتساب. للأسئلة كلّمنا على واتساب على واتساب.`,
           },
         ],
       },
@@ -507,8 +507,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Contact", ar: "التواصل" },
         body: [
           {
-            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Saturday to Thursday, 9am to midnight Cairo time. Friday is our day off.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة. الجمعة أجازة.`,
+            en: `Questions about an order or these terms? Message us on WhatsApp on WhatsApp. We answer Saturday to Thursday, 9am to midnight Cairo time. Friday is our day off.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على واتساب. نرد من السبت للخميس، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة. الجمعة أجازة.`,
           },
         ],
       },
