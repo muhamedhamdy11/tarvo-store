@@ -285,8 +285,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
-            en: `The party responsible is TARVO, based in Cairo, Egypt. For anything in this policy, message us on WhatsApp on WhatsApp and a person — not a bot — will reply.`,
-            ar: `المسؤول عن بياناتك هو TARVO، ومقره القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على واتساب وهيرد عليك حد من الفريق — مش روبوت.`,
+            en: `The party responsible is TARVO, based in Cairo, Egypt. For anything in this policy, message us on WhatsApp and a person — not a bot — will reply.`,
+            ar: `المسؤول عن بياناتك هو TARVO، ومقره القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },

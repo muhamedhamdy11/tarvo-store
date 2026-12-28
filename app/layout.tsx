@@ -182,6 +182,12 @@ export default async function RootLayout({
       className={`${bodoni.variable} ${inter.variable} ${plex.variable} ${kufi.variable}`}
     >
       <body>
+        {/* Umami: cookieless, no personal data, so it runs without consent. */}
+        <script
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id="c84f6c2e-4746-429f-8578-3584fd7f4b2a"
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
