@@ -107,41 +107,11 @@ export function ProductDetail({ product }: { product: Product }) {
   const agg = reviewAgg?.[product.id];
   const related = catalog.filter((p) => p.id !== product.id).slice(0, 3);
   const shareText = `${bi(product.name)} — ${formatEGP(product.price, lang)}`;
-  const waShareUrl = pageUrl
-    ? `${whatsappUrl}?text=${encodeURIComponent(`${shareText}\n${pageUrl}?utm_source=whatsapp&utm_medium=share`)}`
-    : undefined;
-  const fbShareUrl = pageUrl
-    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${pageUrl}?utm_source=facebook&utm_medium=share`)}`
-    : undefined;
   const waAskText =
     lang === "ar"
       ? `مرحبًا TARVO، عندي استفسار عن ${bi(product.name)}${effectiveSize ? ` — المقاس ${effectiveSize}` : ""}، اللون ${bi(color.name)}. متاح؟`
       : `Hi TARVO, I have a question about ${bi(product.name)}${effectiveSize ? ` — size ${effectiveSize}` : ""}, colour ${bi(color.name)}. Is it available?`;
   const waAskUrl = `${whatsappUrl}?text=${encodeURIComponent(waAskText)}`;
-  const waOrderText =
-    lang === "ar"
-      ? `مرحبًا TARVO، عايز أطلب:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nاللون: ${bi(color.name)}\nالمقاس: ${effectiveSize && effectiveSize.trim() ? effectiveSize : "لسه هحدده معاك"}\n${pageUrl}`
-      : `Hi TARVO, I'd like to order:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nColour: ${bi(color.name)}\nSize: ${effectiveSize && effectiveSize.trim() ? effectiveSize : "to confirm with you"}\n${pageUrl}`;
-  const waOrderUrl = `${whatsappUrl}?text=${encodeURIComponent(waOrderText)}`;
-  const copyProductLink = async () => {
-    const url = pageUrl || `${window.location.origin}/product/${product.slug}`;
-    try {
-      await navigator.clipboard.writeText(url);
-      push(t("toast.copied"));
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-        push(t("toast.copied"));
-      } catch {
-        /* clipboard unavailable */
-      }
-      ta.remove();
-    }
-  };
   const guideKind: "tops" | "bottoms" =
     product.category === "bottoms" ? "bottoms" : "tops";
   const [showBar, setShowBar] = useState(false);
@@ -688,62 +658,33 @@ export function ProductDetail({ product }: { product: Product }) {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <a
-                    href={waOrderUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-3.5 py-2 text-[10.5px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M5 8h14l-1.2 12H6.2L5 8Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                      <path d="M8.5 10V6a3.5 3.5 0 0 1 7 0v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                    {lang === "ar" ? "اطلب على واتساب" : "Order on WhatsApp"}
-                  </a>
-                  <a
-                    href={waAskUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-3.5 py-2 text-[10.5px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
-                    {t("product.askSize")}
-                  </a>
-                  <a
-                    href={waShareUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-                    </svg>
-                    {t("product.shareWa")}
-                  </a>
-                  <a
-                    href={fbShareUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M15.5 3.5H14a4 4 0 0 0-4 4v2.5H7.5v3.2H10v7.3h3.4v-7.3h2.5l.5-3.2h-3V7.6c0-.6.4-1 1-1h2.1V3.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-                    </svg>
-                    {t("product.shareFb")}
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => void copyProductLink()}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
-                      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                    {t("product.copyLink")}
-                  </button>
+                  {/* One action here, never a row of five. While orders are
+                      paused the only thing to do is ask about the piece; when
+                      they reopen the add-to-bag button is the primary action
+                      and this becomes a small secondary ask. Sharing lives on
+                      the confirmation page, not here. */}
+                  {paused ? (
+                    <a
+                      href={waAskUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-4 py-2.5 text-[11px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
+                    >
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden="true">
+                        <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                      </svg>
+                      {lang === "ar" ? "اسأل عن القطعة" : "Ask about this piece"}
+                    </a>
+                  ) : (
+                    <a
+                      href={waAskUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[11px] text-bone/70 underline underline-offset-4 transition hover:text-sand"
+                    >
+                      {t("product.askSize")}
+                    </a>
+                  )}
                 </div>
 
                 {!paused && (

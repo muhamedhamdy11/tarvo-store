@@ -206,10 +206,12 @@ export function SuccessClient() {
     }
   };
 
+  // A share from the confirmation page carries the order number, so it reads
+  // as a real recommendation rather than a bare link.
   const shareText =
     lang === "ar"
-      ? `شوف TARVO — ملابس كل يوم مصنوعة في مصر: ${origin}`
-      : `Check out TARVO — everyday essentials: ${origin}`;
+      ? `شوف TARVO — ملابس كل يوم مصنوعة في مصر${ref ? ` (أوردر ${ref})` : ""}: ${origin}`
+      : `Check out TARVO — everyday essentials${ref ? ` (order ${ref})` : ""}: ${origin}`;
   const shareWaUrl = origin
     ? `${socialLinks.whatsappUrl}?text=${encodeURIComponent(shareText)}`
     : "";
@@ -301,6 +303,49 @@ export function SuccessClient() {
                   <path d="M10.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H4A1.5 1.5 0 0 0 2.5 4.5v5A1.5 1.5 0 0 0 4 11h1" stroke="currentColor" strokeWidth="1.1" />
                 </svg>
               </button>
+            </div>
+          )}
+
+          {ref && (
+            <div className="mx-auto mt-6 max-w-xl">
+              <p className="text-[10px] tracking-[0.14em] text-bone/60 uppercase">
+                {lang === "ar" ? "شارك لحد من صحابك" : "Share it with a friend"}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                {shareWaUrl && (
+                  <a
+                    href={shareWaUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#25D366]/55 px-3.5 py-2 text-[10.5px] font-medium text-[#8fe6b0] transition hover:bg-[#25D366] hover:text-white"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                    {lang === "ar" ? "واتساب" : "WhatsApp"}
+                  </a>
+                )}
+                {origin && (
+                  <a
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(origin)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
+                      <path d="M15.5 3.5H14a4 4 0 0 0-4 4v2.5H7.5v3.2H10v7.3h3.4v-7.3h2.5l.5-3.2h-3V7.6c0-.6.4-1 1-1h2.1V3.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                    </svg>
+                    {lang === "ar" ? "فيسبوك" : "Facebook"}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void copySite()}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-bone/20 px-3.5 py-2 text-[10.5px] font-medium text-bone/75 transition hover:border-sand hover:text-sand"
+                >
+                  {lang === "ar" ? "انسخ اللينك" : "Copy link"}
+                </button>
+              </div>
             </div>
           )}
 
@@ -457,54 +502,6 @@ export function SuccessClient() {
               </Link>
             </div>
 
-            <div className="mt-8 border-t border-bone/10 pt-5">
-              <p className="text-[9.5px] tracking-[0.18em] text-bone/60 uppercase">
-                {bi({ en: "Tell your people", ar: "قول لأصحابك" })}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {shareWaUrl && (
-                  <a
-                    href={shareWaUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/50 bg-[#25D366]/10 px-4 py-2 text-[10.5px] font-medium text-[#4ce080] transition hover:bg-[#25D366]/20"
-                  >
-                    <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
-                      <path
-                        d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.6Z"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    {bi({ en: "Share on WhatsApp", ar: "شارك على واتساب" })}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void copySite()}
-                  className="inline-flex items-center gap-2 rounded-full border border-bone/20 px-4 py-2 text-[10.5px] text-bone/75 transition hover:border-sand hover:text-sand"
-                >
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" aria-hidden>
-                    <path
-                      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <path
-                      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {bi({ en: "Copy the link", ar: "انسخ اللينك" })}
-                </button>
-              </div>
-            </div>
 
             <a
               href={`${socialLinks.whatsappUrl}?text=${encodeURIComponent(
