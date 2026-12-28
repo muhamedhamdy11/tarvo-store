@@ -319,6 +319,7 @@ const en = {
   "policy.helpCopy":
     "Write to us — a person replies, usually within one working day.",
   "policy.whatsappCta": "WhatsApp",
+  "policy.contact": "Contact us",
   "policy.prev": "Previous",
   "policy.next": "Next",
   "policy.read": "Read",
@@ -811,6 +812,7 @@ const ar: Dict = {
   "policy.helpTitle": "لسه عندك سؤال؟",
   "policy.helpCopy": "اكتبلنا — حد من الفريق بيرد، عادةً في خلال يوم عمل.",
   "policy.whatsappCta": "واتساب",
+  "policy.contact": "للتواصل معنا",
   "policy.prev": "السابق",
   "policy.next": "التالي",
   "policy.read": "اقرأ",

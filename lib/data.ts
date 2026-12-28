@@ -66,6 +66,8 @@ export const BRAND = {
   tagline: { en: "Wear your everyday.", ar: "البس كل يوم." } as Bi,
   drop: "DROP 001",
   city: { en: "Cairo, Egypt", ar: "القاهرة، مصر" } as Bi,
+  /** Public contact address shown on the policy pages and in the footer. */
+  email: "tarvo.eg@gmail.com",
   instagram: "tarvo_eg",
   tiktok: "tarvo.eg",
   whatsapp: "201104436579",
