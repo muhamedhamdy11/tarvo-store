@@ -44,7 +44,6 @@ export function Footer() {
       title: t("footer.about"),
       links: [
         { label: t("footer.story"), href: "/about" },
-        { label: t("footer.materials"), href: "/about#materials" },
       ],
     },
     {

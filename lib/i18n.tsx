@@ -409,6 +409,7 @@ const en = {
   "track.order": "Order number",
   "track.email": "Email",
   "track.submit": "Find order",
+  "track.needBoth": "Enter your order number and the phone or email you ordered with — both are needed to find it.",
   "track.finding": "Looking…",
   "track.notFound":
     "We couldn't match that order with the mobile or email. Check them and try again.",
@@ -901,6 +902,7 @@ const ar: Dict = {
   "track.order": "رقم الطلب",
   "track.email": "الإيميل",
   "track.submit": "لاقي الطلب",
+  "track.needBoth": "اكتب رقم الطلب والموبايل أو الإيميل اللي اشتريت بيه — الاتنين مطلوبين عشان نلاقي طلبك.",
   "track.finding": "جارٍ البحث…",
   "track.notFound": "مفيش طلب مطابق للبيانات دي. راجع رقم الطلب والموبايل أو الإيميل وجرّب تاني.",
   "track.error": "حصلت مشكلة. جرّب تاني أو كلّمنا على واتساب.",

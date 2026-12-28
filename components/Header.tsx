@@ -356,12 +356,7 @@ export function Header() {
                 {paused
                   ? lang === "ar"
                     ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
-                    : (
-                      <>
-                        <span className="min-[860px]:hidden">Orders paused — back soon</span>
-                        <span className="hidden min-[860px]:inline">New orders are paused for now — back soon</span>
-                      </>
-                    )
+                    : "Orders paused — back soon"
                   : settings?.freeShippingThreshold
                     ? lang === "ar"
                       ? `شحن مجاني للطلبات فوق ${formatEGP(settings.freeShippingThreshold, lang)}`

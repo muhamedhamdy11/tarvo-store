@@ -405,6 +405,12 @@ export function OrderLookup() {
           </p>
         )}
 
+        {!busy && (!orderId.trim() || !identifier.trim()) && (
+          <p className="mt-6 text-[11px] text-bone/60">
+            {t("track.needBoth")}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={busy || !orderId.trim() || !identifier.trim()}
