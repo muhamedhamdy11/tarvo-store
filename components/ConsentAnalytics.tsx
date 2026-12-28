@@ -111,7 +111,8 @@ export function ConsentAnalytics() {
         }
       }
       root.style.setProperty("--consent-lift", `${Math.max(lift, 0)}px`);
-      document.body.style.paddingBottom = `${height + gap + bar}px`;
+      document.body.style.paddingBottom =
+        window.innerWidth < 640 ? "" : `${height + gap + bar}px`;
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(apply);
@@ -160,7 +161,7 @@ export function ConsentAnalytics() {
 
   return (
     <div
-      className="fixed inset-x-0 z-[225] px-3 pb-3 transition-[bottom] duration-300 ease-out sm:px-5 sm:pb-5 md:px-8 md:pb-6"
+      className="relative z-[225] px-3 pb-3 pt-1 transition-[bottom] duration-300 ease-out sm:fixed sm:inset-x-0 sm:px-5 sm:pb-5 md:px-8 md:pb-6"
       style={{ bottom: "calc(var(--buy-bar-h, 0px) + var(--consent-lift, 0px))" }}
       role="dialog"
       aria-modal="false"

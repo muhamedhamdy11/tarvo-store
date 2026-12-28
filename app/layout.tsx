@@ -208,7 +208,6 @@ export default async function RootLayout({
           <ScrollProgress />
           <MotionInit />
           <SiteChrome>{children}</SiteChrome>
-          <ConsentAnalytics />
           <SpeedInsights />
         </Providers>
       </body>

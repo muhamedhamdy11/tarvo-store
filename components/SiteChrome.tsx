@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Header } from "./Header";
+import { ConsentAnalytics } from "./ConsentAnalytics";
 import { Footer } from "./Footer";
 import { CartDrawer } from "./CartDrawer";
 import { SideRails } from "./SideRails";
@@ -27,6 +28,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
+      <ConsentAnalytics />
       <main id="main">{children}</main>
       <Footer />
       <CartDrawer />
