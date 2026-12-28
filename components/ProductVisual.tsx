@@ -268,8 +268,11 @@ export function ProductVisual({
               photo && "!text-bone/70"
             )}
           >
-            {(product.fabric?.en ?? "").split("·")[0].split(",")[0].trim().slice(0, 32) ||
-              "TARVO"}
+            {((lang === "ar" ? product.subtitle?.ar : product.subtitle?.en) ?? "")
+              .split("·")[0]
+              .split(",")[0]
+              .trim()
+              .slice(0, 32) || "TARVO"}
           </span>
         </div>
       )}
