@@ -150,7 +150,7 @@ const en = {
   "shop.title": "The drop",
   "shop.titleAr": "Drop 001",
   "shop.copy":
-    "Small-run pieces in Egyptian pounds, with shipping across Egypt.",
+    "Shipping across Egypt, with 14-day exchanges — so you can choose with confidence.",
   "shop.filter": "Filter",
   "shop.sort": "Sort",
   "shop.sortFeatured": "Featured",
@@ -648,7 +648,7 @@ const ar: Dict = {
   "shop.title": "التشكيلة",
   "shop.titleAr": "تشكيلة 001",
   "shop.copy":
-    "قطع بدفعات صغيرة، الأسعار بالجنيه المصري، والشحن لكل محافظات مصر.",
+    "شحن لكل محافظات مصر، واستبدال خلال ١٤ يوم — عشان تختار وانت مطمن.",
   "shop.filter": "تصفية",
   "shop.sort": "ترتيب",
   "shop.sortFeatured": "المميز",

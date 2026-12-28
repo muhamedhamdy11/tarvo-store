@@ -27,8 +27,8 @@ export default async function ContactPage() {
         </h1>
         <p className="lead mt-4 max-w-xl">
           {ar
-            ? "كلّمنا على واتساب، أو ابعتلنا إيميل، أو اكتب رسالتك هنا — بنرد على كل رسالة، من حد من الفريق مش روبوت."
-            : "Message us on WhatsApp, send an email, or write to us here — a person from the studio replies to every message, not a bot."}
+            ? "كلمنا على واتساب، أو ابعتلنا إيميل، أو اكتب رسالتك هنا — وبنرد على كل رسالة."
+            : "Message us on WhatsApp, send an email, or write to us here — and we reply to every message."}
         </p>
 
         <div className="mt-8 grid gap-3 sm:grid-cols-2">
