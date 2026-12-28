@@ -316,6 +316,7 @@ export function ProductDetail({ product }: { product: Product }) {
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <figure
+                  onClick={() => setLightbox(false)}
                   className="flex max-h-[92vh] flex-col items-center gap-3 px-4"
                   onTouchStart={(e) => {
                     touchX.current = e.touches[0]?.clientX ?? null;
@@ -337,13 +338,14 @@ export function ProductDetail({ product }: { product: Product }) {
                   <img
                     src={variantSrc}
                     alt={`${bi(product.imageAlt)} — ${bi(color.name)}`}
+                    onClick={() => setLightbox(false)}
                     className="max-h-[82vh] w-auto max-w-[94vw] cursor-zoom-out rounded-[2px] object-contain ring-1 ring-bone/20"
                   />
                   <figcaption className="text-center text-[10px] leading-relaxed tracking-[0.1em] text-bone/60">
                     {bi(product.name)} · {bi(color.name)}
                     {variantPhotos.length > 1 ? ` · ${photoIdx + 1}/${variantPhotos.length}` : ""}
                     {" · "}
-                    {lang === "ar" ? "اضغط في أي مكان للإغلاق" : "Click anywhere to close"}
+                    {lang === "ar" ? "اضغط في أي مكان للإغلاق" : "Tap anywhere to close"}
                   </figcaption>
                 </figure>
                 <button
