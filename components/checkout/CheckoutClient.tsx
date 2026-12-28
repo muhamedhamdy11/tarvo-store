@@ -271,8 +271,11 @@ export function CheckoutClient() {
     const e: Errors = {};
     if (!form.first.trim()) e.first = t("checkout.requiredField");
     if (!form.last.trim()) e.last = t("checkout.requiredField");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = t("checkout.emailBad");
-    if (!isValidEgyptPhone(form.phone)) e.phone = t("checkout.phoneBad");
+    if (!form.email.trim()) e.email = t("checkout.requiredField");
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim()))
+      e.email = t("checkout.emailBad");
+    if (!form.phone.trim()) e.phone = t("checkout.requiredField");
+    else if (!isValidEgyptPhone(form.phone)) e.phone = t("checkout.phoneBad");
     if (!form.address.trim()) e.address = t("checkout.requiredField");
     if (!form.city.trim()) e.city = t("checkout.requiredField");
     if (!form.governorate) e.governorate = t("checkout.requiredField");
@@ -285,7 +288,7 @@ export function CheckoutClient() {
 
   const validateStep3 = () => {
     const e: Errors = {};
-    if (!form.agree) e.agree = t("checkout.requiredField");
+    if (!form.agree) e.agree = t("checkout.agreeRequired");
     setErrors(e);
     if (Object.keys(e).length > 0) focusFirstError(e);
     return Object.keys(e).length === 0;
@@ -858,10 +861,15 @@ export function CheckoutClient() {
 
                 <p className="mt-2 text-[9.5px] leading-relaxed text-bone/65">
                   {form.governorate
-                    ? bi({
-                        en: "Delivery fee by governorate (free over the threshold).",
-                        ar: "سعر التوصيل حسب المحافظة (ومجاني فوق حد الشحن المجاني).",
-                      })
+                    ? (settings?.freeShippingThreshold ?? 0) > 0
+                      ? bi({
+                          en: `Delivery fee by governorate (free over ${formatEGP(settings!.freeShippingThreshold!, lang)}).`,
+                          ar: `سعر التوصيل حسب المحافظة (ومجاني فوق ${formatEGP(settings!.freeShippingThreshold!, lang)}).`,
+                        })
+                      : bi({
+                          en: "Delivery fee by governorate.",
+                          ar: "سعر التوصيل حسب المحافظة.",
+                        })
                     : bi({
                         en: "Pick your governorate to see the exact delivery fee.",
                         ar: "اختار محافظتك عشان يظهر سعر التوصيل بالظبط.",
@@ -1069,7 +1077,11 @@ export function CheckoutClient() {
                 </div>
 
                 <div className="mt-6">
-                  <label className="flex cursor-pointer items-start gap-3 text-[11px] leading-relaxed text-bone/70">
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-[6px] text-[11px] leading-relaxed text-bone/70 ${
+                      errors.agree ? "outline outline-1 outline-offset-4 outline-[#c17a63]/60" : ""
+                    }`}
+                  >
                     <input
                       id="agree"
                       type="checkbox"
@@ -1095,7 +1107,7 @@ export function CheckoutClient() {
                       </Link>
                     </span>
                   </label>
-                  {errors.agree && <p className="mt-1 text-[10.5px] text-[#c17a63]">{t("checkout.requiredField")}</p>}
+                  {errors.agree && <p className="mt-1 text-[10.5px] text-[#c17a63]">{t("checkout.agreeRequired")}</p>}
                 </div>
               </div>
             )}
