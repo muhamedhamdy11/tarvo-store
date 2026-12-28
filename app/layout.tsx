@@ -8,6 +8,7 @@ import { getCatalogState, visibleProducts } from "@/lib/catalog/store";
 import { paymobConfigured } from "@/lib/payments/paymob";
 import { manualWallet } from "@/lib/manual-wallet";
 import { listAllReviews } from "@/lib/reviews/store";
+import { serverLang } from "@/lib/lang-server";
 import {
   BRAND_AR,
   DEFAULT_OG,
