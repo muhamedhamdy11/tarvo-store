@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { useLang } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { formatEGP, cx, localizedNumber } from "@/lib/format";
+import { stockOf } from "@/lib/data";
 import { BRAND, resolveSocialLinks } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { Mark } from "./Logo";
@@ -181,6 +182,10 @@ export function CartDrawer() {
                   const color =
                     product.colors.find((c) => c.name.en === line.color) ||
                     product.colors[0];
+                  // A tracked size caps the stepper at what is actually left;
+                  // an untracked one keeps the old limit of nine.
+                  const tracked = stockOf(color, line.size);
+                  const lineMax = tracked === undefined ? 9 : Math.max(1, Math.min(9, tracked));
                   return (
                     <li key={line.key} className="flex gap-4 border-b border-bone/10 py-5">
                       <Link
@@ -237,7 +242,8 @@ export function CartDrawer() {
                             </span>
                             <button
                               onClick={() => setQty(line.key, line.qty + 1)}
-                              className="grid min-h-11 min-w-11 place-items-center text-bone/60 transition hover:text-bone"
+                              disabled={line.qty >= lineMax}
+                              className="grid min-h-11 min-w-11 place-items-center text-bone/60 transition hover:text-bone disabled:cursor-not-allowed disabled:text-bone/25"
                               aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
                             >
                               +

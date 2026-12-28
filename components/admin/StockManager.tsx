@@ -5,6 +5,7 @@ import Link from "next/link";
 import type { Product } from "@/lib/data";
 import { cx, formatEGP } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
+import { lowStockEntries } from "@/lib/data";
 import { AdminLogout } from "./AdminLogout";
 import { NotificationsBell } from "./NotificationsBell";
 
@@ -258,6 +259,10 @@ export function StockManager() {
       0
     );
 
+  // Anything at or below three left, per size and colour, so the studio can see
+  // what needs restocking without opening every product.
+  const lowStock = (p: Product) => lowStockEntries(p, 3);
+
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-bone/10 pb-6">
@@ -352,6 +357,13 @@ export function StockManager() {
                           )}
                           <span>
                             {c.totalTracked(totalTracked(p))} · {p.sizes.join("، ")}
+                            {lowStock(p).length > 0 && (
+                              <span className="ms-2 rounded-full border border-sand/40 bg-sand/10 px-2 py-0.5 text-[9.5px] text-sand">
+                                {lang === "ar"
+                                  ? `${lowStock(p).length} مقاس على وشك النفاد`
+                                  : `${lowStock(p).length} low`}
+                              </span>
+                            )}
                           </span>
                         </p>
                       </div>
