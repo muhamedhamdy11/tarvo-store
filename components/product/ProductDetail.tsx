@@ -87,6 +87,7 @@ export function ProductDetail({ product }: { product: Product }) {
   const [lightbox, setLightbox] = useState(false);
   const lightboxRef = useRef<HTMLDivElement>(null);
   const touchX = useRef<number | null>(null);
+  const swiped = useRef(false);
   const [guide, setGuide] = useState(false);
   const [guideView, setGuideView] = useState<"finder" | "chart">("finder");
   const [err, setErr] = useState(false);
@@ -252,7 +253,29 @@ export function ProductDetail({ product }: { product: Product }) {
             <div className="min-w-0 md:sticky md:top-[124px] md:self-start lg:top-[132px]">
               <button
                 type="button"
-                onClick={() => setLightbox(true)}
+                onClick={() => {
+                  if (swiped.current) {
+                    swiped.current = false;
+                    return;
+                  }
+                  setLightbox(true);
+                }}
+                onTouchStart={(e) => {
+                  touchX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  const start = touchX.current;
+                  touchX.current = null;
+                  if (start === null || variantPhotos.length < 2) return;
+                  const dx = (e.changedTouches[0]?.clientX ?? start) - start;
+                  if (Math.abs(dx) < 40) return;
+                  swiped.current = true;
+                  setPhotoIdx((i) =>
+                    dx > 0
+                      ? (i - 1 + variantPhotos.length) % variantPhotos.length
+                      : (i + 1) % variantPhotos.length
+                  );
+                }}
                 aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
                 className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[3px] sm:aspect-square md:aspect-[4/5]"
               >

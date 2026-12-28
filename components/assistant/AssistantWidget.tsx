@@ -133,7 +133,13 @@ export function AssistantWidget() {
     const vv = window.visualViewport;
     if (!vv) return;
     const apply = () => {
-      const visible = Math.max(240, Math.round(vv.height - 24));
+      // Space from the top of the visible viewport down to where the sheet is
+      // anchored, so the sheet's own top never runs off the screen.
+      const anchor = Math.max(
+        0,
+        Math.round(window.innerHeight - (vv.height + vv.offsetTop))
+      );
+      const visible = Math.max(220, Math.round(vv.height - anchor - 16));
       document.documentElement.style.setProperty("--tavi-visible", `${visible}px`);
     };
     apply();
