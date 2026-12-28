@@ -20,10 +20,10 @@ import type { PublicOrder } from "@/lib/orders/types";
 import { PrintButton } from "../admin/PrintButton";
 import { variantSku } from "@/lib/sku";
 import { ProductVisual } from "../ProductVisual";
+import { toWesternDigits } from "@/lib/digits";
 
 function normalizeTypedId(raw: string) {
-  return raw
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+  return toWesternDigits(raw)
     .replace(/\s+/g, " ")
     .trim()
     .toUpperCase();

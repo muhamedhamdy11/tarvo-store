@@ -21,6 +21,7 @@ import { RestockNotify } from "./RestockNotify";
 import { useWishlist } from "@/lib/wishlist";
 import { pushRecentlyViewed } from "@/lib/recently-viewed";
 import { SizeGuide } from "./SizeGuide";
+import { SizeChartTable } from "./SizeChartTable";
 
 function Row({
   title,
@@ -754,8 +755,8 @@ export function ProductDetail({ product }: { product: Product }) {
 
                 <p className="text-[11px] leading-relaxed text-bone/55">
                   {lang === "ar"
-                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة — القاهرة والجيزة خلال ‎1–3‎ أيام عمل، وباقي المحافظات ‎3–5‎ أيام عمل.`
-                    : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
+                    ? `الشحن من ${formatEGP(shippingFrom, lang)} لـ ${formatEGP(maxZoneRate(settings), lang)} حسب المحافظة${settings?.freeShippingThreshold ? `، وشحن مجاني فوق ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} — القاهرة والجيزة خلال ‎1–3‎ أيام عمل، وباقي المحافظات ‎3–5‎ أيام عمل.`
+                    : `Shipping ${formatEGP(shippingFrom, lang)}–${formatEGP(maxZoneRate(settings), lang)} by governorate${settings?.freeShippingThreshold ? `, free over ${formatEGP(settings.freeShippingThreshold, lang)}` : ""} — 1–3 working days in Cairo & Giza, 3–5 working days elsewhere.`}
                 </p>
 
                 <p className="max-w-lg text-[13.5px] leading-relaxed text-bone/60">
@@ -789,6 +790,22 @@ export function ProductDetail({ product }: { product: Product }) {
                     </p>
                   )}
                   {!oneSize && <p className="mt-2 text-bone/60">{t("size.note")}</p>}
+                  {!oneSize && (
+                    <div className="mt-6 space-y-6">
+                      {(guideKind === "tops"
+                        ? (["tops", "bottoms"] as const)
+                        : (["bottoms", "tops"] as const)
+                      ).map((k) => (
+                        <SizeChartTable key={k} kind={k} compact />
+                      ))}
+                      <Link
+                        href="/size-guide"
+                        className="link-line inline-block text-[11px] text-bone/70"
+                      >
+                        {t("product.sizeGuide")}
+                      </Link>
+                    </div>
+                  )}
                 </Row>
                 <Row title={t("product.fabric")}>
                   <p>{bi(product.fabric)}</p>

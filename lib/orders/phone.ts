@@ -1,3 +1,5 @@
+import { toWesternDigits } from "@/lib/digits";
+
 /**
  * Customer identifier helpers shared by the protection engine, the checkout
  * and the dashboard. Pure functions — no server-only imports.
@@ -5,7 +7,7 @@
 
 /** Normalise an Egyptian mobile to 01xxxxxxxxx (digits only). */
 export function normalizePhone(raw: string): string {
-  let d = (raw || "").replace(/\D/g, "");
+  let d = toWesternDigits(raw || "").replace(/\D/g, "");
   if (d.startsWith("0020")) d = d.slice(4);
   if (d.startsWith("20") && d.length === 12) d = d.slice(2);
   if (d.length === 10 && d.startsWith("1")) d = `0${d}`;
