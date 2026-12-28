@@ -225,7 +225,7 @@ export function Hero() {
               </div>
 
               <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
-                <p className="max-w-sm text-[12.5px] leading-relaxed text-paper/90 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)] md:text-[13.5px]">
+                <p className="mt-4 max-w-sm text-[12.5px] leading-relaxed text-paper/90 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)] md:text-[13.5px]">
                   {t("home.heroSub")}
                 </p>
                 <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
