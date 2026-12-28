@@ -98,14 +98,14 @@ export function Footer() {
                           href={link.href}
                           target={link.href.startsWith("http") ? "_blank" : undefined}
                           rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
+                          className="inline-block max-w-full break-all py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
+                          className="inline-block max-w-full break-all py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </Link>
