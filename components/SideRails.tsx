@@ -118,7 +118,7 @@ export function SideRails() {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label={ar ? (open ? "اقفل روابط التواصل" : "روابط التواصل") : open ? "Close social links" : "Social links"}
-          className="pointer-events-auto grid h-11 w-11 -ms-4 place-items-center rounded-e-full border border-s-0 border-bone/25 bg-ink/90 text-[11px] text-bone/80 shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] transition hover:text-bone"
+          className="pointer-events-auto grid h-11 w-11 place-items-center rounded-e-full border border-s-0 border-bone/25 bg-ink/90 text-[11px] text-bone/80 shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] transition hover:text-bone"
         >
           <span aria-hidden className={open ? "" : "rotate-180"}>
             {open ? "×" : "‹"}
