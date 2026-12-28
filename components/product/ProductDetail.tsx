@@ -453,7 +453,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 {bi(product.subtitle)} · {product.drop}
               </p>
               <p dir="ltr" className="num mt-1 text-start text-[9px] tracking-[0.18em] text-bone/65 uppercase">
-                SKU: {sku}
+                {lang === "ar" ? "كود القطعة" : "SKU"}: {sku}
               </p>
 
               <div className="mt-8 space-y-7">

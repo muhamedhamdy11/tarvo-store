@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
-import { localizedNumber } from "@/lib/format";
+import { piecesWord, localizedNumber } from "@/lib/format";
 import { ProductCard } from "../ProductCard";
 import { WaitlistForm } from "@/components/WaitlistForm";
 
@@ -146,7 +146,7 @@ export function ShopClient() {
 
           <div className="flex shrink-0 items-center justify-between gap-4 md:justify-end">
             <span className="text-[9.5px] tracking-[0.16em] text-bone/60 uppercase">
-              {localizedNumber(filtered.length, lang)} {t("shop.count")}
+              {localizedNumber(filtered.length, lang)} {piecesWord(filtered.length, lang)}
             </span>
             <div className="relative">
               <select

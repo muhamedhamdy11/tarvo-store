@@ -583,7 +583,7 @@ export function CheckoutClient() {
             rel="noreferrer"
             className="inline-flex items-center gap-2 rounded-full border border-[#25D366]/55 px-5 py-3 text-[11px] font-medium tracking-[0.08em] text-[#8fe6b0] uppercase transition hover:bg-[#25D366] hover:text-white"
           >
-            WhatsApp
+            {lang === "ar" ? "واتساب" : "WhatsApp"}
           </a>
         </div>
       </section>

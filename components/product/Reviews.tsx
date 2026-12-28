@@ -262,7 +262,7 @@ export function Reviews({ productId }: { productId: string }) {
         <button type="submit" disabled={busy} className="btn btn-outline mt-5 min-w-[170px]">
           <span>{busy ? t("reviews.sending") : t("reviews.submit")}</span>
         </button>
-        <p className="mt-3 text-[10px] text-bone/55">{bi({ en: "Reviews with an order number and email from a delivered order appear instantly and carry a verified badge.", ar: "التقييمات المرتبطة برقم طلب تم تسليمه بتظهر فورًا وبتحمل علامة موثّق." })}</p>
+        <p className="mt-3 text-[10px] text-bone/55">{bi({ en: "Bought this piece? Open the link below and add your order number and email — the review then publishes instantly with a verified badge.", ar: "اشتريت القطعة دي؟ اضغط اللينك اللي تحت وضيف رقم طلبك وإيميلك — ساعتها التقييم بيظهر فورًا وبعلامة موثّق." })}</p>
       </form>
     </section>
   );

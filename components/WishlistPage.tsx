@@ -6,7 +6,7 @@ import { useWishlist } from "@/lib/wishlist";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
 import { useLang } from "@/lib/i18n";
 import { BRAND } from "@/lib/data";
-import { formatEGP, localizedNumber } from "@/lib/format";
+import { formatEGP, localizedNumber, piecesWord } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
 
 export function WishlistPage() {
@@ -55,7 +55,7 @@ export function WishlistPage() {
           <>
             <div className="mt-6 flex items-center justify-between gap-4">
               <p className="text-[11px] text-bone/65">
-                {localizedNumber(items.length, lang)} {t("wishlist.count")}
+                {localizedNumber(items.length, lang)} {piecesWord(items.length, lang, true)}
               </p>
               <span className="flex items-center gap-5">
                 {waHref && (
