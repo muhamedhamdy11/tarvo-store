@@ -30,6 +30,10 @@ const IDLE_MS = 1400;
  * Two rails flush to the screen edges: social links on the start side, the
  * TAVI launcher on the end side, both vertically centred.
  *
+ * The rail column itself never takes a tap: only the circles and the TAVI
+ * button are hit targets, so the strip along each edge stays transparent to
+ * the page underneath.
+ *
  * They belong to the first look at a page only. The first tap, wheel, key or
  * scroll retracts them, and they stay out of the way while the visitor is
  * moving through the page. The one way back is the top of the page plus a
@@ -145,8 +149,8 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out",
-          shown ? "opacity-100" : "pointer-events-none opacity-0"
+          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out",
+          shown ? "opacity-100" : "opacity-0"
         )}
       >
         {socials.map((item) => (
@@ -170,8 +174,8 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out",
-          shown ? "opacity-100" : "pointer-events-none opacity-0"
+          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out",
+          shown ? "opacity-100" : "opacity-0"
         )}
       >
         <button
