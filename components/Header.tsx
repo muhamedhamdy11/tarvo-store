@@ -423,7 +423,7 @@ export function Header() {
         {/* Main bar */}
         <div
           className={cx(
-            "border-b border-ink/10 bg-paper/95 text-ink backdrop-blur-xl transition-shadow duration-300",
+            "border-b border-ink/10 bg-paper text-ink transition-shadow duration-300",
             scrolled && "shadow-[0_14px_40px_-28px_rgba(8,8,10,0.5)]"
           )}
         >
