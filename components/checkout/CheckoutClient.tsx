@@ -561,7 +561,7 @@ export function CheckoutClient() {
       <section className="wrap flex min-h-[78vh] flex-col items-center justify-center pt-[132px] text-center">
         <Mark className="h-14 w-14 text-sand/50" />
         <h1 className="display mt-6 text-[clamp(2rem,5vw,3.2rem)]">
-          {bi({ en: "Orders are paused for now.", ar: "استقبال الأوردرات متوقف مؤقتًا." })}
+          {bi({ en: "Orders are paused for now.", ar: "استقبال الأوردرات الجديدة متوقف مؤقتًا." })}
         </h1>
         <p className="mt-3 max-w-md text-[13px] leading-relaxed text-bone/70">
           {bi({

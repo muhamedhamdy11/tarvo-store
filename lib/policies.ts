@@ -134,7 +134,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "The courier will try twice. If both attempts fail, the parcel comes back to the studio. We can send it again for the standard shipping fee.",
-            ar: "سيحاول المندوب مرتين. وإذا فشلت المحاولتان، ستعود الشحنة إلى الاستوديو. ويمكننا إعادة شحنها برسوم الشحن العادية.",
+            ar: "سيحاول المندوب مرتين. وإذا فشلت المحاولتان، ترجع الشحنة لينا. ويمكننا إعادة شحنها برسوم الشحن العادية.",
           },
           {
             en: "Need to change your address or phone number? Message us on WhatsApp before dispatch and we will update it at no cost.",
@@ -236,7 +236,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "For hygiene and fairness, final-sale pieces and anything worn, washed, altered or missing its tags cannot be returned. If a piece was marked final sale, it will say so on the product page and at checkout.",
-            ar: "لأسباب تتعلق بالنظافة والعدالة، لا يمكن إرجاع القطع الخاضعة للتخفيض النهائي أو أي قطعة مُرتداة أو مغسولة أو معدّلة أو فقدت ملصقاتها. وإذا كُتب على قطعة «بيع نهائي»، فسيظهر ذلك في صفحة المنتج وعند إتمام الشراء.",
+            ar: "لأسباب تتعلق بالنظافة والعدالة، لا يمكن إرجاع القطع الخاضعة للتخفيض النهائي أو أي قطعة مُرتداة أو مغسولة أو معدّلة أو فقدت ملصقاتها.",
           },
         ],
       },
@@ -256,7 +256,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Send us your height, usual size and how you like things to fit. We will tell you honestly which size to take — it is cheaper for everyone than a return.",
-            ar: "ابعتلنا طولك ومقاسك المعتاد وبتحب القطعة تبقى عليك ازاي. هنقولك بصراحة المقاس المناسب ليك — ده أرخص للكل من الإرجاع.",
+            ar: "ابعتلنا طولك ومقاسك المعتاد وبتحب القطعة تبقى عليك إزاي. هنقولك بصراحة المقاس المناسب ليك — ده أرخص للكل من الإرجاع.",
           },
         ],
       },
@@ -265,7 +265,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
   {
     slug: "privacy",
     label: { en: "Privacy", ar: "الخصوصية" },
-    title: { en: "Privacy & cookies.", ar: "الخصوصية وملفات التعريف." },
+    title: { en: "Privacy & cookies.", ar: "الخصوصية والكوكيز." },
     intro: {
       en: "We collect the minimum we need to take your order, deliver it and improve the shop. We do not sell your data. Ever.",
       ar: "نجمع الحد الأدنى اللازم لاستلام طلبك وتوصيله وتحسين المتجر. لا نبيع بياناتك أبدًا.",
@@ -318,7 +318,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: "Essential cookies keep your bag, remember your language and store your cookie choice. They are always on because the shop cannot work without them.",
-            ar: "تحفظ ملفات تعريف الارتباط الضرورية سلة التسوق وتتذكر لغتك وخيار ملفات تعريف الارتباط. وهي مفعّلة دائمًا لأن المتجر لا يعمل من دونها.",
+            ar: "تحفظ الكوكيز الضرورية سلة التسوق وتتذكر لغتك وخيار ملفات تعريف الارتباط. وهي مفعّلة دائمًا لأن المتجر لا يعمل من دونها.",
           },
           {
             en: "With your permission, we use Google Analytics and Meta Pixel to see which pieces and pages people use. They are never loaded before you accept, and you can change your choice at any time from “Cookie settings” in the footer.",
@@ -495,8 +495,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Contact", ar: "التواصل" },
         body: [
           {
-            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10:00–18:00 Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد إلى الخميس، 10:‎00–18‎:00 بتوقيت القاهرة.`,
+            en: `Questions about an order or these terms? Message us on WhatsApp at ${WHATSAPP_LABEL}. We answer Sunday to Thursday, 10am–6pm Cairo time.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على ${WHATSAPP_LABEL}. نرد من الأحد للخميس، من 10 صباحًا لـ 6 مساءً بتوقيت القاهرة.`,
           },
         ],
       },

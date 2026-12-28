@@ -60,7 +60,7 @@ export function PolicyIndex() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-[46%] hidden select-none text-center font-brand text-[18vw] leading-none text-bone/[0.022] lg:block"
       >
-        LEGAL
+        {lang === "ar" ? "قانوني" : "LEGAL"}
       </span>
 
       <div className="wrap relative">

@@ -55,7 +55,7 @@ export function Standard() {
               <div>
                 <div className="num text-[clamp(1.7rem,3vw,2.4rem)] leading-none">{arDigits("1–3")}</div>
                 <div className="mt-2 text-[9px] tracking-[0.16em] text-ink/70 uppercase">
-                  {lang === "ar" ? "أيام توصيل · القاهرة والجيزة" : "day delivery · Cairo & Giza"}
+                  {lang === "ar" ? "أيام عمل توصيل · القاهرة والجيزة" : "working days · Cairo & Giza"}
                 </div>
               </div>
             </div>

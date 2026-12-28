@@ -135,8 +135,8 @@ export function ProductCard({
             <div className="flex min-h-11 items-center justify-between gap-2">
               <span className="text-[9.5px] leading-relaxed tracking-[0.04em] text-ink/70">
                 {lang === "ar"
-                  ? "استقبال الأوردرات متوقف مؤقتًا — بنرجع قريب"
-                  : "Orders paused for now — back soon"}
+                  ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
+                  : "New orders are paused for now — back soon"}
               </span>
               <Link
                 href={`/product/${product.slug}`}

@@ -107,7 +107,7 @@ export function CompleteLook({
                 </span>
                 {paused ? (
                   <span className="text-[9.5px] tracking-[0.06em] text-sand">
-                    {lang === "ar" ? "الأوردرات متوقفة مؤقتًا" : "Orders paused"}
+                    {lang === "ar" ? "استقبال الأوردرات الجديدة متوقف مؤقتًا" : "New orders are paused for now"}
                   </span>
                 ) : (
                   <button
