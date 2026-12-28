@@ -272,8 +272,12 @@ function sanitizeFee(v: unknown, fallback: number): number {
 
 /** Merge stored settings over the brand defaults (fees always resolved). */
 export function sanitizeSettings(input: unknown): StoreSettings {
-  const o =
-    input && typeof input === "object" ? (input as Record<string, unknown>) : {};
+  // Nothing stored at all (the seed catalogue, or a deployment with no
+  // database) prices the same as the seed defaults. A stored settings object
+  // that simply leaves a key out is honoured as written, so a threshold the
+  // owner cleared stays off.
+  const hasStored = !!input && typeof input === "object";
+  const o = hasStored ? (input as Record<string, unknown>) : {};
   const whatsappRaw = typeof o.whatsapp === "string" ? o.whatsapp.replace(/\D/g, "") : "";
   const instagramRaw =
     typeof o.instagram === "string"
@@ -480,7 +484,9 @@ export function sanitizeSettings(input: unknown): StoreSettings {
   const lookImgs = cleanImgs(imgRaw.lookbook, 3);
   const walletNumber = normalizeWalletNumber(o.walletNumber);
   const walletName = typeof o.walletName === "string" ? o.walletName.trim().slice(0, 80) : "";
-  const freeShipRaw = Number(o.freeShippingThreshold);
+  const freeShipRaw = hasStored
+    ? Number(o.freeShippingThreshold)
+    : Number(DEFAULT_SETTINGS.freeShippingThreshold);
   const freeShippingThreshold =
     Number.isFinite(freeShipRaw) && freeShipRaw > 0
       ? Math.round(Math.min(freeShipRaw, 1000000))
