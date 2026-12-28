@@ -439,7 +439,6 @@ export function OrderLookup() {
       <div>
         {!order ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center border border-dashed border-bone/12 px-8 text-center">
-            <span aria-hidden className="font-brand text-[28px] text-bone/30">TARVO</span>
             <p className="mt-4 max-w-[30ch] text-[11.5px] leading-relaxed text-bone/70">
               {t("track.emptyOrder")}
             </p>
@@ -1150,7 +1149,7 @@ export function OrderLookup() {
           >
             {t("footer.returns")}
           </Link>
-          <span className="mx-2 text-bone/65" aria-hidden>·</span>
+          <span className="text-bone/65" aria-hidden>{" · "}</span>
           <Link
             href="/policies/shipping"
             className="underline underline-offset-4 transition hover:text-bone"

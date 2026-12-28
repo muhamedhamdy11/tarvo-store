@@ -20,7 +20,7 @@ export function SizeGuidePageClient() {
     <section className="relative overflow-hidden pb-24 pt-[120px] md:pt-[136px]">
       <div className="wrap relative max-w-3xl">
         <p className="eyebrow mb-2">
-          TARVO — {lang === "ar" ? "المقاسات" : "Sizing"}
+          TARVO
         </p>
         <h1 className="display text-[clamp(1.8rem,4vw,2.6rem)]">{t("size.title")}</h1>
         <p className="lead mt-4 max-w-xl">{t("size.copy")}</p>
