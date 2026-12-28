@@ -606,13 +606,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 </div>
                 )}
 
-                {paused ? (
-                  <div className="rounded-[3px] border border-sand/40 bg-sand/[0.08] px-4 py-3.5 text-[11.5px] leading-relaxed text-sand">
-                    {lang === "ar"
-                      ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تكلمنا على واتساب لأي استفسار عن القطعة أو المقاس."
-                      : "New orders are paused for now — we'll be back soon. Message us on WhatsApp for anything about this piece or sizing."}
-                  </div>
-                ) : (
+                {paused ? null : (
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center justify-between gap-4 rounded-full border border-bone/20 px-4 py-3">
