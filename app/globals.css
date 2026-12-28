@@ -1162,17 +1162,21 @@ html[lang="ar"] .art-meta {
 }
 
 @media (max-width: 767px) {
+  /* The notice measures itself (--consent-h) and any bottom bar (--buy-bar-h);
+     the floating docks step up above both. */
+  html[data-consent-open="true"] {
+    --consent-clear: calc(
+      var(--consent-h, 0px) + var(--buy-bar-h, 0px) + 20px
+    );
+  }
   html[data-consent-open="true"] .floating-dock:not(.dock-raised) {
-    bottom: 96px !important;
+    bottom: var(--consent-clear);
   }
   html[data-consent-open="true"] .floating-dock.dock-raised {
-    bottom: 168px !important;
+    bottom: calc(var(--consent-clear) + 72px);
   }
   html[data-consent-open="true"] .toast-stack {
-    bottom: 110px;
-  }
-  html[data-consent-open="true"] .bottom-dock {
-    bottom: 92px !important;
+    bottom: calc(var(--consent-clear) + 12px);
   }
 }
 

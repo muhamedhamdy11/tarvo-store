@@ -65,8 +65,11 @@ export function ConsentAnalytics() {
     };
   }, [open]);
 
-  // The notice is docked over the page, so give the document enough bottom
-  // padding for the last row of content to scroll clear of it.
+  // The notice is docked over the page. Two things have to stay clear of it:
+  // the last row of content (bottom padding) and any buy bar pinned to the
+  // bottom of the viewport - the product page's sticky bar and the mobile
+  // dock. Measure the visible bar, publish its height as --buy-bar-h so the
+  // card can sit above it, and pad the page by both.
   useEffect(() => {
     if (!open) {
       document.body.style.paddingBottom = "";
@@ -74,20 +77,45 @@ export function ConsentAnalytics() {
     }
     const card = cardRef.current;
     if (!card) return;
+    const root = document.documentElement;
+    let frame = 0;
     const apply = () => {
+      frame = 0;
+      const viewport = window.innerHeight;
+      let bar = 0;
+      document
+        .querySelectorAll<HTMLElement>(".bottom-dock, [data-buy-bar]")
+        .forEach((el) => {
+          const style = window.getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") return;
+          const rect = el.getBoundingClientRect();
+          // Bars hidden off the bottom edge (translate-y-full) are parked, not shown.
+          if (rect.height < 8 || rect.top >= viewport - 2) return;
+          bar = Math.max(bar, rect.height);
+        });
+      bar = Math.round(bar);
+      const height = Math.ceil(card.getBoundingClientRect().height);
       const gap = window.innerWidth >= 640 ? 24 : 12;
-      document.body.style.paddingBottom = `${Math.ceil(
-        card.getBoundingClientRect().height + gap
-      )}px`;
+      root.style.setProperty("--buy-bar-h", `${bar}px`);
+      root.style.setProperty("--consent-h", `${height}px`);
+      document.body.style.paddingBottom = `${height + gap + bar}px`;
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(apply);
     };
     apply();
-    const observer = new ResizeObserver(apply);
+    const observer = new ResizeObserver(schedule);
     observer.observe(card);
-    window.addEventListener("resize", apply);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, { passive: true });
     return () => {
+      if (frame) window.cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener("resize", apply);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule);
       document.body.style.paddingBottom = "";
+      root.style.removeProperty("--buy-bar-h");
+      root.style.removeProperty("--consent-h");
     };
   }, [open]);
 
@@ -114,7 +142,8 @@ export function ConsentAnalytics() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-[225] px-3 pb-3 sm:px-5 sm:pb-5 md:px-8 md:pb-6"
+      className="fixed inset-x-0 z-[225] px-3 pb-3 transition-[bottom] duration-300 ease-out sm:px-5 sm:pb-5 md:px-8 md:pb-6"
+      style={{ bottom: "var(--buy-bar-h, 0px)" }}
       role="dialog"
       aria-modal="false"
       aria-labelledby="consent-title"
