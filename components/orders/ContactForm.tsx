@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLang } from "@/lib/i18n";
 import { cx } from "@/lib/format";
 import { Turnstile } from "@/components/security/Turnstile";
+import { isValidEgyptPhone } from "@/lib/orders/phone";
 
 export function ContactForm() {
   const { lang } = useLang();
@@ -14,11 +15,18 @@ export function ContactForm() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(false);
+  const [phoneError, setPhoneError] = useState(false);
   const [company, setCompany] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Same rule the checkout uses: an Egyptian mobile, not any digits.
+    if (!isValidEgyptPhone(phone)) {
+      setPhoneError(true);
+      return;
+    }
+    setPhoneError(false);
     setBusy(true);
     setError(false);
     try {
@@ -107,6 +115,13 @@ export function ContactForm() {
             className="pointer-events-none absolute h-0 w-0 opacity-0"
           />
           <Turnstile onToken={setTurnstileToken} />
+          {phoneError && (
+            <p className="text-[11.5px] text-[#e0a08c]">
+              {ar
+                ? "اكتب رقم موبايل مصري صحيح (11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015)."
+                : "Enter a valid Egyptian mobile number (11 digits starting 010, 011, 012 or 015)."}
+            </p>
+          )}
           {error && (
             <p className="text-[11.5px] text-[#e0a08c]">
               {ar

@@ -65,8 +65,8 @@ export function buildFaq(
   {
     q: { en: "Do you ship outside Egypt?", ar: "بتشحنوا بره مصر؟" },
     a: {
-      en: "Not yet — we ship inside Egypt only for now. Leave your email or WhatsApp number on the waitlist form at the bottom of the shop page and you'll hear first if that changes.",
-      ar: "لسه — بنشحن داخل مصر بس دلوقتي. سيب إيميلك أو رقم واتساب في نموذج قائمة الانتظار تحت في صفحة المتجر، وتبقى أول واحد يعرف لو حصل تغيير.",
+      en: "Not yet — we ship inside Egypt only for now. Leave your email or WhatsApp number on the waitlist form on the home page and you'll hear first if that changes.",
+      ar: "لسه — بنشحن داخل مصر بس دلوقتي. سيب إيميلك أو رقم واتساب في نموذج قائمة الانتظار في الصفحة الرئيسية، وتبقى أول واحد يعرف لو حصل تغيير.",
     },
   },
   {
