@@ -204,6 +204,7 @@ export function ShopClient() {
           </>
         )}
 
+        {!paused && (
         <div className="mt-20 flex flex-col items-center justify-between gap-6 border-t border-bone/10 pt-10 md:flex-row">
           <div className="max-w-md">
             <p className="text-[13px] leading-relaxed text-bone/70">
@@ -218,6 +219,7 @@ export function ShopClient() {
             {t("home.cta2")}
           </Link>
         </div>
+        )}
       </div>
     </section>
   );
