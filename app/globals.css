@@ -1162,7 +1162,7 @@ html[lang="ar"] .art-meta {
    clips it at 1.35, so anything that truncates gets a line box that fits. */
 .display.truncate,
 html[lang="ar"] .display.truncate {
-  line-height: 1.6;
+  line-height: 1.75;
 }
 
 /* Phones carry a bottom bar (socials + TAVI, plus any page bar under it);
