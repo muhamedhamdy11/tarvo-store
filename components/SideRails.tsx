@@ -151,7 +151,7 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out md:start-0.5 lg:start-1 xl:start-1.5",
+          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] hidden flex-col justify-center gap-2 transition-opacity duration-300 ease-out md:flex md:start-0.5 lg:start-1 xl:start-1.5",
           shown ? "opacity-100" : "opacity-0"
         )}
       >
@@ -176,7 +176,7 @@ export function SideRails() {
         aria-hidden={!shown}
         inert={!shown}
         className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out md:end-0.5 lg:end-1 xl:end-1.5",
+          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] hidden flex-col justify-center transition-opacity duration-300 ease-out md:flex md:end-0.5 lg:end-1 xl:end-1.5",
           shown ? "opacity-100" : "opacity-0"
         )}
       >

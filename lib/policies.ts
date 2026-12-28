@@ -79,6 +79,10 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Where we deliver", ar: "نطاق التوصيل" },
         body: [
           {
+            en: `The party responsible for this policy is TARVO, based in Cairo, Egypt.`,
+            ar: `الجهة المسؤولة عن السياسة دي هي TARVO، ومقرها القاهرة، مصر.`,
+          },
+          {
             en: "Drop 001 ships anywhere in Egypt. We do not ship internationally yet — if you are outside Egypt, join the list and we will tell you the moment we do.",
             ar: "تشكيلة 001 تُشحن إلى أي مكان في مصر. لا نشحن دوليًا بعد — إذا كنت خارج مصر، انضم إلى القائمة وسنعلمك فور بدء الشحن الدولي.",
           },
@@ -182,6 +186,10 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         id: "window",
         title: { en: "The 14-day window", ar: "مهلة الأربعة عشر يومًا" },
         body: [
+          {
+            en: `The party responsible for this policy is TARVO, based in Cairo, Egypt.`,
+            ar: `الجهة المسؤولة عن السياسة دي هي TARVO، ومقرها القاهرة، مصر.`,
+          },
           {
             en: "You have 14 days from the day your order is delivered to tell us you want to return or exchange a piece.",
             ar: "عندك 14 يوم من يوم ما طلبك يوصلك تقولنا إنك عايز ترجّع قطعة أو تستبدلها.",
@@ -406,6 +414,10 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         id: "about",
         title: { en: "About these terms", ar: "نطاق هذه الشروط" },
         body: [
+          {
+            en: `The party responsible for this policy is TARVO, based in Cairo, Egypt.`,
+            ar: `الجهة المسؤولة عن السياسة دي هي TARVO، ومقرها القاهرة، مصر.`,
+          },
           {
             en: "These terms apply when you order from TARVO. By placing an order you accept them, along with our shipping, returns and privacy policies.",
             ar: "الشروط دي بتنطبق لما تطلب من TARVO. ولما تأكد الطلب إنت كده موافق عليها، مع سياسات الشحن والاسترجاع والخصوصية.",
