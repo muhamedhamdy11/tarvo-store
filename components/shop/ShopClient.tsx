@@ -32,16 +32,39 @@ export function ShopClient() {
 
   // Filter links (/shop?g=men&c=tops) are applied on the client so the shop
   // route itself stays static/ISR (no server-side searchParams read).
+  const [urlReady, setUrlReady] = useState(false);
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search);
     const g = sp.get("g");
     const c = sp.get("c");
     const col = sp.get("color");
+    const s = sp.get("sort");
     if (g === "men" || g === "women" || g === "unisex") setGender(g);
     if (c && visibleCats.some((cat) => cat.key === c)) setCategory(c);
     if (col && allColours.some((ac) => ac.en === col)) setColour(col);
+    if (s === "newest" || s === "low" || s === "high") setSort(s);
+    setUrlReady(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Whatever is filtered stays in the address bar, so the view can be shared,
+  // reloaded and returned to without starting over.
+  useEffect(() => {
+    if (!urlReady) return;
+    const sp = new URLSearchParams(window.location.search);
+    const put = (key: string, value: string | null) => {
+      if (value) sp.set(key, value);
+      else sp.delete(key);
+    };
+    put("g", gender === "all" ? null : gender);
+    put("c", category === "all" ? null : category);
+    put("color", colour);
+    put("sort", sort === "featured" ? null : sort);
+    const qs = sp.toString();
+    const next = `${window.location.pathname}${qs ? `?${qs}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [urlReady, gender, category, colour, sort]);
 
   const filtered = useMemo(() => {
     let list = [...products];
@@ -89,6 +112,7 @@ export function ShopClient() {
               <button
                 key={g.key}
                 onClick={() => setGender(g.key)}
+                aria-pressed={gender === g.key}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
                   gender === g.key
                     ? "bg-bone text-ink"
@@ -101,6 +125,7 @@ export function ShopClient() {
             <span className="mx-2 h-4 w-px shrink-0 bg-bone/15" />
             <button
               onClick={() => setCategory("all")}
+              aria-pressed={category === "all"}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
                 category === "all"
                   ? "bg-bone text-ink"
@@ -113,6 +138,7 @@ export function ShopClient() {
               <button
                 key={c.key}
                 onClick={() => setCategory(c.key)}
+                aria-pressed={category === c.key}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.1em] transition ${
                   category === c.key
                     ? "bg-bone text-ink"
@@ -172,11 +198,24 @@ export function ShopClient() {
 
       <div className="wrap mt-10">
         {paused && (
-          <div className="mb-8 flex items-center gap-3 border-s-2 border-sand/60 bg-bone/[0.04] px-4 py-3 text-[12px] leading-relaxed text-bone/75">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />
-            {lang === "ar"
-              ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تكلمنا على واتساب في أي وقت."
-              : "New orders are paused for now — back soon. Message us on WhatsApp any time."}
+          <div className="mb-8 border-s-2 border-sand/60 bg-bone/[0.04] px-4 py-4">
+            <p className="flex items-center gap-3 text-[12px] leading-relaxed text-bone/75">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />
+              {lang === "ar"
+                ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تكلمنا على واتساب في أي وقت."
+                : "New orders are paused for now — back soon. Message us on WhatsApp any time."}
+            </p>
+            {/* While orders are paused the waitlist is the one thing a visitor
+                can still do here, so it sits under the notice instead of
+                disappearing with the buy buttons. */}
+            <div className="mt-3 max-w-md ps-4">
+              <p className="text-[12px] leading-relaxed text-bone/60">
+                {lang === "ar"
+                  ? "لو عايز نبلغك أول ما نفتح تاني، سيب إيميلك أو رقم واتساب."
+                  : "Leave your email or WhatsApp number and we'll tell you the moment we open again."}
+              </p>
+              <WaitlistForm />
+            </div>
           </div>
         )}
         {filtered.length === 0 ? (
