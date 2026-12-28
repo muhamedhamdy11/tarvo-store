@@ -121,7 +121,7 @@ export function ConsentAnalytics() {
     >
       <div
         ref={cardRef}
-        className="consent-card mx-auto flex w-full max-w-[520px] flex-col gap-3 rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:ml-auto sm:mr-0 sm:max-w-[400px] sm:px-5 sm:py-4"
+        className="consent-card mx-auto flex w-full max-w-[520px] flex-col gap-3 rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:ml-auto sm:mr-0 sm:max-w-[380px] sm:px-4 sm:py-3"
       >
         <div className="flex items-start gap-3">
           <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-full border border-sand/25 text-sand sm:grid">
@@ -164,12 +164,6 @@ export function ConsentAnalytics() {
           >
             {configured ? t("consent.essential") : lang === "ar" ? "تمام" : "Got it"}
           </button>
-          <Link
-            href="/policies/privacy"
-            className="px-1 text-[10.5px] text-bone/60 underline decoration-bone/20 underline-offset-4 transition hover:text-bone"
-          >
-            {lang === "ar" ? "سياسة الخصوصية" : "Privacy"}
-          </Link>
         </div>
       </div>
     </div>
