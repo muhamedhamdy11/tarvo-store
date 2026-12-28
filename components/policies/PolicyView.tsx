@@ -224,7 +224,10 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
             <article className="mx-auto min-w-0 max-w-[780px] lg:mx-0">
               <p className="eyebrow">
                 <span className="dot-live" />
-                {bi(policy.label)} — {num} / {String(POLICIES.length).padStart(2, "0")}
+                {bi(policy.label)} —{" "}
+                <span dir="ltr" className="num">
+                  {num} / {String(POLICIES.length).padStart(2, "0")}
+                </span>
               </p>
               <h1 className="display mt-6 text-[clamp(2.7rem,6vw,5.2rem)]">
                 {plainTitle}

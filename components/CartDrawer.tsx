@@ -389,7 +389,13 @@ export function CartDrawer() {
                 </p>
               )}
               <div className="mt-4 flex items-center justify-between border-t border-bone/10 pt-4">
-                <span className="text-[11px] tracking-[0.16em] uppercase">{t("common.total")}</span>
+                <span className="text-[11px] tracking-[0.16em] uppercase">
+                  {totals.shipping === 0
+                    ? t("common.total")
+                    : lang === "ar"
+                      ? "الإجمالي التقديري"
+                      : "Estimated total"}
+                </span>
                 <span className="num text-[18px] tabular-nums">
                   {formatEGP(totals.total, lang)}
                 </span>
