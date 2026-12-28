@@ -51,7 +51,8 @@ export function Footer() {
       title: t("footer.contact"),
       links: [
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
-                { label: t("footer.instagram"), href: socialLinks.instagramUrl },
+        { label: "tarvo.eg@gmail.com", href: "mailto:tarvo.eg@gmail.com" },
+        { label: t("footer.instagram"), href: socialLinks.instagramUrl },
         { label: t("footer.facebook"), href: socialLinks.facebookUrl },
         { label: "TikTok", href: socialLinks.tiktokUrl },
       ],
