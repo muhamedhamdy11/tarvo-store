@@ -358,8 +358,8 @@ export function Header() {
                     ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
                     : (
                       <>
-                        <span className="md:hidden">Orders paused — back soon</span>
-                        <span className="hidden md:inline">New orders are paused for now — back soon</span>
+                        <span className="min-[860px]:hidden">Orders paused — back soon</span>
+                        <span className="hidden min-[860px]:inline">New orders are paused for now — back soon</span>
                       </>
                     )
                   : settings?.freeShippingThreshold
