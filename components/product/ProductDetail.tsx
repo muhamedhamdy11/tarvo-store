@@ -458,7 +458,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
               <div className="mt-8 space-y-7">
                 <div>
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between max-md:pe-14">
                     <span className="field-label !mb-0">
                       {t("common.color")} — {bi(color.name)}
                     </span>
