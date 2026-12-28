@@ -12,7 +12,6 @@ import { useToast } from "@/lib/toast";
 import { track } from "@/lib/analytics";
 import { formatEGP, cx, localizedNumber } from "@/lib/format";
 import { variantSku } from "@/lib/sku";
-import { deliveryEstimate } from "@/lib/delivery";
 import { ProductVisual } from "../ProductVisual";
 import { ProductCard } from "../ProductCard";
 import { CompleteLook } from "./CompleteLook";
@@ -257,12 +256,13 @@ export function ProductDetail({ product }: { product: Product }) {
   // Dated estimate must not render during SSR/hydration: SSG pages are
   // prerendered at build time, so a build-date label mismatches the
   // visit-date label on hydration (#418). Start generic, fill in on mount.
-  const [estimate, setEstimate] = useState(
-    lang === "ar" ? "‎3–5‎ أيام عمل" : "‎3–5‎ working days"
-  );
-  useEffect(() => {
-    setEstimate(deliveryEstimate("standard", "", lang).label);
-  }, [lang]);
+  // The product page cannot know the governorate yet, so it must not print a
+  // dated range that checkout will contradict: 1–3 working days in Cairo &
+  // Giza, 3–5 elsewhere, which is 1–5 as a range.
+  const estimate =
+    lang === "ar"
+      ? "من 1 لـ 5 أيام عمل حسب محافظتك"
+      : "1–5 working days, depending on your governorate";
 
   return (
     <>

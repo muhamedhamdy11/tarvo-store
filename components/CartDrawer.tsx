@@ -8,7 +8,6 @@ import { useToast } from "@/lib/toast";
 import { formatEGP, cx, localizedNumber } from "@/lib/format";
 import { BRAND, resolveSocialLinks } from "@/lib/data";
 import { useCatalog, useCatalogMeta } from "@/lib/catalog/context";
-import { deliveryEstimate } from "@/lib/delivery";
 import { Mark } from "./Logo";
 import { ProductVisual } from "./ProductVisual";
 
@@ -81,14 +80,12 @@ export function CartDrawer() {
   const suggestions = products.filter(
     (product) => !items.some((item) => item.product.id === product.id)
   ).slice(0, 2);
-  // Same hydration guard as the PDP: start generic, fill the dated
-  // estimate in only after mount (the drawer is SSR'd into every page).
-  const [estimate, setEstimate] = useState(
-    lang === "ar" ? "‎3–5‎ أيام عمل" : "‎3–5‎ working days"
-  );
-  useEffect(() => {
-    setEstimate(deliveryEstimate("standard", "", lang).label);
-  }, [lang]);
+  // The bag cannot know the governorate either, so it shows the same range the
+  // product page shows instead of a dated window checkout would contradict.
+  const estimate =
+    lang === "ar"
+      ? "من 1 لـ 5 أيام عمل حسب محافظتك"
+      : "1–5 working days, depending on your governorate";
 
   const shareText = [
     lang === "ar" ? "مرحبًا TARVO، هذه القطع في سلة التسوق الخاصة بي:" : "Hi TARVO, here's my bag:",
@@ -390,11 +387,7 @@ export function CartDrawer() {
               )}
               <div className="mt-4 flex items-center justify-between border-t border-bone/10 pt-4">
                 <span className="text-[11px] tracking-[0.16em] uppercase">
-                  {totals.shipping === 0
-                    ? t("common.total")
-                    : lang === "ar"
-                      ? "الإجمالي التقديري"
-                      : "Estimated total"}
+                  {lang === "ar" ? "الإجمالي التقديري" : "Estimated total"}
                 </span>
                 <span className="num text-[18px] tabular-nums">
                   {formatEGP(totals.total, lang)}
