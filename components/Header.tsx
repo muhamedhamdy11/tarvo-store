@@ -9,7 +9,7 @@ import { useLang } from "@/lib/i18n";
 import { cx, formatEGP } from "@/lib/format";
 import { resolveSocialLinks } from "@/lib/data";
 import { useCatalogMeta } from "@/lib/catalog/context";
-import { Logo, WordmarkBold } from "./Logo";
+import { Logo, Mark, WordmarkBold } from "./Logo";
 import { SearchOverlay } from "./SearchOverlay";
 
 type IconName =
@@ -356,7 +356,12 @@ export function Header() {
                 {paused
                   ? lang === "ar"
                     ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
-                    : "New orders are paused for now — back soon"
+                    : (
+                      <>
+                        <span className="md:hidden">Orders paused — back soon</span>
+                        <span className="hidden md:inline">New orders are paused for now — back soon</span>
+                      </>
+                    )
                   : settings?.freeShippingThreshold
                     ? lang === "ar"
                       ? `شحن مجاني للطلبات فوق ${formatEGP(settings.freeShippingThreshold, lang)}`
@@ -472,6 +477,14 @@ export function Header() {
             </button>
 
             <div className="ms-auto flex shrink-0 items-center gap-1 md:ms-0 md:gap-2">
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent("tarvo:open-tavi"))}
+                className="hidden h-10 w-10 place-items-center rounded-full transition hover:bg-ink/[0.05] md:grid"
+                aria-label={lang === "ar" ? "اسأل TAVI" : "Ask TAVI"}
+              >
+                <Mark className="h-[19px] w-[19px]" strokeWidth={2.6} />
+              </button>
+
               <button
                 onClick={() => setSearch(true)}
                 className="grid h-10 w-10 place-items-center rounded-full transition hover:bg-ink/[0.05] md:hidden"

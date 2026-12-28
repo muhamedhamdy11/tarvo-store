@@ -508,32 +508,6 @@ export function AssistantWidget() {
         clearMobileCta ? "dock-raised md:bottom-24" : "md:bottom-7"
       )}
     >
-      {/* Welcome teaser (once per session, desktop only, auto-dismisses) */}
-      {teaser && !open && (
-        <div className="hidden items-center gap-1 rounded-full border border-bone/15 bg-ink/95 py-1.5 pe-1.5 ps-4 text-bone shadow-[0_18px_45px_-18px_rgba(8,8,10,0.65)] backdrop-blur-md md:flex">
-          <button
-            type="button"
-            onClick={openPanel}
-            className="py-1 text-start text-[11.5px] leading-snug transition hover:text-sand"
-          >
-            {ar ? "أنا TAVI — محتاج مساعدة في الستايل؟" : "I'm TAVI — need style help?"}
-          </button>
-          <button
-            type="button"
-            aria-label={ar ? "إغلاق" : "Dismiss"}
-            onClick={() => {
-              setTeaser(false);
-              markWelcomed();
-            }}
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-bone/20 text-bone/70 transition hover:border-bone/60 hover:text-bone"
-          >
-            <svg viewBox="0 0 24 24" className="h-3 w-3" fill="none" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-      )}
-
       {/* Chat panel */}
       {open && (
         <div
@@ -746,24 +720,6 @@ export function AssistantWidget() {
         </div>
       )}
 
-      {/* Launcher */}
-      <button
-        type="button"
-        onClick={() => {
-          if (open) {
-            sayFarewellIfNeeded();
-            setOpen(false);
-          } else {
-            openPanel();
-          }
-        }}
-        aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
-        aria-expanded={open}
-        className="relative hidden h-[52px] w-[52px] place-items-center rounded-full bg-ink text-sand shadow-[0_18px_45px_-18px_rgba(8,8,10,0.7)] ring-1 ring-sand/40 transition hover:scale-[1.05] md:grid"
-      >
-        <Mark className="h-6 w-6" strokeWidth={2.6} />
-        <span className="dot-live absolute end-1 top-1" />
-      </button>
     </div>
   );
 }
