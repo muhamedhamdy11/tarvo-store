@@ -1169,7 +1169,7 @@ html[lang="ar"] .display.truncate {
    reserve its height so the last row of every page stays clear. */
 @media (max-width: 767px) {
   body {
-    padding-bottom: calc(var(--dock-bar-h, 56px) + var(--page-bar-h, 0px));
+    padding-bottom: calc(var(--dock-bar-h, 0px) + var(--page-bar-h, 0px));
   }
 }
 

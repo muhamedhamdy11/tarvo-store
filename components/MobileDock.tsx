@@ -31,6 +31,14 @@ export function MobileDock() {
   const pathname = usePathname() || "";
   const ref = useRef<HTMLDivElement | null>(null);
   const ar = lang === "ar";
+  // Pages that carry their own bottom bar keep it as the only chrome on
+  // phones: the product page's buy bar (with its in-page TAVI and WhatsApp
+  // chips) and the checkout bar. The bar still measures them, so the page
+  // reserves their height.
+  const ownBar =
+    pathname.startsWith("/product/") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/admin");
   const hidden = pathname.startsWith("/admin") || pathname.startsWith("/checkout");
 
   useEffect(() => {
@@ -41,7 +49,6 @@ export function MobileDock() {
       return;
     }
     const el = ref.current;
-    if (!el) return;
     let frame = 0;
     const apply = () => {
       frame = 0;
@@ -55,7 +62,8 @@ export function MobileDock() {
         if (rect.height < 8 || rect.top >= viewport - 2) return;
         pageBar = Math.max(pageBar, rect.height);
       });
-      root.style.setProperty("--dock-bar-h", `${Math.round(el.getBoundingClientRect().height)}px`);
+      const own = el ? Math.round(el.getBoundingClientRect().height) : 0;
+      root.style.setProperty("--dock-bar-h", `${own}px`);
       root.style.setProperty("--page-bar-h", `${Math.round(pageBar)}px`);
     };
     const schedule = () => {
@@ -63,7 +71,7 @@ export function MobileDock() {
     };
     apply();
     const observer = new ResizeObserver(schedule);
-    observer.observe(el);
+    if (el) observer.observe(el);
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
@@ -74,9 +82,9 @@ export function MobileDock() {
       root.style.removeProperty("--dock-bar-h");
       root.style.removeProperty("--page-bar-h");
     };
-  }, [hidden]);
+  }, [hidden, ownBar]);
 
-  if (hidden) return null;
+  if (hidden || ownBar) return null;
 
   const items = [
     {
