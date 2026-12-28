@@ -94,7 +94,6 @@ export function Lookbook() {
           <div className="techgrid absolute inset-0 opacity-40" />
           <p className="display relative text-[clamp(1.8rem,3.4vw,3rem)] leading-[0.95]">
             {t("home.lookTitle")}
-            <span className="italic">{t("home.editTitle").split("\n")[1]}</span>
           </p>
           <Link href="/shop" className="btn btn-ink relative shrink-0">
             <span>{t("home.cta")}</span>

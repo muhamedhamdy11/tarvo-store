@@ -38,16 +38,20 @@ export function Footer() {
         { label: t("footer.track"), href: "/orders" },
         { label: t("footer.size"), href: "/size-guide" },
         { label: t("footer.faq"), href: "/faq" },
-        { label: "tarvo.eg@gmail.com", href: "mailto:tarvo.eg@gmail.com" },
-      ],
+              ],
     },
     {
       title: t("footer.about"),
       links: [
         { label: t("footer.story"), href: "/about" },
         { label: t("footer.materials"), href: "/about#materials" },
-        { label: t("footer.instagram"), href: socialLinks.instagramUrl },
+      ],
+    },
+    {
+      title: t("footer.contact"),
+      links: [
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
+                { label: t("footer.instagram"), href: socialLinks.instagramUrl },
         { label: t("footer.facebook"), href: socialLinks.facebookUrl },
         { label: "TikTok", href: socialLinks.tiktokUrl },
       ],
@@ -98,14 +102,14 @@ export function Footer() {
                           href={link.href}
                           target={link.href.startsWith("http") ? "_blank" : undefined}
                           rel={link.href.startsWith("http") ? "noreferrer" : undefined}
-                          className="inline-block max-w-full break-all py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
+                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </a>
                       ) : (
                         <Link
                           href={link.href}
-                          className="inline-block max-w-full break-all py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
+                          className="inline-block py-1 text-[12.5px] text-bone/65 transition hover:text-bone"
                         >
                           {link.label}
                         </Link>

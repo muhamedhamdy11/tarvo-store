@@ -132,12 +132,7 @@ export function ProductCard({
 
         <div className="quick-bar absolute inset-x-0 bottom-0 z-20 bg-[#f6f2ea]/92 px-3 py-3 backdrop-blur-md max-md:translate-y-0">
           {paused ? (
-            <div className="flex min-h-11 items-center justify-between gap-2">
-              <span className="text-[9.5px] leading-relaxed tracking-[0.04em] text-ink/70">
-                {lang === "ar"
-                  ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب"
-                  : "New orders are paused for now — back soon"}
-              </span>
+            <div className="flex min-h-11 items-center justify-end gap-2">
               <Link
                 href={`/product/${product.slug}`}
                 className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-ink/20 px-3.5 text-[9.5px] font-medium tracking-[0.12em] text-ink uppercase transition hover:bg-ink hover:text-bone"

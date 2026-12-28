@@ -14,7 +14,8 @@ type Sort = "featured" | "newest" | "low" | "high";
 export function ShopClient() {
   const { t, bi, lang } = useLang();
   const products = useCatalog();
-  const { categories } = useCatalogMeta();
+  const { categories, settings } = useCatalogMeta();
+  const paused = settings?.orderingPaused === true;
   const visibleCats = categories.filter((c) => !c.hidden && c.key !== "all");
   const [gender, setGender] = useState<Gender>("all");
   const [category, setCategory] = useState("all");
@@ -170,6 +171,14 @@ export function ShopClient() {
       </div>
 
       <div className="wrap mt-10">
+        {paused && (
+          <div className="mb-8 flex items-center gap-3 border-s-2 border-sand/60 bg-bone/[0.04] px-4 py-3 text-[12px] leading-relaxed text-bone/75">
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sand" />
+            {lang === "ar"
+              ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تكلمنا على واتساب في أي وقت."
+              : "New orders are paused for now — back soon. Message us on WhatsApp any time."}
+          </div>
+        )}
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center py-24 text-center">
             <p className="display text-[26px] text-bone/70">{t("shop.empty")}</p>
