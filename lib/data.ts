@@ -3,7 +3,7 @@ export type Bi = { en: string; ar: string };
 export type ColorOption = { name: Bi; hex: string; ring?: string; stock?: Record<string, number> };
 
 /** How many photos the dashboard allows per colour. */
-export const MAX_COLOR_PHOTOS = 3;
+export const MAX_COLOR_PHOTOS = 4;
 
 export type Product = {
   id: string;
@@ -305,9 +305,9 @@ export const PRODUCTS: Product[] = [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
     ],
     colorGalleries: [
-      ["/media/colors/hd-01-0.jpg"],
-      ["/media/colors/hd-01-1.jpg"],
-      ["/media/colors/hd-01-2.jpg"],
+      ["/media/colors/hd-01-0-front.jpg", "/media/colors/hd-01-0-back.jpg", "/media/colors/hd-01-0-detail.jpg", "/media/colors/hd-01-0-model.jpg"],
+      ["/media/colors/hd-01-1-front.jpg", "/media/colors/hd-01-1-back.jpg", "/media/colors/hd-01-1-detail.jpg", "/media/colors/hd-01-1-model.jpg"],
+      ["/media/colors/hd-01-2-front.jpg", "/media/colors/hd-01-2-back.jpg", "/media/colors/hd-01-2-detail.jpg", "/media/colors/hd-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-hoodie"),
@@ -352,9 +352,9 @@ export const PRODUCTS: Product[] = [
       { name: { en: "Grey Melange", ar: "رمادي ميلانج" }, hex: "#b7b5b0" },
     ],
     colorGalleries: [
-      ["/media/colors/hz-01-2.jpg"],
-      ["/media/colors/hz-01-0.jpg"],
-      ["/media/colors/hz-01-1.jpg"],
+      ["/media/colors/hz-01-2-front.jpg", "/media/colors/hz-01-2-back.jpg", "/media/colors/hz-01-2-detail.jpg", "/media/colors/hz-01-2-model.jpg"],
+      ["/media/colors/hz-01-0-front.jpg", "/media/colors/hz-01-0-back.jpg", "/media/colors/hz-01-0-detail.jpg", "/media/colors/hz-01-0-model.jpg"],
+      ["/media/colors/hz-01-1-front.jpg", "/media/colors/hz-01-1-back.jpg", "/media/colors/hz-01-1-detail.jpg", "/media/colors/hz-01-1-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-halfzip"),
@@ -399,9 +399,9 @@ export const PRODUCTS: Product[] = [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
     ],
     colorGalleries: [
-      ["/media/colors/cr-01-0.jpg"],
-      ["/media/colors/cr-01-1.jpg"],
-      ["/media/colors/cr-01-2.jpg"],
+      ["/media/colors/cr-01-0-front.jpg", "/media/colors/cr-01-0-back.jpg", "/media/colors/cr-01-0-detail.jpg", "/media/colors/cr-01-0-model.jpg"],
+      ["/media/colors/cr-01-1-front.jpg", "/media/colors/cr-01-1-back.jpg", "/media/colors/cr-01-1-detail.jpg", "/media/colors/cr-01-1-model.jpg"],
+      ["/media/colors/cr-01-2-front.jpg", "/media/colors/cr-01-2-back.jpg", "/media/colors/cr-01-2-detail.jpg", "/media/colors/cr-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: "/media/colors/cr-01-0.jpg",
@@ -446,9 +446,9 @@ export const PRODUCTS: Product[] = [
       { name: { en: "Cream", ar: "كريمي" }, hex: "#e8e1d3" },
     ],
     colorGalleries: [
-      ["/media/colors/sw-01-1.jpg"],
-      ["/media/colors/sw-01-0.jpg"],
-      ["/media/colors/sw-01-2.jpg"],
+      ["/media/colors/sw-01-1-front.jpg", "/media/colors/sw-01-1-side.jpg", "/media/colors/sw-01-1-detail.jpg", "/media/colors/sw-01-1-model.jpg"],
+      ["/media/colors/sw-01-0-front.jpg", "/media/colors/sw-01-0-side.jpg", "/media/colors/sw-01-0-detail.jpg", "/media/colors/sw-01-0-model.jpg"],
+      ["/media/colors/sw-01-2-front.jpg", "/media/colors/sw-01-2-side.jpg", "/media/colors/sw-01-2-detail.jpg", "/media/colors/sw-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
     image: img("p-sweatpants"),

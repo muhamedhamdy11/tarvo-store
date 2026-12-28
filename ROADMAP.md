@@ -87,7 +87,7 @@ UGC wall (needs real customers/photos).
   public Supabase Storage bucket (`media`, auto-created on first upload). No SQL
   needed. Local dev falls back to public/media/uploads.
 - Two photos per colour shipped Dec 2026 (gallery + legacy colorImages fallback).
-  Each colour supports up to 3 photos (`MAX_COLOR_PHOTOS`).
+  Each colour supports up to 4 photos (`MAX_COLOR_PHOTOS`).
 - Dashboard home at /admin (Dec 2026): four big cards (products, orders,
   accounting, reviews) with live numbers and one-tap access, quick-action
   pills, plus the same top navigation on every studio page. Login still lands

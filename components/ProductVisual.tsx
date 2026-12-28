@@ -174,7 +174,8 @@ export function ProductVisual({
           c.name.ar === color
       )
     : -1;
-  const autoSrc = colorIdx > 0 ? colorPhotos(product, colorIdx)[0] : product.image;
+  const autoSrc =
+    colorIdx >= 0 ? colorPhotos(product, colorIdx)[0] : product.image;
   const dark = isDark(tone);
   const key = ART_BY_ID[product.id] || "tee";
   const Flat = FLATS[key];
