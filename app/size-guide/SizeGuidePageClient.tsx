@@ -13,8 +13,13 @@ export function SizeGuidePageClient() {
   const { settings } = useCatalogMeta();
   const socialLinks = resolveSocialLinks(settings);
   const [kind, setKind] = useState<FitKind>("tops");
-  const [highlight, setHighlight] = useState<string | null>(null);
-  const rows = chartRows(settings, kind);
+  // Each tab keeps its own result, and both assistants stay mounted so
+  // switching tabs no longer drops the step or the answer.
+  const [highlights, setHighlights] = useState<Record<FitKind, string | null>>({
+    tops: null,
+    bottoms: null,
+  });
+  const highlight = highlights[kind];
 
   return (
     <section className="relative overflow-hidden pb-24 pt-[120px] md:pt-[136px]">
@@ -37,10 +42,7 @@ export function SizeGuidePageClient() {
                 key={key}
                 type="button"
                 aria-pressed={kind === key}
-                onClick={() => {
-                  setKind(key);
-                  setHighlight(null);
-                }}
+                onClick={() => setKind(key)}
                 className={cx(
                   "rounded-full px-3.5 py-1.5 text-[10px] tracking-[0.06em] transition",
                   kind === key ? "bg-bone text-ink" : "text-bone/60 hover:text-bone"
@@ -50,7 +52,20 @@ export function SizeGuidePageClient() {
               </button>
             ))}
           </div>
-          <FitFinder key={kind} kind={kind} rows={rows} onResult={setHighlight} />
+          <div hidden={kind !== "tops"}>
+            <FitFinder
+              kind="tops"
+              rows={chartRows(settings, "tops")}
+              onResult={(value) => setHighlights((h) => ({ ...h, tops: value }))}
+            />
+          </div>
+          <div hidden={kind !== "bottoms"}>
+            <FitFinder
+              kind="bottoms"
+              rows={chartRows(settings, "bottoms")}
+              onResult={(value) => setHighlights((h) => ({ ...h, bottoms: value }))}
+            />
+          </div>
         </div>
 
         <div className="mt-12 grid gap-12">
