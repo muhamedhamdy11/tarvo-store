@@ -153,7 +153,9 @@ export function SearchOverlay({
                     </button>
                   ))}
                 </div>
-                <p className="mt-10 text-[10px] tracking-[0.18em] text-bone/55 uppercase">
+                {/* A keyboard hint is noise on a phone, where the Esc key
+                    does not exist. */}
+                <p className="mt-10 hidden text-[10px] tracking-[0.18em] text-bone/55 uppercase md:block">
                   {t("search.hint")}
                 </p>
               </div>

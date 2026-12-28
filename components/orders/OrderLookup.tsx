@@ -75,6 +75,7 @@ export function OrderLookup() {
   const [error, setError] = useState("");
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [recent, setRecent] = useState<RecentOrder[]>([]);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [exOpen, setExOpen] = useState(false);
   const [exItemId, setExItemId] = useState("");
   const [exSize, setExSize] = useState("");
@@ -319,16 +320,36 @@ export function OrderLookup() {
           <div className="mt-8 border border-sand/25 bg-sand/[0.04] p-4">
             <div className="flex items-center justify-between gap-4">
               <p className="field-label !mb-0">{t("track.recent")}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  clearRecentOrders();
-                  setRecent([]);
-                }}
-                className="-my-2 py-2 text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
-              >
-                {t("track.clear")}
-              </button>
+              {confirmClear ? (
+                <span className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearRecentOrders();
+                      setRecent([]);
+                      setConfirmClear(false);
+                    }}
+                    className="rounded-full bg-bone px-2.5 py-1 text-[9px] tracking-[0.12em] text-ink uppercase"
+                  >
+                    {lang === "ar" ? "أيوه امسح" : "Yes, clear"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="py-1 text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4"
+                  >
+                    {lang === "ar" ? "سيبها" : "Keep"}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="-my-2 shrink-0 py-2 text-[9px] tracking-[0.12em] text-bone/60 uppercase underline underline-offset-4 transition hover:text-bone"
+                >
+                  {t("track.clear")}
+                </button>
+              )}
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-bone/70">
               {t("track.recentHint")}

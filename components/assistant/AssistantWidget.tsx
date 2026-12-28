@@ -90,6 +90,8 @@ export function AssistantWidget() {
       return next;
     });
   };
+  const [confirmClear, setConfirmClear] = useState(false);
+
   const clearPrefs = () => {
     setPrefs({});
     try {
@@ -741,13 +743,35 @@ export function AssistantWidget() {
                 {ar ? "TAVI متذكر: " : "TAVI remembers: "}
                 {memoryParts.join(" · ")}
               </span>
-              <button
-                type="button"
-                onClick={clearPrefs}
-                className="px-1 py-1 underline underline-offset-2 transition hover:text-sand"
-              >
-                {ar ? "امسح الذاكرة" : "Forget"}
-              </button>
+              {confirmClear ? (
+                <span className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      clearPrefs();
+                      setConfirmClear(false);
+                    }}
+                    className="rounded-full bg-bone px-2 py-1 text-[9.5px] text-ink"
+                  >
+                    {ar ? "أيوه امسح" : "Yes, forget"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmClear(false)}
+                    className="px-1 py-1 underline underline-offset-2"
+                  >
+                    {ar ? "سيبها" : "Keep"}
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(true)}
+                  className="shrink-0 px-1 py-1 underline underline-offset-2 transition hover:text-sand"
+                >
+                  {ar ? "امسح الذاكرة" : "Forget"}
+                </button>
+              )}
             </div>
           )}
           <p className="pb-2.5 text-center text-[9px] tracking-[0.08em] text-bone/55">
