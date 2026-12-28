@@ -63,8 +63,14 @@ export function MobileDock() {
         pageBar = Math.max(pageBar, rect.height);
       });
       const own = el ? Math.round(el.getBoundingClientRect().height) : 0;
-      root.style.setProperty("--dock-bar-h", `${own}px`);
-      root.style.setProperty("--page-bar-h", `${Math.round(pageBar)}px`);
+      const dock = `${own}px`;
+      const page = `${Math.round(pageBar)}px`;
+      if (root.style.getPropertyValue("--dock-bar-h") !== dock) {
+        root.style.setProperty("--dock-bar-h", dock);
+      }
+      if (root.style.getPropertyValue("--page-bar-h") !== page) {
+        root.style.setProperty("--page-bar-h", page);
+      }
     };
     const schedule = () => {
       if (!frame) frame = window.requestAnimationFrame(apply);
@@ -72,6 +78,9 @@ export function MobileDock() {
     apply();
     const observer = new ResizeObserver(schedule);
     if (el) observer.observe(el);
+    // Hydration and late content (the product buy bar, a cart line) change
+    // the page height after mount; watch the body so the measurement follows.
+    observer.observe(document.body);
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
