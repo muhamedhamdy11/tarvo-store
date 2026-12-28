@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "@/lib/i18n";
 import { resolveSocialLinks } from "@/lib/data";
@@ -48,51 +48,15 @@ export function SideRails() {
   const social = resolveSocialLinks(settings);
   const pathname = usePathname() || "";
   const ar = lang === "ar";
-  const [shown, setShown] = useState(true);
-  const lastTouch = useRef(0);
-  const timer = useRef<number | null>(null);
+  // Collapsed by default on every page: a small tab on the edge, tapped to
+  // open the social links and tapped again to close. Never expanded over the
+  // content on its own.
+  const [open, setOpen] = useState(false);
 
-  // His rule: the rails and the TAVI circle belong to the home page only.
-  // Everywhere else they were sitting on top of buttons and body copy.
-  const hiddenRoute = pathname !== "/";
+  // The studio and the checkout keep their own chrome.
+  const hiddenRoute =
+    pathname.startsWith("/admin") || pathname.startsWith("/checkout");
 
-  useEffect(() => {
-    if (hiddenRoute) return;
-    const clear = () => {
-      if (timer.current) {
-        window.clearTimeout(timer.current);
-        timer.current = null;
-      }
-    };
-    const arm = () => {
-      clear();
-      timer.current = window.setTimeout(() => {
-        timer.current = null;
-        if (window.scrollY <= 6 && Date.now() - lastTouch.current >= IDLE_MS - 100) {
-          setShown(true);
-        }
-      }, IDLE_MS);
-    };
-    const retreat = () => {
-      lastTouch.current = Date.now();
-      setShown(false);
-      clear();
-      if (window.scrollY <= 6) arm();
-    };
-    window.addEventListener("scroll", retreat, { passive: true });
-    window.addEventListener("pointerdown", retreat, { passive: true, capture: true });
-    window.addEventListener("touchstart", retreat, { passive: true, capture: true });
-    window.addEventListener("wheel", retreat, { passive: true });
-    window.addEventListener("keydown", retreat);
-    return () => {
-      clear();
-      window.removeEventListener("scroll", retreat);
-      window.removeEventListener("pointerdown", retreat, true);
-      window.removeEventListener("touchstart", retreat, true);
-      window.removeEventListener("wheel", retreat);
-      window.removeEventListener("keydown", retreat);
-    };
-  }, [hiddenRoute]);
 
   if (hiddenRoute) return null;
 
@@ -148,46 +112,51 @@ export function SideRails() {
 
   return (
     <>
-      <div
-        aria-hidden={!shown}
-        inert={!shown}
-        className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center gap-2 transition-opacity duration-300 ease-out start-0.5 md:start-0.5 lg:start-1 xl:start-1.5",
-          shown ? "opacity-100" : "opacity-0"
-        )}
-      >
-        {socials.map((item) => (
-          <a
-            key={item.key}
-            href={item.href}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={item.label}
-            className={cx(
-              "pointer-events-auto grid h-5 w-5 place-items-center rounded-full shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] md:h-7 md:w-7 lg:h-9 lg:w-9 xl:h-10 xl:w-10",
-              item.className
-            )}
-          >
-            {item.glyph}
-          </a>
-        ))}
+      <div className="side-rail pointer-events-none fixed inset-y-0 start-0 z-[214] flex flex-col justify-center">
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={ar ? (open ? "اقفل روابط التواصل" : "روابط التواصل") : open ? "Close social links" : "Social links"}
+          className="pointer-events-auto grid h-11 w-6 place-items-center rounded-e-full border border-s-0 border-bone/25 bg-ink/90 text-[11px] text-bone/80 shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)] transition hover:text-bone"
+        >
+          <span aria-hidden className={open ? "" : "rotate-180"}>
+            {open ? "×" : "‹"}
+          </span>
+        </button>
+        <div
+          className={cx(
+            "mt-2 flex flex-col gap-2 transition-all duration-200 ease-out",
+            open ? "pointer-events-auto translate-x-0 opacity-100" : "pointer-events-none -translate-x-2 opacity-0"
+          )}
+        >
+          {socials.map((item) => (
+            <a
+              key={item.key}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={item.label}
+              tabIndex={open ? 0 : -1}
+              className={cx(
+                "grid h-8 w-8 place-items-center rounded-full shadow-[0_10px_24px_-14px_rgba(8,8,10,0.7)]",
+                item.className
+              )}
+            >
+              {item.glyph}
+            </a>
+          ))}
+        </div>
       </div>
 
-      <div
-        aria-hidden={!shown}
-        inert={!shown}
-        className={cx(
-          "side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center transition-opacity duration-300 ease-out end-0.5 md:end-0.5 lg:end-1 xl:end-1.5",
-          shown ? "opacity-100" : "opacity-0"
-        )}
-      >
+      <div className="side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("tarvo:open-tavi"))}
           aria-label={ar ? "اسأل TAVI" : "Ask TAVI"}
-          className="pointer-events-auto grid h-5 w-5 place-items-center rounded-full border border-sand/30 bg-ink text-sand shadow-[0_14px_30px_-14px_rgba(8,8,10,0.75)] md:h-7 md:w-7 lg:h-9 lg:w-9 xl:h-10 xl:w-10"
+          className="pointer-events-auto grid h-9 w-9 place-items-center rounded-full border border-sand/30 bg-ink text-sand shadow-[0_14px_30px_-14px_rgba(8,8,10,0.75)]"
         >
-          <Mark className="h-[11px] w-[11px] md:h-3.5 md:w-3.5 lg:h-4 lg:w-4" strokeWidth={2.6} />
+          <Mark className="h-4 w-4" strokeWidth={2.6} />
         </button>
       </div>
     </>
