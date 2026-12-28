@@ -67,6 +67,18 @@ export function SearchOverlay({
       const hay = [
         p.name.en,
         p.name.ar,
+        "TARVO",
+        "تارفو",
+        "هودي",
+        "half-zip",
+        "نص سوستة",
+        "نص زيب",
+        "crew neck",
+        "كرو نك",
+        "sweatpants",
+        "سويت بانتس",
+        "بنطلون واسع",
+        "بنطلون السويت",
         p.subtitle.en,
         p.subtitle.ar,
         p.category,
@@ -81,9 +93,9 @@ export function SearchOverlay({
 
   const suggestions = [
     { en: "Hoodie", ar: "هودي" },
-    { en: "Half-zip", ar: "نص سوستة" },
-    { en: "Crewneck", ar: "كرو نك" },
-    { en: "Sweatpants", ar: "بنطلون سويت" },
+    { en: "Half-Zip", ar: "سويتشيرت نص سوستة" },
+    { en: "Crew Neck", ar: "سويتشيرت كرو نك" },
+    { en: "Sweatpants", ar: "سويت بانتس" },
     { en: "Fleece", ar: "فليس" },
   ];
 

@@ -212,7 +212,7 @@ export function ProductCard({
 
       <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h3 className="display text-[18px] leading-tight tracking-[-0.01em] md:text-[21px]">
+          <h3 className="display text-[18px] leading-[1.45] tracking-[-0.01em] md:text-[21px] md:leading-[1.4]">
             <Link href={`/product/${product.slug}`} className="transition-opacity hover:opacity-60">
               {bi(product.name)}
             </Link>

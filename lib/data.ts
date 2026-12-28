@@ -294,7 +294,7 @@ export const PRODUCTS: Product[] = [
     id: "hd-01",
     slug: "balanced-fit-hoodie",
     sku: "TAR-C001-HOD",
-    name: { en: "Essential Hoodie", ar: "هودي TARVO الأساسي" },
+    name: { en: "Hoodie", ar: "هودي" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1250,
     category: "tops",
@@ -313,7 +313,7 @@ export const PRODUCTS: Product[] = [
     image: "/media/colors/hd-01-0-front.jpg",
     imageAlt: {
       en: "Black TARVO hoodie on a hanger against a warm studio wall",
-      ar: "هودي TARVO أسود معلّق على شماعة على حيطة استوديو دافئة",
+      ar: "هودي تارفو أسود معلّق على شماعة على حيطة استوديو دافئة",
     },
     badge: { en: "The centerpiece", ar: "قطعة التشكيلة" },
     story: {
@@ -341,7 +341,7 @@ export const PRODUCTS: Product[] = [
     id: "hz-01",
     slug: "half-zip-sweatshirt",
     sku: "TAR-C001-HZS",
-    name: { en: "Half-Zip Sweatshirt", ar: "سويتشيرت TARVO نص سوستة" },
+    name: { en: "Half-Zip Sweatshirt", ar: "سويتشيرت نص سوستة" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 1100,
     category: "tops",
@@ -360,7 +360,7 @@ export const PRODUCTS: Product[] = [
     image: "/media/colors/hz-01-2-front.jpg",
     imageAlt: {
       en: "Cream TARVO half-zip sweatshirt on a neutral studio backdrop",
-      ar: "سويتشيرت TARVO نص سوستة كريمي على خلفية استوديو هادية",
+      ar: "سويتشيرت نص سوستة تارفو كريمي على خلفية استوديو هادية",
     },
     badge: { en: "The layer", ar: "الطبقة اللي فوق" },
     story: {
@@ -388,7 +388,7 @@ export const PRODUCTS: Product[] = [
     id: "cr-01",
     slug: "crewneck-sweatshirt",
     sku: "TAR-C001-CRN",
-    name: { en: "Crewneck Sweatshirt", ar: "سويتشيرت TARVO كرو نك" },
+    name: { en: "Crew Neck Sweatshirt", ar: "سويتشيرت كرو نك" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 850,
     category: "tops",
@@ -407,7 +407,7 @@ export const PRODUCTS: Product[] = [
     image: "/media/colors/cr-01-0-front.jpg",
     imageAlt: {
       en: "Black TARVO crewneck sweatshirt on a concrete studio backdrop",
-      ar: "سويتشيرت كرو نك TARVO أسود على خلفية استوديو خرسانية",
+      ar: "سويتشيرت كرو نك تارفو أسود على خلفية استوديو خرسانية",
     },
     badge: { en: "Everyday", ar: "كل يوم" },
     story: {
@@ -435,7 +435,7 @@ export const PRODUCTS: Product[] = [
     id: "sw-01",
     slug: "wide-leg-sweatpants",
     sku: "TAR-C001-WSP",
-    name: { en: "Wide-Leg Sweatpants", ar: "سويت بانت TARVO واسع" },
+    name: { en: "Sweatpants", ar: "سويت بانتس" },
     subtitle: { en: "Brushed fleece", ar: "فليس مدبّر" },
     price: 950,
     category: "bottoms",
@@ -454,7 +454,7 @@ export const PRODUCTS: Product[] = [
     image: "/media/colors/sw-01-1-front.jpg",
     imageAlt: {
       en: "Grey wide-leg TARVO sweatpants on a hanger against a warm studio wall",
-      ar: "بنطلون سويت TARVO واسع رمادي معلّق على شماعة على حيطة استوديو دافئة",
+      ar: "سويت بانتس تارفو رمادي معلّق على شماعة على حيطة استوديو دافئة",
     },
     badge: { en: "New", ar: "جديد" },
     story: {
@@ -505,7 +505,7 @@ export const LOOKBOOK = [
     title: { en: "The modern\nlayer.", ar: "الطبقة\nالعصرية." },
     copy: {
       en: "The cream half-zip, made for the in-between days.",
-      ar: "النص زيب الكريمي، معمول لأيام اللي بين الحر والبرد.",
+      ar: "السويتشيرت نص سوستة الكريمي، معمول لأيام اللي بين الحر والبرد.",
     },
     href: "/product/half-zip-sweatshirt",
   },
@@ -527,7 +527,7 @@ export const LOOKBOOK = [
     title: { en: "Soft on\nskin.", ar: "ناعم على\nالجسم." },
     copy: {
       en: "The crewneck in black, soft and easy to layer.",
-      ar: "الكرو نك بالأسود، ناعم وسهل يتنسّق.",
+      ar: "السويتشيرت كرو نك بالأسود، ناعم وسهل يتنسّق.",
     },
     href: "/product/crewneck-sweatshirt",
   },

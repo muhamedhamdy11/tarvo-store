@@ -10,19 +10,19 @@ const SLIDES = [
     src: "/media/hero-lineup.jpg",
     mobile: "/media/hero-lineup-m.jpg",
     en: "TARVO Collection 001 — hoodie, half-zip, crewneck and wide-leg sweatpants",
-    ar: "تشكيلة TARVO 001 — هودي ونص سوستة وكرو نك وبنطلون سويت واسع",
+    ar: "تشكيلة TARVO 001 — هودي وسويتشيرت نص سوستة وسويتشيرت كرو نك وسويت بانتس",
   },
   {
     src: "/media/look-hoodie.jpg",
     mobile: "/media/look-hoodie-m.jpg",
-    en: "TARVO balanced-fit hoodie in black, grey and cream",
-    ar: "هودي TARVO المتوازن القصة بالأسود والرمادي والكريمي",
+    en: "TARVO hoodie in black, grey and cream",
+    ar: "هودي تارفو بالأسود والرمادي والكريمي",
   },
   {
     src: "/media/look-sweatpants.jpg",
     mobile: "/media/look-sweatpants-m.jpg",
-    en: "TARVO wide-leg sweatpants in black, grey and cream",
-    ar: "بنطلون سويت واسع من TARVO بالأسود والرمادي والكريمي",
+    en: "TARVO sweatpants in black, grey and cream",
+    ar: "سويت بانتس تارفو بالأسود والرمادي والكريمي",
   },
 ];
 

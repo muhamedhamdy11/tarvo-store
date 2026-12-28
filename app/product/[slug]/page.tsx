@@ -42,6 +42,15 @@ export async function generateMetadata({
     },
     description,
     alternates: { canonical: url },
+    keywords: [
+      name,
+      `${name} تارفو`,
+      `${name} TARVO`,
+      product.name.en,
+      `${product.name.en} TARVO`,
+      "TARVO",
+      "تارفو",
+    ],
     openGraph: {
       ...DEFAULT_OG,
       title: `${name} — TARVO تارفو`,
@@ -78,8 +87,9 @@ export default async function ProductPage({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
-    name,
-    description: product.story.ar || product.story.en,
+    name: `${name} — ${product.name.en}`,
+    alternateName: [`${name} تارفو`, `${product.name.en} TARVO`, `TARVO ${product.name.en}`],
+    description: `${product.story.ar || product.story.en} — TARVO (تارفو).`,
     sku: product.sku || product.id,
     category: product.category,
     image: /^https?:\/\//.test(product.image) ? product.image : `${siteUrl}${product.image}`,
