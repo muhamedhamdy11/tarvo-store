@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getCatalogProducts } from "@/lib/catalog/store";
 import { stockOf } from "@/lib/data";
 import { ProductDetail } from "@/components/product/ProductDetail";
+import { serverLang } from "@/lib/lang-server";
 import { DEFAULT_OG, SITE_URL, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
 
 /** Unknown slugs must answer 404, not a 200 that renders the not-found page. */
@@ -19,26 +20,28 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const en = (await serverLang()) === "en";
   const product = (await getCatalogProducts()).find((p) => p.slug === slug && !p.hidden);
-  if (!product) return { title: "الصفحة غير موجودة" };
-  const name = product.name.ar || product.name.en;
-  const story = product.story.ar || product.story.en;
-  const fabric = product.fabric.ar || product.fabric.en;
+  if (!product) return { title: en ? "Page not found" : "الصفحة غير موجودة" };
+  const name = (en ? product.name.en : product.name.ar) || product.name.en || product.name.ar;
+  const story = (en ? product.story.en : product.story.ar) || product.story.en || product.story.ar;
+  const fabric = (en ? product.fabric.en : product.fabric.ar) || product.fabric.en || product.fabric.ar;
   const clip = (s: string, max = 180) => {
     if (s.length <= max) return s;
     const cut = s.slice(0, max);
     const lastSpace = cut.lastIndexOf(" ");
     return `${(lastSpace > 60 ? cut.slice(0, lastSpace) : cut).trim()}…`;
   };
-  const colors = product.colors.map((c) => c.name.ar || c.name.en).join(" / ");
-  const description = clip(
-    `${name} من TARVO (تارفو) — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`,
-    155
-  );
+  const colors = product.colors
+    .map((c) => (en ? c.name.en : c.name.ar) || c.name.en || c.name.ar)
+    .join(" / ");
+  const description = en
+    ? clip(`${name} from TARVO — ${story} Colours: ${colors}. Cash on delivery and 14-day exchanges.`, 155)
+    : clip(`${name} من TARVO (تارفو) — ${story} بألوان ${colors}. دفع عند الاستلام واستبدال خلال 14 يوم.`, 155);
   const url = `/product/${product.slug}`;
   return {
     title: {
-      absolute: `${name} | TARVO Egypt — تارفو`,
+      absolute: en ? `${name} | TARVO Egypt` : `${name} | TARVO Egypt — تارفو`,
     },
     description,
     alternates: { canonical: url },
@@ -53,15 +56,15 @@ export async function generateMetadata({
     ],
     openGraph: {
       ...DEFAULT_OG,
-      title: `${name} — TARVO تارفو`,
-      description: clip(`${story} — TARVO (تارفو).`),
+      title: en ? `${name} — TARVO` : `${name} — TARVO تارفو`,
+      description: en ? clip(`${story} — TARVO.`) : clip(`${story} — TARVO (تارفو).`),
       type: "website",
       url,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${name} — TARVO تارفو`,
-      description: clip(`${story} — TARVO (تارفو).`),
+      title: en ? `${name} — TARVO` : `${name} — TARVO تارفو`,
+      description: en ? clip(`${story} — TARVO.`) : clip(`${story} — TARVO (تارفو).`),
     },
   };
 }

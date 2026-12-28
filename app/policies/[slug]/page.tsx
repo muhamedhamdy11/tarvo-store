@@ -11,6 +11,7 @@ import { getCatalogState } from "@/lib/catalog/store";
 import { DEFAULT_SETTINGS } from "@/lib/data";
 import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
+import { serverLang } from "@/lib/lang-server";
 
 async function resolvePolicy(slug: PolicySlug) {
   const state = await getCatalogState();
@@ -41,17 +42,16 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const policy = await resolvePolicy(slug as PolicySlug);
   if (!policy) return {};
 
-  // Arabic is the static default locale; EN is applied client-side.
-  const lang = "ar" as const;
+  const lang = await serverLang();
   const title = policy.title[lang].replace(/[.。]$/, "");
 
   return {
     title,
-    description: `${policy.intro[lang]} — TARVO (تارفو).`,
+    description: `${policy.intro[lang]} — TARVO${lang === "ar" ? " (تارفو)" : ""}.`,
     alternates: { canonical: `/policies/${policy.slug}` },
     openGraph: {
       ...DEFAULT_OG,
-      title: `TARVO تارفو — ${title}`,
+      title: `${lang === "ar" ? "TARVO تارفو" : "TARVO"} — ${title}`,
       description: policy.intro[lang],
       url: `/policies/${policy.slug}`,
       type: "article",

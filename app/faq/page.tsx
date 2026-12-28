@@ -7,18 +7,21 @@ import { manualWallet } from "@/lib/manual-wallet";
 import { paymobConfigured } from "@/lib/payments/paymob";
 import { maxZoneRate, minZoneRate } from "@/lib/shipping";
 import { DEFAULT_OG, breadcrumbLd, jsonLdHtml } from "@/lib/seo";
+import { serverLang } from "@/lib/lang-server";
 
-export const metadata: Metadata = {
-  title: "الأسئلة الشائعة",
-  description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO (تارفو).",
-  alternates: { canonical: "/faq" },
-  openGraph: {
-    ...DEFAULT_OG,
-    title: "TARVO تارفو — الأسئلة الشائعة",
-    description: "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO (تارفو).",
-    url: "/faq",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const en = (await serverLang()) === "en";
+  const title = en ? "FAQ" : "الأسئلة الشائعة";
+  const description = en
+    ? "Quick answers on shipping, returns, sizing and payment at TARVO."
+    : "إجابات سريعة عن الشحن والاسترجاع والمقاسات والدفع في TARVO (تارفو).";
+  return {
+    title,
+    description,
+    alternates: { canonical: "/faq" },
+    openGraph: { ...DEFAULT_OG, title: `TARVO — ${title}`, description, url: "/faq" },
+  };
+}
 
 export default async function FaqPage() {
   const state = await getCatalogState();

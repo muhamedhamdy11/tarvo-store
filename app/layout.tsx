@@ -66,25 +66,27 @@ const kufi = localFont({
  * client (LangProvider) so public pages no longer read cookies() on the
  * server and can be statically rendered / cached at the edge.
  */
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const en = (await serverLang()) === "en";
+  const title = en
+    ? "TARVO | Everyday hoodies and sweatshirts, made in Egypt"
+    : "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم";
+  const description = en
+    ? "TARVO hoodies, sweatshirts and wide-leg sweatpants in easy cuts — modern essentials designed in Egypt, drop 001 in small runs."
+    : "هودي TARVO (تارفو) الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.";
+  return {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
-    template: "%s — TARVO تارفو",
-  },
-  description:
-    "هودي TARVO (تارفو) الأساسي، سويتشيرتات، وبناطيل واسعة بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+  title: { default: title, template: "%s — TARVO" },
+  description,
   openGraph: {
     ...DEFAULT_OG,
-    title: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
-    description:
-      "هودي TARVO (تارفو) الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+    title,
+    description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "TARVO تارفو | هودي وسويتشيرتات أساسية — البس كل يوم",
-    description:
-      "هودي TARVO (تارفو) الأساسي وسويتشيرتات وبناطيل بقصّات مريحة — أساسيات عصرية بتصميم مصري، تشكيلة 001 بدفعات صغيرة.",
+    title,
+    description,
     images: [DEFAULT_OG_IMAGE.url],
   },
   icons: {
@@ -94,7 +96,8 @@ export const metadata: Metadata = {
     ],
     apple: [{ url: "/apple-icon", sizes: "180x180", type: "image/png" }],
   },
-};
+  };
+}
 
 /** Public pages revalidate at most every 5 minutes; admin saves also purge
  * the catalog/reviews cache tags immediately. */
@@ -112,9 +115,9 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Static default: Arabic. EN visitors are switched client-side by
-  // LangProvider from the saved cookie/localStorage preference.
-  const lang = "ar";
+  // The toggle writes tarvo_lang; the server reads it here so the first paint
+  // is already in the visitor's language.
+  const lang = await serverLang();
   const site = SITE_URL;
   const catalogState = await getCatalogState();
   const visibleCatalog = visibleProducts(catalogState.products);
