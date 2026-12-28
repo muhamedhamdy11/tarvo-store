@@ -958,7 +958,7 @@ export function OrderLookup() {
                     {lang === "ar" ? "ملابس كل يوم — القاهرة، مصر" : "Everyday clothing — Cairo, Egypt"}
                   </div>
                   <div dir="ltr" style={{ fontSize: 10.5, color: "#555555" }}>
-                    tarvo.eg@gmail.com · +20 110 443 6579
+                    tarvo.eg@gmail.com
                   </div>
                 </div>
                 <div style={{ textAlign: lang === "ar" ? "left" : "right" }}>

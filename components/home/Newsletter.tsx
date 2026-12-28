@@ -85,7 +85,7 @@ export function Newsletter() {
                     rel="noreferrer"
                     className="-mt-2 inline-flex items-center gap-2 py-2 text-[11px] tracking-[0.12em] text-ink uppercase underline decoration-ink/25 underline-offset-4 transition hover:decoration-ink"
                   >
-                    WhatsApp · <span dir="ltr">{socialLinks.whatsappLabel}</span>
+                    WhatsApp
                   </a>
                 </div>
               ) : (

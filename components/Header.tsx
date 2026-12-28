@@ -632,7 +632,7 @@ export function Header() {
                     rel="noreferrer"
                     className="block py-1.5 text-sm text-bone/70"
                   >
-                    WhatsApp · <span dir="ltr">{socialLinks.whatsappLabel}</span>
+                    WhatsApp
                   </a>
                 </div>
                 <div className="flex items-center gap-0.5">

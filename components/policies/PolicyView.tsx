@@ -208,7 +208,7 @@ export function PolicyView({ policy: policyProp }: { policy: Policy }) {
                     rel="noreferrer"
                     className="-mt-2 inline-flex items-center gap-2 py-2 text-[10.5px] text-sand/85 underline decoration-sand/30 underline-offset-4 transition hover:text-sand"
                   >
-                    {socialLinks.whatsappLabel}
+                    {t("footer.whatsapp")}
                   </a>
                   <a
                     href={`mailto:${BRAND.email}`}
