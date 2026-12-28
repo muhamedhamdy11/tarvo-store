@@ -13,7 +13,7 @@ const WELCOME_CODE = "FIRSTTIME";
 export function WelcomePromo() {
   const { t, lang } = useLang();
   const { promo, applyPromo } = useCart();
-  const { promos = [] } = useCatalogMeta();
+  const { promos = [], settings } = useCatalogMeta();
   const { push } = useToast();
   const [dismissed, setDismissed] = useState<boolean | null>(null);
 
@@ -25,6 +25,7 @@ export function WelcomePromo() {
     }
   }, []);
 
+  if (settings?.orderingPaused === true) return null;
   if (dismissed === null || dismissed || promo === WELCOME_CODE) return null;
   const rule = promos.find(
     (p) =>

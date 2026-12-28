@@ -329,7 +329,7 @@ export function ProductDetail({ product }: { product: Product }) {
               </div>
 
               <div className="mt-4 hidden items-center justify-between text-[9.5px] tracking-[0.18em] text-bone/55 uppercase md:flex">
-                <span>{t("product.lowStock")}</span>
+                <span className="hidden">{t("product.lowStock")}</span>
                 <span>{product.drop} — {new Date().getFullYear()}</span>
               </div>
             </div>

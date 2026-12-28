@@ -14,8 +14,9 @@ export function SetBuilder() {
   const { addMany } = useCart();
   const { push } = useToast();
   const products = useCatalog();
-  const { promos = [] } = useCatalogMeta();
+  const { promos = [], settings } = useCatalogMeta();
   const [picked, setPicked] = useState<string[]>([]);
+  const paused = settings?.orderingPaused === true;
   const [sizes, setSizes] = useState<Record<string, string>>({});
 
   const setRule = promos.find(
@@ -79,6 +80,8 @@ export function SetBuilder() {
     setPicked([]);
     setSizes({});
   };
+
+  if (paused) return null;
 
   return (
     <section id="set" className="section relative overflow-hidden">
