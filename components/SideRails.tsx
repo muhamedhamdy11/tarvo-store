@@ -149,7 +149,7 @@ export function SideRails() {
         </div>
       </div>
 
-      <div className="side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-center">
+      <div className="side-rail pointer-events-none fixed inset-y-0 end-0 z-[215] flex flex-col justify-end pb-24 md:justify-center md:pb-0">
         <button
           type="button"
           onClick={() => window.dispatchEvent(new CustomEvent("tarvo:open-tavi"))}
