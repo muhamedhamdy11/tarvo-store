@@ -310,7 +310,7 @@ export const PRODUCTS: Product[] = [
       ["/media/colors/hd-01-2-front.jpg", "/media/colors/hd-01-2-back.jpg", "/media/colors/hd-01-2-detail.jpg", "/media/colors/hd-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: img("p-hoodie"),
+    image: "/media/colors/hd-01-0-front.jpg",
     imageAlt: {
       en: "Black TARVO hoodie on a hanger against a warm studio wall",
       ar: "هودي TARVO أسود معلّق على شماعة على حيطة استوديو دافئة",
@@ -357,7 +357,7 @@ export const PRODUCTS: Product[] = [
       ["/media/colors/hz-01-1-front.jpg", "/media/colors/hz-01-1-back.jpg", "/media/colors/hz-01-1-detail.jpg", "/media/colors/hz-01-1-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: img("p-halfzip"),
+    image: "/media/colors/hz-01-2-front.jpg",
     imageAlt: {
       en: "Cream TARVO half-zip sweatshirt on a neutral studio backdrop",
       ar: "سويتشيرت TARVO نص سوستة كريمي على خلفية استوديو هادية",
@@ -404,7 +404,7 @@ export const PRODUCTS: Product[] = [
       ["/media/colors/cr-01-2-front.jpg", "/media/colors/cr-01-2-back.jpg", "/media/colors/cr-01-2-detail.jpg", "/media/colors/cr-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: "/media/colors/cr-01-0.jpg",
+    image: "/media/colors/cr-01-0-front.jpg",
     imageAlt: {
       en: "Black TARVO crewneck sweatshirt on a concrete studio backdrop",
       ar: "سويتشيرت كرو نك TARVO أسود على خلفية استوديو خرسانية",
@@ -451,7 +451,7 @@ export const PRODUCTS: Product[] = [
       ["/media/colors/sw-01-2-front.jpg", "/media/colors/sw-01-2-side.jpg", "/media/colors/sw-01-2-detail.jpg", "/media/colors/sw-01-2-model.jpg"],
     ],
     sizes: ["S", "M", "L", "XL", "XXL"],
-    image: img("p-sweatpants"),
+    image: "/media/colors/sw-01-1-front.jpg",
     imageAlt: {
       en: "Grey wide-leg TARVO sweatpants on a hanger against a warm studio wall",
       ar: "بنطلون سويت TARVO واسع رمادي معلّق على شماعة على حيطة استوديو دافئة",

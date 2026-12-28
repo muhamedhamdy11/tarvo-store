@@ -137,7 +137,9 @@ export function CategoryRail() {
 
   return (
     <section className="relative z-30 bg-paper">
-      <div className="wrap relative -mt-8 md:-mt-9">
+      {/* No negative top margin: the promo bar and the "latest order" card can
+          sit directly above this rail, and pulling it up cut into their text. */}
+      <div className="wrap relative mt-3 md:mt-4">
         <div className="flex items-center gap-1 rounded-[18px] border border-white/5 bg-ink p-1.5 text-bone shadow-[0_26px_60px_-30px_rgba(8,8,10,0.7)] md:p-2">
           <button
             type="button"
