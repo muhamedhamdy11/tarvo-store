@@ -488,8 +488,8 @@ export function Header() {
                     "TAVI"
                   ) : (
                     <>
-                      <span className="min-[840px]:hidden">TAVI</span>
-                      <span className="hidden min-[840px]:inline">Ask TAVI</span>
+                      <span className="min-[1120px]:hidden">TAVI</span>
+                      <span className="hidden min-[1120px]:inline">Ask TAVI</span>
                     </>
                   )}
                 </span>
