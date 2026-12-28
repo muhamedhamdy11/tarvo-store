@@ -865,11 +865,7 @@ export function ProductDetail({ product }: { product: Product }) {
               </p>
             </div>
           </div>
-          {paused ? (
-            <p className="text-[11.5px] text-sand">
-              {lang === "ar" ? "الأوردرات متوقفة مؤقتًا — بنرجع قريب." : "Orders are paused for now — back soon."}
-            </p>
-          ) : (
+          {paused ? null : (
           <div className="flex shrink-0 items-center gap-3">
             <button onClick={doAdd} className="btn btn-bone !px-6 !py-3">
               <span>{oneSize || size ? t("common.add") : t("common.selectSize")}</span>
@@ -891,11 +887,7 @@ export function ProductDetail({ product }: { product: Product }) {
             </p>
             <p className="num text-[15px] tabular-nums">{formatEGP(product.price, lang)}</p>
           </div>
-          {paused ? (
-            <p className="shrink-0 text-[11px] text-sand">
-              {lang === "ar" ? "الأوردرات متوقفة مؤقتًا" : "Orders paused for now"}
-            </p>
-          ) : (
+          {paused ? null : (
             <button onClick={doAdd} className="btn btn-bone shrink-0 !px-6 !py-3">
               <span>{oneSize ? t("common.add") : size ? t("common.add") : t("common.selectSize")}</span>
             </button>
