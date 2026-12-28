@@ -173,21 +173,6 @@ export function AboutClient() {
             ))}
           </div>
 
-          <div id="materials" className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5 border-t border-ink/15 pt-6">
-            <span className="text-[9.5px] tracking-[0.22em] text-ink/65 uppercase">
-              {ar ? "فهرس الخامات" : "Material index"}
-            </span>
-            {materials.map((m) => (
-              <div key={m.spec} className="flex items-center gap-2.5">
-                <span
-                  className="h-3 w-3 rounded-full ring-1 ring-ink/20 ring-offset-2 ring-offset-paper"
-                  style={{ background: m.hex }}
-                />
-                <span className="text-[10.5px] text-ink/65">{m.name}</span>
-                <span className="num text-[9px] text-ink/60">{m.spec}</span>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
     </>

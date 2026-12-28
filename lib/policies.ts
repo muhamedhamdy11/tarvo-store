@@ -277,8 +277,8 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         title: { en: "Who is responsible", ar: "الجهة المسؤولة" },
         body: [
           {
-            en: `TARVO is an independent label based in Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
-            ar: `TARVO علامة مستقلة مقرّها مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
+            en: `The party responsible is TARVO, based in Cairo, Egypt. For anything in this policy, message us on WhatsApp at ${WHATSAPP_LABEL} and a person — not a bot — will reply.`,
+            ar: `المسؤول عن بياناتك هو TARVO، ومقره القاهرة، مصر. لأي سؤال عن السياسة دي، كلّمنا على واتساب على ${WHATSAPP_LABEL} وهيرد عليك حد من الفريق — مش روبوت.`,
           },
         ],
       },

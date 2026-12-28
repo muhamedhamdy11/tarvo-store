@@ -8,7 +8,6 @@ import { useCatalogMeta } from "@/lib/catalog/context";
 const CARDS = [
   {
     image: "/media/p-hoodie.jpg",
-    kicker: "collections.c1k",
     title: "collections.c1t",
     href: "/product/balanced-fit-hoodie",
     en: "Black hoodie",
@@ -16,7 +15,6 @@ const CARDS = [
   },
   {
     image: "/media/p-halfzip.jpg",
-    kicker: "collections.c2k",
     title: "collections.c2t",
     href: "/product/half-zip-sweatshirt",
     en: "Cream half-zip sweatshirt",
@@ -24,7 +22,6 @@ const CARDS = [
   },
   {
     image: "/media/p-crewneck.jpg",
-    kicker: "collections.c3k",
     title: "collections.c3t",
     href: "/product/crewneck-sweatshirt",
     en: "Black crewneck sweatshirt",
@@ -32,7 +29,6 @@ const CARDS = [
   },
   {
     image: "/media/p-sweatpants.jpg",
-    kicker: "collections.c4k",
     title: "collections.c4t",
     href: "/product/wide-leg-sweatpants",
     en: "Grey wide-leg sweatpants",
@@ -108,9 +104,6 @@ export function Collections() {
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/25 to-ink/10"
               />
               <div className="absolute inset-x-0 bottom-0 p-4 text-paper md:p-5">
-                <p className="text-[9px] tracking-[0.18em] text-paper/55 uppercase">
-                  {t(card.kicker as Parameters<typeof t>[0])}
-                </p>
                 <h3 className="mt-1.5 max-w-[16ch] font-sans text-[16px] font-bold leading-[1.3] tracking-[-0.02em] md:text-[20px] md:leading-[1.25]">
                   {t(card.title as Parameters<typeof t>[0])}
                 </h3>
