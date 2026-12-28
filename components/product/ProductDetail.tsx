@@ -792,12 +792,7 @@ export function ProductDetail({ product }: { product: Product }) {
                   {!oneSize && <p className="mt-2 text-bone/60">{t("size.note")}</p>}
                   {!oneSize && (
                     <div className="mt-6 space-y-6">
-                      {(guideKind === "tops"
-                        ? (["tops", "bottoms"] as const)
-                        : (["bottoms", "tops"] as const)
-                      ).map((k) => (
-                        <SizeChartTable key={k} kind={k} compact />
-                      ))}
+                      <SizeChartTable kind={guideKind} compact />
                       <Link
                         href="/size-guide"
                         className="link-line inline-block text-[11px] text-bone/70"
