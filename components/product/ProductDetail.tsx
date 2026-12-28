@@ -458,7 +458,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
               <div className="mt-8 space-y-7">
                 <div>
-                  <div className="mb-3 flex items-center justify-between max-md:ps-12 max-md:pe-12">
+                  <div className="mb-3 flex items-center justify-between">
                     <span className="field-label !mb-0">
                       {t("common.color")} — {bi(color.name)}
                     </span>
@@ -474,7 +474,7 @@ export function ProductDetail({ product }: { product: Product }) {
                           : `${product.colors.length} colours`}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 max-md:ps-14">
                     {product.colors.map((c, i) => (
                       <button
                         key={c.name.en}
