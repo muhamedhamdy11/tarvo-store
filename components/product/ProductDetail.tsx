@@ -120,8 +120,8 @@ export function ProductDetail({ product }: { product: Product }) {
   const waAskUrl = `${whatsappUrl}?text=${encodeURIComponent(waAskText)}`;
   const waOrderText =
     lang === "ar"
-      ? `مرحبًا TARVO، عايز أطلب:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nاللون: ${bi(color.name)}\nالمقاس: ${effectiveSize ?? "لسه هحدده معاك"}\n${pageUrl}`
-      : `Hi TARVO, I'd like to order:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nColour: ${bi(color.name)}\nSize: ${effectiveSize ?? "to confirm with you"}\n${pageUrl}`;
+      ? `مرحبًا TARVO، عايز أطلب:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nاللون: ${bi(color.name)}\nالمقاس: ${effectiveSize && effectiveSize.trim() ? effectiveSize : "لسه هحدده معاك"}\n${pageUrl}`
+      : `Hi TARVO, I'd like to order:\n${bi(product.name)} — ${formatEGP(product.price, lang)}${qty > 1 ? ` ×${qty}` : ""}\nColour: ${bi(color.name)}\nSize: ${effectiveSize && effectiveSize.trim() ? effectiveSize : "to confirm with you"}\n${pageUrl}`;
   const waOrderUrl = `${whatsappUrl}?text=${encodeURIComponent(waOrderText)}`;
   const copyProductLink = async () => {
     const url = pageUrl || `${window.location.origin}/product/${product.slug}`;
