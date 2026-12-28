@@ -8,6 +8,7 @@ import {
   type PromoDef,
 } from "@/lib/data";
 import { formatEGP } from "@/lib/format";
+import { toWesternDigits } from "@/lib/digits";
 
 /**
  * TARVO assistant brain — deterministic, data-driven, zero external cost.
@@ -72,7 +73,7 @@ export function normalize(s: string): string {
     .replace(/ة/g, "ه")
     .replace(/ى/g, "ي")
     .replace(/[ـ‌]/g, "")
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[٠-٩۰-۹]/g, (d) => toWesternDigits(d))
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -327,7 +328,7 @@ export function answerQuestion(
     };
   }
   if (state.flow === "size_numbers") {
-    const nums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,3}/g) ?? []).map(Number);
+    const nums = (toWesternDigits(raw).match(/\d{2,3}/g) ?? []).map(Number);
     const heightCm = state.heightCm ?? nums.find((n) => n >= 120 && n <= 220);
     const weightKg = nums.find((n) => n >= 30 && n <= 200 && n !== heightCm);
     if (heightCm && weightKg) {
@@ -774,7 +775,7 @@ export function answerQuestion(
   // ── Product-specific questions ────────────────────────────────────────
   let matches = productMatches(q, products, categories);
   const priceAskEarly = has(q, "بكام", "السعر", "بكم", "سعره", "price", "how much", "cost");
-  const digitNums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,6}/g) ?? []).map(Number);
+  const digitNums = (toWesternDigits(raw).match(/\d{2,6}/g) ?? []).map(Number);
   const budget =
     priceAskEarly || has(q, "ميزانية", "بحدود", "ارخص", "أرخص", "budget", "cheap", "under")
       ? digitNums.find((n) => n >= 50 && n <= 100000)
@@ -928,7 +929,7 @@ export function answerQuestion(
   // Bare height + weight (e.g. "175 و80") without an earlier size question:
   // route it into the size flow instead of the generic fallback.
   {
-    const nums = (raw.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d))).match(/\d{2,3}/g) ?? []).map(Number);
+    const nums = (toWesternDigits(raw).match(/\d{2,3}/g) ?? []).map(Number);
     const h = nums.find((n) => n >= 120 && n <= 220);
     const w = nums.find((n) => n >= 30 && n <= 200 && n !== h);
     if (h && w) return answerQuestion(raw, ctx, { flow: "size_numbers", heightCm: h });

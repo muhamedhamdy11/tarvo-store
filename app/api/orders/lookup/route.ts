@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getOrder, toPublicOrder } from "@/lib/orders/store";
+import { toWesternDigits } from "@/lib/digits";
 
 export const runtime = "nodejs";
 
@@ -21,9 +22,7 @@ function rateLimited(ip: string) {
 
 /** Forgiving order-number cleanup: Arabic numerals, spaces, missing prefix. */
 function normalizeOrderId(raw: string): string {
-  const western = raw
-    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+  const western = toWesternDigits(raw)
     .replace(/\s+/g, "")
     .trim()
     .toUpperCase();

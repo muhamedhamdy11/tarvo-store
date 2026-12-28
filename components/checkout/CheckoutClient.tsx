@@ -21,6 +21,7 @@ import {
 } from "@/lib/checkout-storage";
 import { ProductVisual } from "../ProductVisual";
 import { Mark } from "../Logo";
+import { toWesternDigits } from "@/lib/digits";
 
 const GOVERNORATES = [
   { en: "Cairo", ar: "القاهرة" },
@@ -271,12 +272,11 @@ export function CheckoutClient() {
     if (!form.first.trim()) e.first = t("checkout.requiredField");
     if (!form.last.trim()) e.last = t("checkout.requiredField");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) e.email = t("checkout.emailBad");
-    if (!/^(?:\+?20|0)?1[0125]\d{8}$/.test(form.phone.replace(/[\s-]/g, "")))
-      e.phone = t("checkout.phoneBad");
+    if (!isValidEgyptPhone(form.phone)) e.phone = t("checkout.phoneBad");
     if (!form.address.trim()) e.address = t("checkout.requiredField");
     if (!form.city.trim()) e.city = t("checkout.requiredField");
     if (!form.governorate) e.governorate = t("checkout.requiredField");
-    if (form.postal.trim() && !/^\d{5}$/.test(form.postal.trim()))
+    if (form.postal.trim() && !/^\d{5}$/.test(toWesternDigits(form.postal.trim())))
       e.postal = bi({ en: "Egyptian postal codes are 5 digits.", ar: "الرمز البريدي المصري يتكون من 5 أرقام." });
     setErrors(e);
     if (Object.keys(e).length > 0) focusFirstError(e);

@@ -1,4 +1,5 @@
 import type { Order } from "./types";
+import { toWesternDigits } from "@/lib/digits";
 
 /**
  * COD settlement reconciliation — compare a courier statement (CSV / TSV /
@@ -9,12 +10,8 @@ import type { Order } from "./types";
  * in the admin route.
  */
 
-const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
-
 function toLatinDigits(value: string): string {
-  return value
-    .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d)))
-    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  return toWesternDigits(value);
 }
 
 function normalizeCell(value: string): string {
