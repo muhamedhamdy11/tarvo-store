@@ -27,7 +27,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <>
       <Header />
-      <main id="main">{children}</main>
+      <main id="main" className="pb-20 md:pb-0">{children}</main>
       <Footer />
       <CartDrawer />
       <SocialStack />

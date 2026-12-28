@@ -150,7 +150,7 @@ export function ConsentAnalytics() {
     >
       <div
         ref={cardRef}
-        className="consent-card mx-auto flex w-full max-w-[520px] flex-col gap-3 rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:ml-auto sm:mr-0 sm:max-w-[380px] sm:px-4 sm:py-3"
+        className="consent-card mx-auto flex w-full max-w-[520px] flex-col gap-3 rounded-[12px] border border-bone/15 bg-[#0b0b0d]/95 px-4 py-3 shadow-[0_24px_70px_-30px_rgba(0,0,0,0.9)] backdrop-blur-xl max-sm:flex-row max-sm:items-center max-sm:gap-2 max-sm:px-3 max-sm:py-2.5 sm:ml-auto sm:mr-0 sm:max-w-[380px] sm:px-4 sm:py-3"
       >
         <div className="flex items-start gap-3">
           <span className="hidden h-8 w-8 shrink-0 place-items-center rounded-full border border-sand/25 text-sand sm:grid">
@@ -159,29 +159,29 @@ export function ConsentAnalytics() {
           <div className="min-w-0 flex-1">
             <p
               id="consent-title"
-              className="text-[12px] font-semibold leading-tight text-bone sm:text-[12.5px]"
+              className="text-[11px] font-semibold leading-tight text-bone sm:text-[12.5px]"
             >
               {t("consent.title")}
             </p>
-            <p className="mt-1 text-[10.5px] leading-snug text-bone/70 sm:text-[11px]">
+            <p className="mt-1 hidden text-[10.5px] leading-snug text-bone/70 sm:block sm:text-[11px]">
               {configured ? t("consent.copy") : t("consent.preview")}
             </p>
             {configured && (
               <Link
                 href="/policies/privacy"
-                className="mt-1 inline-block text-[10px] text-bone/55 underline decoration-bone/20 underline-offset-4 transition hover:text-bone"
+                className="mt-1 hidden text-[10px] text-bone/55 underline decoration-bone/20 underline-offset-4 transition hover:text-bone sm:inline-block"
               >
                 {t("consent.learn")}
               </Link>
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-nowrap items-center gap-1.5 sm:flex-wrap sm:gap-2">
           {configured && (
             <button
               type="button"
               onClick={() => choose("all")}
-              className="rounded-full bg-bone px-4 py-2 text-[11px] font-semibold text-ink transition hover:bg-sand"
+              className="rounded-full bg-bone px-3 py-1.5 text-[10.5px] font-semibold text-ink transition hover:bg-sand sm:px-4 sm:py-2 sm:text-[11px]"
             >
               {t("consent.accept")}
             </button>
@@ -189,7 +189,7 @@ export function ConsentAnalytics() {
           <button
             type="button"
             onClick={() => choose("essential")}
-            className="rounded-full border border-bone/25 px-3.5 py-2 text-[11px] font-medium text-bone/85 transition hover:border-bone hover:text-bone"
+            className="rounded-full border border-bone/25 px-3 py-1.5 text-[10.5px] font-medium text-bone/85 transition hover:border-bone hover:text-bone sm:px-3.5 sm:py-2 sm:text-[11px]"
           >
             {configured ? t("consent.essential") : lang === "ar" ? "تمام" : "Got it"}
           </button>

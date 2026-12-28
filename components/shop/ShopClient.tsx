@@ -80,8 +80,9 @@ export function ShopClient() {
       </div>
 
       <div className="sticky top-[var(--header-h)] z-40 mt-5 border-y border-bone/10 bg-ink/85 backdrop-blur-xl">
-        <div className="wrap flex items-center justify-between gap-4 py-3.5">
-          <div className="no-scrollbar -mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1">
+        <div className="wrap flex flex-col gap-2 py-2.5 md:flex-row md:items-center md:justify-between md:gap-4 md:py-3.5">
+          <div className="relative min-w-0 md:flex-1">
+          <div className="no-scrollbar -mx-1 flex snap-x snap-mandatory items-center gap-1.5 overflow-x-auto px-1 py-0.5 [&>*]:snap-start">
             {hasGendered &&
               genderOptions.map((g) => (
               <button
@@ -138,8 +139,11 @@ export function ShopClient() {
               </>
             )}
           </div>
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-gradient-to-r from-ink to-transparent md:hidden" />
+          <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-ink to-transparent md:hidden" />
+          </div>
 
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex shrink-0 items-center justify-between gap-4 md:justify-end">
             <span className="text-[9.5px] tracking-[0.16em] text-bone/60 uppercase">
               {localizedNumber(filtered.length, lang)} {t("shop.count")}
             </span>

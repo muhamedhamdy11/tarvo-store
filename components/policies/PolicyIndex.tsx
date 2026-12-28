@@ -115,7 +115,7 @@ export function PolicyIndex() {
                       <span className="block text-[9.5px] uppercase tracking-[0.18em] text-bone/55">
                         {bi(policy.label)}
                       </span>
-                      <span className="display mt-2 block text-[clamp(1.45rem,2.6vw,2.05rem)] leading-[1.08] transition-colors duration-300 group-hover:text-sand">
+                      <span className="display mt-2 block text-[clamp(1.45rem,2.6vw,2.05rem)] leading-[1.28] transition-colors duration-300 group-hover:text-sand">
                         {bi(policy.title)}
                       </span>
                       <span className="mt-2.5 block max-w-[46ch] text-[11.5px] leading-relaxed text-bone/65 md:text-[12px]">

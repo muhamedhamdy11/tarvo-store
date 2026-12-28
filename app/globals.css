@@ -190,7 +190,7 @@ main [id] {
 html[lang="ar"] .display {
   font-family: var(--font-ar-display);
   font-weight: 700;
-  line-height: 1.02;
+  line-height: 1.35;
   letter-spacing: 0;
 }
 
@@ -206,7 +206,7 @@ html[lang="ar"] .display-italic {
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0;
-  line-height: 1.02;
+  line-height: 1.35;
 }
 
 .text-hero {

@@ -283,7 +283,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 type="button"
                 onClick={() => setLightbox(true)}
                 aria-label={lang === "ar" ? "اضغط للتكبير" : "Click to zoom"}
-                className="group relative block aspect-[3/2] w-full cursor-zoom-in overflow-hidden rounded-[3px] sm:aspect-square md:aspect-[4/5]"
+                className="group relative block aspect-[4/5] w-full cursor-zoom-in overflow-hidden rounded-[3px] sm:aspect-square md:aspect-[4/5]"
               >
                 <ProductVisual
                   key={variantSrc}
@@ -458,7 +458,7 @@ export function ProductDetail({ product }: { product: Product }) {
 
               <div className="mt-8 space-y-7">
                 <div>
-                  <div className="mb-3 flex items-center justify-between">
+                  <div className="mb-3 flex items-center justify-between max-md:ps-12 max-md:pe-12">
                     <span className="field-label !mb-0">
                       {t("common.color")} — {bi(color.name)}
                     </span>
