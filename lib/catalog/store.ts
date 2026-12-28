@@ -620,11 +620,15 @@ function stateFromRaw(raw: RawState): CatalogState {
   } catch {
     products = cloneSeed();
   }
+  const storedSettings =
+    raw.settings && typeof raw.settings === "object" && Object.keys(raw.settings).length
+      ? raw.settings
+      : DEFAULT_SETTINGS;
   return {
     products,
     categories: sanitizeCategories(raw.categories),
     promos: sanitizePromos(raw.promos),
-    settings: sanitizeSettings(raw.settings),
+    settings: sanitizeSettings(storedSettings),
   };
 }
 
