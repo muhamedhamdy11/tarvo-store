@@ -115,11 +115,6 @@ export function Hero() {
           <p className="mt-3 max-w-sm text-[12.5px] leading-relaxed text-paper/65 sm:text-[13.5px]">
             {t("home.heroSub")}
           </p>
-                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
-                  {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
-                  <span className="mt-2 block h-px w-16 bg-paper/40" />
-                </p>
-
           <p className="display-italic mt-4 w-fit rotate-[-4deg] whitespace-nowrap text-[1.15rem] leading-[1.4] text-paper/95 sm:text-[1.3rem]">
             {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
             <span className="mt-3 block h-px w-16 bg-paper/40" />
@@ -229,6 +224,10 @@ export function Hero() {
               </div>
 
               <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
+                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
+                  {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
+                  <span className="mt-2 block h-px w-16 bg-paper/40" />
+                </p>
                 <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link
                   href="/shop"
