@@ -345,7 +345,11 @@ export async function POST(request: Request) {
     const reserve = await mutateCatalogState((state): {
       next: typeof state | null;
       result:
-        | { ok: true; wrote: boolean }
+        | {
+            ok: true;
+            wrote: boolean;
+            soldOut?: { name?: { en: string; ar: string }; color: string; size: string }[];
+          }
         | { ok: false; en: string; ar: string };
     } => {
       for (const l of lines) {
@@ -426,9 +430,31 @@ export async function POST(request: Request) {
         freshPromo = rule;
       }
 
+      const beforeStock = lines.map((l) => {
+        const product = state.products.find((p) => p.id === l.id);
+        const colorOption = product?.colors.find((c) => c.name.en === l.color);
+        return {
+          id: l.id,
+          size: l.size,
+          color: l.color,
+          name: product?.name,
+          before: colorOption ? stockOf(colorOption, l.size) : undefined,
+        };
+      });
+
       const adj = adjustProductStock(state.products, reservationItems, -1);
+      // Sizes this order took from "a few" to "none": the owner hears about
+      // those now, not from the 9pm digest.
+      const soldOut = beforeStock
+        .filter((row) => typeof row.before === "number" && row.before > 0)
+        .filter((row) => {
+          const product = adj.products.find((p) => p.id === row.id);
+          const colorOption = product?.colors.find((c) => c.name.en === row.color);
+          return stockOf(colorOption, row.size) === 0;
+        })
+        .map((row) => ({ name: row.name, color: row.color, size: row.size }));
       if (!adj.changed && !freshPromo) {
-        return { next: null, result: { ok: true, wrote: false } };
+        return { next: null, result: { ok: true, wrote: false, soldOut } };
       }
       const next = {
         ...state,
@@ -441,11 +467,23 @@ export async function POST(request: Request) {
             )
           : state.promos,
       };
-      return { next, result: { ok: true, wrote: true } };
+      return { next, result: { ok: true, wrote: true, soldOut } };
     });
 
     if (!reserve.ok) throw new OrderRejected(reserve.en, reserve.ar);
     reservedWrite = reserve.wrote;
+
+    for (const hit of reserve.soldOut ?? []) {
+      await appendNotification({
+        type: "stock",
+        title: {
+          en: `Sold out: ${hit.name?.en || hit.color} — ${hit.size}`,
+          ar: `خلص من المخزون: ${hit.name?.ar || hit.color} — ${hit.size}`,
+        },
+        body: `${hit.color} / ${hit.size}`,
+        link: "/admin/stock",
+      });
+    }
 
     const rollbackReservation = async () => {
       if (!reservedWrite) return;
