@@ -28,7 +28,7 @@ const AR_PILLARS = [
     n: "04",
     title: "خدمة شخصية",
     copy:
-      "بتتكلم معانا على واتساب مش مع بوت. بنرد على أسئلتك عن المقاس والطلب والتحويل بنفسنا.",
+      "بتتكلم معانا على واتساب، وTAVI بيرد على أسئلة المقاس والستايل على طول. أي حاجة عن الطلب أو التحويل بنجاوبها بنفسنا.",
   },
 ];
 
@@ -55,7 +55,7 @@ const EN_PILLARS = [
     n: "04",
     title: "A real person",
     copy:
-      "You talk to us on WhatsApp, not a bot. We answer questions about size, orders and transfers ourselves.",
+      "You talk to us on WhatsApp, and TAVI answers size and styling questions any time. Anything about an order or a transfer, we answer ourselves.",
   },
 ];
 

@@ -49,7 +49,7 @@ export function Footer() {
     {
       title: t("footer.contact"),
       links: [
-        { label: t("footer.contact"), href: "/contact" },
+        { label: t("footer.contactPage"), href: "/contact" },
         { label: t("footer.whatsapp"), href: socialLinks.whatsappUrl },
         { label: "tarvo.eg@gmail.com", href: "mailto:tarvo.eg@gmail.com" },
         { label: t("footer.instagram"), href: socialLinks.instagramUrl },
@@ -146,12 +146,6 @@ export function Footer() {
                 className="inline-block py-1.5 transition hover:text-bone"
               >
                 {t("footer.terms")}
-              </Link>
-              <Link
-                href="/policies"
-                className="inline-block py-1.5 transition hover:text-bone"
-              >
-                {t("footer.legal")}
               </Link>
               <button
                 onClick={openConsentManager}

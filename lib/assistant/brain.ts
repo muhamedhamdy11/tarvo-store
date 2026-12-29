@@ -343,8 +343,8 @@ export function answerQuestion(
         reply: {
           text: L(
             lang,
-            `الأقرب ليك مقاس ${rec} — ده تقدير من طولك ووزنك. لو بين مقاسين، خد الأكبر للقطع الخارجية. راجع دليل المقاسات قياسات القطعة بالسنتيمتر، ولو محتار كلمنا على واتساب بوزنك وطولك وهنأكد معاك.${ctx.prefs?.size ? ` ومقاسك المعتاد اللي قلتلي عليه: ${ctx.prefs.size}.` : ""}`,
-            `Your closest size is ${rec} — an estimate from your height and weight. Between sizes? Go up for outerwear. Check the size guide for garment measurements, or WhatsApp us your height and weight and we'll confirm.${ctx.prefs?.size ? ` (your usual size you mentioned: ${ctx.prefs.size}.)` : ""}`
+            `الأقرب ليك مقاس ${rec} — ده تقدير من طولك ووزنك. لو بين مقاسين، خد الأكبر. راجع دليل المقاسات قياسات القطعة بالسنتيمتر، ولو محتار كلمنا على واتساب بوزنك وطولك وهنأكد معاك.${ctx.prefs?.size ? ` ومقاسك المعتاد اللي قلتلي عليه: ${ctx.prefs.size}.` : ""}`,
+            `Your closest size is ${rec} — an estimate from your height and weight. Between sizes? Go up. Check the size guide for garment measurements, or WhatsApp us your height and weight and we'll confirm.${ctx.prefs?.size ? ` (your usual size you mentioned: ${ctx.prefs.size}.)` : ""}`
           ),
           links: [
             { label: L(lang, "دليل المقاسات", "Size guide"), href: "/size-guide" },
@@ -636,8 +636,8 @@ export function answerQuestion(
       reply: {
         text: L(
           lang,
-          "دليل المقاسات بالسنتيمتر موجود هنا — بين مقاسين؟ خد الأكبر للقطع الخارجية، والأصغر للتريكو.",
-          "Our size guide has garment measurements in cm — between sizes? Go up for outerwear, down for knits."
+          "دليل المقاسات بالسنتيمتر موجود هنا — بين مقاسين؟ خد الأكبر.",
+          "Our size guide has garment measurements in cm — between sizes? Go up."
         ),
         links: [{ label: L(lang, "افتح دليل المقاسات", "Open size guide"), href: "/size-guide" }],
         suggestions: commonSuggestions(lang),

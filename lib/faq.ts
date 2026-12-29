@@ -44,8 +44,8 @@ export function buildFaq(
   {
     q: { en: "How do I pick the right size?", ar: "أختار مقاسي إزاي؟" },
     a: {
-      en: "Our size guide lists garment measurements in centimetres for tops and bottoms, and every product page links to it. Between sizes? Go up for outerwear, down for knits. Still unsure — WhatsApp us with your height and weight and we'll help.",
-      ar: "فيه جدول مقاسات بالسنتيمتر للقطع العلوية والسفلية، وكل صفحة منتج فيها لينك للدليل. بين مقاسين؟ خد الأكبر في الملابس الخارجية والأصغر للتريكو. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
+      en: "Our size guide lists garment measurements in centimetres for tops and bottoms, and every product page links to it. Between sizes? Go up. Still unsure — WhatsApp us with your height and weight and we'll help.",
+      ar: "فيه جدول مقاسات بالسنتيمتر للقطع العلوية والسفلية، وكل صفحة منتج فيها لينك للدليل. بين مقاسين؟ خد الأكبر. ولو لسه محتار، ابعتلنا طولك ووزنك على واتساب وهنساعدك.",
     },
   },
   {
