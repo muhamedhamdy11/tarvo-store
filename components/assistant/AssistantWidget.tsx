@@ -430,25 +430,11 @@ export function AssistantWidget() {
         },
         aState
       );
-      // While orders are paused, say so up front on every answer so nothing
-      // TAVI suggests (add to bag, checkout…) reads as live ordering.
-      const ans = paused
-        ? {
-            ...rawAns,
-            reply: {
-              ...rawAns.reply,
-              text:
-                (lang === "ar"
-                  ? "ملحوظة: استقبال الأوردرات الجديدة متوقف مؤقتًا دلوقتي. "
-                  : "Note: new orders are paused for now. ") + rawAns.reply.text,
-            },
-          }
-        : rawAns;
       setTyping(false);
-      setAState(ans.nextState);
-      pushAssistant(ans.reply);
-      logTurn(text, ans.reply.text);
-      const recMatch = ans.reply.text.match(
+      setAState(rawAns.nextState);
+      pushAssistant(rawAns.reply);
+      logTurn(text, rawAns.reply.text);
+      const recMatch = rawAns.reply.text.match(
         /(?:الأقرب ليك مقاس|closest size is)\s*([A-Z0-9]+)/i
       );
       if (recMatch) updatePrefs({ size: recMatch[1].toUpperCase() });
@@ -582,6 +568,13 @@ export function AssistantWidget() {
           </div>
 
           <div ref={scrollRef} className="flex flex-1 flex-col gap-3 overflow-y-auto px-4 py-4">
+            {paused && (
+              <p className="rounded-[10px] border border-sand/30 bg-sand/10 px-3.5 py-2 text-[11px] leading-relaxed text-sand">
+                {ar
+                  ? "استقبال الأوردرات الجديدة متوقف مؤقتًا — بنرجع قريب. تقدر تسألني عن أي قطعة أو مقاس."
+                  : "New orders are paused for now — we'll be back soon. Ask me about any piece or size."}
+              </p>
+            )}
             {messages.map((msg, i) => (
               <div key={i} className="flex flex-col gap-2">
                 <div
