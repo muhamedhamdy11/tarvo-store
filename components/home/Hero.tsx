@@ -215,19 +215,23 @@ export function Hero() {
             </div>
 
             <div className="wrap flex items-center justify-between gap-6 pb-24 xl:pb-28">
-              <div className="flex items-center gap-4 text-paper">
-                <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
-                  0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
-                </span>
-                <span className="hidden h-px w-12 bg-paper/25 sm:block" />
-                {arrows}
-              </div>
-
-              <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
-                <p className="display-italic w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
+              <div className="flex flex-col items-start gap-2 text-paper">
+                {/* Sits in the dark band under the photo row, above the counter,
+                    so no garment passes behind it at any desktop width. */}
+                <p className="display-italic mb-1 w-fit rotate-[-4deg] whitespace-nowrap text-[clamp(1.05rem,1.4vw,1.4rem)] leading-[1.4] text-paper/95 [text-shadow:0_0_4px_rgba(8,8,10,1),0_1px_3px_rgba(8,8,10,1),0_0_18px_rgba(8,8,10,0.95),0_0_36px_rgba(8,8,10,0.8)]">
                   {t("home.forHimHer").replace(/\s*\n\s*/g, " ")}
                   <span className="mt-2 block h-px w-16 bg-paper/40" />
                 </p>
+                <div className="flex items-center gap-4">
+                  <span dir="ltr" className="num text-[11px] tabular-nums tracking-[0.12em] text-paper/70">
+                    0{slide + 1} <span className="text-paper/60">/ 0{SLIDES.length}</span>
+                  </span>
+                  <span className="hidden h-px w-12 bg-paper/25 sm:block" />
+                  {arrows}
+                </div>
+              </div>
+
+              <div className="me-[240px] flex flex-col items-start gap-3 xl:me-[260px]">
                 <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
                 <Link
                   href="/shop"
