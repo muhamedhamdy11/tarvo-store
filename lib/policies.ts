@@ -394,7 +394,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `If this policy changes, we will update the date at the top and — for anything significant — tell you on the site, by email or WhatsApp. Questions? Message us on WhatsApp on WhatsApp.`,
-            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك على الموقع أو بالبريد الإلكتروني أو واتساب. للأسئلة كلّمنا على واتساب على واتساب.`,
+            ar: `إذا تغيّرت هذه السياسة، سنحدّث التاريخ في الأعلى — وفي حال أي تغيير جوهري، سنعلمك على الموقع أو بالبريد الإلكتروني أو واتساب. للأسئلة كلّمنا على واتساب.`,
           },
         ],
       },
@@ -508,7 +508,7 @@ export function buildPolicies(fees: PolicyFees): Policy[] {
         body: [
           {
             en: `Questions about an order or these terms? Message us on WhatsApp on WhatsApp. We answer every day, 9am to midnight Cairo time.`,
-            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب على واتساب. نرد كل يوم، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة.`,
+            ar: `أسئلة بشأن طلب أو هذه الشروط؟ كلّمنا على واتساب. نرد كل يوم، من 9 صباحًا لـ 12 بالليل بتوقيت القاهرة.`,
           },
         ],
       },
