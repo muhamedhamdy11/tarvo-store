@@ -99,12 +99,13 @@ export function ProductEditor({
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmCancel, setConfirmCancel] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteName, setDeleteName] = useState("");
   const [slugTouched, setSlugTouched] = useState(!isNew);
   const initial = useRef(JSON.stringify(draft));
   const formRef = useRef<HTMLFormElement>(null);
 
   const dirty = JSON.stringify(draft) !== initial.current;
+  const confirmName = (draft.name?.[lang] || draft.name?.en || draft.name?.ar || "").trim();
   const errorCount = Object.keys(errors).length;
 
   const clearErrors = (...keys: string[]) =>
@@ -983,6 +984,34 @@ export function ProductEditor({
         </div>
       </details>
 
+      {/* Danger zone — deliberately away from save */}
+      {!isNew && (
+        <details className="mt-6 rounded-[3px] border border-[#b4543e]/35 bg-[#b4543e]/[0.05]">
+          <summary className="cursor-pointer px-4 py-3 text-[10px] tracking-[0.12em] text-[#e0a08c] uppercase">
+            {c.dangerZone}
+          </summary>
+          <div className="border-t border-[#b4543e]/25 p-4">
+            <p className="text-[11px] leading-relaxed text-bone/65">{c.deleteProductConfirm}</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-bone/65">{c.deleteTypeName}</p>
+            <input
+              value={deleteName}
+              onChange={(e) => setDeleteName(e.target.value)}
+              placeholder={confirmName}
+              aria-label={c.deleteTypeName}
+              className="mt-2 w-full rounded-[3px] border border-bone/20 bg-ink/70 px-3 py-2.5 text-[12px] text-bone outline-none placeholder:text-bone/30 focus:border-[#b4543e]/60"
+            />
+            <button
+              type="button"
+              disabled={saving || !confirmName || deleteName.trim() !== confirmName}
+              onClick={onDelete}
+              className="mt-3 rounded-full border border-[#b4543e]/60 px-4 py-2.5 text-[10px] tracking-[0.1em] text-[#e0a08c] uppercase transition hover:bg-[#b4543e]/15 disabled:opacity-40"
+            >
+              {c.deleteProduct}
+            </button>
+          </div>
+        </details>
+      )}
+
       {/* Sticky action bar */}
       <div className="sticky bottom-3 z-30 mt-7 rounded-[3px] border border-bone/20 bg-[#0b0b0e]/95 p-3 shadow-[0_-10px_36px_rgba(0,0,0,0.45)] backdrop-blur">
         {saveError && (
@@ -1010,40 +1039,8 @@ export function ProductEditor({
               </button>
             </div>
           </div>
-        ) : confirmDelete ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-[11px] text-bone/65">{c.deleteProductConfirm}</span>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={saving}
-                onClick={onDelete}
-                className="rounded-full border border-[#b4543e]/60 px-4 py-2.5 text-[10px] tracking-[0.1em] text-[#e0a08c] uppercase transition hover:bg-[#b4543e]/15 disabled:opacity-40"
-              >
-                {c.yes}
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-full border border-bone/20 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/70 uppercase transition hover:border-bone"
-              >
-                {c.keepIt}
-              </button>
-            </div>
-          </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              {!isNew && (
-                <button
-                  type="button"
-                  onClick={() => setConfirmDelete(true)}
-                  className="rounded-full border border-bone/15 px-4 py-2.5 text-[10px] tracking-[0.1em] text-bone/70 uppercase transition hover:border-[#b4543e]/70 hover:text-[#e0a08c]"
-                >
-                  {c.deleteProduct}
-                </button>
-              )}
-            </div>
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
